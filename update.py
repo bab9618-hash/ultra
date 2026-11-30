@@ -9,6 +9,7 @@ import numpy as np
 import yfinance as yf
 
 ACTIVE_SETUPS_FILE = "active_setups.json"
+STREAKS_FILE = "streaks_history.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts")
 
 ASSETS = [
@@ -78,10 +79,10 @@ def is_near_entry(asset_type, price, entry, pip):
     return (diff / max(price, 1e-9)) <= 0.003
 
 
-def load_active_setups():
-    if os.path.exists(ACTIVE_SETUPS_FILE):
+def load_json_dict(filepath):
+    if os.path.exists(filepath):
         try:
-            with open(ACTIVE_SETUPS_FILE, "r", encoding="utf-8") as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return data if isinstance(data, dict) else {}
         except Exception:
@@ -89,11 +90,11 @@ def load_active_setups():
     return {}
 
 
-def save_active_setups(store):
-    tmp_path = f"{ACTIVE_SETUPS_FILE}.tmp"
+def save_json_atomic(filepath, data):
+    tmp_path = f"{filepath}.tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(store, f, indent=2, ensure_ascii=False)
-    os.replace(tmp_path, ACTIVE_SETUPS_FILE)
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_path, filepath)
 
 
 def send_push(title, message, tags="chart_with_upwards_trend"):
@@ -260,11 +261,6 @@ def compute_currency_strength(dfs_1d, dfs_4h):
 
 
 def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type):
-    """
-    Escanner Swing (prioriza 4H antes que 1H) con filtros bloqueantes:
-    1) EQ-50% estricto (BUY <= eq50, SELL >= eq50).
-    2) Margen minimo de SL estructural (>= 18 pips forex, >= 35 pts metal).
-    """
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
@@ -357,9 +353,161 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
     return candidates[0]
 
 
+def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_1h, price, now_str):
+    """
+    Regla estricta de Rachas:
+    - Solo cuenta si la señal se activa saliendo/tocando el punto de entrada (`entry`).
+    - Si el precio ya iba hacia TP1 sin haber tocado `entry` desde que se creó la señal, se marca
+      como `SKIPPED_NO_ENTRY` y NO entra en la racha de ganadas/perdidas.
+    - Si tocó `entry` (`entry_touched == True`), al llegar a `TP1` suma `WIN` (Ganada) y al tocar `SL` suma `LOSS` (Perdida).
+    """
+    records = streaks_store.get("records", [])
+    seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
+
+    if not saved or not saved.get("has_valid_ob"):
+        return
+
+    setup_id = saved.get("setup_id")
+    if not setup_id:
+        return
+
+    s_dir = saved.get("direction", direction)
+    s_entry = float(saved.get("entry", entry))
+    s_sl = float(saved.get("sl", sl))
+    s_tp1 = float(saved.get("tp1", tp1))
+    created_ts = int(saved.get("created_at", 0))
+    entry_touched = bool(saved.get("entry_touched", False))
+
+    # Evaluar velas 1H posteriores a la creacion de la señal para verificar si tocó `entry`
+    if not entry_touched and df_1h is not None and not df_1h.empty:
+        for idx, row in df_1h.tail(48).iterrows():
+            try:
+                ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
+            except Exception:
+                ts = 0
+            if ts >= created_ts:
+                low_v = float(row["Low"])
+                high_v = float(row["High"])
+                if s_dir == "BUY" and low_v <= s_entry:
+                    entry_touched = True
+                    break
+                if s_dir == "SELL" and high_v >= s_entry:
+                    entry_touched = True
+                    break
+
+    if not entry_touched:
+        if s_dir == "BUY" and price <= s_entry:
+            entry_touched = True
+        elif s_dir == "SELL" and price >= s_entry:
+            entry_touched = True
+
+    saved["entry_touched"] = entry_touched
+
+    # Si no ha tocado `entry` y ya alcanzó `TP1` o `SL`, descartar sin contar en la racha
+    if not entry_touched:
+        moved_to_tp1 = (price >= s_tp1) if s_dir == "BUY" else (price <= s_tp1)
+        moved_to_sl = (price <= s_sl) if s_dir == "BUY" else (price >= s_sl)
+        if (moved_to_tp1 or moved_to_sl) and setup_id not in seen_ids:
+            records.insert(0, {
+                "setup_id": setup_id,
+                "symbol": sym,
+                "direction": s_dir,
+                "signal_tag": saved.get("signal_tag", signal_tag),
+                "entry": s_entry,
+                "sl": s_sl,
+                "tp1": s_tp1,
+                "outcome": "NO_ENTRY",
+                "status_label": "DESCARTADA · NUNCA TOCÓ ENTRADA",
+                "counted": False,
+                "date": now_str,
+            })
+            streaks_store["records"] = records[:120]
+        return
+
+    # Ya tocó `entry`: comprobar si resolvió en `TP1` (Ganada) o `SL` (Perdida)
+    hit_tp1 = (price >= s_tp1) if s_dir == "BUY" else (price <= s_tp1)
+    hit_sl = (price <= s_sl) if s_dir == "BUY" else (price >= s_sl)
+
+    if hit_tp1 and setup_id not in seen_ids:
+        records.insert(0, {
+            "setup_id": setup_id,
+            "symbol": sym,
+            "direction": s_dir,
+            "signal_tag": saved.get("signal_tag", signal_tag),
+            "entry": s_entry,
+            "sl": s_sl,
+            "tp1": s_tp1,
+            "outcome": "WIN",
+            "status_label": "GANADA · LLEGÓ A TP1",
+            "counted": True,
+            "date": now_str,
+        })
+        streaks_store["records"] = records[:120]
+    elif hit_sl and setup_id not in seen_ids:
+        records.insert(0, {
+            "setup_id": setup_id,
+            "symbol": sym,
+            "direction": s_dir,
+            "signal_tag": saved.get("signal_tag", signal_tag),
+            "entry": s_entry,
+            "sl": s_sl,
+            "tp1": s_tp1,
+            "outcome": "LOSS",
+            "status_label": "PERDIDA · TOCÓ STOP",
+            "counted": True,
+            "date": now_str,
+        })
+        streaks_store["records"] = records[:120]
+
+
+def summarize_streaks(streaks_store):
+    records = streaks_store.get("records", [])
+    counted = [r for r in records if r.get("counted") and r.get("outcome") in ("WIN", "LOSS")]
+    wins = sum(1 for r in counted if r.get("outcome") == "WIN")
+    losses = sum(1 for r in counted if r.get("outcome") == "LOSS")
+    skipped = sum(1 for r in records if not r.get("counted"))
+    total = wins + losses
+    win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
+
+    current_streak = 0
+    streak_type = "NONE"
+    for r in counted:
+        out = r.get("outcome")
+        if current_streak == 0:
+            streak_type = out
+            current_streak = 1
+        elif out == streak_type:
+            current_streak += 1
+        else:
+            break
+
+    best_win_streak = 0
+    cur_w = 0
+    for r in reversed(counted):
+        if r.get("outcome") == "WIN":
+            cur_w += 1
+            best_win_streak = max(best_win_streak, cur_w)
+        else:
+            cur_w = 0
+
+    return {
+        "wins": wins,
+        "losses": losses,
+        "skipped_no_entry": skipped,
+        "total_counted": total,
+        "win_rate": win_rate,
+        "current_streak": current_streak,
+        "streak_type": streak_type,
+        "best_win_streak": best_win_streak,
+        "records": records[:80],
+    }
+
+
 def main():
     now_utc = datetime.now(timezone.utc)
-    active_store = load_active_setups()
+    now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    active_store = load_json_dict(ACTIVE_SETUPS_FILE)
+    streaks_store = load_json_dict(STREAKS_FILE)
     calendar = fetch_forexfactory_calendar()
     news = fetch_market_news()
 
@@ -420,7 +568,6 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        # Prioridad Swing: 4H y 1D mandan sobre el ruido de 1H
         swing_bias = bias_4h if bias_4h != "NEUTRAL" else (bias_d if bias_d != "NEUTRAL" else bias_1h)
         chart_bias = swing_bias if swing_bias != "NEUTRAL" else macro_dir
         direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
@@ -442,7 +589,6 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
-        # Condiciones bloqueantes de calidad Swing
         both_neutral = (b_lbl == "NEUTRAL" and q_lbl == "NEUTRAL")
         opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
         opposes_h4 = (bias_4h != "NEUTRAL" and bias_4h != chart_bias)
@@ -450,6 +596,13 @@ def main():
         quality_ok = (not both_neutral) and (not opposes_d1) and (not opposes_h4) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
+        if saved and saved.get("has_valid_ob"):
+            update_streaks_tracker(
+                streaks_store, sym, saved, direction,
+                saved.get("entry", price), saved.get("sl", price), saved.get("tp1", price),
+                saved.get("signal_tag", ""), h1, price, now_str
+            )
+
         use_saved = False
         if quality_ok and saved and saved.get("has_valid_ob"):
             s_dir = saved.get("direction", "")
@@ -484,6 +637,8 @@ def main():
             has_fvg = saved.get("has_fvg", False)
             is_pure_fvg = saved.get("is_pure_fvg", False)
             created_at = saved.get("created_at", int(now_utc.timestamp()))
+            entry_touched = bool(saved.get("entry_touched", False))
+            active_store[sym] = saved
         else:
             zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"]) if quality_ok else {"valid": False}
             if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
@@ -501,11 +656,16 @@ def main():
                 has_fvg = zone["has_fvg"]
                 is_pure_fvg = zone["is_pure_fvg"]
                 created_at = int(now_utc.timestamp())
+                touched_now = (price <= entry) if direction == "BUY" else (price >= entry)
+                entry_touched = touched_now
+                setup_id = f"{sym}_{direction}_{entry}_{created_at}"
                 active_store[sym] = {
+                    "setup_id": setup_id,
                     "has_valid_ob": True, "has_fvg": has_fvg, "is_pure_fvg": is_pure_fvg,
                     "zone_kind": zone_kind, "direction": direction, "entry": entry, "sl": sl,
                     "be_trigger": be_trigger, "tp1": tp1, "tp2": tp2, "ob_high": ob_high,
                     "ob_low": ob_low, "signal_tag": signal_tag, "created_at": created_at,
+                    "entry_touched": entry_touched,
                 }
             else:
                 entry = price
@@ -522,6 +682,7 @@ def main():
                 has_fvg = False
                 is_pure_fvg = False
                 created_at = int(now_utc.timestamp())
+                entry_touched = False
                 active_store.pop(sym, None)
 
         if tp1 < entry < sl:
@@ -597,6 +758,7 @@ def main():
             "chg_day": chg_day,
             "win_prob": win_prob,
             "has_valid_ob": has_valid_ob,
+            "entry_touched": entry_touched,
             "zone_kind": zone_kind,
             "entry_mode": entry_mode,
             "near_entry": near_entry,
@@ -638,9 +800,10 @@ def main():
             },
         })
 
-    save_active_setups(active_store)
+    save_json_atomic(ACTIVE_SETUPS_FILE, active_store)
+    save_json_atomic(STREAKS_FILE, streaks_store)
+    streaks_summary = summarize_streaks(streaks_store)
 
-    # Prioridad Swing antes que day trading/cercania
     ranked = sorted(
         assets_out,
         key=lambda x: (
@@ -676,25 +839,23 @@ def main():
             )
 
     payload = {
-        "last_updated": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+        "last_updated": now_str,
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing LATICCE v12.8 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Plataforma enfocada en Swing: filtros bloqueantes de EQ-50%, coherencia 1D/4H/Macro, sin doble neutral y margen minimo de SL.",
+            "headline": f"Radar Swing LATICCE v12.9 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Plataforma enfocada en Swing con motor de Rachas: cuenta solo señales activadas desde su punto de entrada.",
         },
         "currency_strength": strength,
+        "streaks": streaks_summary,
         "calendar": calendar,
         "news": news,
         "focus_pick": focus_pick,
         "assets": assets_out,
     }
 
-    tmp_data = "data.json.tmp"
-    with open(tmp_data, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, ensure_ascii=False)
-    os.replace(tmp_data, "data.json")
-    print(f"Actualizado LATICCE v12.8 Swing First ({len(assets_out)} activos)")
+    save_json_atomic("data.json", payload)
+    print(f"Actualizado LATICCE v12.9 ({len(assets_out)} activos · Rachas: {streaks_summary['wins']}W/{streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
