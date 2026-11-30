@@ -70,8 +70,14 @@ def is_geometry_valid(direction, entry, sl, tp1):
     return False
 
 
-def has_min_stop_margin(asset_type, entry, sl, pip):
+def has_min_stop_margin(asset_type, entry, sl, pip, mode="SWING"):
     diff = abs(entry - sl)
+    if mode == "DAY":
+        if asset_type == "forex":
+            return (diff / max(pip, 1e-9)) >= 12.0
+        if asset_type == "metal":
+            return (diff / max(pip, 1e-9)) >= 22.0
+        return (diff / max(abs(entry), 1e-9)) >= 0.0018
     if asset_type == "forex":
         return (diff / max(pip, 1e-9)) >= 18.0
     if asset_type == "metal":
@@ -79,10 +85,18 @@ def has_min_stop_margin(asset_type, entry, sl, pip):
     return (diff / max(abs(entry), 1e-9)) >= 0.0025
 
 
-def is_within_max_distance(asset_type, price, entry, pip):
+def is_within_max_distance(asset_type, price, entry, pip, mode="SWING"):
     diff = abs(price - entry)
     if diff <= 0:
         return False
+    if mode == "DAY":
+        if asset_type == "forex":
+            units = diff / pip if pip else diff
+            return 2.0 <= units <= 30.0
+        if asset_type == "metal":
+            units = diff / pip if pip else diff
+            return 6.0 <= units <= 120.0
+        return (diff / max(price, 1e-9)) <= 0.009
     if asset_type == "forex":
         units = diff / pip if pip else diff
         return 4.0 <= units <= 45.0
@@ -284,14 +298,19 @@ def compute_currency_strength(dfs_1d, dfs_4h):
     return {"scores": {k: round(v, 2) for k, v in scores.items()}, "labels": labels}
 
 
-def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type):
+def scan_zones_on_frames(frames, direction, price, pip, decimals, eq50, asset_type, mode="SWING"):
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
     candidates = []
-    min_sl_units = 18.0 if asset_type == "forex" else (35.0 if asset_type == "metal" else 4.0)
+    if mode == "DAY":
+        min_sl_units = 12.0 if asset_type == "forex" else (22.0 if asset_type == "metal" else 3.0)
+        prefix = "DAY"
+    else:
+        min_sl_units = 18.0 if asset_type == "forex" else (35.0 if asset_type == "metal" else 4.0)
+        prefix = "SWING"
 
-    for tf_name, df, tf_weight in [("4H", df_4h, 1.3), ("1H", df_1h, 1.0)]:
+    for tf_name, df, tf_weight in frames:
         if df is None or len(df) < 20:
             continue
         sub = df.tail(40).reset_index(drop=True)
@@ -302,16 +321,16 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            if body1 >= max(body0 * 1.25, pip * 5):
+            if body1 >= max(body0 * 1.25, pip * 4):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["Low"]) > float(c0["High"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl_pad = max(pip * 6, min_sl_units * pip * 0.6)
+                    sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(min(ob_low - sl_pad, entry - min_sl_units * pip), decimals)
-                    if entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
-                        tag = f"SWING COMPRA OB + FVG ({tf_name})" if has_fvg else f"SWING COMPRA OB ({tf_name})"
+                    if entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip, mode=mode):
+                        tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
@@ -325,10 +344,10 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["High"]) < float(c0["Low"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl_pad = max(pip * 6, min_sl_units * pip * 0.6)
+                    sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(max(ob_high + sl_pad, entry + min_sl_units * pip), decimals)
-                    if entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
-                        tag = f"SWING VENTA OB + FVG ({tf_name})" if has_fvg else f"SWING VENTA OB ({tf_name})"
+                    if entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip, mode=mode):
+                        tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
@@ -341,12 +360,12 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(min(float(c1["Low"]) - pip * 5, entry - min_sl_units * pip), decimals)
-                if entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                sl = round(min(float(c1["Low"]) - pip * 4, entry - min_sl_units * pip), decimals)
+                if entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip, mode=mode):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
-                        "ob_low": round(fvg_low, decimals), "signal_tag": f"SWING COMPRA FVG ({tf_name})",
+                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{prefix} COMPRA FVG ({tf_name})",
                         "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight,
                     })
 
@@ -354,12 +373,12 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(max(float(c1["High"]) + pip * 5, entry + min_sl_units * pip), decimals)
-                if entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                sl = round(max(float(c1["High"]) + pip * 4, entry + min_sl_units * pip), decimals)
+                if entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip, mode=mode):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
-                        "ob_low": round(fvg_low, decimals), "signal_tag": f"SWING VENTA FVG ({tf_name})",
+                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{prefix} VENTA FVG ({tf_name})",
                         "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight,
                     })
 
@@ -375,6 +394,14 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         reverse=True,
     )
     return candidates[0]
+
+
+def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type):
+    return scan_zones_on_frames([("4H", df_4h, 1.3), ("1H", df_1h, 1.0)], direction, price, pip, decimals, eq50, asset_type, mode="SWING")
+
+
+def detect_day_zone(df_1h, direction, price, pip, decimals, eq50, asset_type):
+    return scan_zones_on_frames([("1H", df_1h, 1.0)], direction, price, pip, decimals, eq50, asset_type, mode="DAY")
 
 
 def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_1h, price, now_str):
@@ -630,8 +657,8 @@ def main():
                 s_dir == direction
                 and eq_ok
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
-                and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
-                and is_within_max_distance(item["type"], price, s_entry, pip)
+                and has_min_stop_margin(item["type"], s_entry, s_sl, pip, mode="SWING")
+                and is_within_max_distance(item["type"], price, s_entry, pip, mode="SWING")
             ):
                 if s_dir == "BUY" and s_sl < price < s_tp1:
                     use_saved = True
@@ -657,7 +684,7 @@ def main():
             active_store[sym] = saved
         else:
             zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"]) if quality_ok else {"valid": False}
-            if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
+            if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip, mode="SWING"):
                 entry = zone["entry"]
                 sl = zone["sl"]
                 risk = abs(entry - sl)
@@ -705,6 +732,46 @@ def main():
             direction = "SELL"
         elif sl < entry < tp1:
             direction = "BUY"
+
+        # Escaner paralelo de Day Trading Valido (1H estricto, sin contra-tendencia mayor)
+        day_dir_bias = bias_1h if bias_1h != "NEUTRAL" else (bias_4h if bias_4h != "NEUTRAL" else macro_dir)
+        day_direction = "BUY" if day_dir_bias == "SUBE" else ("SELL" if day_dir_bias == "BAJA" else "NONE")
+        day_opposes_major = (
+            (bias_4h != "NEUTRAL" and bias_4h != day_dir_bias)
+            or (bias_d != "NEUTRAL" and bias_d != day_dir_bias)
+            or (macro_dir != "NEUTRAL" and macro_dir != day_dir_bias)
+        )
+        day_quality_ok = (day_direction in ("BUY", "SELL")) and (not both_neutral) and (not day_opposes_major)
+        day_zone = detect_day_zone(h1, day_direction, price, pip, dec, eq50, item["type"]) if day_quality_ok else {"valid": False}
+
+        if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip, mode="DAY"):
+            d_entry = day_zone["entry"]
+            d_sl = day_zone["sl"]
+            d_risk = abs(d_entry - d_sl)
+            d_be = round(d_entry + d_risk if day_direction == "BUY" else d_entry - d_risk, dec)
+            d_tp1 = round(d_entry + d_risk * 2.0 if day_direction == "BUY" else d_entry - d_risk * 2.0, dec)
+            d_tp2 = round(d_entry + d_risk * 3.0 if day_direction == "BUY" else d_entry - d_risk * 3.0, dec)
+            d_cautions = ["Noticia roja hoy"] if has_news else []
+            d_score = 72 + (12 if day_zone["kind"] == "OB_FVG" else (8 if day_zone["kind"] == "OB" else 5)) - (8 if has_news else 0)
+            day_setup = {
+                "valid": True,
+                "direction": day_direction,
+                "zone_kind": day_zone["kind"],
+                "signal_tag": day_zone["signal_tag"],
+                "entry": d_entry,
+                "sl": d_sl,
+                "be": d_be,
+                "tp1": d_tp1,
+                "tp2": d_tp2,
+                "ob_high": day_zone["ob_high"],
+                "ob_low": day_zone["ob_low"],
+                "score": min(94, max(50, d_score)),
+                "is_safe": len(d_cautions) == 0,
+                "cautions": d_cautions,
+                "plan": f"Day Trading 1H: Entrada en {d_entry} con SL en {d_sl}, BE (+1R) en {d_be}, TP1 (1:2) en {d_tp1} y TP2 (1:3) en {d_tp2}."
+            }
+        else:
+            day_setup = {"valid": False}
 
         caution_reasons = []
         if has_valid_ob:
@@ -806,6 +873,7 @@ def main():
                 "tp1": tp1,
                 "tp2": tp2,
             },
+            "day_setup": day_setup,
             "swing_potential": {"active": swing_active, "plan": swing_plan},
             "news_warning": {"active": has_news, "currencies": f"{item['base']}/{item['quote']}", "events": ev_today},
             "candles": {
@@ -854,13 +922,14 @@ def main():
                 f"{top['confluence']['verdict_title']} | {top['setup']['signal_tag']} | Ent: {top['setup']['entry']} | SL: {top['setup']['sl']} | TP1: {top['setup']['tp1']}",
             )
 
+    day_valid_count = sum(1 for a in assets_out if a.get("day_setup", {}).get("valid"))
     payload = {
         "last_updated": now_str,
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing LATICCE v13.2 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Plataforma Swing con Rachas semanales (reinicio cada domingo a las 08:00 AM): guarda ganadas, perdidas y las que no entraron.",
+            "headline": f"Radar Swing First LATICCE v13.3 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": f"Prioridad Swing First + pestana dedicada de Day Trading Valido ({day_valid_count} activos intradia filtrados en 1H).",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -871,7 +940,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v13.2 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
+    print(f"Actualizado LATICCE v13.3 ({len(assets_out)} activos · DayValidos={day_valid_count} · Semana {streaks_summary['week_id']})")
 
 
 if __name__ == "__main__":
