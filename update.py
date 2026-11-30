@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import urllib.request
 import xml.etree.ElementTree as ET
 import pandas as pd
@@ -36,6 +36,36 @@ ASSETS = [
     {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
     {"symbol": "US500", "yf": "^GSPC", "type": "index", "decimals": 2, "pip": 1.0, "base": "US500", "quote": "USD"},
 ]
+
+
+def get_sunday_morning_week_id(now_utc):
+    """
+    Calcula el identificador de la semana operativa tomando como reinicio
+    cada domingo a las 08:00 AM (hora Bolivia UTC-4 / 12:00 UTC).
+    """
+    local_tz = timezone(timedelta(hours=-4))
+    local_now = now_utc.astimezone(local_tz)
+    # weekday(): lunes=0 ... domingo=6 -> dias desde domingo = (weekday + 1) % 7
+    days_since_sunday = (local_now.weekday() + 1) % 7
+    sunday_date = local_now.date() - timedelta(days=days_since_sunday)
+    sunday_8am = datetime(sunday_date.year, sunday_date.month, sunday_date.day, 8, 0, 0, tzinfo=local_tz)
+    if local_now < sunday_8am:
+        sunday_8am = sunday_8am - timedelta(days=7)
+    return sunday_8am.strftime("%Y-%m-%d_08h_UTC-4")
+
+
+def ensure_weekly_streaks_reset(streaks_store, now_utc):
+    """Reinicia el historial de rachas automaticamente cada domingo por la manana."""
+    current_week = get_sunday_morning_week_id(now_utc)
+    if streaks_store.get("week_id") != current_week:
+        return {
+            "week_id": current_week,
+            "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+            "records": [],
+        }
+    if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
+        streaks_store["records"] = []
+    return streaks_store
 
 
 def is_geometry_valid(direction, entry, sl, tp1):
@@ -355,11 +385,10 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_1h, price, now_str):
     """
-    Regla estricta de Rachas:
-    - Solo cuenta si la señal se activa saliendo/tocando el punto de entrada (`entry`).
-    - Si el precio ya iba hacia TP1 sin haber tocado `entry` desde que se creó la señal, se marca
-      como `SKIPPED_NO_ENTRY` y NO entra en la racha de ganadas/perdidas.
-    - Si tocó `entry` (`entry_touched == True`), al llegar a `TP1` suma `WIN` (Ganada) y al tocar `SL` suma `LOSS` (Perdida).
+    Regla semanal estricta de Rachas (reinicio cada domingo por la manana):
+    - Solo cuenta en ganadas/perdidas si la señal toco el punto de entrada (`entry`).
+    - Si nunca volvio al punto de entrada desde que se creo y ya alcanzo TP1 o SL,
+      se guarda en la semana como `NO_ENTRY` (No entraron) sin alterar ganadas/perdidas.
     """
     records = streaks_store.get("records", [])
     seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
@@ -378,7 +407,6 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
     created_ts = int(saved.get("created_at", 0))
     entry_touched = bool(saved.get("entry_touched", False))
 
-    # Evaluar velas 1H posteriores a la creacion de la señal para verificar si tocó `entry`
     if not entry_touched and df_1h is not None and not df_1h.empty:
         for idx, row in df_1h.tail(48).iterrows():
             try:
@@ -403,7 +431,6 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
 
     saved["entry_touched"] = entry_touched
 
-    # Si no ha tocado `entry` y ya alcanzó `TP1` o `SL`, descartar sin contar en la racha
     if not entry_touched:
         moved_to_tp1 = (price >= s_tp1) if s_dir == "BUY" else (price <= s_tp1)
         moved_to_sl = (price <= s_sl) if s_dir == "BUY" else (price >= s_sl)
@@ -417,14 +444,13 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
                 "sl": s_sl,
                 "tp1": s_tp1,
                 "outcome": "NO_ENTRY",
-                "status_label": "DESCARTADA · NUNCA TOCÓ ENTRADA",
+                "status_label": "NO ENTRÓ · NUNCA TOCÓ ENTRADA",
                 "counted": False,
                 "date": now_str,
             })
-            streaks_store["records"] = records[:120]
+            streaks_store["records"] = records[:150]
         return
 
-    # Ya tocó `entry`: comprobar si resolvió en `TP1` (Ganada) o `SL` (Perdida)
     hit_tp1 = (price >= s_tp1) if s_dir == "BUY" else (price <= s_tp1)
     hit_sl = (price <= s_sl) if s_dir == "BUY" else (price >= s_sl)
 
@@ -442,7 +468,7 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
             "counted": True,
             "date": now_str,
         })
-        streaks_store["records"] = records[:120]
+        streaks_store["records"] = records[:150]
     elif hit_sl and setup_id not in seen_ids:
         records.insert(0, {
             "setup_id": setup_id,
@@ -457,7 +483,7 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
             "counted": True,
             "date": now_str,
         })
-        streaks_store["records"] = records[:120]
+        streaks_store["records"] = records[:150]
 
 
 def summarize_streaks(streaks_store):
@@ -491,6 +517,8 @@ def summarize_streaks(streaks_store):
             cur_w = 0
 
     return {
+        "week_id": streaks_store.get("week_id", ""),
+        "reset_at": streaks_store.get("reset_at", ""),
         "wins": wins,
         "losses": losses,
         "skipped_no_entry": skipped,
@@ -499,7 +527,7 @@ def summarize_streaks(streaks_store):
         "current_streak": current_streak,
         "streak_type": streak_type,
         "best_win_streak": best_win_streak,
-        "records": records[:80],
+        "records": records[:100],
     }
 
 
@@ -507,7 +535,7 @@ def main():
     now_utc = datetime.now(timezone.utc)
     now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     active_store = load_json_dict(ACTIVE_SETUPS_FILE)
-    streaks_store = load_json_dict(STREAKS_FILE)
+    streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
     calendar = fetch_forexfactory_calendar()
     news = fetch_market_news()
 
@@ -843,8 +871,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing LATICCE v12.9 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Plataforma enfocada en Swing con motor de Rachas: cuenta solo señales activadas desde su punto de entrada.",
+            "headline": f"Radar Swing LATICCE v13.0 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Plataforma Swing con Rachas semanales (reinicio cada domingo por la manana): guarda ganadas, perdidas y las que no entraron.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -855,7 +883,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v12.9 ({len(assets_out)} activos · Rachas: {streaks_summary['wins']}W/{streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v13.0 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
 
 
 if __name__ == "__main__":
