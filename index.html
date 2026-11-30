@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LATICCE · Cabina Swing v12.9</title>
+  <title>LATICCE · Cabina Swing v13.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#030407" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -79,7 +79,7 @@
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.5rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
 
-    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-slate-400 pt-2">PLATAFORMA INSTITUCIONAL SWING · v12.9</div>
+    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-slate-400 pt-2">PLATAFORMA INSTITUCIONAL SWING · v13.1</div>
 
     <div class="relative z-10 w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 320 320" class="w-full h-full overflow-visible">
@@ -398,8 +398,8 @@
     <section id="ptab-rachas" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <h3 class="font-hud text-sm font-bold text-lime-400">🔥 RACHAS DE LATICCE · HISTORIAL VERIFICADO DESDE ENTRADA</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Solo cuenta señales que tocaron/salieron desde su punto de entrada. Si el precio fue directo a TP1 sin volver a la entrada desde que se creó la señal, no se contabiliza.</p>
+          <h3 class="font-hud text-sm font-bold text-lime-400">🔥 RACHAS DE LATICCE · HISTORIAL SEMANAL VERIFICADO</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Se reinicia cada domingo por la mañana. Solo cuenta en ganadas/perdidas si la señal tocó su punto de entrada.</p>
         </div>
         <span id="streak-current-badge" class="text-xs px-3 py-1 rounded bg-lime-500/15 border border-lime-400/50 text-lime-300 font-bold">RACHA ACTUAL: 0</span>
       </div>
@@ -421,7 +421,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA INSTITUCIONAL F.R.I.D.A.Y. (16 MÓDULOS)</h3>
-          <div class="text-[11px] text-slate-400">Estudia cada módulo en el Aula y aprueba su examen de 3 preguntas</div>
+          <div class="text-[11px] text-slate-400">Estudia cada módulo completo en el Aula y aprueba su examen de 3 preguntas</div>
         </div>
         <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0% APROBADO</span>
       </div>
@@ -704,7 +704,7 @@
       if (streaksFilter === 'NO_ENTRY') recs = recs.filter(r => r.outcome === 'NO_ENTRY');
 
       if (!recs.length) {
-        listEl.innerHTML = `<div class="bg-[#050811] border border-slate-800 rounded-lg p-4 text-center text-slate-400">Aún no hay entradas cerradas bajo este filtro. Recuerda que solo se contabilizan señales que tocaron su punto de entrada.</div>`;
+        listEl.innerHTML = `<div class="bg-[#050811] border border-slate-800 rounded-lg p-4 text-center text-slate-400">Aún no hay entradas cerradas bajo este filtro en la semana actual. Solo se contabilizan señales que tocaron su punto de entrada.</div>`;
         return;
       }
 
@@ -830,22 +830,198 @@
     }
 
     const FRIDAY_CURRICULUM = [
-      { id: 1, cat: 'TECH', title: '1. Estructura Institucional (BOS y CHoCH)', summary: 'Cómo identificar si los bancos están acumulando o distribuyendo mediante quiebres reales de estructura.', body: 'Un BOS confirma continuación cuando una vela cierra con cuerpo por encima del último máximo (compras) o debajo del último mínimo (ventas). Un CHoCH es la primera señal de giro cuando el precio rompe el último punto de control en contra.', example: 'Si EURUSD sube haciendo máximos más altos y una vela bajista cierra con cuerpo debajo del último mínimo válido, hay CHoCH bajista.', rule: 'Regla LATICCE: Exige cierre de cuerpo y desplazamiento institucional.', quiz: [{ q: '¿Qué confirma realmente un quiebre estructural?', opts: ['Una mecha rápida', 'El cierre con cuerpo de vela más allá del punto estructural', 'Una vela de 5m'], ans: 1 }, { q: '¿Qué indica un CHoCH?', opts: ['Primera señal de giro contra la tendencia previa', 'Mercado cerrado', 'Doblar lotaje'], ans: 0 }, { q: '¿Qué significa un BOS alcista?', opts: ['Continuación alcista', 'Fin de compras', 'DXY subiendo'], ans: 0 }] },
-      { id: 2, cat: 'TECH', title: '2. Liquidez Externa (BSL y SSL)', summary: 'Dónde esconden sus Stop Loss los minoristas y por qué el precio va a cazarlos.', body: 'BSL es liquidez encima de techos iguales o máximos; SSL es liquidez debajo de pisos iguales.', example: 'Doble piso evidente -> barrido SSL con mecha -> impulso alcista.', rule: 'Regla LATICCE: Barrido de liquidez con rechazo aporta combustible.', quiz: [{ q: '¿Dónde está BSL?', opts: ['Encima de máximos/techos relevantes', 'Debajo de pisos', 'En el centro'], ans: 0 }, { q: '¿Por qué se barre SSL?', opts: ['Para activar stops y llenar órdenes institucionales', 'Error de bróker', 'Sin volumen'], ans: 0 }, { q: '¿Qué hacer ante un doble techo sobre tu venta?', opts: ['Vigilar posible barrido BSL antes de caer', 'Quitar SL', 'Nada'], ans: 0 }] },
-      { id: 3, cat: 'TECH', title: '3. Equilibrio EQ 50% (Caro vs. Barato)', summary: 'Comprar en descuento (debajo del 50%) y vender en zona cara (encima del 50%).', body: 'El punto medio EQ 50% separa zona Premium (arriba, ventas) de zona Discount (abajo, compras).', example: 'En compras Swing, priorizamos entradas por debajo del EQ-50%.', rule: 'Regla LATICCE: Filtro estricto de EQ-50% en Swing.', quiz: [{ q: '¿Dónde compran las instituciones?', opts: ['En zona Discount (debajo del 50%)', 'En la cima', 'En el máximo'], ans: 0 }, { q: '¿Para qué sirve la zona Premium?', opts: ['Para ventas a buen precio', 'Para comprar arriba', 'Sin estructura'], ans: 0 }, { q: '¿Qué es EQ-50%?', opts: ['El punto medio del rango', 'El SL máximo', 'El cierre'], ans: 0 }] },
-      { id: 4, cat: 'TECH', title: '4. Order Blocks Institucionales (OB)', summary: 'Última vela contraria antes de un impulso fuerte.', body: 'Última vela bajista antes de subir (OB alcista) o última alcista antes de caer (OB bajista).', example: 'Retroceso a la caja del OB con SL detrás del extremo.', rule: 'Regla LATICCE: SL estructural detrás del bloque.', quiz: [{ q: '¿Qué es un OB alcista?', opts: ['Última vela bajista antes de un impulso alcista con estructura', 'Cualquier vela verde', 'Un doji'], ans: 0 }, { q: '¿Dónde va el SL?', opts: ['Detrás del extremo estructural + spread', '5 pips fijos', 'Sin SL'], ans: 0 }, { q: '¿Por qué reacciona el precio?', opts: ['Mitigación de órdenes pendientes', 'Azar', 'Hora UTC'], ans: 0 }] },
-      { id: 5, cat: 'TECH', title: '5. Fair Value Gaps (FVG)', summary: 'Vacíos de 3 velas que actúan como imán de retroceso.', body: 'Espacio abierto entre mecha de vela 1 y mecha de vela 3 tras impulso rápido.', example: 'Confluencia OB + FVG tiene máxima prioridad.', rule: 'Regla LATICCE: OB + FVG es la zona de mayor confluencia.', quiz: [{ q: '¿Cuántas velas forman un FVG?', opts: ['3 velas con hueco entre mechas 1 y 3', '1 vela', '10 velas'], ans: 0 }, { q: '¿Cuál es el nivel #1?', opts: ['Confluencia OB + FVG', 'Media móvil', 'Mecha aislada'], ans: 0 }, { q: '¿Qué tiende a hacer el precio?', opts: ['Volver a equilibrar el vacío', 'Ignorarlo', 'Cerrar'], ans: 0 }] },
-      { id: 6, cat: 'TECH', title: '6. Alineación Multi-Temporal (1S · 1D · 4H · 1H)', summary: 'Jerarquía Swing en 1S, 1D, 4H y 1H.', body: '1D y 4H marcan la dirección Swing; 1H refina la entrada.', example: 'Evitar compras en 1H si 1D/4H son bajistas.', rule: 'Regla LATICCE: Coherencia 1D/4H obligatoria en Swing.', quiz: [{ q: '¿Qué marcos mandan en Swing?', opts: ['1S, 1D y 4H', '1m y 5m', 'Solo tick'], ans: 0 }, { q: '¿Para qué sirve 1H?', opts: ['Refinar zona de entrada', 'Ignorar 1D', 'Ver noticias'], ans: 0 }, { q: '¿Qué pasa al ir contra 1D?', opts: ['Menor probabilidad Swing', 'Mejor Swing', 'Sin SL'], ans: 0 }] },
-      { id: 7, cat: 'TECH', title: '7. Killzones Londres y Nueva York', summary: 'Ventanas horarias de mayor liquidez.', body: 'Londres (07:00–10:00 UTC) y Nueva York (12:00–16:00 UTC).', example: 'Mayor desplazamiento en sesiones activas.', rule: 'Regla LATICCE: Atento a horarios de Killzone.', quiz: [{ q: '¿Horario Londres UTC?', opts: ['07:00 a 10:00 UTC', '22:00 a 01:00 UTC', 'Domingo'], ans: 0 }, { q: '¿Qué hace Londres?', opts: ['Suele barrer liquidez asiática', 'Nada', 'Cierra'], ans: 0 }, { q: '¿Horario NY UTC?', opts: ['12:00 a 16:00 UTC', '02:00 a 04:00 UTC', '19:00 a 21:00 UTC'], ans: 0 }] },
-      { id: 8, cat: 'TECH', title: '8. Gestión de Riesgo y Gatillo BE (+1R)', summary: 'Proteger en Break Even al avanzar +1R y cobrar parciales en TP1.', body: 'Al llegar a +1R se sube el SL a entrada; en TP1 (1:2.5) se aseguran parciales.', example: 'Riesgo cero tras +1R.', rule: 'Regla LATICCE: Proteger en Break Even al tocar +1R.', quiz: [{ q: '¿Qué hacer al tocar +1R?', opts: ['Mover SL a entrada (Break Even)', 'Cerrar con miedo', 'Alejar SL'], ans: 0 }, { q: '¿1% de $1,000?', opts: ['$10 USD', '$100 USD', '$250 USD'], ans: 0 }, { q: '¿Ratio TP1 Swing?', opts: ['1:2.5', '1:0.5', '1:10'], ans: 0 }] },
-      { id: 9, cat: 'TECH', title: '9. Piramidación y Continuación Swing (TP2)', summary: 'Buscar TP2 (1:4.5) solo con la base protegida.', body: 'Añadir posiciones únicamente con la orden base en Break Even.', example: 'Continuación tras TP1 en retroceso válido.', rule: 'Regla LATICCE: Nunca piramidar en pérdida.', quiz: [{ q: '¿Requisito para piramidar?', opts: ['Base protegida en Break Even', 'Orden perdiendo', 'Viernes tarde'], ans: 0 }, { q: '¿Dónde buscar re-entrada?', opts: ['En retroceso limpio a favor', 'Persiguiendo velas', 'En contra'], ans: 0 }, { q: '¿Qué es SWING TP?', opts: ['Objetivo extendido 1:4.5', '5 pips', 'Apertura'], ans: 0 }] },
-      { id: 10, cat: 'TECH', title: '10. Psicología, FOMO y Bitácora Profesional', summary: 'Disciplina y control emocional en rachas.', body: 'Evitar FOMO y registrar operaciones en Karen y Rachas.', example: 'Respetar filtros y no forzar entradas.', rule: 'Regla LATICCE: Disciplina por encima del impulso.', quiz: [{ q: '¿Qué es FOMO?', opts: ['Entrar tarde por miedo a perderse el movimiento', 'Mover SL a BE', 'Esperar OB'], ans: 0 }, { q: '¿Por qué priorizar Swing?', opts: ['Menos ruido y mejor estructura', 'Operar más', 'Sin SL'], ans: 0 }, { q: '¿Para qué sirve el diario?', opts: ['Auditar hábitos y resultados', 'Decorar', 'Adivinar'], ans: 0 }] },
-      { id: 11, cat: 'MACRO', title: '11. Bancos Centrales y Tasas de Interés', summary: 'Fed, BCE, BoE y BoJ: postura Hawkish vs. Dovish.', body: 'Tasas altas/restrictivas fortalecen frente a recortes.', example: 'Diferencial de tasas impulsa tendencias.', rule: 'Regla Macro: Alineación con el flujo monetario.', quiz: [{ q: '¿Qué es Hawkish?', opts: ['Política restrictiva/tasas altas', 'Recortes agresivos', 'Inactividad'], ans: 0 }, { q: '¿Qué mueve tendencias de semanas?', opts: ['Tasas y flujos de capital', 'Un tick', 'Azar'], ans: 0 }, { q: '¿Qué busca el capital global?', opts: ['Rendimiento y seguridad', 'Inflación alta', 'Sin tasas'], ans: 0 }] },
-      { id: 12, cat: 'MACRO', title: '12. El Motor del Dólar: Índice DXY y Bonos US10Y', summary: 'Lectura de DXY y rendimientos a 10 años.', body: 'DXY y US10Y presionan a XAUUSD y pares USD.', example: 'Subida fuerte de DXY/US10Y suele pesar sobre el Oro.', rule: 'Regla Macro: Revisar DXY y US10Y en VISIÓN.', quiz: [{ q: '¿Qué mide DXY?', opts: ['Fuerza del USD frente a cesta de divisas', 'Petróleo', 'Acciones'], ans: 0 }, { q: '¿Qué es US10Y?', opts: ['Bono del Tesoro a 10 años', 'Un par forex', 'Cripto'], ans: 0 }, { q: '¿Efecto típico de DXY y US10Y al alza en Oro?', opts: ['Presión bajista', 'Subida garantizada', 'Ninguno'], ans: 0 }] },
-      { id: 13, cat: 'MACRO', title: '13. Datos de Inflación (CPI / PCE) y Empleo (NFP)', summary: 'Gestión ante noticias de alto impacto.', body: 'Evitar abrir justo antes de datos rojos de alta volatilidad.', example: 'Latigazos rápidos en CPI y NFP.', rule: 'Regla Macro: Precaución en noticias rojas.', quiz: [{ q: '¿Qué es NFP?', opts: ['Nóminas no agrícolas de EE.UU.', 'Tasa en Japón', 'Oro'], ans: 0 }, { q: '¿Qué es CPI?', opts: ['Índice de precios al consumidor (inflación)', 'Un indicador técnico', 'Spread'], ans: 0 }, { q: '¿Qué hacer antes de noticia roja?', opts: ['Evitar entradas precipitadas', 'Quitar SL', 'Doblar riesgo'], ans: 0 }] },
-      { id: 14, cat: 'MACRO', title: '14. Sentimiento Global: Risk-On vs. Risk-Off', summary: 'Apetito al riesgo vs. refugio (USD, JPY, CHF).', body: 'US500 y flujos globales marcan riesgo o refugio.', example: 'Aversión al riesgo favorece divisas refugio.', rule: 'Regla Macro: Considerar contexto de riesgo.', quiz: [{ q: '¿Divisas refugio típicas?', opts: ['USD, JPY y CHF', 'AUD y NZD', 'Ninguna'], ans: 0 }, { q: '¿Qué es Risk-On?', opts: ['Mayor apetito por activos de riesgo', 'Pánico total', 'Mercado cerrado'], ans: 0 }, { q: '¿Qué ayuda a leer el apetito de riesgo?', opts: ['Índices como US500 y flujos', 'Solo 1m', 'Nada'], ans: 0 }] },
-      { id: 15, cat: 'MACRO', title: '15. Fuerza Relativa de Divisas (FUERTE vs. DÉBIL)', summary: 'Emparejar moneda fuerte contra débil y evitar doble neutral.', body: 'Cruces con fuerza clara dan recorridos más limpios.', example: 'Evitar cruces donde ambas divisas están neutrales.', rule: 'Regla Macro: Priorizar divergencia de fuerza.', quiz: [{ q: '¿Mejor combinación de fuerza?', opts: ['Moneda FUERTE vs. DÉBIL', 'Doble neutral', 'Al azar'], ans: 0 }, { q: '¿Qué pasa en doble neutral?', opts: ['Menos direccionalidad limpia', 'Tendencia segura', 'Cero spread'], ans: 0 }, { q: '¿Dónde ver la fuerza en LATICCE?', opts: ['En las tarjetas y VISIÓN', 'En la hora', 'En el logo'], ans: 0 }] },
-      { id: 16, cat: 'MACRO', title: '16. Carry Trade y Diferenciales de Tasas', summary: 'Por qué persisten tendencias en ciertos cruces.', body: 'Diferenciales de interés sostienen flujos de mediano plazo.', example: 'Retrocesos en tendencias respaldadas por tasas.', rule: 'Regla Macro: Respetar el flujo mayor.', quiz: [{ q: '¿Qué es Carry Trade?', opts: ['Posiciones influidas por diferencial de tasas', 'Scalping de 1s', 'Fin de semana'], ans: 0 }, { q: '¿Qué puede alterar un Carry Trade?', opts: ['Giros de política monetaria o shocks de riesgo', 'Un color', 'Nada'], ans: 0 }, { q: '¿Cómo operarlo en Swing?', opts: ['En retrocesos con SL y BE', 'Sin gestión', 'A ciegas'], ans: 0 }] }
+      {
+        id: 1, cat: 'TECH', title: '1. Estructura Institucional (BOS y CHoCH)',
+        summary: 'Cómo identificar si los bancos están acumulando o distribuyendo mediante quiebres reales de estructura.',
+        body: 'Un BOS (Break of Structure) confirma la continuación de la tendencia cuando una vela cierra con cuerpo por encima del último máximo relevante (en compras) o por debajo del último mínimo relevante (en ventas). Un CHoCH (Change of Character) es la primera señal de giro cuando el precio rompe el último punto de control en contra de la tendencia previa.',
+        example: 'Si EURUSD viene subiendo haciendo máximos y mínimos crecientes y una vela bajista cierra con cuerpo debajo del último mínimo estructural válido, se produce un CHoCH bajista avisando posible cambio de flujo.',
+        rule: 'Regla LATICCE: Nunca des por válido un giro solo por una mecha; exige cierre de cuerpo y desplazamiento institucional.',
+        quiz: [
+          { q: '¿Qué confirma realmente un quiebre estructural (BOS o CHoCH)?', opts: ['Una mecha rápida que toca el nivel y regresa', 'El cierre con cuerpo de vela más allá del punto estructural', 'Cualquier vela de 5 minutos'], ans: 1 },
+          { q: '¿Qué indica un CHoCH (Change of Character)?', opts: ['La primera señal de posible giro contra la tendencia previa', 'Que el mercado está cerrado', 'Que debemos doblar el lotaje sin Stop Loss'], ans: 0 },
+          { q: 'En una tendencia alcista limpia, ¿qué significa un BOS hacia arriba?', opts: ['Continuación de la tendencia alcista', 'Fin inmediato de las compras', 'Que el DXY está subiendo fuerte'], ans: 0 }
+        ]
+      },
+      {
+        id: 2, cat: 'TECH', title: '2. Liquidez Externa (BSL y SSL)',
+        summary: 'Dónde esconden sus Stop Loss los traders minoristas y por qué el precio va a cazarlos antes de arrancar.',
+        body: 'BSL (Buy Side Liquidity) es la liquidez acumulada por encima de techos iguales o máximos relevantes. SSL (Sell Side Liquidity) es la liquidez acumulada debajo de pisos iguales o mínimos relevantes. Las instituciones necesitan esa liquidez para llenar sus órdenes grandes antes de iniciar el movimiento real.',
+        example: 'Cuando el precio forma un doble piso evidente en 1H/4H, muchos traders colocan su Stop Loss justo debajo. Si el precio barre ese SSL con mecha y rechaza, suele tomar impulso alcista.',
+        rule: 'Regla LATICCE: Si el precio barre SSL en estructura alcista y deja mecha de rechazo, es combustible para compras.',
+        quiz: [
+          { q: '¿Dónde se ubica la liquidez BSL (Buy Side Liquidity)?', opts: ['Por encima de máximos iguales o techos relevantes', 'Por debajo de soportes', 'En la mitad de una vela'], ans: 0 },
+          { q: '¿Por qué el mercado suele barrer SSL antes de subir?', opts: ['Para activar Stop Loss de compradores y llenar órdenes institucionales', 'Por error del bróker', 'Porque no hay volumen'], ans: 0 },
+          { q: '¿Qué ocurre si ves un doble techo muy limpio justo encima de tu entrada en venta?', opts: ['Es probable que el precio barra esa BSL antes de caer', 'Es garantía de que nunca subirá', 'Debes quitar el Stop Loss'], ans: 0 }
+        ]
+      },
+      {
+        id: 3, cat: 'TECH', title: '3. Equilibrio EQ 50% (Caro vs. Barato)',
+        summary: 'Por qué los bancos buscan comprar en zona de descuento (debajo del 50%) y vender en zona cara (encima del 50%).',
+        body: 'Al medir desde el inicio hasta el final de un impulso, la mitad exacta (EQ 50%) divide el rango en dos: Zona Premium (arriba del 50%, cara, adecuada para ventas) y Zona Discount (debajo del 50%, barata, adecuada para compras).',
+        example: 'Si un par sube con fuerza y retrocede hacia la mitad o por debajo del EQ-50%, ofrece un mejor precio para compras que entrar arriba cerca del techo.',
+        rule: 'Regla LATICCE: En Swing aplicamos filtro estricto de EQ-50% para compras en descuento y ventas en prima.',
+        quiz: [
+          { q: 'En un rango alcista, ¿en qué zona se buscan compras a mejor precio?', opts: ['En Zona Discount (por debajo del EQ 50%)', 'En Zona Premium (cerca del techo)', 'Justo en el máximo del día'], ans: 0 },
+          { q: '¿Para qué tipo de operación es adecuada la Zona Premium (encima del EQ 50%)?', opts: ['Para buscar ventas a buen precio', 'Para comprar en ruptura', 'Para operar sin estructura'], ans: 0 },
+          { q: '¿Qué representa la línea EQ-50% en el gráfico de Ultrón?', opts: ['El punto medio de equilibrio del rango visible', 'El Stop Loss máximo permitido', 'El cierre semanal'], ans: 0 }
+        ]
+      },
+      {
+        id: 4, cat: 'TECH', title: '4. Order Blocks Institucionales (OB)',
+        summary: 'La última vela contraria antes de un impulso fuerte donde quedaron órdenes pendientes de los bancos.',
+        body: 'Cuando una institución impulsa el mercado con fuerza, deja órdenes pendientes en la última vela bajista antes de subir (OB Alcista) o en la última alcista antes de caer (OB Bajista). Al regresar el precio a esa zona, puede reaccionar.',
+        example: 'En una caída impulsiva con velas bajistas amplias, la última vela alcista antes del impulso marca el OB Bajista; al regresar el precio allí, se evalúa la reacción con SL detrás del extremo.',
+        rule: 'Regla LATICCE: El Stop Loss es estructural (detrás del extremo del bloque + margen/spread), nunca arbitrario.',
+        quiz: [
+          { q: '¿Qué define un Order Block Alcista válido?', opts: ['La última vela bajista antes de un impulso alcista con estructura', 'Cualquier vela verde grande', 'Una vela doji en consolidación'], ans: 0 },
+          { q: '¿Dónde debe colocarse el Stop Loss en una entrada por Order Block?', opts: ['Detrás del extremo estructural del bloque + margen', 'A exactamente 5 pips siempre', 'No se usa Stop Loss'], ans: 0 },
+          { q: '¿Por qué el precio reacciona al regresar a un Order Block?', opts: ['Por mitigación e interés institucional en la zona', 'Por coincidencia estadística', 'Porque cambia la hora UTC'], ans: 0 }
+        ]
+      },
+      {
+        id: 5, cat: 'TECH', title: '5. Fair Value Gaps (FVG)',
+        summary: 'Vacíos de ineficiencia de 3 velas que actúan como zonas de retroceso tras un impulso rápido.',
+        body: 'Un FVG se forma cuando entre la mecha de la vela 1 y la mecha de la vela 3 queda un espacio sin negociar tras una vela 2 impulsiva. El precio suele retroceder a equilibrar parte o todo ese vacío.',
+        example: 'En un impulso alcista de 3 velas donde la mecha inferior de la vela 3 queda por encima de la mecha superior de la vela 1, ese hueco es un FVG alcista de retroceso.',
+        rule: 'Regla LATICCE: Priorizamos la confluencia OB + FVG y zonas limpias alineadas con el sesgo Swing.',
+        quiz: [
+          { q: '¿Cuántas velas forman un Fair Value Gap (FVG)?', opts: ['3 velas consecutivas dejando un hueco entre las mechas 1 y 3', '1 sola vela gigante', '10 velas laterales'], ans: 0 },
+          { q: '¿Cuál es la confluencia de mayor prioridad en el escáner de LATICCE?', opts: ['La confluencia OB + FVG juntos', 'Un cruce de medias móviles', 'Una vela aislada sin volumen'], ans: 0 },
+          { q: '¿Qué suele ocurrir cuando queda un FVG abierto?', opts: ['El precio tiende a retroceder hacia la zona para equilibrar', 'Nunca se vuelve a tocar', 'Cierra el par por 24 horas'], ans: 0 }
+        ]
+      },
+      {
+        id: 6, cat: 'TECH', title: '6. Alineación Multi-Temporal (1S · 1D · 4H · 1H)',
+        summary: 'Jerarquía de temporalidades para operar Swing a favor de la estructura mayor.',
+        body: 'Semanal (1S) y Diario (1D) marcan el contexto mayor; 4 Horas (4H) define la estructura Swing principal y 1 Hora (1H) ayuda a refinar la zona de entrada.',
+        example: 'Si 1D y 4H están bajistas, forzar compras en 1H va en contra de la estructura mayor; en Swing priorizamos la coherencia con 1D y 4H.',
+        rule: 'Regla LATICCE: En LATICCE priorizamos Swing sobre day trading y descartamos señales que choquen contra 1D o 4H.',
+        quiz: [
+          { q: '¿Qué temporalidades marcan la dirección principal en LATICCE?', opts: ['Semanal (1S), Diario (1D) y 4 Horas (4H)', '1 minuto y 5 minutos', 'Solo el tick en vivo'], ans: 0 },
+          { q: '¿Para qué usamos principalmente la temporalidad de 1 Hora (1H)?', opts: ['Para refinar la zona de entrada dentro del sesgo mayor', 'Para ignorar la tendencia diaria', 'Para ver noticias'], ans: 0 },
+          { q: '¿Qué ocurre si operas en contra de la tendencia diaria (1D)?', opts: ['Vas contra el flujo mayor y reduces la probabilidad Swing', 'Es el mejor Swing del mes', 'No necesitas Stop Loss'], ans: 0 }
+        ]
+      },
+      {
+        id: 7, cat: 'TECH', title: '7. Killzones Londres y Nueva York',
+        summary: 'Las ventanas horarias de mayor participación y liquidez en el mercado.',
+        body: 'Londres (07:00–10:00 UTC) y Nueva York (12:00–16:00 UTC) concentran gran parte del movimiento direccional y de los barridos de liquidez del día.',
+        example: 'Una reacción en zona válida durante la sesión de Londres o Nueva York suele tener mejor continuidad que en horas de baja liquidez.',
+        rule: 'Regla LATICCE: Evalúa siempre el contexto horario y evita operar por ansiedad fuera de contexto.',
+        quiz: [
+          { q: '¿En qué horario UTC opera la Killzone de Londres?', opts: ['Entre 07:00 y 10:00 UTC', 'Entre 22:00 y 01:00 UTC', 'Solo los domingos'], ans: 0 },
+          { q: '¿Qué caracteriza a las sesiones de Londres y Nueva York?', opts: ['Mayor liquidez y actividad institucional que en horas muertas', 'Mercado cerrado', 'Cero volatilidad'], ans: 0 },
+          { q: '¿Cuál es el horario de la Killzone de Nueva York en UTC?', opts: ['12:00 a 16:00 UTC', '02:00 a 04:00 UTC', '19:00 a 21:00 UTC'], ans: 0 }
+        ]
+      },
+      {
+        id: 8, cat: 'TECH', title: '8. Gestión de Riesgo y Gatillo BE (+1R)',
+        summary: 'Cómo proteger la cuenta y asegurar ganancias sin depender de adivinar el futuro.',
+        body: 'Definir un riesgo controlado por operación y mover el Stop Loss a Break Even (precio de entrada) al alcanzar +1R protege el capital ante giros repentinos; en TP1 (1:2.5) se aseguran parciales.',
+        example: 'Si arriesgas 1R y el precio avanza +1R a tu favor, llevar el Stop Loss a entrada elimina el riesgo inicial de esa operación.',
+        rule: 'Regla LATICCE: Al tocar +1R (GATILLO BE), mueve el Stop Loss a Break Even y asegura parciales en TP1.',
+        quiz: [
+          { q: '¿Qué debes hacer en cuanto el precio toca el GATILLO BE (+1R)?', opts: ['Mover el Stop Loss al precio de entrada (riesgo cero)', 'Cerrar toda la operación con miedo', 'Subir el Stop Loss más lejos'], ans: 0 },
+          { q: 'En una cuenta de $1,000 USD, ¿cuánto dinero representa arriesgar 1%?', opts: ['$10 USD', '$100 USD', '$250 USD'], ans: 0 },
+          { q: '¿Qué ratio Riesgo/Beneficio representa TP1 en modo Swing LATICCE?', opts: ['1:2.5', '1:0.5', '1:10'], ans: 0 }
+        ]
+      },
+      {
+        id: 9, cat: 'TECH', title: '9. Piramidación y Continuación Swing (TP2)',
+        summary: 'Cómo dejar correr un remanente hacia TP2 (1:4.5) y añadir entradas solo con la base protegida.',
+        body: 'Una vez que la operación base está protegida en Break Even y se cobraron parciales en TP1, si la estructura Swing continúa limpia, se puede evaluar una reentrada en un retroceso válido hacia TP2.',
+        example: 'Si tu operación inicial ya está en Break Even tras avanzar a favor, una nueva entrada en retroceso no duplica el riesgo inicial de la cuenta.',
+        rule: 'Regla LATICCE: Nunca piramides si la orden base no está protegida en Break Even ni promedies pérdidas.',
+        quiz: [
+          { q: '¿Cuál es el requisito obligatorio antes de abrir una re-entrada (piramidar)?', opts: ['Que la orden base ya esté protegida en Break Even sin riesgo', 'Que la primera orden vaya perdiendo', 'Que sea viernes por la tarde'], ans: 0 },
+          { q: '¿Dónde se busca una re-entrada después de tocar TP1?', opts: ['En un nuevo retroceso limpio a favor de la tendencia', 'Persiguiendo el precio en el punto más lejano', 'En contra de la tendencia diaria'], ans: 0 },
+          { q: '¿Qué objetivo proyecta SWING TP en el gráfico de Ultrón?', opts: ['1:4.5 o extensión estructural Swing', '5 pips de scalping', 'El precio de apertura'], ans: 0 }
+        ]
+      },
+      {
+        id: 10, cat: 'TECH', title: '10. Psicología, FOMO y Bitácora Profesional',
+        summary: 'Disciplina emocional frente a pérdidas consecutivas, FOMO y revisión en Rachas/Karen.',
+        body: 'Las pérdidas forman parte estadística de cualquier sistema. Entrar por FOMO o encadenar operaciones impulsivas tras varios Stop Loss suele multiplicar el desgaste de la cuenta.',
+        example: 'Si vienes de varios Stop Loss, esperar setups filtrados o descansar un tramo protege el capital y la claridad mental.',
+        rule: 'Regla LATICCE: Usa Rachas y Karen para medir objetivamente y evitar operar por impulso.',
+        quiz: [
+          { q: '¿Qué es el FOMO en trading?', opts: ['Entrar tarde persiguiendo el precio por miedo a quedarse fuera', 'Mover el Stop Loss a Break Even', 'Esperar un retroceso al bloque'], ans: 0 },
+          { q: '¿Por qué LATICCE prioriza el enfoque Swing y filtros estrictos?', opts: ['Para reducir señales débiles y proteger la consistencia estadística', 'Porque los demás pares no funcionan', 'Para operar cada 5 minutos'], ans: 0 },
+          { q: '¿Para qué sirve revisar Rachas y el Diario de Karen?', opts: ['Para evaluar el rendimiento real y controlar hábitos emocionales', 'Solo por estética', 'Para predecir noticias'], ans: 0 }
+        ]
+      },
+      {
+        id: 11, cat: 'MACRO', title: '11. Bancos Centrales y Tasas de Interés',
+        summary: 'Cómo las decisiones de tasas (Hawkish vs. Dovish) de la Fed, BCE, BoE, BoC, RBA y BoJ influyen en las divisas.',
+        body: 'Los bancos centrales fijan las tasas de interés de referencia y comunican su postura futura. Cuando un banco central mantiene tasas altas o endurece su discurso (postura HAWKISH, enfocada en combatir la inflación), su moneda suele ganar atractivo frente a divisas de bancos centrales que recortan tasas o flexibilizan (postura DOVISH). Sin embargo, las reacciones de corto plazo también dependen de lo que el mercado ya tenía descontado.',
+        example: 'Si la Reserva Federal (Fed) mantiene una postura firme con tasas altas mientras otro banco central recorta tasas, el diferencial de tasas tiende a favorecer al dólar frente a esa moneda a mediano plazo.',
+        rule: 'Regla Macro: Usa las tasas y bancos centrales para entender el flujo de fondo, nunca como excusa para entrar sin estructura ni Stop Loss.',
+        quiz: [
+          { q: '¿Qué significa que un banco central tenga una postura HAWKISH?', opts: ['Prefiere tasas restrictivas o subirlas para contener la inflación', 'Quiere bajar tasas e imprimir dinero de inmediato', 'No influye en la moneda'], ans: 0 },
+          { q: '¿Qué suele favorecer una postura DOVISH frente a una HAWKISH a mediano plazo?', opts: ['Presión a la baja o menor atractivo relativo de la moneda con política más laxa', 'Mayor fortaleza automática en todos los casos', 'Eliminación de volatilidad'], ans: 0 },
+          { q: '¿Cómo debe integrarse el análisis de bancos centrales en LATICCE?', opts: ['Como contexto de fondo junto a estructura, liquidez y gestión de riesgo', 'Sustituyendo el Stop Loss', 'Operando cada comunicado a ciegas'], ans: 0 }
+        ]
+      },
+      {
+        id: 12, cat: 'MACRO', title: '12. El Motor del Dólar: Índice DXY y Bonos US10Y',
+        summary: 'Cómo leer el índice del dólar (DXY) y el rendimiento de los bonos a 10 años (US10Y) para pares USD y Oro.',
+        body: 'El índice DXY mide el comportamiento del dólar estadounidense frente a una cesta de divisas principales, y el US10Y refleja el rendimiento de los bonos del Tesoro de EE.UU. a 10 años. Cuando DXY y US10Y suben con fuerza, el dólar suele ganar presión alcista, lo que con frecuencia pesa sobre XAUUSD (Oro), EURUSD o GBPUSD, aunque cada activo puede reaccionar de forma distinta según el momento.',
+        example: 'Si DXY y US10Y repuntan con fuerza mientras miras una compra en XAUUSD o EURUSD, conviene revisar si el flujo del dólar está jugando en contra.',
+        rule: 'Regla Macro: Consulta siempre DXY y US10Y en VISIÓN para verificar si el contexto del dólar acompaña o presiona tu setup.',
+        quiz: [
+          { q: '¿Qué mide el índice DXY?', opts: ['La fortaleza del dólar estadounidense frente a una cesta de divisas', 'El precio del petróleo crudo', 'El índice bursátil tecnológico'], ans: 0 },
+          { q: '¿Qué representa US10Y?', opts: ['El rendimiento de los bonos del Tesoro de EE.UU. a 10 años', 'Un par de divisas exótico', 'El volumen de criptomonedas'], ans: 0 },
+          { q: 'Cuando DXY y US10Y suben con fuerza, ¿qué suele ocurrir con XAUUSD o EURUSD?', opts: ['Suelen enfrentar presión bajista o resistencia por fortaleza del dólar', 'Siempre suben sin retrocesos', 'Dejan de cotizar'], ans: 0 }
+        ]
+      },
+      {
+        id: 13, cat: 'MACRO', title: '13. Datos de Inflación (CPI / PCE) y Empleo (NFP)',
+        summary: 'Por qué los datos de inflación y empleo generan picos de volatilidad y cómo gestionar el riesgo.',
+        body: 'Indicadores como el CPI (inflación al consumidor), el PCE y el NFP (nóminas no agrícolas de EE.UU.) influyen en las expectativas sobre las próximas decisiones de tasas. Cuando un dato sorprende al mercado, suelen producirse movimientos rápidos, expansiones de spread y barridos de liquidez en ambos lados antes de asentarse la dirección.',
+        example: 'En un reporte de inflación (CPI) o empleo (NFP), el precio puede dispararse en una dirección y devolver el movimiento en minutos barriendo stops mal ubicados.',
+        rule: 'Regla Macro: Evita abrir operaciones justo antes de noticias de alto impacto y protege posiciones abiertas con criterio.',
+        quiz: [
+          { q: '¿Qué miden habitualmente datos como CPI y PCE?', opts: ['La inflación y evolución de precios', 'El precio de cierre de la semana', 'El número de velas en 1H'], ans: 0 },
+          { q: '¿Qué es el NFP en el calendario económico de EE.UU.?', opts: ['El reporte de empleo no agrícola', 'Un tipo de Order Block', 'Una sesión asiática'], ans: 0 },
+          { q: '¿Cuál es el principal riesgo al operar justo antes de un dato rojo de alto impacto?', opts: ['Picos bruscos de volatilidad, deslizamientos y barridos de liquidez', 'Que el gráfico se quede congelado', 'Que desaparezca el spread'], ans: 0 }
+        ]
+      },
+      {
+        id: 14, cat: 'MACRO', title: '14. Sentimiento Global: Risk-On vs. Risk-Off',
+        summary: 'Cómo el apetito al riesgo o la aversión al riesgo mueven a las bolsas y a divisas refugio o cíclicas.',
+        body: 'En fases de apetito al riesgo (Risk-On), los flujos suelen favorecer activos de riesgo e índices alcistas; en fases de aversión o cautela (Risk-Off), el capital tiende a buscar refugio en activos percibidos como más defensivos (como USD, JPY o CHF, según el contexto). No es una ley rígida diaria, sino un clima macro que ayuda a entender la calidad de una tendencia.',
+        example: 'Si el mercado entra en modo Risk-Off por incertidumbre macro, los cruces muy sensibles al apetito por el riesgo pueden sufrir movimientos abruptos o reversals.',
+        rule: 'Regla Macro: Observa el clima de riesgo global antes de proyectar recorridos Swing amplios.',
+        quiz: [
+          { q: '¿Qué suele caracterizar a un entorno Risk-Off?', opts: ['Mayor cautela o búsqueda de refugio ante incertidumbre o caídas de riesgo', 'Euforia sin volatilidad en todos los activos', 'Cierre permanente de mercados'], ans: 0 },
+          { q: '¿Qué divisas suelen asociarse con frecuencia a flujos de refugio?', opts: ['USD, JPY y CHF según el contexto', 'Solo divisas de alto riesgo', 'Ninguna'], ans: 0 },
+          { q: '¿Cómo ayuda entender Risk-On vs. Risk-Off al trader Swing?', opts: ['Ayuda a juzgar si el contexto macro respalda continuidad o cautela', 'Elimina la necesidad de analizar el gráfico', 'Garantiza 100% de acierto'], ans: 0 }
+        ]
+      },
+      {
+        id: 15, cat: 'MACRO', title: '15. Fuerza Relativa de Divisas (FUERTE vs. DÉBIL)',
+        summary: 'Cómo evaluar la fuerza comparada de las monedas en sus cruces y evitar pares sin dirección limpia.',
+        body: 'Un par de Forex enfrenta dos monedas (por ejemplo, base contra cotizada). Evaluar si una moneda muestra fortaleza relativa frente a otros cruces y la otra debilidad relativa ayuda a distinguir movimientos con tracción de rangos laterales o cruces donde ambas monedas están neutrales o empatadas.',
+        example: 'Si la moneda base está fuerte y la cotizada débil en el marco analizado, el cruce suele mostrar mayor direccionalidad que si ambas están en NEUTRAL.',
+        rule: 'Regla Macro: Evita forzar operaciones de largo recorrido cuando ambas divisas están neutrales o el flujo macro contradice la señal.',
+        quiz: [
+          { q: '¿Qué suele ofrecer un movimiento más limpio en un cruce de divisas?', opts: ['Divergencia clara de fuerza relativa entre base y cotizada', 'Ambas monedas en NEUTRAL sin tendencia', 'Entrar sin mirar el contexto'], ans: 0 },
+          { q: '¿Qué problema suele presentarse en cruces con doble neutralidad?', opts: ['Mayor probabilidad de rango o movimiento lateral poco claro', 'Tendencia garantizada de varias semanas', 'Cero riesgo'], ans: 0 },
+          { q: '¿Dónde puedes consultar la lectura de fuerza de divisas en LATICCE?', opts: ['En las tarjetas de análisis y en la pestaña VISIÓN', 'En el botón de apagar voz', 'En el historial de descargas'], ans: 0 }
+        ]
+      },
+      {
+        id: 16, cat: 'MACRO', title: '16. Carry Trade y Diferenciales de Tasas',
+        summary: 'Cómo los diferenciales de tasas de interés pueden sostener tendencias de mediano plazo y cuándo se frenan.',
+        body: 'Cuando existe una diferencia sostenida de tasas de interés entre dos economías, los flujos institucionales pueden favorecer la moneda con mayor rendimiento relativo mientras el entorno macro se mantenga estable. Sin embargo, cambios en las expectativas de bancos centrales o episodios de aversión al riesgo pueden provocar correcciones rápidas.',
+        example: 'Una tendencia Swing respaldada por un diferencial de tasas favorable suele encontrar compradores en retrocesos ordenados, siempre que no cambie la narrativa macro.',
+        rule: 'Regla Macro: Combina siempre el contexto de tasas y flujos con estructura clara y gestión de riesgo disciplinada.',
+        quiz: [
+          { q: '¿Qué influye de fondo en las operaciones tipo Carry Trade?', opts: ['El diferencial de tasas de interés y el apetito al riesgo', 'El color de las velas de 1 minuto', 'La cantidad de indicadores en pantalla'], ans: 0 },
+          { q: '¿Qué puede frenar o revertir un flujo de Carry Trade?', opts: ['Cambios en expectativas de bancos centrales o shocks de aversión al riesgo', 'Un cambio de zoom en el gráfico', 'No pasa nunca'], ans: 0 },
+          { q: '¿Cómo conviene gestionar un trade Swing en este contexto?', opts: ['Con Stop Loss estructural, Break Even en +1R y control del riesgo', 'Sin Stop Loss y aumentando lotaje en pérdidas', 'Operando sin plan'], ans: 0 }
+        ]
+      }
     ];
 
     function setFridayCategory(cat) {
@@ -1151,7 +1327,7 @@
       jarvis: { name: 'JARVIS', sub: 'DIRECTOR DE MESA SWING', color: '#f59e0b', rgb: '245, 158, 11', voiceDesc: 'VOZ: MAYORDOMO BRITÁNICO · SERENO Y PULCRO', gender: 'M', variant: 0, pitch: 0.92, rate: 0.97, personaPrompt: 'Eres J.A.R.V.I.S., Director de Mesa Swing de LATICCE.' },
       vision: { name: 'VISIÓN', sub: 'CONCIENCIA MACRO', color: '#38bdf8', rgb: '56, 189, 248', voiceDesc: 'VOZ: SINTEZOIDE PROFUNDO · REFLEXIVO Y PAUSADO', gender: 'M', variant: 1, pitch: 0.78, rate: 0.88, personaPrompt: 'Eres VISIÓN. Analizas los flujos de capital Swing, bancos centrales, DXY y US10Y.' },
       ultron: { name: 'ULTRÓN', sub: 'DEPREDADOR DE LIQUIDEZ SWING', color: '#ef4444', rgb: '239, 68, 68', voiceDesc: 'VOZ: METÁLICA GRAVE · IMPLACABLE Y CORTANTE', gender: 'M', variant: 2, pitch: 0.62, rate: 0.94, personaPrompt: 'Eres ULTRÓN. Analizas Order Blocks, Fair Value Gaps, liquidez BSL/SSL y equilibrio EQ-50% para Swing.' },
-      friday: { name: 'F.R.I.D.A.Y.', sub: 'MENTORA MACRO & TÉCNICA', color: '#a855f7', rgb: '168, 85, 247', voiceDesc: 'VOZ: FEMENINA ÁGIL · INGENIOSA Y DIDÁCTICA', gender: 'F', variant: 0, pitch: 1.15, rate: 1.04, personaPrompt: 'Eres F.R.I.D.A.Y., mentora experta de LATICCE.' },
+      friday: { name: 'F.R.I.D.A.Y.', sub: 'MENTORA MACRO & TÉCNICA', color: '#a855f7', rgb: '168, 85, 247', voiceDesc: 'VOZ: FEMENINA ÁGIL · INGENIOSA Y DIDÁCTICA', gender: 'F', variant: 0, pitch: 1.15, rate: 1.04, personaPrompt: 'Eres F.R.I.D.A.Y., mentora experta de LATICCE. Responde de forma clara, didáctica y directa a la pregunta exacta del usuario.' },
       edith: { name: 'E.D.I.T.H.', sub: 'SISTEMA DE PUNTERÍA SWING', color: '#10b981', rgb: '16, 185, 129', voiceDesc: 'VOZ: FEMENINA TÁCTICA · PRECISA Y MATEMÁTICA', gender: 'F', variant: 1, pitch: 1.04, rate: 1.06, personaPrompt: 'Eres E.D.I.T.H. Calculas distancias en pips/puntos, Break Even (+1R), TP1 (1:2.5) y Swing TP (1:4.5).' },
       karen: { name: 'KAREN', sub: 'CONCIENCIA EMOCIONAL', color: '#f43f5e', rgb: '244, 63, 94', voiceDesc: 'VOZ: FEMENINA CÁLIDA · EMPÁTICA Y PROTECTORA', gender: 'F', variant: 2, pitch: 1.22, rate: 0.98, personaPrompt: 'Eres KAREN. Proteges la disciplina emocional del operador en Swing.' },
       homer: { name: 'H.O.M.E.R.', sub: 'AUDITOR ESTADÍSTICO', color: '#84cc16', rgb: '132, 204, 22', voiceDesc: 'VOZ: ANALISTA VETERANO · SECO E IRÓNICO', gender: 'M', variant: 3, pitch: 0.84, rate: 0.96, personaPrompt: 'Eres H.O.M.E.R. Analizas probabilidades y rachas verificadas desde entrada.' }
@@ -1292,34 +1468,88 @@
     function buildCompactMarketContext() {
       if (!data?.assets?.length) return 'Telemetría aún sincronizando.';
       const st = data.streaks || {};
-      const streakTxt = `Rachas: ${st.wins || 0} ganadas, ${st.losses || 0} perdidas, racha actual ${st.current_streak || 0} (${st.streak_type || 'NONE'}).`;
-      const rows = data.assets.slice(0, 12).map(a => {
+      const streakTxt = `Rachas: ${st.wins || 0} ganadas, ${st.losses || 0} perdidas, racha actual ${st.current_streak || 0} (${st.streak_type || 'NONE'}). DXY=${data.brief?.dxy || '--'}, US10Y=${data.brief?.us10y || '--'}.`;
+      const rows = data.assets.slice(0, 14).map(a => {
         const eff = getEffectiveLevels(a);
-        return `${a.symbol}:P=${a.price}|Prob=${a.win_prob}%|Ent=${eff.entry}|SL=${eff.sl}|TP1=${eff.tp1}`;
+        return `${a.symbol}[${getCurrencyStrengthText(a)}]:P=${a.price}|Prob=${a.win_prob}%|Ent=${eff.entry}|SL=${eff.sl}|TP1=${eff.tp1}|1D:${a.tf_bias?.daily},4H:${a.tf_bias?.h4}`;
       }).join('\n');
       return `${streakTxt}\n${rows}`;
     }
 
     function buildLocalCharacterReply(qRaw, agentKey) {
+      const qLow = qRaw.toLowerCase();
       const qUp = qRaw.toUpperCase();
-      if (!data?.assets?.length) return 'Sincronizando telemetría Swing en este momento.';
-      let asset = data.assets.find(a => qUp.includes(a.symbol));
+      const dxy = data?.brief?.dxy || '--';
+      const us10y = data?.brief?.us10y || '--';
+      const st = data?.streaks || { wins: 0, losses: 0, current_streak: 0, streak_type: 'NONE' };
+
+      let asset = data?.assets?.find(a => qUp.includes(a.symbol));
+      if (!asset && (qLow.includes('oro') || qLow.includes('gold') || qLow.includes('xau'))) {
+        asset = data?.assets?.find(a => a.symbol === 'XAUUSD');
+      }
+      if (!asset && (qLow.includes('bitcoin') || qLow.includes('btc'))) {
+        asset = data?.assets?.find(a => a.symbol === 'BTCUSD');
+      }
+
+      const topicAnswers = [
+        {
+          match: ['banco', 'tasa', 'tasas', 'hawkish', 'dovish', 'fed', 'bce', 'boj', 'boe'],
+          text: `Sobre bancos centrales y tasas: una postura HAWKISH (tasas altas o restrictivas para frenar la inflación) suele dar apoyo relativo a la divisa frente a una postura DOVISH (recortes o política más laxa), aunque el impacto real depende de lo que el mercado ya descontaba. Hoy tenemos DXY en ${dxy} y US10Y en ${us10y}%.`
+        },
+        {
+          match: ['dxy', 'us10y', 'bono', 'bonos', 'dólar', 'dolar'],
+          text: `El índice DXY (${dxy}) y los bonos US10Y (${us10y}%) sirven como termómetro del dólar y los rendimientos. Cuando suben con fuerza, suelen ejercer presión sobre pares frente al USD o sobre el Oro, por lo que conviene contrastarlos con la estructura del gráfico.`
+        },
+        {
+          match: ['cpi', 'pce', 'nfp', 'inflación', 'inflacion', 'empleo', 'noticia'],
+          text: `En datos como CPI, PCE o NFP la volatilidad y los barridos de liquidez en ambos lados suelen ser rápidos. Lo más prudente es evitar abrir justo antes del dato y esperar a que el mercado asiente la reacción con estructura clara.`
+        },
+        {
+          match: ['risk-on', 'risk-off', 'riesgo', 'refugio', 'carry'],
+          text: `En entornos Risk-Off el capital suele buscar cautela o refugio, mientras que en Carry Trade los diferenciales de tasas influyen en flujos de mediano plazo hasta que cambian las expectativas o el clima de riesgo.`
+        },
+        {
+          match: ['ob', 'fvg', 'order block', 'fair value', 'eq-50', 'bos', 'choch', 'liquidez', 'bsl', 'ssl'],
+          text: `En estructura institucional: BOS y CHoCH ayudan a leer continuidad o giro con cierres de cuerpo; BSL/SSL marcan liquidez por encima o debajo de extremos; EQ-50% divide descuento (compras) y prima (ventas); y OB/FVG ubican zonas de reacción con Stop Loss estructural.`
+        },
+        {
+          match: ['racha', 'rachas', 'ganada', 'perdida', 'entrada'],
+          text: `En el historial de rachas (que se reinicia cada domingo por la mañana) llevamos ${st.wins} ganadas y ${st.losses} perdidas (racha actual: ${st.current_streak} ${st.streak_type}), contando solo señales que tocaron su punto de entrada.`
+        }
+      ];
+
+      const matchedTopic = topicAnswers.find(t => t.match.some(k => qLow.includes(k)));
+
+      if (asset) {
+        const eff = getEffectiveLevels(asset);
+        const d = getAssetUnitsDist(asset);
+        const dirWord = eff.direction === 'BUY' ? 'COMPRA' : 'VENTA';
+        const baseMsg = `En ${asset.symbol} (${getCurrencyStrengthText(asset)}), el precio actual es ${asset.price} con ${asset.win_prob || 50}% de probabilidad y plan en ${dirWord}: entrada en ${eff.entry} (a ${d.units} ${d.label}), SL en ${eff.sl}, BE en ${eff.be}, TP1 en ${eff.tp1} y Swing TP en ${eff.tp2}.`;
+        return matchedTopic ? `${matchedTopic.text} ${baseMsg}` : baseMsg;
+      }
+
+      if (matchedTopic) {
+        return matchedTopic.text;
+      }
+
+      if (!data?.assets?.length) {
+        return `Sobre "${qRaw}": estoy sincronizando los datos de mercado en este momento, pero puedes revisar las 16 lecciones en la pestaña F.R.I.D.A.Y. o volver a consultarme cuando cargue data.json.`;
+      }
+
       const fp = getFocusPrimary();
-      const target = asset || (fp ? data.assets.find(a => a.symbol === fp.symbol) : data.assets[0]);
-      const eff = getEffectiveLevels(target);
-      const st = data.streaks || { wins: 0, losses: 0, current_streak: 0, streak_type: 'NONE' };
-      return `En ${target.symbol} (${target.price}), entrada ${eff.entry}, SL ${eff.sl} y TP1 ${eff.tp1}. Rachas verificadas desde entrada: ${st.wins} ganadas y ${st.losses} perdidas (racha actual: ${st.current_streak} ${st.streak_type}).`;
+      const focusPart = fp ? ` Como referencia actual, el foco Swing destacado es ${fp.symbol} (${fp.direction}, entrada ${fp.entry}, SL ${fp.sl}, TP1 ${fp.tp1}).` : '';
+      return `Sobre "${qRaw}": te recomiendo evaluar primero la alineación en 1D/4H, la fuerza relativa de las monedas, la ubicación frente al EQ-50% y el margen de Stop Loss antes de ejecutar.${focusPart}`;
     }
 
     async function askGeminiBrain(userQuestion, agentKey) {
       const ag = AGENTS[agentKey] || AGENTS.jarvis;
       const history = agentHistories[agentKey] || [];
-      const systemInstruction = `${ag.personaPrompt}\nTELEMETRÍA:\n${buildCompactMarketContext()}`;
+      const systemInstruction = `${ag.personaPrompt}\nResponde directamente a la pregunta del usuario en español claro y útil.\nTELEMETRÍA:\n${buildCompactMarketContext()}`;
       const contents = [...history.slice(-6), { role: 'user', parts: [{ text: `${systemInstruction}\n\nPREGUNTA: ${userQuestion}` }] }];
       for (const modelName of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
-          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 420 } }) });
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 450 } }) });
           if (!res.ok) continue;
           const json = await res.json();
           const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1528,7 +1758,7 @@
           { label: 'VER GRÁFICO ▸', fn: "if(!isPanelMode)toggleViewMode();switchPanelTab('ultron');" }
         ],
         friday: [
-          { label: '🌐 CLASE SWING HOY', q: 'Enséñame cómo operar Swing con EQ-50%, OB/FVG y Break Even en +1R.' },
+          { label: '🏦 BANCOS Y TASAS', q: 'Explícame bancos centrales y tasas de interés con enfoque Swing.' },
           { label: 'ACADEMIA (16) ▸', fn: "if(!isPanelMode)toggleViewMode();switchPanelTab('friday');" }
         ],
         edith: [
@@ -1576,7 +1806,7 @@
         const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
         document.getElementById('agent-hero-metric').textContent = `${pct}%`;
         document.getElementById('agent-hero-sub').textContent = `ACADEMIA · ${completedLessons.length}/${FRIDAY_CURRICULUM.length} APROBADOS`;
-        typeAgentDialogue(`¡Listo cuando tú lo estés, jefe! Entra a mi Academia y aprueba tus exámenes.`, false);
+        typeAgentDialogue(`¡Aquí estoy, jefe! Pregúntame sobre bancos centrales, tasas, DXY, estructura o entra a la Academia para leer las lecciones completas y rendir los exámenes.`, false);
       } else if (key === 'edith') {
         const d = nearest ? getAssetUnitsDist(nearest) : null;
         document.getElementById('agent-hero-metric').textContent = d ? `${d.units} ${d.label}` : 'PUNTERÍA';
