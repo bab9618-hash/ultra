@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v13.10</title>
+  <title>LATICCE · Red Neuronal v13.11</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@
   <!-- PANTALLA DE INICIO CON RED NEURONAL (#boot-canvas) -->
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v13.10</div>
+    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v13.11</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -206,7 +206,7 @@
       <form onsubmit="handleCockpitChat(event)" class="flex items-center gap-2 pt-1">
         <button type="button" onclick="stopSpeaking()" title="Detener voz" class="w-10 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-red-400 flex items-center justify-center text-slate-300 shrink-0">■</button>
         <button type="button" onclick="startVoiceRecognition()" id="mic-btn" class="px-3 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-amber-400 text-xs font-mono font-bold text-slate-200 shrink-0">MIC</button>
-        <input id="cockpit-input" type="text" placeholder="Pregunte por cualquier par, Swing First, macro, riesgo o rachas..." class="flex-1 h-10 rounded-lg border border-slate-700 bg-[#090d16] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
+        <input id="cockpit-input" type="text" placeholder="Pregunte por cualquier par, Swing First, Day Trading, macro o rachas..." class="flex-1 h-10 rounded-lg border border-slate-700 bg-[#090d16] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
         <button type="submit" class="px-4 h-10 rounded-lg border font-mono font-bold text-xs shrink-0" style="border-color: var(--agent-color); color: var(--agent-color); background: rgba(255,255,255,0.04);">ENVIAR</button>
       </form>
     </div>
@@ -217,6 +217,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
       <div class="flex flex-wrap gap-1.5 text-xs font-mono">
         <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (22)</button>
+        <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ DAY TRADING</button>
         <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
         <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
         <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
@@ -246,6 +247,18 @@
         <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
+    </section>
+
+    <!-- SUBPANEL DAY TRADING (ENTRADAS VÁLIDAS SEGÚN ESTRATEGIA LATICCE) -->
+    <section id="ptab-daytrading" class="hidden hud-panel rounded-xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ DAY TRADING · ENTRADAS VÁLIDAS SEGÚN ESTRATEGIA</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Filtra únicamente activos con bloque institucional válido (OB+FVG, OB o FVG) en zona EQ-50% y distancia operativa controlada.</p>
+        </div>
+        <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 VÁLIDAS</span>
+      </div>
+      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
     </section>
 
     <!-- SUBPANEL RACHAS SEMANALES -->
@@ -283,7 +296,7 @@
       <div id="vision-sub-content" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- SUBPANEL ULTRÓN (CON FUERZA RELATIVA, EFICACIA % Y DICTAMEN DE ZONA) -->
+    <!-- SUBPANEL ULTRÓN -->
     <section id="ptab-ultron" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="panel-ultron-selector"></div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -799,7 +812,7 @@
     function formatTextForSpeech(raw) {
       return String(raw || '')
         .replace(/<[^>]*>/g, '')
-        .replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝]/g, '')
+        .replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡]/g, '')
         .replace(/XAUUSD/g, 'Oro Dólar').replace(/BTCUSD/g, 'Bitcoin')
         .replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen')
         .replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen')
@@ -1191,7 +1204,7 @@
     }
 
     function switchPanelTab(tab) {
-      ['jarvis', 'streaks', 'vision', 'ultron', 'friday', 'karen'].forEach(t => {
+      ['jarvis', 'daytrading', 'streaks', 'vision', 'ultron', 'friday', 'karen'].forEach(t => {
         const el = document.getElementById(`ptab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -1327,6 +1340,46 @@
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">Ningún activo coincide con este filtro.</div>';
     }
 
+    function renderPanelDayTrading() {
+      if (!data || !Array.isArray(data.assets)) return;
+      const validList = data.assets
+        .filter(a => a.has_valid_ob)
+        .sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
+
+      const badge = document.getElementById('daytrading-count-badge');
+      if (badge) badge.textContent = `${validList.length} VÁLIDAS`;
+
+      const grid = document.getElementById('panel-daytrading-grid');
+      if (!grid) return;
+
+      grid.innerHTML = validList.map(a => {
+        const d = getAssetUnitsDist(a);
+        const p = getSetupPips(a);
+        const isBuy = a.setup && a.setup.direction === 'BUY';
+        return `
+          <div class="bg-[#050811] border ${a.is_safe_entry ? 'border-emerald-500/50' : 'border-orange-500/50'} rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <strong class="font-hud text-sm text-white">${a.symbol}</strong>
+                <span class="text-amber-300 font-bold">${a.price}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${a.is_safe_entry ? 'bg-emerald-500/20 text-emerald-300' : 'bg-orange-500/20 text-orange-300'}">${a.is_safe_entry ? '✅ APTO' : '⚠️ PRECAUCIÓN'}</span>
+              </div>
+              <button type="button" onclick="openInPanelChart('${a.symbol}')" class="px-2.5 py-1 rounded bg-[#090d16] border border-cyan-500/40 text-cyan-300 font-bold text-[11px]">Gráfico ▸</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${a.setup.signal_tag} · ${a.win_prob}%</span>
+              <span class="text-slate-300">A <strong>${d.units} ${d.label}</strong> · SL ${p.sl} ${p.unitLabel}</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#03050a] p-2 rounded border border-slate-800">
+              <div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div>
+              <div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div>
+              <div><span class="text-slate-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${p.be}</div></div>
+              <div><span class="text-slate-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div>
+            </div>
+          </div>`;
+      }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">No hay entradas válidas bajo los filtros actuales de estrategia.</div>';
+    }
+
     function renderStreaksPanel() {
       if (!data) return;
       const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, week_id: '', records: [] };
@@ -1405,9 +1458,35 @@
 
     function renderPanelUltron() {
       if (!data) return;
-      document.getElementById('panel-ultron-selector').innerHTML = data.assets.map(a =>
-        `<button onclick="selectedSymbol='${a.symbol}';renderPanelUltron();" class="p-2 rounded border text-left text-[11px] font-bold ${a.symbol === selectedSymbol ? 'bg-red-500/20 border-red-500 text-white' : 'bg-[#050811] border-slate-800 text-slate-300'}">${a.symbol}</button>`
-      ).join('');
+      const selEl = document.getElementById('panel-ultron-selector');
+      if (selEl) {
+        selEl.innerHTML = data.assets.map(item => {
+          const isSelected = item.symbol === selectedSymbol;
+          let stBadge = '⏳ ESPERAR';
+          let stCls = 'bg-[#050811] border-slate-800 text-slate-400';
+
+          if (item.has_valid_ob) {
+            if (!item.is_safe_entry) {
+              stBadge = '⚠️ PRECAUCIÓN';
+              stCls = 'bg-orange-950/35 border-orange-500/60 text-orange-300';
+            } else if (item.near_entry) {
+              stBadge = '🟡 CERCA';
+              stCls = 'bg-amber-950/35 border-amber-400/70 text-amber-300';
+            } else {
+              stBadge = '✅ APTO';
+              stCls = 'bg-emerald-950/35 border-emerald-500/60 text-emerald-300';
+            }
+          }
+
+          const activeRing = isSelected ? 'ring-2 ring-red-500 border-red-400' : '';
+          return `
+            <button type="button" onclick="selectedSymbol='${item.symbol}';renderPanelUltron();" class="p-2 rounded border text-left transition ${stCls} ${activeRing}">
+              <div class="text-[11px] font-bold text-white truncate">${item.symbol}</div>
+              <div class="text-[9px] font-mono mt-0.5 truncate">${stBadge} · ${item.win_prob || 0}%</div>
+            </button>`;
+        }).join('');
+      }
+
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       const d = getAssetUnitsDist(a);
       const p = getSetupPips(a);
@@ -1735,6 +1814,7 @@
 
     function renderPanelAll() {
       renderPanelJarvis();
+      renderPanelDayTrading();
       renderStreaksPanel();
       renderVisionPanel();
       renderPanelUltron();
@@ -1803,7 +1883,7 @@
     });
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=13.10').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=13.11').catch(() => {});
     }
 
     selectAgent('jarvis', false);
