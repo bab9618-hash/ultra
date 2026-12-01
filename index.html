@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LATICCE · Cabina Swing v13.3</title>
+  <title>LATICCE · Cabina Swing v13.4</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#030407" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -79,7 +79,7 @@
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.5rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
 
-    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-slate-400 pt-2">PLATAFORMA INSTITUCIONAL SWING · v13.3</div>
+    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-slate-400 pt-2">PLATAFORMA INSTITUCIONAL SWING · v13.4</div>
 
     <div class="relative z-10 w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 320 320" class="w-full h-full overflow-visible">
@@ -1350,7 +1350,9 @@
       const qUp = qRaw.toUpperCase();
       const dxy = data?.brief?.dxy || '--';
       const us10y = data?.brief?.us10y || '--';
-      const st = data?.streaks || { wins: 0, losses: 0, current_streak: 0, streak_type: 'NONE' };
+      const st = data?.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE' };
+      const fp = getFocusPrimary();
+      const dayValidList = data?.assets?.filter(a => a.day_setup?.valid) || [];
 
       let asset = data?.assets?.find(a => qUp.includes(a.symbol));
       if (!asset && (qLow.includes('oro') || qLow.includes('gold') || qLow.includes('xau'))) {
@@ -1360,56 +1362,56 @@
         asset = data?.assets?.find(a => a.symbol === 'BTCUSD');
       }
 
-      const topicAnswers = [
-        {
-          match: ['day', 'diario', 'intradia', 'intradía'],
-          text: `En la pestaña ⚡ DAY TRADING filtramos únicamente entradas en 1H con bloque OB/FVG real, respeto de EQ-50% y alineación con 4H/1D/Macro, manteniendo Swing First como prioridad.`
-        },
-        {
-          match: ['banco', 'tasa', 'tasas', 'hawkish', 'dovish', 'fed', 'bce', 'boj', 'boe'],
-          text: `Sobre bancos centrales y tasas: una postura HAWKISH (tasas altas o restrictivas para frenar la inflación) suele dar apoyo relativo a la divisa frente a una postura DOVISH (recortes o política más laxa). Hoy tenemos DXY en ${dxy} y US10Y en ${us10y}%.`
-        },
-        {
-          match: ['dxy', 'us10y', 'bono', 'bonos', 'dólar', 'dolar'],
-          text: `El índice DXY (${dxy}) y los bonos US10Y (${us10y}%) sirven como termómetro del dólar y los rendimientos. Cuando suben con fuerza, suelen ejercer presión sobre pares frente al USD o sobre el Oro.`
-        },
-        {
-          match: ['cpi', 'pce', 'nfp', 'inflación', 'inflacion', 'empleo', 'noticia'],
-          text: `En datos como CPI, PCE o NFP la volatilidad y los barridos de liquidez en ambos lados suelen ser rápidos. Conviene evitar abrir justo antes del dato.`
-        },
-        {
-          match: ['ob', 'fvg', 'order block', 'fair value', 'eq-50', 'bos', 'choch', 'liquidez', 'bsl', 'ssl'],
-          text: `En estructura institucional: BOS y CHoCH leen continuidad o giro con cierres de cuerpo; EQ-50% divide descuento (compras) y prima (ventas); y OB/FVG ubican zonas de reacción con Stop Loss estructural.`
-        },
-        {
-          match: ['racha', 'rachas', 'ganada', 'perdida', 'entrada'],
-          text: `En el historial de rachas (que se reinicia cada domingo a las 08:00 AM) llevamos ${st.wins} ganadas y ${st.losses} perdidas (racha actual: ${st.current_streak} ${st.streak_type}), contando solo señales que tocaron su punto de entrada.`
-        }
-      ];
+      const target = asset || (fp ? data?.assets?.find(x => x.symbol === fp.symbol) : null) || data?.assets?.[0];
+      const eff = target ? getEffectiveLevels(target, 'SWING') : null;
+      const d = target ? getAssetUnitsDist(target, 'SWING') : null;
 
-      const matchedTopic = topicAnswers.find(t => t.match.some(k => qLow.includes(k)));
-
-      if (asset) {
-        const eff = getEffectiveLevels(asset, 'SWING');
-        const d = getAssetUnitsDist(asset, 'SWING');
-        const dirWord = eff.direction === 'BUY' ? 'COMPRA' : 'VENTA';
-        const dayPart = asset.day_setup?.valid
-          ? ` Además tiene setup válido de Day Trading 1H en ${asset.day_setup.entry} (SL ${asset.day_setup.sl}, TP1 ${asset.day_setup.tp1}).`
-          : '';
-        const baseMsg = `En ${asset.symbol} (${getCurrencyStrengthText(asset)}), precio ${asset.price}: en Swing (${dirWord}) entrada en ${eff.entry} (a ${d.units} ${d.label}), SL ${eff.sl}, BE ${eff.be} y TP1 ${eff.tp1}.${dayPart}`;
-        return matchedTopic ? `${matchedTopic.text} ${baseMsg}` : baseMsg;
+      // Respuesta específica por tema si el usuario hace una pregunta conceptual o de operativa
+      if (qLow.includes('banco') || qLow.includes('tasa') || qLow.includes('hawkish') || qLow.includes('dovish') || qLow.includes('fed') || qLow.includes('bce') || qLow.includes('boj') || qLow.includes('boe')) {
+        if (agentKey === 'vision') return `En el radar macro, DXY está en ${dxy} y US10Y en ${us10y}%. Las expectativas de tasas de los bancos centrales guían los flujos de capital de mediano plazo: postura hawkish tiende a dar apoyo relativo y dovish tiende a restarlo.`;
+        return `Un banco central HAWKISH prioriza tasas altas o restrictivas para contener la inflación, mientras que uno DOVISH tiende a recortar tasas o flexibilizar. Úsalo como contexto de fondo junto a la estructura y al Stop Loss.`;
       }
 
-      if (matchedTopic) return matchedTopic.text;
-
-      if (!data?.assets?.length) {
-        return `Sobre "${qRaw}": estoy sincronizando los datos de mercado en este momento.`;
+      if (qLow.includes('dxy') || qLow.includes('us10y') || qLow.includes('bono') || qLow.includes('dólar') || qLow.includes('dolar')) {
+        return `DXY cotiza en ${dxy} y los bonos US10Y en ${us10y}%. Si suben con fuerza, suelen ejercer presión sobre pares frente al USD o sobre el Oro; compruébalo siempre contra la estructura del gráfico antes de operar.`;
       }
 
-      const fp = getFocusPrimary();
-      const dayCount = data.assets.filter(a => a.day_setup?.valid).length;
-      const focusPart = fp ? ` Prioridad Swing #1: ${fp.symbol} (${fp.direction}, entrada ${fp.entry}, SL ${fp.sl}, TP1 ${fp.tp1}).` : '';
-      return `Sobre "${qRaw}": revisa primero la Mesa de Swing y, si buscas oportunidades intradía limpias, tienes ${dayCount} activos aprobados en la pestaña ⚡ DAY TRADING.${focusPart}`;
+      if (qLow.includes('day') || qLow.includes('diario') || qLow.includes('intradia') || qLow.includes('intradía')) {
+        const names = dayValidList.map(a => `${a.symbol} (${a.day_setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'} @ ${a.day_setup.entry})`).join(', ');
+        return dayValidList.length
+          ? `Priorizamos Swing First, y en Day Trading válido (1H) tenemos ${dayValidList.length} setup(s) aprobado(s): ${names}.`
+          : `Priorizamos Swing First; por ahora ningún par pasa todos los filtros estrictos de Day Trading en 1H (OB/FVG + EQ-50% + coherencia mayor).`;
+      }
+
+      if (qLow.includes('racha') || qLow.includes('rachas') || qLow.includes('ganada') || qLow.includes('perdida') || qLow.includes('entrada')) {
+        return `En el historial de rachas (reinicio cada domingo a las 08:00 AM UTC-4) llevamos ${st.wins} ganadas, ${st.losses} perdidas y ${st.skipped_no_entry} sin entrada (no contadas), con acierto del ${st.win_rate}% y racha actual de ${st.current_streak} (${st.streak_type}).`;
+      }
+
+      // Respuesta personalizada según el agente activo
+      if (!target || !eff) {
+        return `Sobre "${qRaw}": los datos aún están cargando. Intenta de nuevo en unos segundos o abre el panel para revisar las pestañas disponibles.`;
+      }
+
+      if (agentKey === 'jarvis') {
+        const dayInfo = dayValidList.length ? ` En Day Trading válido (1H) hay ${dayValidList.length} opción(es) activa(s).` : ' Sin Day Trading válido en 1H por ahora.';
+        return `A sus órdenes, señor. En enfoque Swing First, ${target.symbol} (${getCurrencyStrengthText(target)}) está en ${target.price}, con plan ${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'} en ${eff.entry} (SL ${eff.sl}, TP1 ${eff.tp1}).${dayInfo}`;
+      }
+      if (agentKey === 'vision') {
+        return `Lectura macro para ${target.symbol}: ${getCurrencyStrengthText(target)}, con DXY en ${dxy} y bonos US10Y en ${us10y}%. Evalúa si el flujo respalda el movimiento antes de comprometer capital.`;
+      }
+      if (agentKey === 'ultron') {
+        return `En ${target.symbol}, el equilibrio EQ-50% está en ${target.liquidity?.eq50 || '--'}, con BSL en ${target.liquidity?.bsl || '--'} y SSL en ${target.liquidity?.ssl || '--'}. Si figura en ESPERAR, no se muestran etiquetas de entrada sobre el precio para evitar confusión.`;
+      }
+      if (agentKey === 'friday') {
+        return `En "${qRaw}": para ${target.symbol} revisa que la zona respete el EQ-50% (${target.liquidity?.eq50 || '--'}), que tenga estructura clara y que protejas en Break Even al tocar ${eff.be} (+1R). ¿Quieres que profundicemos en algún módulo de la Academia?`;
+      }
+      if (agentKey === 'edith') {
+        return `Telemetría exacta de ${target.symbol}: entrada en ${eff.entry} (a ${d.units} ${d.label}), Stop en ${eff.sl} (${eff.slUnits} ${eff.unitLabel}), Gatillo BE en ${eff.be}, TP1 en ${eff.tp1} (+${eff.tp1Units} ${eff.unitLabel}) y objetivo extendido en ${eff.tp2} (+${eff.tp2Units} ${eff.unitLabel}).`;
+      }
+      if (agentKey === 'karen') {
+        return `Antes de actuar sobre "${qRaw}", respira y revisa tu estado emocional. Tienes ${trades.length} registro(s) en tu diario; no persigas velas ni operes por impulso si el setup no cumple tus reglas.`;
+      }
+      return `Auditoría estadística: acierto en diario de ${getHomerMetrics().winRate}% (${getHomerMetrics().pnlR}) y en rachas verificadas ${st.wins}W / ${st.losses}L (${st.win_rate}%). ${target.symbol} marca ${target.win_prob || 50}% de probabilidad.`;
     }
 
     async function askGeminiBrain(userQuestion, agentKey) {
