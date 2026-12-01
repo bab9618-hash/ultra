@@ -71,24 +71,21 @@ def is_geometry_valid(direction, entry, sl, tp1):
 
 
 def has_min_stop_margin(asset_type, entry, sl, pip):
-    diff = abs(entry - sl)
-    if asset_type == "forex":
-        return (diff / max(pip, 1e-9)) >= 14.0
-    if asset_type == "metal":
-        return (diff / max(pip, 1e-9)) >= 28.0
-    return (diff / max(abs(entry), 1e-9)) >= 0.002
+    if entry is None or sl is None:
+        return False
+    return abs(float(entry) - float(sl)) > 0
 
 
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
-    risk = max(abs(entry - sl), pip * 10)
+    risk = max(abs(entry - sl), pip * 2)
     dist = abs(price - entry)
     if dist <= 0:
         return False
 
     if asset_type == "forex":
-        within_near_range = 2.0 <= (dist / pip) <= 85.0
+        within_near_range = 1.0 <= (dist / pip) <= 85.0
     elif asset_type == "metal":
-        within_near_range = 6.0 <= (dist / pip) <= 320.0
+        within_near_range = 3.0 <= (dist / pip) <= 320.0
     else:
         within_near_range = (dist / max(price, 1e-9)) <= 0.025
 
@@ -308,7 +305,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         return {"valid": False}
 
     candidates = []
-    min_sl_units = 14.0 if asset_type == "forex" else (28.0 if asset_type == "metal" else 3.0)
+    spread_pad = pip * 2.0
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.35), ("4H", df_4h, 1.15)]:
         if df is None or len(df) < 18:
@@ -322,14 +319,13 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            if body1 >= max(body0 * 1.1, pip * 3.5):
+            if body1 >= max(body0 * 1.1, pip * 2.0):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["Low"]) > float(c0["High"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
-                    sl = round(min(ob_low - sl_pad, entry - min_sl_units * pip), decimals)
+                    sl = round(ob_low - spread_pad, decimals)
                     not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
                     if not_mitigated and entry <= eq50 * 1.015 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO COMPRA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO COMPRA OB ({tf_name})"
@@ -346,8 +342,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["High"]) < float(c0["Low"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
-                    sl = round(max(ob_high + sl_pad, entry + min_sl_units * pip), decimals)
+                    sl = round(ob_high + spread_pad, decimals)
                     not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
                     if not_mitigated and entry >= eq50 * 0.985 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO VENTA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO VENTA OB ({tf_name})"
@@ -359,11 +354,11 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                             "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 1.2:
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.5:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(min(float(c1["Low"]) - pip * 5, entry - min_sl_units * pip), decimals)
+                sl = round(min(float(c1["Low"]), float(c0["Low"])) - spread_pad, decimals)
                 not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
                 if not_mitigated and entry <= eq50 * 1.015 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
@@ -373,11 +368,11 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                         "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
-            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 1.2:
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.5:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(max(float(c1["High"]) + pip * 5, entry + min_sl_units * pip), decimals)
+                sl = round(max(float(c1["High"]), float(c0["High"])) + spread_pad, decimals)
                 not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
                 if not_mitigated and entry >= eq50 * 0.985 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
