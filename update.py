@@ -73,10 +73,10 @@ def is_geometry_valid(direction, entry, sl, tp1):
 def has_min_stop_margin(asset_type, entry, sl, pip):
     diff = abs(entry - sl)
     if asset_type == "forex":
-        return (diff / max(pip, 1e-9)) >= 14.0
+        return (diff / max(pip, 1e-9)) >= 15.0
     if asset_type == "metal":
-        return (diff / max(pip, 1e-9)) >= 28.0
-    return (diff / max(abs(entry), 1e-9)) >= 0.002
+        return (diff / max(pip, 1e-9)) >= 30.0
+    return (diff / max(abs(entry), 1e-9)) >= 0.0022
 
 
 def is_within_max_distance(asset_type, price, entry, pip):
@@ -85,11 +85,11 @@ def is_within_max_distance(asset_type, price, entry, pip):
         return False
     if asset_type == "forex":
         units = diff / pip if pip else diff
-        return 3.0 <= units <= 55.0
+        return 3.0 <= units <= 48.0
     if asset_type == "metal":
         units = diff / pip if pip else diff
-        return 8.0 <= units <= 240.0
-    return (diff / max(price, 1e-9)) <= 0.016
+        return 8.0 <= units <= 220.0
+    return (diff / max(price, 1e-9)) <= 0.015
 
 
 def is_near_entry(asset_type, price, entry, pip):
@@ -177,16 +177,16 @@ def df_to_candles(df, decimals, limit=50):
 
 
 def compute_tf_bias(df):
-    if df is None or len(df) < 12:
+    if df is None or len(df) < 15:
         return "NEUTRAL"
     closes = df["Close"].astype(float)
     ema9 = closes.ewm(span=9).mean().iloc[-1]
     ema21 = closes.ewm(span=21).mean().iloc[-1]
     last_c = closes.iloc[-1]
-    prev_c = closes.iloc[-3]
-    if last_c > ema9 and last_c >= prev_c:
+    prev_c = closes.iloc[-4]
+    if last_c > ema9 > ema21 and last_c > prev_c:
         return "SUBE"
-    if last_c < ema9 and last_c <= prev_c:
+    if last_c < ema9 < ema21 and last_c < prev_c:
         return "BAJA"
     return "NEUTRAL"
 
@@ -268,11 +268,11 @@ def compute_currency_strength(dfs_1d, dfs_4h):
     for sym, b, q in pairs_map:
         d1 = dfs_1d.get(sym)
         h4 = dfs_4h.get(sym)
-        if d1 is not None and len(d1) >= 4 and h4 is not None and len(h4) >= 5:
+        if d1 is not None and len(d1) >= 5 and h4 is not None and len(h4) >= 6:
             try:
-                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-3])) / float(d1["Close"].iloc[-3])
-                chg_h = (float(h4["Close"].iloc[-1]) - float(h4["Close"].iloc[-5])) / float(h4["Close"].iloc[-5])
-                combo = (chg_d * 0.6 + chg_h * 0.4) * 100
+                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-4])) / float(d1["Close"].iloc[-4])
+                chg_h = (float(h4["Close"].iloc[-1]) - float(h4["Close"].iloc[-6])) / float(h4["Close"].iloc[-6])
+                combo = (chg_d * 0.65 + chg_h * 0.35) * 100
                 scores[b] += combo
                 scores[q] -= combo
             except Exception:
@@ -280,9 +280,9 @@ def compute_currency_strength(dfs_1d, dfs_4h):
 
     labels = {}
     for c, sc in scores.items():
-        if sc >= 0.25:
+        if sc >= 0.35:
             labels[c] = "FUERTE"
-        elif sc <= -0.25:
+        elif sc <= -0.35:
             labels[c] = "DEBIL"
         else:
             labels[c] = "NEUTRAL"
@@ -294,10 +294,10 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         return {"valid": False}
 
     candidates = []
-    min_sl_units = 14.0 if asset_type == "forex" else (28.0 if asset_type == "metal" else 3.0)
+    min_sl_units = 15.0 if asset_type == "forex" else (30.0 if asset_type == "metal" else 3.5)
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.30), ("4H", df_4h, 1.15)]:
-        if df is None or len(df) < 16:
+        if df is None or len(df) < 18:
             continue
         sub = df.tail(36).reset_index(drop=True)
         for i in range(len(sub) - 4, 2, -1):
@@ -308,7 +308,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            if body1 >= max(body0 * 1.1, pip * 3):
+            if body1 >= max(body0 * 1.15, pip * 4):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
@@ -317,14 +317,14 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(min(ob_low - sl_pad, entry - min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry < price and entry <= eq50 * 1.003 and is_within_max_distance(asset_type, price, entry, pip):
+                    if not_mitigated and entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
                         tag = f"RETROCESO COMPRA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
                             "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
                             "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
                 if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
@@ -335,42 +335,42 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(max(ob_high + sl_pad, entry + min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry > price and entry >= eq50 * 0.997 and is_within_max_distance(asset_type, price, entry, pip):
+                    if not_mitigated and entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
                         tag = f"RETROCESO VENTA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
                             "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
                             "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 1.0:
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 1.5:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(min(float(c1["Low"]) - pip * 4, entry - min_sl_units * pip), decimals)
+                sl = round(min(float(c1["Low"]) - pip * 5, entry - min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry < price and entry <= eq50 * 1.003 and is_within_max_distance(asset_type, price, entry, pip):
+                if not_mitigated and entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
                         "ob_low": round(fvg_low, decimals), "signal_tag": f"RETROCESO COMPRA FVG ({tf_name})",
-                        "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
-            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 1.0:
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 1.5:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(max(float(c1["High"]) + pip * 4, entry + min_sl_units * pip), decimals)
+                sl = round(max(float(c1["High"]) + pip * 5, entry + min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry > price and entry >= eq50 * 0.997 and is_within_max_distance(asset_type, price, entry, pip):
+                if not_mitigated and entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
                         "ob_low": round(fvg_low, decimals), "signal_tag": f"RETROCESO VENTA FVG ({tf_name})",
-                        "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
     if not candidates:
@@ -378,7 +378,6 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
     candidates.sort(
         key=lambda z: (
-            1 if z["safe_eq"] else 0,
             z["recency"],
             1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
             z["tf_weight"],
@@ -605,8 +604,16 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        swing_bias = bias_4h if bias_4h != "NEUTRAL" else (bias_1h if bias_1h != "NEUTRAL" else bias_d)
-        chart_bias = swing_bias if swing_bias != "NEUTRAL" else macro_dir
+        # JERARQUIA ESTRICTA: Diario (1D) manda primero; nunca voltear compras a ventas por un retroceso en 4H
+        if bias_d in ("SUBE", "BAJA"):
+            chart_bias = bias_d
+        elif bias_4h in ("SUBE", "BAJA"):
+            chart_bias = bias_4h
+        elif macro_dir in ("SUBE", "BAJA"):
+            chart_bias = macro_dir
+        else:
+            chart_bias = bias_1h
+
         direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
 
         atr_val = compute_atr(d1 if d1 is not None else ref_df, 14)
@@ -627,9 +634,9 @@ def main():
         has_news = len(ev_today) > 0
 
         both_neutral = (b_lbl == "NEUTRAL" and q_lbl == "NEUTRAL")
-        direct_d1_clash = (bias_d != "NEUTRAL" and bias_d != chart_bias and bias_4h == bias_d)
+        opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
-        quality_ok = (not both_neutral) and (not direct_d1_clash) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        quality_ok = (not both_neutral) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -645,7 +652,7 @@ def main():
             s_entry = saved.get("entry", 0)
             s_sl = saved.get("sl", 0)
             s_tp1 = saved.get("tp1", 0)
-            eq_ok = (s_entry <= eq50 * 1.003) if s_dir == "BUY" else (s_entry >= eq50 * 0.997)
+            eq_ok = (s_entry <= eq50) if s_dir == "BUY" else (s_entry >= eq50)
             if (
                 s_dir == direction
                 and eq_ok
@@ -730,12 +737,12 @@ def main():
         if has_valid_ob:
             if has_news:
                 caution_reasons.append("Noticia roja hoy")
+            if bias_4h != "NEUTRAL" and bias_4h != chart_bias:
+                caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1D")
             if bias_1h != "NEUTRAL" and bias_1h != chart_bias:
-                caution_reasons.append(f"Retroceso temporal 1H ({bias_1h})")
-            if bias_d != "NEUTRAL" and bias_d != chart_bias:
-                caution_reasons.append(f"1D en {bias_d}")
+                caution_reasons.append(f"Retroceso 1H ({bias_1h})")
 
-        swing_active = has_valid_ob and (bias_4h == chart_bias or bias_d == chart_bias) and (macro_dir == chart_bias)
+        swing_active = has_valid_ob and (bias_4h == chart_bias and bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
         if not has_valid_ob:
@@ -771,8 +778,8 @@ def main():
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
             "Doble divisa NEUTRAL." if both_neutral else
-            ("Choque con 1D/4H o Macro." if (direct_d1_clash or opposes_macro) else
-             "Sin bloque valido en rango cercano con margen de SL.")
+            ("Choque con 1D o Macro." if (opposes_d1 or opposes_macro) else
+             "Sin bloque valido en zona EQ-50% con margen de SL.")
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50%: {eq50}. "
