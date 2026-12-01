@@ -73,10 +73,10 @@ def is_geometry_valid(direction, entry, sl, tp1):
 def has_min_stop_margin(asset_type, entry, sl, pip):
     diff = abs(entry - sl)
     if asset_type == "forex":
-        return (diff / max(pip, 1e-9)) >= 15.0
+        return (diff / max(pip, 1e-9)) >= 14.0
     if asset_type == "metal":
-        return (diff / max(pip, 1e-9)) >= 30.0
-    return (diff / max(abs(entry), 1e-9)) >= 0.0022
+        return (diff / max(pip, 1e-9)) >= 28.0
+    return (diff / max(abs(entry), 1e-9)) >= 0.002
 
 
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
@@ -86,21 +86,21 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
         return False
 
     if asset_type == "forex":
-        within_near_range = 3.0 <= (dist / pip) <= 38.0
+        within_near_range = 2.0 <= (dist / pip) <= 65.0
     elif asset_type == "metal":
-        within_near_range = 8.0 <= (dist / pip) <= 170.0
+        within_near_range = 6.0 <= (dist / pip) <= 260.0
     else:
-        within_near_range = (dist / max(price, 1e-9)) <= 0.011
+        within_near_range = (dist / max(price, 1e-9)) <= 0.020
 
     if not within_near_range:
         return False
 
     if direction == "BUY":
-        not_already_run = price < (entry + risk * 0.85)
+        not_already_run = price < (entry + risk * 1.35)
         return (price > entry) and not_already_run
 
     if direction == "SELL":
-        not_already_run = price > (entry - risk * 0.85)
+        not_already_run = price > (entry - risk * 1.35)
         return (price < entry) and not_already_run
 
     return False
@@ -294,9 +294,9 @@ def compute_currency_strength(dfs_1d, dfs_4h):
 
     labels = {}
     for c, sc in scores.items():
-        if sc >= 0.35:
+        if sc >= 0.30:
             labels[c] = "FUERTE"
-        elif sc <= -0.35:
+        elif sc <= -0.30:
             labels[c] = "DEBIL"
         else:
             labels[c] = "NEUTRAL"
@@ -308,12 +308,12 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         return {"valid": False}
 
     candidates = []
-    min_sl_units = 15.0 if asset_type == "forex" else (30.0 if asset_type == "metal" else 3.5)
+    min_sl_units = 14.0 if asset_type == "forex" else (28.0 if asset_type == "metal" else 3.0)
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.35), ("4H", df_4h, 1.15)]:
         if df is None or len(df) < 18:
             continue
-        sub = df.tail(32).reset_index(drop=True)
+        sub = df.tail(34).reset_index(drop=True)
         for i in range(len(sub) - 4, 2, -1):
             c0 = sub.iloc[i]
             c1 = sub.iloc[i + 1]
@@ -322,7 +322,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            if body1 >= max(body0 * 1.15, pip * 4):
+            if body1 >= max(body0 * 1.1, pip * 3.5):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
@@ -331,14 +331,14 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(min(ob_low - sl_pad, entry - min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
+                    if not_mitigated and entry <= eq50 * 1.015 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO COMPRA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
                             "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
                             "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                            "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
                 if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
@@ -349,42 +349,42 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(max(ob_high + sl_pad, entry + min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
+                    if not_mitigated and entry >= eq50 * 0.985 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO VENTA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
                             "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
                             "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
                             "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                            "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 1.5:
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 1.2:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]) - pip * 5, entry - min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
+                if not_mitigated and entry <= eq50 * 1.015 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
                         "ob_low": round(fvg_low, decimals), "signal_tag": f"RETROCESO COMPRA FVG ({tf_name})",
-                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
-            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 1.5:
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 1.2:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]) + pip * 5, entry + min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
+                if not_mitigated and entry >= eq50 * 0.985 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
                         "ob_low": round(fvg_low, decimals), "signal_tag": f"RETROCESO VENTA FVG ({tf_name})",
-                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
     if not candidates:
@@ -392,6 +392,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
     candidates.sort(
         key=lambda z: (
+            1 if z["safe_eq"] else 0,
             z["recency"],
             1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
             z["tf_weight"],
@@ -665,7 +666,7 @@ def main():
             s_entry = saved.get("entry", 0)
             s_sl = saved.get("sl", 0)
             s_tp1 = saved.get("tp1", 0)
-            eq_ok = (s_entry <= eq50) if s_dir == "BUY" else (s_entry >= eq50)
+            eq_ok = (s_entry <= eq50 * 1.015) if s_dir == "BUY" else (s_entry >= eq50 * 0.985)
             if (
                 s_dir == direction
                 and eq_ok
@@ -750,6 +751,8 @@ def main():
         if has_valid_ob:
             if has_news:
                 caution_reasons.append("Noticia roja hoy")
+            if (direction == "BUY" and entry > eq50) or (direction == "SELL" and entry < eq50):
+                caution_reasons.append("Zona fuera de EQ-50% ideal")
             if bias_4h != "NEUTRAL" and bias_4h != chart_bias:
                 caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1D")
             if bias_1h != "NEUTRAL" and bias_1h != chart_bias:
@@ -775,15 +778,15 @@ def main():
 
         is_safe_entry = has_valid_ob and len(caution_reasons) == 0
 
-        score = 62
+        score = 65 if has_valid_ob else 45
         if has_valid_ob:
-            score += 22 if zone_kind == "OB_FVG" else (17 if zone_kind == "OB" else 13)
+            score += 20 if zone_kind == "OB_FVG" else (15 if zone_kind == "OB" else 11)
         if swing_active:
-            score += 9
+            score += 7
         if near_entry:
-            score += 5
+            score += 4
         if caution_reasons:
-            score -= min(16, len(caution_reasons) * 5)
+            score -= min(14, len(caution_reasons) * 4)
         win_prob = max(35, min(96, score))
 
         alignment = "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL") else ("OPPOSED" if (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias) else "NEUTRAL")
@@ -792,7 +795,7 @@ def main():
         reason_detail = (
             "Doble divisa NEUTRAL." if both_neutral else
             ("Choque con 1D o Macro." if (opposes_d1 or opposes_macro) else
-             "Sin retroceso fresco pendiente en zona EQ-50%.")
+             "Sin retroceso fresco pendiente en zona valida.")
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50%: {eq50}. "
