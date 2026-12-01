@@ -79,17 +79,31 @@ def has_min_stop_margin(asset_type, entry, sl, pip):
     return (diff / max(abs(entry), 1e-9)) >= 0.0022
 
 
-def is_within_max_distance(asset_type, price, entry, pip):
-    diff = abs(price - entry)
-    if diff <= 0:
+def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
+    risk = max(abs(entry - sl), pip * 10)
+    dist = abs(price - entry)
+    if dist <= 0:
         return False
+
     if asset_type == "forex":
-        units = diff / pip if pip else diff
-        return 3.0 <= units <= 48.0
-    if asset_type == "metal":
-        units = diff / pip if pip else diff
-        return 8.0 <= units <= 220.0
-    return (diff / max(price, 1e-9)) <= 0.015
+        within_near_range = 3.0 <= (dist / pip) <= 38.0
+    elif asset_type == "metal":
+        within_near_range = 8.0 <= (dist / pip) <= 170.0
+    else:
+        within_near_range = (dist / max(price, 1e-9)) <= 0.011
+
+    if not within_near_range:
+        return False
+
+    if direction == "BUY":
+        not_already_run = price < (entry + risk * 0.85)
+        return (price > entry) and not_already_run
+
+    if direction == "SELL":
+        not_already_run = price > (entry - risk * 0.85)
+        return (price < entry) and not_already_run
+
+    return False
 
 
 def is_near_entry(asset_type, price, entry, pip):
@@ -296,10 +310,10 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
     candidates = []
     min_sl_units = 15.0 if asset_type == "forex" else (30.0 if asset_type == "metal" else 3.5)
 
-    for tf_name, df, tf_weight in [("1H", df_1h, 1.30), ("4H", df_4h, 1.15)]:
+    for tf_name, df, tf_weight in [("1H", df_1h, 1.35), ("4H", df_4h, 1.15)]:
         if df is None or len(df) < 18:
             continue
-        sub = df.tail(36).reset_index(drop=True)
+        sub = df.tail(32).reset_index(drop=True)
         for i in range(len(sub) - 4, 2, -1):
             c0 = sub.iloc[i]
             c1 = sub.iloc[i + 1]
@@ -317,7 +331,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(min(ob_low - sl_pad, entry - min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                    if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO COMPRA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -335,7 +349,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     sl_pad = max(pip * 5, min_sl_units * pip * 0.6)
                     sl = round(max(ob_high + sl_pad, entry + min_sl_units * pip), decimals)
                     not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                    if not_mitigated and entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                    if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                         tag = f"RETROCESO VENTA OB + FVG ({tf_name})" if has_fvg else f"RETROCESO VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -351,7 +365,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]) - pip * 5, entry - min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry < price and entry <= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -365,7 +379,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]) + pip * 5, entry + min_sl_units * pip), decimals)
                 not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
-                if not_mitigated and entry > price and entry >= eq50 and is_within_max_distance(asset_type, price, entry, pip):
+                if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -604,7 +618,6 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        # JERARQUIA ESTRICTA: Diario (1D) manda primero; nunca voltear compras a ventas por un retroceso en 4H
         if bias_d in ("SUBE", "BAJA"):
             chart_bias = bias_d
         elif bias_4h in ("SUBE", "BAJA"):
@@ -658,7 +671,7 @@ def main():
                 and eq_ok
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
                 and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
-                and is_within_max_distance(item["type"], price, s_entry, pip)
+                and is_fresh_pullback_pending(s_dir, price, s_entry, s_sl, item["type"], pip)
             ):
                 if s_dir == "BUY" and s_sl < price < s_tp1:
                     use_saved = True
@@ -779,7 +792,7 @@ def main():
         reason_detail = (
             "Doble divisa NEUTRAL." if both_neutral else
             ("Choque con 1D o Macro." if (opposes_d1 or opposes_macro) else
-             "Sin bloque valido en zona EQ-50% con margen de SL.")
+             "Sin retroceso fresco pendiente en zona EQ-50%.")
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50%: {eq50}. "
