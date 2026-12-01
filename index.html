@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v13.9</title>
+  <title>LATICCE · Red Neuronal v13.10</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@
   <!-- PANTALLA DE INICIO CON RED NEURONAL (#boot-canvas) -->
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v13.9</div>
+    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v13.10</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <!-- AULA MODAL INTERACTIVA DE F.R.I.D.A.Y. (PANTALLA DE LECTURA + PESTAÑA DE EXAMEN DE 3 PREGUNTAS) -->
+  <!-- AULA MODAL INTERACTIVA DE F.R.I.D.A.Y. -->
   <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#030407]/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
     <div class="max-w-3xl mx-auto hud-panel border border-purple-500/60 rounded-2xl p-4 sm:p-6 space-y-4 my-2">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -116,14 +116,10 @@
         </div>
         <button type="button" onclick="closeFridayClassroom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ CERRAR AULA</button>
       </div>
-
-      <!-- PESTAÑAS INTERNAS DEL AULA: 1. ESTUDIAR LECCIÓN | 2. EXAMEN (3 PREGUNTAS) -->
       <div class="flex gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
         <button type="button" id="ftab-study" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold">📖 1. ESTUDIAR LECCIÓN</button>
         <button type="button" id="ftab-quiz" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg bg-[#090d16] border border-purple-500/50 text-purple-200 font-bold">📝 2. EXAMEN (3 PREGUNTAS)</button>
       </div>
-
-      <!-- PASO 1: LECTURA COMPLETA -->
       <div id="fstep-study" class="space-y-3 text-xs sm:text-sm leading-relaxed">
         <div id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold"></div>
         <div class="bg-[#050811] border border-slate-800 rounded-xl p-4 space-y-3 text-slate-200">
@@ -139,10 +135,8 @@
           <button type="button" onclick="switchFridayModalStep('QUIZ')" class="px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold text-xs">IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
         </div>
       </div>
-
-      <!-- PASO 2: EXAMEN DE 3 PREGUNTAS -->
       <div id="fstep-quiz" class="hidden space-y-4 text-xs">
-        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para que F.R.I.D.A.Y. certifique este módulo como aprobado):</div>
+        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para aprobar este módulo):</div>
         <div id="fmodal-quiz-questions" class="space-y-3"></div>
         <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -235,12 +229,10 @@
     <!-- SUBPANEL JARVIS: SWING FIRST -->
     <section id="ptab-jarvis" class="space-y-3">
       <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3"></div>
-
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
         <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
         <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (22)</button>
       </div>
-
       <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
         <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold" data-pf="ALL">TODOS</button>
         <button type="button" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-slate-800 text-emerald-400 font-bold" data-pf="ALIGNED">✔ VAN JUNTOS</button>
@@ -248,13 +240,11 @@
         <button type="button" onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-cyan-500/40 text-cyan-300" data-pf="OBFVG">💎 ZONA VÁLIDA</button>
         <button type="button" onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-yellow-500/40 text-yellow-300" data-pf="NEAR">🟡 CERCA ENTRADA</button>
       </div>
-
       <div class="relative flex items-center">
         <span class="absolute left-3 text-amber-400 text-sm pointer-events-none">🔍</span>
         <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURUSD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
         <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
       </div>
-
       <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
     </section>
 
@@ -293,7 +283,7 @@
       <div id="vision-sub-content" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- SUBPANEL ULTRÓN -->
+    <!-- SUBPANEL ULTRÓN (CON FUERZA RELATIVA, EFICACIA % Y DICTAMEN DE ZONA) -->
     <section id="ptab-ultron" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="panel-ultron-selector"></div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -309,6 +299,22 @@
           <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="1h">1H</button>
         </div>
       </div>
+
+      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+        <div class="bg-[#050811] border border-slate-800 rounded-lg p-2.5">
+          <div class="text-[10px] text-slate-400">FUERZA RELATIVA</div>
+          <div id="pu-strength" class="font-bold text-white mt-0.5">--</div>
+        </div>
+        <div class="bg-[#050811] border border-cyan-500/40 rounded-lg p-2.5">
+          <div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div>
+          <div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-0.5">--%</div>
+        </div>
+        <div id="pu-advice-box" class="bg-[#050811] border border-slate-700 rounded-lg p-2.5">
+          <div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div>
+          <div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div>
+        </div>
+      </div>
+
       <div class="w-full bg-[#030509] border border-slate-800 rounded-lg overflow-hidden">
         <canvas id="ultron-canvas" class="w-full h-[390px] block"></canvas>
       </div>
@@ -328,7 +334,7 @@
       </div>
     </section>
 
-    <!-- SUBPANEL F.R.I.D.A.Y. (TARJETAS LIMPIAS QUE ABREN EL AULA MODAL CON LECTURA + EXAMEN DE 3 PREGUNTAS) -->
+    <!-- SUBPANEL F.R.I.D.A.Y. -->
     <section id="ptab-friday" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -497,7 +503,6 @@
     const GH_JOURNAL_PATH = 'journal.json';
 
     const FRIDAY_CURRICULUM = [
-      // 5 MÓDULOS DE DOMINIO DE LA PLATAFORMA LATICCE
       {
         id: 1, cat: 'PLATFORM',
         title: '1. Cabina Neuronal y Roles de los 7 Agentes',
@@ -563,8 +568,6 @@
           { q: '¿Para qué sirve registrar tus operaciones en DIARIO KAREN?', opts: ['Para auditar tu disciplina emocional y sincronizar tu bitácora en la nube', 'Para cambiar los precios de Yahoo Finance', 'Para desactivar el escáner'], ans: 0 }
         ]
       },
-
-      // 6 MÓDULOS DE ESTRUCTURA INSTITUCIONAL SMC (PARA OPERAR DENTRO Y FUERA DE LATICCE)
       {
         id: 6, cat: 'TECH',
         title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real',
@@ -643,8 +646,6 @@
           { q: 'Si el precio llega a TP1 sin haber tocado nunca tu entrada, ¿qué debes hacer?', opts: ['Aceptar que la oportunidad pasó y esperar el siguiente bloque fresco', 'Entrar justo en el TP1 persiguiendo el precio', 'Quitar el Stop Loss'], ans: 0 }
         ]
       },
-
-      // 5 MÓDULOS DE MACROECONOMÍA INSTITUCIONAL
       {
         id: 12, cat: 'MACRO',
         title: '12. Bancos Centrales y Tasas de Interés (Hawkish vs. Dovish)',
@@ -1413,6 +1414,39 @@
       document.getElementById('pu-sym').textContent = a.symbol;
       document.getElementById('pu-price').textContent = a.price;
       document.getElementById('pu-status').textContent = a.confluence.verdict_title;
+
+      const lbls = (data.currency_strength && data.currency_strength.labels) || {};
+      const bSt = lbls[a.base] || 'NEUTRAL';
+      const qSt = lbls[a.quote] || 'NEUTRAL';
+      const fmtSt = s => s === 'FUERTE'
+        ? `<span class="text-emerald-400 font-bold">FUERTE</span>`
+        : (s === 'DEBIL' ? `<span class="text-red-400 font-bold">DÉBIL</span>` : `<span class="text-slate-400">NEUTRAL</span>`);
+
+      const stEl = document.getElementById('pu-strength');
+      if (stEl) stEl.innerHTML = `${a.base} ${fmtSt(bSt)} · ${a.quote} ${fmtSt(qSt)}`;
+
+      const wpEl = document.getElementById('pu-winprob');
+      if (wpEl) wpEl.textContent = `${a.win_prob || 0}% DE EFICACIA`;
+
+      const advBox = document.getElementById('pu-advice-box');
+      const advEl = document.getElementById('pu-advice');
+      if (advBox && advEl) {
+        if (!a.has_valid_ob) {
+          advBox.className = 'bg-slate-900/80 border border-slate-700 rounded-lg p-2.5';
+          advEl.className = 'font-bold text-slate-300 mt-0.5';
+          advEl.textContent = '⛔ NO ENTRAR · ESPERAR ZONA';
+        } else if (a.is_safe_entry) {
+          advBox.className = 'bg-emerald-950/40 border border-emerald-500/60 rounded-lg p-2.5';
+          advEl.className = 'font-bold text-emerald-300 mt-0.5';
+          advEl.textContent = `✅ RECOMENDABLE ENTRAR (${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`;
+        } else {
+          const motivo = (a.caution_reasons && a.caution_reasons[0]) || 'Precaución activa';
+          advBox.className = 'bg-orange-950/40 border border-orange-500/60 rounded-lg p-2.5';
+          advEl.className = 'font-bold text-orange-300 mt-0.5';
+          advEl.textContent = `⚠️ ENTRAR CON PRECAUCIÓN (${motivo})`;
+        }
+      }
+
       document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || '--';
       document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || '--';
       document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || '--';
@@ -1493,7 +1527,6 @@
       }
     }
 
-    // AULA MODAL INTERACTIVA DE F.R.I.D.A.Y. (LECTURA + EXAMEN DE 3 PREGUNTAS)
     function setFridayCategory(cat) {
       fridayCatFilter = cat;
       document.querySelectorAll('.fcat').forEach(b => {
@@ -1770,7 +1803,7 @@
     });
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=13.9').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=13.10').catch(() => {});
     }
 
     selectAgent('jarvis', false);
