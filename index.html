@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v13.13</title>
+  <title>LATICCE · Red Neuronal v14.0</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v13.13</div>
+    <div class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v14.0</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -244,7 +244,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ DAY TRADING · ENTRADAS VÁLIDAS PENDIENTES DE RETROCESO</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Filtra activos con bloque institucional fresco (OB+FVG, OB o FVG) con Stop estructural válido.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Filtra activos con 4H alineado y bloque institucional fresco (OB+FVG, OB o FVG) en zona EQ-50%.</p>
         </div>
         <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 VÁLIDAS</span>
       </div>
@@ -259,11 +259,12 @@
         </div>
         <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
         <div class="bg-[#050811] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-0.5">0</div></div>
         <div class="bg-[#050811] border border-red-500/40 rounded-xl p-3"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-0.5">0</div></div>
+        <div class="bg-[#050811] border border-indigo-500/40 rounded-xl p-3"><div class="text-[10px] text-indigo-300">BREAK EVEN (+1R)</div><div id="st-be" class="font-hud text-xl font-black text-indigo-200 mt-0.5">0</div></div>
         <div class="bg-[#050811] border border-amber-500/40 rounded-xl p-3"><div class="text-[10px] text-amber-400">ACIERTO SEMANAL</div><div id="st-winrate" class="font-hud text-xl font-black text-amber-300 mt-0.5">0%</div></div>
-        <div class="bg-[#050811] border border-indigo-500/40 rounded-xl p-3"><div class="text-[10px] text-indigo-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-indigo-200 mt-0.5">0</div></div>
+        <div class="bg-[#050811] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-0.5">0</div></div>
         <div class="bg-[#050811] border border-slate-700 rounded-xl p-3"><div class="text-[10px] text-slate-400">NO CONTADAS</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-0.5">0</div></div>
       </div>
       <div id="streaks-records-list" class="space-y-2 text-xs"></div>
@@ -317,7 +318,7 @@
       </div>
 
       <div class="w-full bg-[#030509] border border-slate-800 rounded-lg overflow-hidden">
-        <canvas id="ultron-canvas" class="w-full h-[390px] block"></canvas>
+        <canvas id="ultron-canvas" style="width:100%;height:400px;display:block;"></canvas>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm">--</div></div>
@@ -330,8 +331,8 @@
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
         <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">SWING TP</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1 (1:2)</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
+        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">SWING TP (1:3.5)</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
       </div>
     </section>
 
@@ -363,7 +364,7 @@
       <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
         <select id="j-pair" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
         <select id="j-dir" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
-        <select id="j-res" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.5R)</option><option value="LOSS">PERDIDA (-1R)</option><option value="BE">BREAK EVEN (0R)</option></select>
+        <select id="j-res" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.0R)</option><option value="LOSS">PERDIDA (-1R)</option><option value="BE">BREAK EVEN (0R)</option></select>
         <input id="j-note" type="text" placeholder="Nota o emoción..." required class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white" />
         <button type="submit" class="bg-rose-500 text-black font-bold rounded px-3 py-2">ANOTAR</button>
       </form>
@@ -495,9 +496,7 @@
         requestAnimationFrame(loop);
       }
       loop();
-    })();
-
-    const GH_OWNER = 'bab9618-hash';
+    })();const GH_OWNER = 'bab9618-hash';
     const GH_REPO = 'ultra';
     const GH_BRANCH = 'principal';
     const GH_JOURNAL_PATH = 'journal.json';
@@ -533,12 +532,12 @@
         id: 3, cat: 'PLATFORM',
         title: '3. Cómo Leer Tarjetas: Van Juntos, ¿Por qué? y Precaución',
         summary: 'Interpreta al instante la fuerza relativa, los filtros de seguridad y el gráfico de Ultrón.',
-        body: 'Cada tarjeta muestra si las divisas y el gráfico VAN JUNTOS (alineados) o CONTRA MACRO, la fuerza individual de cada moneda (FUERTE / DÉBIL / NEUTRAL) y el botón "¿Por qué?" que traduce en palabras simples el motivo de la entrada o de la espera. Si aparece ⚠️ CON PRECAUCIÓN, indica noticia roja hoy, zona fuera del EQ-50% ideal o retroceso temporal.',
+        body: 'Cada tarjeta muestra si las divisas y el gráfico VAN JUNTOS (alineados) o CONTRA MACRO, la fuerza individual de cada moneda (FUERTE / DÉBIL / NEUTRAL) y el botón "¿Por qué?" que traduce en palabras simples el motivo de la entrada o de la espera. Si aparece ⚠️ CON PRECAUCIÓN, indica noticia roja hoy o retroceso menor en 1H.',
         example: 'Si GBP está DÉBIL y USD está FUERTE y el gráfico 1D/4H baja, la etiqueta marcará ✔ VAN JUNTOS a favor de ventas en retroceso.',
         rule: 'Regla LATICCE: En tarjetas con ⚠️ CON PRECAUCIÓN reduce el riesgo a la mitad (0.5% = $5 en cuenta de $1,000).',
         quiz: [
           { q: '¿Qué significa la etiqueta ✔ VAN JUNTOS en una tarjeta de LATICCE?', opts: ['Que la dirección técnica del gráfico coincide con la fuerza macroeconómica de las divisas', 'Que el mercado está cerrado', 'Que debes cerrar la operación ya'], ans: 0 },
-          { q: '¿Qué indica la etiqueta ⚠️ CON PRECAUCIÓN?', opts: ['Que existe algún factor de riesgo o precaución (noticia, EQ-50% o retroceso) que conviene gestionar', 'Que el Stop Loss es cero', 'Que está prohibido mirar el gráfico'], ans: 0 },
+          { q: '¿Qué indica la etiqueta ⚠️ CON PRECAUCIÓN?', opts: ['Que existe algún factor de riesgo o precaución (noticia o retroceso 1H) que conviene gestionar', 'Que el Stop Loss es cero', 'Que está prohibido mirar el gráfico'], ans: 0 },
           { q: '¿Para qué sirve el botón "¿Por qué?" en cada activo?', opts: ['Explica en lenguaje sencillo por qué hay entrada ahí o por qué está en ESPERAR', 'Borra el activo de la lista', 'Cambia la contraseña de GitHub'], ans: 0 }
         ]
       },
@@ -546,25 +545,25 @@
         id: 4, cat: 'PLATFORM',
         title: '4. Gestión de Capital ($1,000), Gatillo BE (+1R) y TP1 / Swing TP',
         summary: 'Cómo ejecutar paso a paso desde que el precio toca la entrada hasta el cierre.',
-        body: 'Toda señal válida en LATICCE proyecta 4 niveles exactos:\n1) ENTRADA: Centro del bloque OB o FVG en retroceso.\n2) STOP: Detrás del extremo estructural del bloque o FVG.\n3) GATILLO BE (+1R): Cuando el precio recorre a tu favor la misma distancia del Stop, mueves tu Stop Loss a Entrada (riesgo $0).\n4) TP1 (1:2.5) y SWING TP (1:4.5): Aseguras parciales en TP1 y dejas correr el resto sin riesgo.',
-        example: 'Si arriesgas $10 (1% de $1,000) con 25 pips de Stop, al ganar +25 pips activas BE; en +62.5 pips cobras TP1 (+2.5R) y dejas correr hacia Swing TP.',
+        body: 'Toda señal válida en LATICCE proyecta 4 niveles exactos:\n1) ENTRADA: Centro del bloque OB o FVG en retroceso.\n2) STOP: Detrás del extremo estructural del bloque o FVG con colchón ATR 1H.\n3) GATILLO BE (+1R): Cuando el precio recorre a tu favor la misma distancia del Stop, mueves tu Stop Loss a Entrada (riesgo $0).\n4) TP1 (1:2.0) y SWING TP (1:3.5): Aseguras parciales en TP1 y dejas correr el resto sin riesgo.',
+        example: 'Si arriesgas $10 (1% de $1,000) con 25 pips de Stop, al ganar +25 pips activas BE; en +50 pips cobras TP1 (+2.0R) y dejas correr hacia Swing TP.',
         rule: 'Regla LATICCE: Una operación que ya alcanzó el Gatillo BE (+1R) jamás debe terminar en pérdida.',
         quiz: [
           { q: '¿Qué debes hacer en tu bróker apenas el precio toca el GATILLO BE (+1R)?', opts: ['Mover el Stop Loss al precio de entrada para eliminar el riesgo', 'Cerrar toda la operación con miedo', 'Quitar el Stop Loss'], ans: 0 },
           { q: 'En una cuenta de $1,000 USD, ¿cuánto dinero representa arriesgar 0.5% (modo precaución)?', opts: ['$5 USD', '$50 USD', '$200 USD'], ans: 0 },
-          { q: '¿Qué ratios Riesgo/Beneficio proyectan TP1 y SWING TP en LATICCE?', opts: ['1:2.5 en TP1 y 1:4.5 en SWING TP', '1:0.5 y 1:1', '1:10 y 1:20'], ans: 0 }
+          { q: '¿Qué ratios Riesgo/Beneficio proyectan TP1 y SWING TP en LATICCE?', opts: ['1:2.0 en TP1 y 1:3.5 en SWING TP', '1:0.5 y 1:1', '1:10 y 1:20'], ans: 0 }
         ]
       },
       {
         id: 5, cat: 'PLATFORM',
         title: '5. Auditoría de Rachas Semanales y Diario Nube Karen',
         summary: 'Cómo medir tu rendimiento real y sincronizar tu bitácora entre PC y celular.',
-        body: 'La pestaña 🔥 RACHAS registra automáticamente cada señal congelada: marca GANADA si tocó entrada y llegó a TP1, PERDIDA si tocó entrada y llegó a Stop, y NO CONTADA si el precio nunca retrocedió hasta entrada. Todo se reinicia cada domingo a las 08:00 AM (UTC-4). En DIARIO KAREN puedes anotar tus trades reales con tu emoción.',
-        example: 'Si el domingo ves 5 ganadas, 2 perdidas y 3 no contadas, tu acierto real auditado sobre operaciones activadas es 71.4%.',
+        body: 'La pestaña 🔥 RACHAS registra automáticamente cada señal congelada: marca GANADA si tocó entrada y llegó a TP1, BREAK EVEN si alcanzó +1R antes de devolverse a entrada, PERDIDA si tocó Stop sin alcanzar +1R, y NO CONTADA si el precio nunca tocó entrada. Todo se reinicia cada domingo a las 08:00 AM (UTC-4).',
+        example: 'Si el domingo ves 5 ganadas, 2 perdidas y 3 break even, tu acierto real sobre operaciones cerradas con resultado es 71.4%.',
         rule: 'Regla LATICCE: No persigas entradas que ya se fueron sin tocar tu zona; deja que cuenten como NO CONTADAS.',
         quiz: [
           { q: '¿Cuándo se reinician automáticamente las estadísticas de 🔥 RACHAS?', opts: ['Cada domingo a las 08:00 AM (UTC-4)', 'Cada 15 minutos', 'Solo una vez al año'], ans: 0 },
-          { q: '¿Cómo clasifica LATICCE una señal si el precio nunca tocó el punto de entrada antes de irse?', opts: ['NO CONTADA (sin entrada), sin alterar el porcentaje de acierto', 'Como operación ganada', 'Como operación perdida'], ans: 0 },
+          { q: '¿Cómo clasifica LATICCE una operación que alcanzó +1R (BE) y luego volvió a entrada?', opts: ['BREAK EVEN · PROTEGIDA EN +1R (sin contar como pérdida)', 'Como pérdida', 'Como error'], ans: 0 },
           { q: '¿Para qué sirve registrar tus operaciones en DIARIO KAREN?', opts: ['Para auditar tu disciplina emocional y sincronizar tu bitácora en la nube', 'Para cambiar los precios de Yahoo Finance', 'Para desactivar el escáner'], ans: 0 }
         ]
       },
@@ -585,12 +584,12 @@
         id: 7, cat: 'TECH',
         title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)',
         summary: 'Detecta dónde dejaron órdenes pendientes los bancos antes de un movimiento fuerte.',
-        body: 'Un Order Block es la última vela contraria antes de una expansión institucional fuerte. Un Fair Value Gap (FVG) es el desequilibrio de 3 velas donde la mecha de la vela 1 no alcanza la mecha de la vela 3. LATICCE detecta OB + FVG, OB solo y FVG aislado, validando el Stop Loss según la estructura del bloque o desequilibrio.',
+        body: 'Un Order Block es la última vela contraria antes de una expansión institucional fuerte. Un Fair Value Gap (FVG) es el desequilibrio de 3 velas donde la mecha de la vela 1 no alcanza la mecha de la vela 3. LATICCE detecta OB + FVG, OB solo y FVG aislado, validando el Stop Loss según la estructura del bloque con colchón ATR 1H.',
         example: 'En TradingView, marca la última vela bajista antes de un impulso alcista de 3 velas grandes: ese bloque es tu zona de demanda.',
-        rule: 'Regla Pro: Ajusta tu Stop a la estructura real del bloque o FVG (sea de 10, 20 o 50 pips).',
+        rule: 'Regla Pro: Ajusta tu Stop detrás del bloque o FVG añadiendo margen de volatilidad (ATR).',
         quiz: [
           { q: '¿Cuántas velas consecutivas forman un Fair Value Gap (FVG)?', opts: ['3 velas dejando un hueco abierto entre las mechas 1 y 3', '1 sola vela doji', '12 velas laterales'], ans: 0 },
-          { q: '¿Cómo valida LATICCE el Stop Loss de un bloque o FVG?', opts: ['Según la estructura real del bloque o desequilibrio FVG, sin cortar por un límite fijo', 'Con un número fijo inventado', 'Sin Stop Loss'], ans: 0 },
+          { q: '¿Cómo valida LATICCE el Stop Loss de un bloque o FVG?', opts: ['Según la estructura real del bloque o FVG más colchón de volatilidad ATR 1H', 'Con un número fijo inventado', 'Sin Stop Loss'], ans: 0 },
           { q: '¿Qué es un Order Block bajista?', opts: ['La última vela alcista antes de una caída institucional con desplazamiento', 'Cualquier vela roja grande', 'Una vela sin cuerpo'], ans: 0 }
         ]
       },
@@ -611,7 +610,7 @@
         id: 9, cat: 'TECH',
         title: '9. Equilibrio EQ-50%: Zona Descuento vs. Prima en 4H',
         summary: 'La regla de oro para ubicar compras y ventas sobre el rango Swing de 4H.',
-        body: 'En LATICCE el EQ-50% se mide sobre el rango estructural de 4H (30 velas). Por debajo del 50% está la Zona Descuento (favorable para compras); por encima del 50% está la Zona Prima (favorable para ventas).',
+        body: 'En LATICCE el EQ-50% se mide sobre el rango estructural de 4H (30 velas). Por debajo del 50% está la Zona Descuento (única zona válida para compras); por encima del 50% está la Zona Prima (única zona válida para ventas).',
         example: 'Si el rango de 4H va de 1.0800 a 1.1000, el EQ-50% está en 1.0900.',
         rule: 'Regla Pro: Usa la línea EQ50 en el gráfico de Ultrón para ubicar el punto medio del rango.',
         quiz: [
@@ -980,7 +979,7 @@
       const trueDir = (tp1 < entry && sl > entry) ? 'SELL' : ((tp1 > entry && sl < entry) ? 'BUY' : a.setup.direction);
       const risk = Math.abs(entry - sl);
       const be = Number(a.setup.be || (trueDir === 'BUY' ? entry + risk : entry - risk));
-      const tp2 = Number(a.setup.tp2 || (trueDir === 'BUY' ? entry + risk * 4.5 : entry - risk * 4.5));
+      const tp2 = Number(a.setup.tp2 || (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
 
       return {
         isPinned: false,
@@ -1030,9 +1029,11 @@
       const qSt = lbls[a.quote] || 'NEUTRAL';
 
       if (!a.has_valid_ob) {
-        let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco en zona válida.';
+        let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
         if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') {
           motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara para empujar una tendencia.`;
+        } else if (a.macro_reason && a.macro_reason.includes('4H no acompana')) {
+          motivoEspera = `el gráfico de 4H no acompaña la dirección principal (evitando entrar contra el impulso del día).`;
         } else if (a.macro_reason && a.macro_reason.includes('Choque')) {
           motivoEspera = `el sesgo choca con la tendencia diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
         }
@@ -1040,7 +1041,7 @@
           <div class="space-y-1.5 text-[11px] leading-relaxed">
             <div class="text-slate-200"><strong class="text-amber-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en ${a.symbol} porque ${motivoEspera}</div>
             <div class="text-slate-300"><strong class="text-sky-300">🌐 Economía:</strong> ${a.base} está <strong>${bSt}</strong> y ${a.quote} está <strong>${qSt}</strong>.</div>
-            <div class="text-slate-400"><strong class="text-slate-200">🎯 Qué esperar:</strong> Dejar que el precio retroceda y forme un Order Block o FVG limpio antes de arriesgar capital.</div>
+            <div class="text-slate-400"><strong class="text-slate-200">🎯 Qué esperar:</strong> Dejar que el precio retroceda hacia un bloque limpio en zona válida EQ-50% (${a.liquidity?.eq50 || '--'}).</div>
           </div>`;
       }
 
@@ -1060,7 +1061,7 @@
 
       return `
         <div class="space-y-1.5 text-[11px] leading-relaxed">
-          <div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada aquí:</strong> Buscamos <strong>${dirWord}</strong> sobre <strong>${tipoZona}</strong> con EQ-50% (4H) en <strong>${a.liquidity?.eq50 || '--'}</strong>.</div>
+          <div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada aquí:</strong> Buscamos <strong>${dirWord}</strong> sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div>
           <div class="text-slate-200"><strong class="text-sky-300">🌐 Fuerza económica:</strong> ${ventajaMacro}</div>
           <div class="text-slate-200"><strong class="text-amber-300">🛡️ Plan paso a paso:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop estructural en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}). Al tocar <strong>${p.be}</strong> (+1R) protegemos a Break Even y cobramos parciales en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div>
           ${avisoCautela}
@@ -1082,10 +1083,10 @@
       const asset = findAssetInText(qRaw);
       if (asset) selectedSymbol = asset.symbol;
       const fp = getFocusPick();
-      const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, week_id: '' };
+      const st = data.streaks || { wins: 0, losses: 0, breakeven: 0, skipped_no_entry: 0, win_rate: 0, week_id: '' };
 
       if (q.includes('racha') || q.includes('perdida') || q.includes('ganada') || agKey === 'homer') {
-        return `H.O.M.E.R. · Rachas semanales (${st.week_id || 'semana activa'}): Llevas ${st.wins} ganadas (TP1), ${st.losses} perdidas (tocó Stop) y ${st.skipped_no_entry} no contadas. Acierto semanal: ${st.win_rate}%.`;
+        return `H.O.M.E.R. · Rachas semanales (${st.week_id || 'semana activa'}): Llevas ${st.wins} ganadas (TP1), ${st.losses} perdidas (Stop), ${st.breakeven || 0} protegidas en Break Even (+1R) y ${st.skipped_no_entry} no contadas. Acierto semanal: ${st.win_rate}%.`;
       }
       if (q.includes('macro') || q.includes('dxy') || q.includes('noticia') || q.includes('tasa') || agKey === 'vision') {
         const lbls = data.currency_strength?.labels || {};
@@ -1107,7 +1108,7 @@
       if (fp) {
         return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
       }
-      return `Señor, he revisado los 22 activos con el EQ-50% calculado sobre 4H.`;
+      return `Señor, he revisado los 22 activos con alineación 4H obligatoria y EQ-50% estricto.`;
     }
 
     async function processQuery(qRaw) {
@@ -1252,7 +1253,7 @@
       document.querySelectorAll('.ptab').forEach(b => {
         b.className = b.dataset.pt === tab ? 'ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold' : 'ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300';
       });
-      if (tab === 'ultron') setTimeout(drawUltronChart, 50);
+      if (tab === 'ultron') setTimeout(drawUltronChart, 60);
     }
 
     function setJarvisSubView(mode) {
@@ -1374,7 +1375,7 @@
               : `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#050811] p-2 rounded-lg border border-slate-800/80">
                   <div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div>
                   <div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div>
-                  <div><span class="text-slate-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div>
+                  <div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div>
                   <div><span class="text-slate-400">SWING TP</span><div class="text-indigo-300 font-bold">${p.tp2Val}</div></div>
                 </div>`}
             ${openWhyPanels[a.symbol] ? `<div class="bg-[#04060c] border border-cyan-500/40 rounded-lg p-3">${buildEasyWhyExplanation(a)}</div>` : ''}
@@ -1420,7 +1421,7 @@
               <div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div>
               <div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div>
               <div><span class="text-slate-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${p.be}</div></div>
-              <div><span class="text-slate-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div>
+              <div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div>
             </div>
           </div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">No hay entradas válidas bajo los filtros actuales.</div>';
@@ -1428,20 +1429,26 @@
 
     function renderStreaksPanel() {
       if (!data) return;
-      const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, week_id: '', records: [] };
+      const st = data.streaks || { wins: 0, losses: 0, breakeven: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, week_id: '', records: [] };
       const sub = document.getElementById('streaks-week-subtitle');
       const topB = document.getElementById('streaks-badge-top');
       if (sub && st.week_id) sub.textContent = `Semana activa: ${st.week_id} · Reinicio automático cada domingo 08:00 AM (UTC-4).`;
       if (topB) topB.textContent = st.current_streak > 0 ? `RACHA: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : 'PERDIDAS'}` : 'RACHA: 0';
       document.getElementById('st-wins').textContent = st.wins || 0;
       document.getElementById('st-losses').textContent = st.losses || 0;
+      const beEl = document.getElementById('st-be');
+      if (beEl) beEl.textContent = st.breakeven || 0;
       document.getElementById('st-winrate').textContent = `${st.win_rate || 0}%`;
       document.getElementById('st-best').textContent = st.best_win_streak || 0;
       document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
 
       const listEl = document.getElementById('streaks-records-list');
       listEl.innerHTML = (st.records || []).map(r => {
-        const cls = r.outcome === 'WIN' ? 'border-emerald-500/50 text-emerald-300' : (r.outcome === 'LOSS' ? 'border-red-500/50 text-red-300' : 'border-slate-700 text-slate-300');
+        const cls = r.outcome === 'WIN'
+          ? 'border-emerald-500/50 text-emerald-300'
+          : (r.outcome === 'LOSS'
+            ? 'border-red-500/50 text-red-300'
+            : (r.outcome === 'BE' ? 'border-indigo-500/50 text-indigo-300' : 'border-slate-700 text-slate-300'));
         return `<div class="bg-[#050811] border ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div><strong class="text-white">${r.symbol}</strong> · <span class="font-bold">${r.status_label || r.outcome}</span>
           <div class="text-[11px] text-slate-300 mt-0.5">Entrada: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1}</div></div>
@@ -1536,7 +1543,6 @@
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       const eff = getEffectiveLevels(a);
       const d = getAssetUnitsDist(a);
-      const p = getSetupPips(a);
 
       document.getElementById('pu-sym').textContent = a.symbol;
       document.getElementById('pu-price').textContent = a.price;
@@ -1592,14 +1598,14 @@
       document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units || '--'} ${d.label}`;
       document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units || '--'} ${d.label}`;
       document.getElementById('pu-entry').textContent = (a.has_valid_ob || eff.isPinned) ? eff.entry : 'ESPERAR';
-      document.getElementById('pu-dist').textContent = (a.has_valid_ob || eff.isPinned) ? `EQ-50%: ${a.liquidity?.eq50 || '--'}` : `EQ-50%: ${a.liquidity?.eq50 || '--'}`;
+      document.getElementById('pu-dist').textContent = `EQ-50%: ${a.liquidity?.eq50 || '--'}`;
       document.getElementById('pu-sl').textContent = (a.has_valid_ob || eff.isPinned) ? eff.sl : '--';
       document.getElementById('pu-sl-pips').textContent = (a.has_valid_ob || eff.isPinned) ? `${eff.slUnits} ${eff.unitLabel}` : '--';
       document.getElementById('pu-be').textContent = (a.has_valid_ob || eff.isPinned) ? eff.be : '--';
       document.getElementById('pu-tp1').textContent = (a.has_valid_ob || eff.isPinned) ? eff.tp1 : '--';
       document.getElementById('pu-tp1-pips').textContent = (a.has_valid_ob || eff.isPinned) ? `+${eff.tp1Units} ${eff.unitLabel}` : '--';
       document.getElementById('pu-tp2').textContent = (a.has_valid_ob || eff.isPinned) ? eff.tp2 : '--';
-      document.getElementById('pu-tp2-pips').textContent = (a.has_valid_ob || eff.isPinned) ? `EQ-50%: ${a.liquidity?.eq50 || '--'}` : '--';
+      document.getElementById('pu-tp2-pips').textContent = (a.has_valid_ob || eff.isPinned) ? `+${eff.tp2Units} ${eff.unitLabel}` : '--';
       drawUltronChart();
     }
 
@@ -1610,8 +1616,16 @@
       const canvas = document.getElementById('ultron-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width = canvas.clientWidth || 640;
-      const H = canvas.height = 390;
+
+      // Renderizado nitido HD / Retina en telefonos y pantallas de alta densidad
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const W = Math.max(300, Math.floor(canvas.clientWidth || canvas.parentElement.clientWidth || 360));
+      const H = 400;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+
       ctx.fillStyle = '#030509';
       ctx.fillRect(0, 0, W, H);
       const candles = (a.candles && a.candles[selectedTF]) || [];
@@ -1626,35 +1640,61 @@
       let lo = Math.min(...candles.map(c => c.l), ...valid);
       const pad = (hi - lo) * 0.1 || 1;
       hi += pad; lo -= pad;
-      const padR = 76, padL = 12, padT = 18, padB = 18;
-      const yOf = p => padT + ((hi - p) / (hi - lo)) * (H - padT - padB);
-      const cw = (W - padL - padR) / candles.length;
+
+      const padR = W < 440 ? 86 : 96;
+      const padL = 10;
+      const padT = 18;
+      const padB = 18;
+      const chartW = W - padL - padR;
+      const yOf = p => Math.round(padT + ((hi - p) / (hi - lo)) * (H - padT - padB)) + 0.5;
+      const cw = chartW / candles.length;
+
+      // Rejilla sutil horizontal para lectura limpia
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const gy = Math.round(padT + ((H - padT - padB) * g) / 5) + 0.5;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      }
 
       if (hasLevels && a.ob_high && a.ob_low && !eff.isPinned) {
         const y1 = yOf(a.ob_high), y2 = yOf(a.ob_low);
         ctx.fillStyle = eff.direction === 'BUY' ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)';
-        ctx.fillRect(padL, Math.min(y1, y2), W - padL - padR, Math.max(5, Math.abs(y2 - y1)));
+        ctx.fillRect(padL, Math.min(y1, y2), chartW, Math.max(5, Math.abs(y2 - y1)));
       }
 
       candles.forEach((c, i) => {
-        const x = padL + i * cw + cw * 0.5;
+        const x = Math.round(padL + i * cw + cw * 0.5) + 0.5;
         const up = c.c >= c.o;
-        ctx.strokeStyle = up ? '#10b981' : '#ef4444';
-        ctx.fillStyle = up ? '#10b981' : '#ef4444';
+        const col = up ? '#10b981' : '#ef4444';
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
-        const top = yOf(Math.max(c.o, c.c)), bot = yOf(Math.min(c.o, c.c));
-        ctx.fillRect(x - cw * 0.3, top, Math.max(2, cw * 0.6), Math.max(2, bot - top));
+        const top = Math.round(yOf(Math.max(c.o, c.c)));
+        const bot = Math.round(yOf(Math.min(c.o, c.c)));
+        const bw = Math.max(3, Math.round(cw * 0.62));
+        ctx.fillRect(Math.round(x - bw / 2), top, bw, Math.max(2, bot - top));
       });
 
       const line = (val, col, lbl, solid) => {
         if (typeof val !== 'number') return;
         const y = yOf(val);
         ctx.strokeStyle = col;
+        ctx.lineWidth = solid ? 1.4 : 1.1;
         ctx.setLineDash(solid ? [] : [4, 4]);
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = col; ctx.font = 'bold 9px JetBrains Mono';
-        ctx.fillText(`${lbl} ${val}`, W - padR + 4, y + 3);
+
+        const txt = `${lbl} ${val}`;
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        const tw = ctx.measureText(txt).width;
+        const bx = W - padR + 3;
+        const by = Math.round(y - 7);
+        ctx.fillStyle = 'rgba(3, 5, 9, 0.9)';
+        ctx.fillRect(bx - 1, by, tw + 4, 14);
+        ctx.fillStyle = col;
+        ctx.fillText(txt, bx + 1, Math.round(y + 3));
       };
 
       line(a.liquidity?.bsl, '#fb7185', 'BSL', false);
@@ -1821,7 +1861,7 @@
       const badge = document.getElementById('homer-stats-badge');
       const list = document.getElementById('journal-list');
       let wins = 0, pnl = 0;
-      trades.forEach(t => { if (t.res === 'WIN') { wins++; pnl += 2.5; } else if (t.res === 'LOSS') pnl -= 1; });
+      trades.forEach(t => { if (t.res === 'WIN') { wins++; pnl += 2.0; } else if (t.res === 'LOSS') pnl -= 1; });
       const rate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
       if (badge) badge.textContent = `ACIERTO: ${rate}% (${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}R)`;
       if (list) {
@@ -1947,8 +1987,14 @@
       saveCloudJournal();
     });
 
+    window.addEventListener('resize', () => {
+      if (isPanelMode && !document.getElementById('ptab-ultron').classList.contains('hidden')) {
+        drawUltronChart();
+      }
+    });
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=13.13').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=14.0').catch(() => {});
     }
 
     selectAgent('jarvis', false);
