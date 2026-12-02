@@ -79,13 +79,11 @@ def has_min_stop_margin(asset_type, entry, sl, pip):
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
     risk = max(abs(entry - sl), pip * 2)
     dist = abs(price - entry)
-    if dist <= 0:
-        return False
 
     if asset_type == "forex":
-        within_near_range = 2.0 <= (dist / pip) <= 32.0
+        within_near_range = (dist / pip) <= 32.0
     elif asset_type == "metal":
-        within_near_range = 6.0 <= (dist / pip) <= 140.0
+        within_near_range = (dist / pip) <= 140.0
     else:
         within_near_range = (dist / max(price, 1e-9)) <= 0.009
 
@@ -656,24 +654,25 @@ def main():
                 saved.get("signal_tag", ""), h1, price, now_str
             )
 
+        closed_ids = {r.get("setup_id") for r in streaks_store.get("records", []) if r.get("setup_id")}
         use_saved = False
-        if quality_ok and saved and saved.get("has_valid_ob"):
+        if saved and saved.get("has_valid_ob"):
+            s_id = saved.get("setup_id")
             s_dir = saved.get("direction", "")
             s_entry = saved.get("entry", 0)
             s_sl = saved.get("sl", 0)
             s_tp1 = saved.get("tp1", 0)
-            eq_ok = (s_entry <= eq50 * 1.02) if s_dir == "BUY" else (s_entry >= eq50 * 0.98)
+            already_closed = bool(s_id and s_id in closed_ids)
+            d1_opposes_saved = (s_dir == "BUY" and bias_d == "BAJA") or (s_dir == "SELL" and bias_d == "SUBE")
+            in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
             if (
-                s_dir == direction
-                and eq_ok
+                not already_closed
+                and not d1_opposes_saved
+                and in_play
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
                 and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
-                and is_fresh_pullback_pending(s_dir, price, s_entry, s_sl, item["type"], pip)
             ):
-                if s_dir == "BUY" and s_sl < price < s_tp1:
-                    use_saved = True
-                elif s_dir == "SELL" and s_tp1 < price < s_sl:
-                    use_saved = True
+                use_saved = True
 
         if use_saved:
             direction = saved["direction"]
