@@ -83,21 +83,21 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip):
         return False
 
     if asset_type == "forex":
-        within_near_range = 1.0 <= (dist / pip) <= 85.0
+        within_near_range = 2.0 <= (dist / pip) <= 32.0
     elif asset_type == "metal":
-        within_near_range = 3.0 <= (dist / pip) <= 320.0
+        within_near_range = 6.0 <= (dist / pip) <= 140.0
     else:
-        within_near_range = (dist / max(price, 1e-9)) <= 0.025
+        within_near_range = (dist / max(price, 1e-9)) <= 0.009
 
     if not within_near_range:
         return False
 
     if direction == "BUY":
-        not_already_run = price < (entry + risk * 1.6)
+        not_already_run = price < (entry + risk * 0.65)
         return (price > sl) and not_already_run
 
     if direction == "SELL":
-        not_already_run = price > (entry - risk * 1.6)
+        not_already_run = price > (entry - risk * 0.65)
         return (price < sl) and not_already_run
 
     return False
