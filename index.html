@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.3</title>
+  <title>LATICCE · Red Neuronal v15.6</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -56,7 +56,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.3 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.6 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -264,12 +264,12 @@
     <section id="ptab-daytrading" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING &amp; REENTRADAS INTRADAY (15M / 1H)</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas (≤28 pips), TP1 corto (1:1.5) y reentradas a favor del tramo Swing.</p>
+          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING A FAVOR DE TENDENCIA (15M / 1H)</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas (≤32 pips) alineadas con Semanal/Diario, fuerza de divisas y explicación detallada.</p>
         </div>
         <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
       </div>
-      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-start"></div>
     </section>
 
     <section id="ptab-streaks" class="hidden hud-panel rounded-xl p-4 space-y-4">
@@ -481,8 +481,8 @@
     const GH_JOURNAL_PATH = 'journal.json';
 
     const FRIDAY_CURRICULUM = [
-      { id: 1, cat: 'PLATFORM', title: '1. Cabina Neuronal y Roles de los 7 Agentes', summary: 'Cómo consultar a JARVIS, VISIÓN, ULTRÓN, F.R.I.D.A.Y., E.D.I.T.H., KAREN y H.O.M.E.R.', body: 'Cada agente en LATICCE audita una dimensión distinta:\n• JARVIS: Foco Principal #1 bajo prioridad Swing First.\n• VISIÓN: DXY, US10Y, fuerza de divisas y noticias rojas.\n• ULTRÓN: Bloques OB/FVG en Swing (1D/4H) y Ultrón Day (15m/1H).\n• E.D.I.T.H.: Pips, Gatillo BE (+1R) y objetivos.\n• KAREN y H.O.M.E.R.: Bitácora nube y rachas semanales.', example: 'Usa Ultrón Swing para el tramo mayor y Ultrón Day para reentradas en 15m/1H.', rule: 'Regla LATICCE: Cruza siempre estructura + macro + riesgo.', quiz: [{ q: '¿Qué agente calcula pips y Gatillo BE (+1R)?', opts: ['E.D.I.T.H.', 'H.O.M.E.R.', 'KAREN'], ans: 0 }, { q: '¿Para qué sirve ULTRÓN DAY?', opts: ['Entradas cercanas en 15m/1H con TP1 corto y reentradas', 'Operar sin Stop Loss', 'Borrar historial'], ans: 0 }, { q: '¿Función principal de JARVIS?', opts: ['Priorizar Swing First y señalar el Foco #1', 'Cambiar spread', 'Cerrar navegador'], ans: 0 }] },
-      { id: 2, cat: 'PLATFORM', title: '2. Protocolo Swing First y Reentradas en Retroceso 4H', summary: 'Aprovecha retrocesos de 4H/1H para entrar en bloques OB o FVG a favor de 1D.', body: 'Cuando 1D y Macro acompañan la tendencia, un retroceso en 4H o 1H es oportunidad de reentrada en el OB o FVG que quedó atrás.', example: 'Si 1D baja y 4H sube en retroceso hacia un FVG bajista, LATICCE activa Reentrada 4H.', rule: 'Regla LATICCE: Usa Ultrón Day para scalping rápido y Ultrón Swing para recorridos amplios.', quiz: [{ q: '¿Temporalidades de ULTRÓN DAY?', opts: ['15M y 1H', 'Mensual', 'Anual'], ans: 0 }, { q: '¿Ratio de TP1 en ULTRÓN DAY?', opts: ['1:1.5', '1:10', '1:0.2'], ans: 0 }, { q: '¿Qué hace LATICCE si 1D y Macro van juntos y 4H retrocede?', opts: ['Busca reentradas en bloques OB o FVG', 'Bloquea el mercado', 'Abre al azar'], ans: 0 }] },
+      { id: 1, cat: 'PLATFORM', title: '1. Cabina Neuronal y Roles de los 7 Agentes', summary: 'Cómo consultar a JARVIS, VISIÓN, ULTRÓN, F.R.I.D.A.Y., E.D.I.T.H., KAREN y H.O.M.E.R.', body: 'Cada agente en LATICCE audita una dimensión distinta:\n• JARVIS: Foco Principal #1 bajo prioridad Swing First.\n• VISIÓN: DXY, US10Y, fuerza de divisas y noticias rojas.\n• ULTRÓN: Bloques OB/FVG en Swing (1D/4H) y Ultrón Day (15m/1H).\n• E.D.I.T.H.: Pips, Gatillo BE (+1R) y objetivos.\n• KAREN y H.O.M.E.R.: Bitácora nube y rachas semanales.', example: 'Usa Ultrón Swing para el tramo mayor y Ultrón Day para reentradas en 15m/1H.', rule: 'Regla LATICCE: Cruza siempre estructura + macro + riesgo.', quiz: [{ q: '¿Qué agente calcula pips y Gatillo BE (+1R)?', opts: ['E.D.I.T.H.', 'H.O.M.E.R.', 'KAREN'], ans: 0 }, { q: '¿Para qué sirve ULTRÓN DAY?', opts: ['Entradas cercanas en 15m/1H con TP1 corto y reentradas a favor de tendencia', 'Operar sin Stop Loss', 'Borrar historial'], ans: 0 }, { q: '¿Función principal de JARVIS?', opts: ['Priorizar Swing First y señalar el Foco #1', 'Cambiar spread', 'Cerrar navegador'], ans: 0 }] },
+      { id: 2, cat: 'PLATFORM', title: '2. Protocolo Swing First y Reentradas en Retroceso 4H', summary: 'Aprovecha retrocesos de 4H/1H para entrar en bloques OB o FVG a favor de 1S/1D.', body: 'Cuando 1S y 1D acompañan la tendencia, un retroceso en 4H o 1H es oportunidad de reentrada en el OB o FVG que quedó atrás.', example: 'Si 1S/1D baja y 4H sube en retroceso hacia un FVG bajista, LATICCE activa Reentrada 1S/4H.', rule: 'Regla LATICCE: Usa Ultrón Day para scalping rápido a favor de tendencia y Ultrón Swing para recorridos amplios.', quiz: [{ q: '¿Temporalidades de ULTRÓN DAY?', opts: ['15M y 1H', 'Mensual', 'Anual'], ans: 0 }, { q: '¿Ratio de TP1 en ULTRÓN DAY?', opts: ['1:1.5', '1:10', '1:0.2'], ans: 0 }, { q: '¿Los scalping en Ultrón Day van a favor o en contra de la tendencia mayor?', opts: ['Siempre a favor de la tendencia Semanal/Diaria', 'En contra de la semana', 'Al azar'], ans: 0 }] },
       { id: 3, cat: 'PLATFORM', title: '3. Cómo Leer Tarjetas: Van Juntos, ¿Por qué? y Precaución', summary: 'Interpreta fuerza relativa, filtros de seguridad y gráfico vectorial.', body: 'Cada tarjeta muestra si divisas y gráfico VAN JUNTOS, la fuerza de cada moneda y el botón "¿Por qué?".', example: 'GBP DÉBIL + USD FUERTE y gráfico bajista = ✔ VAN JUNTOS.', rule: 'Regla LATICCE: En ⚠️ CON PRECAUCIÓN reduce el riesgo a la mitad.', quiz: [{ q: '¿Qué significa ✔ VAN JUNTOS?', opts: ['Gráfico y fuerza macro en la misma dirección', 'Mercado cerrado', 'Sin liquidez'], ans: 0 }, { q: '¿Qué indica ⚠️ CON PRECAUCIÓN?', opts: ['Noticia roja o retroceso en 4H/1H', 'Stop cero', 'Error de red'], ans: 0 }, { q: '¿Para qué sirve "¿Por qué?"?', opts: ['Explica el motivo de la entrada o espera', 'Borra el activo', 'Cambia cuenta'], ans: 0 }] },
       { id: 4, cat: 'PLATFORM', title: '4. Gestión de Capital, Gatillo BE (+1R) y Objetivos', summary: 'Ejecución ordenada desde el toque de entrada hasta el cierre.', body: '1) ENTRADA en centro de OB o FVG.\n2) STOP detrás del extremo con colchón ATR.\n3) GATILLO BE (+1R) para proteger en cero riesgo.\n4) TP1 (1:2.0 en Swing / 1:1.5 en Day).', example: 'Con 25 pips de Stop, al ganar +25 pips activas BE y en +50 pips cobras TP1 Swing.', rule: 'Regla LATICCE: Una operación que alcanzó +1R jamás debe terminar en pérdida.', quiz: [{ q: '¿Qué haces al tocar GATILLO BE (+1R)?', opts: ['Mover Stop Loss a entrada', 'Quitar Stop', 'Cerrar con miedo'], ans: 0 }, { q: '¿Cuánto es 0.5% de $1,000?', opts: ['$5 USD', '$50 USD', '$100 USD'], ans: 0 }, { q: '¿Ratio de TP1 en Ultrón Swing?', opts: ['1:2.0', '1:0.5', '1:8'], ans: 0 }] },
       { id: 5, cat: 'PLATFORM', title: '5. Auditoría de Rachas Binarias (WIN / LOSS)', summary: 'Medición estricta: solo cuenta TP1 ganado o Stop tocado.', body: 'La pestaña 🔥 RACHAS marca GANADA si llega a TP1 y PERDIDA si toca Stop Loss. Las órdenes que nunca tocaron entrada quedan en NO CONTADAS.', example: '7 ganadas y 3 perdidas = 70% de efectividad real auditada.', rule: 'Regla LATICCE: Reinicio semanal cada domingo 08:00 AM UTC-4.', quiz: [{ q: '¿Qué resultados cuentan en 🔥 RACHAS?', opts: ['GANADA (TP1) y PERDIDA (STOP)', 'Las que no entraron', 'Canceladas'], ans: 0 }, { q: '¿Cuándo se reinician las rachas?', opts: ['Domingos 08:00 AM UTC-4', 'Cada hora', 'Nunca'], ans: 0 }, { q: '¿Orden que nunca tocó entrada?', opts: ['NO CONTADA', 'Pérdida', 'Ganada'], ans: 0 }] },
@@ -523,6 +523,7 @@
     let bootTimer = null;
     let bootCountdownTimer = null;
     let openWhyPanels = {};
+    let openDayWhyPanels = {};
     let activeFridayIdx = 0;
     let fridayCatFilter = 'ALL';
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
@@ -741,11 +742,48 @@
       if (!a.has_valid_ob) {
         let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
         if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara.`;
-        else if (a.macro_reason && a.macro_reason.includes('Choque')) motivoEspera = `el sesgo choca con la tendencia diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
+        else if (a.macro_reason && a.macro_reason.includes('Choque')) motivoEspera = `el sesgo choca con la tendencia Semanal (1S), Diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
         return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-200"><strong class="text-amber-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en Swing en ${a.symbol} porque ${motivoEspera}</div><div class="text-slate-300"><strong class="text-sky-300">🌐 Economía:</strong> ${a.base} está <strong>${bSt}</strong> y ${a.quote} está <strong>${qSt}</strong>.</div><div class="text-slate-400"><strong class="text-slate-200">🎯 Alternativa:</strong> Revisa <strong>⚡ ULTRÓN DAY</strong> para ver si hay reentrada rápida en 15m/1H.</div></div>`;
       }
       const tipoZona = a.zone_kind === 'OB_FVG' ? 'un Order Block combinado con FVG (OB + FVG)' : (a.zone_kind === 'OB' ? 'un Order Block estructural limpio' : 'un vacío de liquidez (FVG) de retroceso');
-      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-slate-200"><strong class="text-amber-300">🛡️ Plan Swing:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
+      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-slate-200"><strong class="text-amber-300">🛡️ Plan Swing:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
+    }
+
+    function buildDayWhyExplanation(a) {
+      if (!a || !a.intraday_setup) return '';
+      const dSet = a.intraday_setup;
+      const d = getAssetUnitsDist(a, dSet.entry);
+      const pip = Number(a.pip || 0.0001);
+      const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
+      const slU = toU(dSet.entry - dSet.sl);
+      const tp1U = toU(dSet.tp1 - dSet.entry);
+      const isBuy = dSet.direction === 'BUY';
+      const dirWord = isBuy ? 'COMPRA rápida' : 'VENTA rápida';
+      const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
+      const bSt = lbls[a.base] || 'NEUTRAL';
+      const qSt = lbls[a.quote] || 'NEUTRAL';
+
+      const tipoZona = dSet.zone_kind === 'OB_FVG'
+        ? `un bloque institucional con vacío de liquidez (OB + FVG) en ${dSet.tf}`
+        : (dSet.zone_kind === 'OB'
+          ? `un Order Block de impulso en ${dSet.tf}`
+          : `un Fair Value Gap (FVG) fresco en ${dSet.tf}`);
+
+      const fuerzaTexto = isBuy
+        ? `${a.base} está ${bSt} frente a ${a.quote} (${qSt}), respaldando ${dirWord}.`
+        : `${a.quote} está ${qSt} frente a ${a.base} (${bSt}), respaldando ${dirWord}.`;
+
+      return `
+        <div class="space-y-1.5 text-[11px] leading-relaxed">
+          <div class="text-slate-100"><strong class="text-cyan-300">⚡ Por qué este Scalp / Reentrada:</strong> Va <strong>100% a favor de la tendencia mayor</strong> (1S: <strong>${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong>${a.tf_bias?.daily || '--'}</strong>), aprovechando un retroceso hacia ${tipoZona}.</div>
+          <div class="text-slate-200"><strong class="text-sky-300">🌐 Fuerza de divisas:</strong> ${fuerzaTexto}</div>
+          <div class="text-slate-200"><strong class="text-amber-300">🎯 Ejecución Intraday:</strong> Esperar retroceso a <strong>${dSet.entry}</strong> (a ${d.units} ${d.label}) con Stop corto en <strong>${dSet.sl}</strong> (${slU} ${d.label}), proteger en BE (<strong>${dSet.be}</strong>) y cobrar TP1 cercano en <strong>${dSet.tp1}</strong> (+${tp1U} ${d.label}).</div>
+        </div>`;
+    }
+
+    function toggleDayWhy(sym) {
+      openDayWhyPanels[sym] = !openDayWhyPanels[sym];
+      renderPanelDayTrading();
     }
 
     function findAssetInText(qRaw) {
@@ -777,7 +815,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, he actualizado los 22 activos con reentradas en retroceso 4H, Ultrón Day (15m/1H) y gráficos ampliables.`;
+      return `Señor, he actualizado los 22 activos con jerarquía Semanal (1S) y Ultrón Day con fuerza de divisas y explicación integrada.`;
     }
 
     async function processQuery(qRaw) {
@@ -862,11 +900,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.3 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.6 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.3 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.6 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -975,7 +1013,7 @@
       document.getElementById('panel-jarvis-grid').innerHTML = list.map(a => {
         const d = getAssetUnitsDist(a), p = getSetupPips(a), isWait = !a.has_valid_ob, isBuy = a.setup && a.setup.direction === 'BUY', hasSwing = a.swing_potential && a.swing_potential.active, hasDay = a.intraday_setup && a.intraday_setup.has_valid, isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[a.symbol]), al = a.confluence && a.confluence.alignment;
         const vanJuntos = al === 'ALIGNED' ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>' : (al === 'OPPOSED' ? '<span class="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/50 text-red-300 text-[10px] font-bold">⛔ CONTRA MACRO</span>' : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">● NEUTRAL</span>');
-        return `<div class="hud-panel rounded-xl p-3.5 space-y-2.5 border ${isWait ? 'border-slate-800/80 opacity-90' : (hasSwing ? 'border-indigo-400/70' : 'border-emerald-500/40')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-xs font-bold text-amber-300">${a.price}</span><span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400 text-indigo-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[9px] font-bold">📌 FIJADA</span>' : ''}</div><div class="flex items-center gap-1"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded bg-[#090d16] border border-cyan-500/40 text-[10px] text-cyan-300 font-bold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 hover:border-amber-400 text-[10px] text-slate-200 font-bold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded bg-cyan-950/50 border border-cyan-500/50 hover:border-cyan-300 text-[10px] text-cyan-200 font-bold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold text-slate-200">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${a.setup?.signal_tag || ''}</span><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isWait ? 'bg-slate-800 text-slate-300' : (a.is_safe_entry ? 'bg-emerald-500/20 text-emerald-300' : 'bg-orange-500/20 text-orange-300')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 bg-[#050811] px-2.5 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-bold">EQ-50% (4H): ${a.liquidity?.eq50 || '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#050811] p-2 rounded-lg border border-slate-800/80"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-indigo-300 font-bold">${p.tp2Val}</div></div></div>`}${openWhyPanels[a.symbol] ? `<div class="bg-[#04060c] border border-cyan-500/40 rounded-lg p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between"><span>1D: <strong class="text-slate-200">${a.tf_bias?.daily}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4}</strong> · 1H: <strong class="text-slate-200">${a.tf_bias?.h1}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50}` : `A ${d.units} ${d.label}`}</span></div></div>`;
+        return `<div class="hud-panel rounded-xl p-3.5 space-y-2.5 border ${isWait ? 'border-slate-800/80 opacity-90' : (hasSwing ? 'border-indigo-400/70' : 'border-emerald-500/40')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-xs font-bold text-amber-300">${a.price}</span><span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400 text-indigo-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[9px] font-bold">📌 FIJADA</span>' : ''}</div><div class="flex items-center gap-1"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded bg-[#090d16] border border-cyan-500/40 text-[10px] text-cyan-300 font-bold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 hover:border-amber-400 text-[10px] text-slate-200 font-bold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded bg-cyan-950/50 border border-cyan-500/50 hover:border-cyan-300 text-[10px] text-cyan-200 font-bold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold text-slate-200">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${a.setup?.signal_tag || ''}</span><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isWait ? 'bg-slate-800 text-slate-300' : (a.is_safe_entry ? 'bg-emerald-500/20 text-emerald-300' : 'bg-orange-500/20 text-orange-300')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 bg-[#050811] px-2.5 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-bold">EQ-50% (4H): ${a.liquidity?.eq50 || '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#050811] p-2 rounded-lg border border-slate-800/80"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-indigo-300 font-bold">${p.tp2Val}</div></div></div>`}${openWhyPanels[a.symbol] ? `<div class="bg-[#04060c] border border-cyan-500/40 rounded-lg p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between"><span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50}` : `A ${d.units} ${d.label}`}</span></div></div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">Ningún activo coincide con este filtro.</div>';
     }
 
@@ -986,10 +1024,49 @@
       if (badge) badge.textContent = `${dayList.length} INTRADAY`;
       const grid = document.getElementById('panel-daytrading-grid');
       if (!grid) return;
+
       grid.innerHTML = dayList.map(a => {
         const dSet = a.intraday_setup, d = getAssetUnitsDist(a, dSet.entry), pip = Number(a.pip || 0.0001), toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
         const slU = toU(dSet.entry - dSet.sl), tp1U = toU(dSet.tp1 - dSet.entry), tp2U = toU(dSet.tp2 - dSet.entry), isBuy = dSet.direction === 'BUY';
-        return `<div class="bg-[#050811] border ${dSet.is_reentry ? 'border-indigo-400/70' : 'border-cyan-500/50'} rounded-xl p-3.5 space-y-2.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-amber-300 font-bold">${a.price}</span>${dSet.is_reentry ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400">🔄 REENTRADA SWING</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300">⚡ SCALP 15M/1H</span>'}</div><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded bg-cyan-500 text-black font-bold text-[11px]">Ultrón Day ▸</button></div><div class="flex flex-wrap items-center justify-between gap-1 text-[11px]"><span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag} · ${dSet.win_prob}%</span><span class="text-amber-300 font-bold">A ${d.units} ${d.label} de entrada</span></div><div class="grid grid-cols-5 gap-1.5 text-[10px] bg-[#03050a] p-2 rounded border border-slate-800"><div><span class="text-sky-400">ENTRADA</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div><div><span class="text-red-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl}</div><div class="text-red-300">${slU} ${d.label}</div></div><div><span class="text-indigo-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be}</div><div class="text-slate-400">+${slU} ${d.label}</div></div><div><span class="text-emerald-400">TP1 (1:1.5)</span><div class="text-emerald-400 font-bold">${dSet.tp1}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div><div><span class="text-teal-300">TP2 (1:2.5)</span><div class="text-teal-300 font-bold">${dSet.tp2}</div><div class="text-teal-400">+${tp2U} ${d.label}</div></div></div></div>`;
+        const al = a.confluence && a.confluence.alignment;
+        const vanJuntos = al === 'ALIGNED'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">● NEUTRAL</span>';
+
+        return `
+          <div class="bg-[#050811] border ${dSet.is_reentry ? 'border-indigo-400/70' : 'border-cyan-500/50'} rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="font-hud text-sm text-white">${a.symbol}</strong>
+                <span class="text-amber-300 font-bold">${a.price}</span>
+                ${dSet.is_reentry ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400">🔄 REENTRADA SWING</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300">⚡ SCALP 15M/1H</span>'}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleDayWhy('${a.symbol}')" class="px-2 py-1 rounded bg-[#090d16] border border-cyan-500/40 text-[10px] text-cyan-300 font-bold">¿Por qué? ${openDayWhyPanels[a.symbol] ? '▴' : '▾'}</button>
+                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded bg-cyan-500 text-black font-bold text-[11px]">Ultrón Day ▸</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-slate-200">${a.economy_short || ''}</span>
+              ${vanJuntos}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag} · ${dSet.win_prob}%</span>
+              <span class="text-amber-300 font-bold">A ${d.units} ${d.label} de entrada</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 text-[10px] bg-[#03050a] p-2 rounded border border-slate-800">
+              <div><span class="text-sky-400">ENTRADA</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
+              <div><span class="text-red-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl}</div><div class="text-red-300">${slU} ${d.label}</div></div>
+              <div><span class="text-indigo-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be}</div><div class="text-slate-400">+${slU} ${d.label}</div></div>
+              <div><span class="text-emerald-400">TP1 (1:1.5)</span><div class="text-emerald-400 font-bold">${dSet.tp1}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div>
+              <div><span class="text-teal-300">TP2 (1:2.5)</span><div class="text-teal-300 font-bold">${dSet.tp2}</div><div class="text-teal-400">+${tp2U} ${d.label}</div></div>
+            </div>
+            ${openDayWhyPanels[a.symbol] ? `<div class="bg-[#04060c] border border-cyan-500/40 rounded-lg p-3">${buildDayWhyExplanation(a)}</div>` : ''}
+            <div class="text-[10px] text-slate-400 flex justify-between">
+              <span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4}</strong></span>
+              <span>A favor de tendencia mayor</span>
+            </div>
+          </div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">No hay entradas intraday 15M/1H activas en este momento.</div>';
     }
 
@@ -1051,7 +1128,7 @@
       const advBox = document.getElementById('pu-advice-box'), advEl = document.getElementById('pu-advice');
       if (eff.isPinned) { advBox.className = 'bg-emerald-950/40 border border-emerald-400/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-emerald-300 mt-0.5'; advEl.textContent = `📌 FIJADA (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · EQ-50%: ${a.liquidity?.eq50}`; }
       else if (!eff.hasValid) { advBox.className = 'bg-slate-900/80 border border-slate-700 rounded-lg p-2.5'; advEl.className = 'font-bold text-slate-300 mt-0.5'; advEl.textContent = `⛔ ESPERAR · EQ-50% (4H): ${a.liquidity?.eq50 || '--'}`; }
-      else if (isDay) { advBox.className = 'bg-cyan-950/40 border border-cyan-500/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-cyan-300 mt-0.5'; advEl.textContent = `⚡ ${dSet.is_reentry ? 'REENTRADA SWING INTRADAY' : 'ENTRADA SCALP'} (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
+      else if (isDay) { advBox.className = 'bg-cyan-950/40 border border-cyan-500/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-cyan-300 mt-0.5'; advEl.textContent = `⚡ ${dSet.is_reentry ? 'REENTRADA A FAVOR DE TENDENCIA' : 'ENTRADA SCALP'} (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
       else if (a.is_safe_entry) { advBox.className = 'bg-emerald-950/40 border border-emerald-500/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-emerald-300 mt-0.5'; advEl.textContent = `✅ RECOMENDABLE ENTRAR (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
       else { const motivo = (a.caution_reasons && a.caution_reasons[0]) || 'Precaución activa'; advBox.className = 'bg-orange-950/40 border border-orange-500/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-orange-300 mt-0.5'; advEl.textContent = `⚠️ ENTRAR CON PRECAUCIÓN (${motivo})`; }
       document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || '--'; document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || '--'; document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || '--';
@@ -1128,7 +1205,7 @@
       if (lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.3').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.6').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
