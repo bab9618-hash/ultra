@@ -1,566 +1,1085 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#030407" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.3</title>
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --agent-color: #f59e0b; --agent-rgb: 245, 158, 11; }
-    body {
-      background-color: #030407;
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
-      overflow-x: hidden;
-      margin: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .font-hud { font-family: 'Orbitron', sans-serif; }
-    #neural-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes pulseCore { 0%, 100% { transform: scale(1); opacity: 0.94; } 50% { transform: scale(1.05); opacity: 0.58; } }
-    @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-    .spin-slow { animation: spinSlow 24s linear infinite; }
-    .spin-rev { animation: spinRev 18s linear infinite; }
-    .pulse-core { animation: pulseCore 2.6s ease-in-out infinite; }
-    .ticker-track { display: flex; width: max-content; animation: tickerScroll 42s linear infinite; }
-    .typing-cursor { display: inline-block; width: 7px; height: 13px; background: var(--agent-color); margin-left: 3px; vertical-align: middle; animation: blinkCursor 0.8s infinite; }
-    .hud-panel {
-      background: linear-gradient(155deg, rgba(10, 14, 22, 0.86), rgba(5, 8, 13, 0.92));
-      backdrop-filter: blur(10px);
-      border: 1px solid #182234;
-    }
-    .hud-brackets { position: relative; }
-    .hud-brackets::before, .hud-brackets::after {
-      content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none;
-    }
-    .hud-brackets::before { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
-    .hud-brackets::after { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    button { touch-action: manipulation; cursor: pointer; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col pb-28 antialiased selection:bg-amber-400 selection:text-black">
+import json
+import os
+import time
+from datetime import datetime, timezone, timedelta
+import urllib.request
+import xml.etree.ElementTree as ET
+import pandas as pd
+import yfinance as yf
 
-  <canvas id="neural-bg"></canvas>
+ACTIVE_SETUPS_FILE = "active_setups.json"
+STREAKS_FILE = "streaks_history.json"
+ALERTS_FILE = "alerts_sent.json"
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
 
-  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
-    <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.3 · INICIO EN 4S</div>
-    <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
-      <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
-        <defs>
-          <radialGradient id="latticeVortex" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#030407" stop-opacity="1"/>
-            <stop offset="14%" stop-color="#fbbf24" stop-opacity="0.88"/>
-            <stop offset="34%" stop-color="#f97316" stop-opacity="0.52"/>
-            <stop offset="65%" stop-color="#dc2626" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#030407" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="180" cy="180" r="152" fill="url(#latticeVortex)"/>
-        <circle cx="180" cy="180" r="134" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="3 4"/>
-        <circle cx="180" cy="180" r="95" fill="none" stroke="#9a3412" stroke-width="0.9" stroke-dasharray="2 5"/>
-        <g class="spin-slow" style="transform-origin: 180px 180px;" opacity="0.72">
-          <polygon points="180,36 304,108 304,252 180,324 56,252 56,108" fill="none" stroke="#ef4444" stroke-width="1.2"/>
-          <polygon points="180,68 277,124 277,236 180,292 83,236 83,124" fill="none" stroke="#f97316" stroke-width="1" stroke-dasharray="6 4"/>
-          <circle cx="180" cy="180" r="56" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="14 8 4 8" opacity="0.9"/>
-        </g>
-        <g stroke="#991b1b" stroke-width="1.2">
-          <line x1="180" y1="180" x2="180" y2="46"/><line x1="180" y1="180" x2="285" y2="96"/>
-          <line x1="180" y1="180" x2="310" y2="210"/><line x1="180" y1="180" x2="238" y2="300"/>
-          <line x1="180" y1="180" x2="122" y2="300"/><line x1="180" y1="180" x2="50" y2="210"/>
-          <line x1="180" y1="180" x2="75" y2="96"/>
-          <polygon points="180,46 285,96 310,210 238,300 122,300 50,210 75,96" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
-        </g>
-        <circle cx="180" cy="180" r="24" fill="none" stroke="#fbbf24" stroke-width="2" class="pulse-core"/>
-        <circle cx="180" cy="180" r="14" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-        <circle cx="180" cy="180" r="7" fill="#030407" stroke="#fbbf24" stroke-width="1.5"/>
+ASSETS = [
+    {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
+    {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
+    {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
+    {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
+    {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
+    {"symbol": "GBPAUD", "yf": "GBPAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "AUD"},
+    {"symbol": "GBPNZD", "yf": "GBPNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "NZD"},
+    {"symbol": "GBPCAD", "yf": "GBPCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CAD"},
+    {"symbol": "AUDUSD", "yf": "AUDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "USD"},
+    {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
+    {"symbol": "AUDCAD", "yf": "AUDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CAD"},
+    {"symbol": "AUDNZD", "yf": "AUDNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "NZD"},
+    {"symbol": "EURAUD", "yf": "EURAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "AUD"},
+    {"symbol": "AUDCHF", "yf": "AUDCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CHF"},
+    {"symbol": "NZDUSD", "yf": "NZDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "USD"},
+    {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
+    {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
+    {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
+    {"symbol": "BTCUSD", "yf": "BTC-USD", "type": "crypto", "decimals": 2, "pip": 1.0, "base": "BTC", "quote": "USD"},
+    {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
+    {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
+    {"symbol": "US500", "yf": "^GSPC", "type": "index", "decimals": 2, "pip": 1.0, "base": "US500", "quote": "USD"},
+]
 
-        <g transform="translate(180,46)">
-          <circle r="22" fill="#090508" stroke="#f59e0b" stroke-width="1.6"/>
-          <polygon points="2,-10 -6,2 0,2 -2,10 6,-2 0,-2" fill="#fbbf24"/>
-          <text y="34" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">JARVIS</text>
-        </g>
-        <g transform="translate(285,96)">
-          <circle r="22" fill="#090508" stroke="#10b981" stroke-width="1.6"/>
-          <circle r="8" fill="none" stroke="#34d399" stroke-width="1.4"/>
-          <line x1="-12" y1="0" x2="12" y2="0" stroke="#34d399" stroke-width="1.2"/>
-          <line x1="0" y1="-12" x2="0" y2="12" stroke="#34d399" stroke-width="1.2"/>
-          <text y="34" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">E.D.I.T.H.</text>
-        </g>
-        <g transform="translate(310,210)">
-          <circle r="22" fill="#090508" stroke="#a855f7" stroke-width="1.6"/>
-          <polygon points="0,-8 11,-2 0,4 -11,-2" fill="#c084fc"/>
-          <path d="M-6,1 L-6,6 Q0,9 6,6 L6,1" fill="none" stroke="#c084fc" stroke-width="1.3"/>
-          <text y="34" text-anchor="middle" fill="#c084fc" font-size="9" font-weight="bold">F.R.I.D.A.Y.</text>
-        </g>
-        <g transform="translate(238,300)">
-          <circle r="22" fill="#090508" stroke="#84cc16" stroke-width="1.6"/>
-          <rect x="-8" y="1" width="3.5" height="7" fill="#a3e635"/>
-          <rect x="-2" y="-5" width="3.5" height="13" fill="#a3e635"/>
-          <rect x="4" y="-9" width="3.5" height="17" fill="#a3e635"/>
-          <text y="34" text-anchor="middle" fill="#a3e635" font-size="9" font-weight="bold">H.O.M.E.R.</text>
-        </g>
-        <g transform="translate(122,300)">
-          <circle r="22" fill="#090508" stroke="#ef4444" stroke-width="1.6"/>
-          <line x1="-4" y1="-10" x2="-4" y2="10" stroke="#f87171" stroke-width="1.3"/>
-          <rect x="-6.5" y="-5" width="5" height="10" fill="#ef4444"/>
-          <line x1="4" y1="-8" x2="4" y2="10" stroke="#34d399" stroke-width="1.3"/>
-          <rect x="1.5" y="-3" width="5" height="8" fill="#10b981"/>
-          <text y="34" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">ULTRÓN</text>
-        </g>
-        <g transform="translate(50,210)">
-          <circle r="22" fill="#090508" stroke="#f43f5e" stroke-width="1.6"/>
-          <polygon points="0,-9 8,-5 8,2 0,10 -8,2 -8,-5" fill="none" stroke="#fb7185" stroke-width="1.4"/>
-          <circle r="2.2" fill="#fb7185"/>
-          <text y="34" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">KAREN</text>
-        </g>
-        <g transform="translate(75,96)">
-          <circle r="22" fill="#090508" stroke="#38bdf8" stroke-width="1.6"/>
-          <path d="M-11,0 Q0,-8 11,0 Q0,8 -11,0 Z" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
-          <circle r="3.2" fill="#38bdf8"/>
-          <text y="34" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="bold">VISIÓN</text>
-        </g>
-      </svg>
-    </div>
-    <div class="relative z-10 space-y-2 max-w-md w-full pb-2">
-      <h1 class="font-hud text-3xl sm:text-4xl font-black tracking-[0.38em] text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-red-400">LATICCE</h1>
-      <div class="text-[11px] font-mono tracking-[0.28em] text-red-200/80">LO QUE USTED NO SABE</div>
-      <div class="pt-2">
-        <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:10px 24px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.22);color:#fecaca;font-weight:bold;font-size:12px;letter-spacing:0.2em;box-shadow:0 0 18px rgba(239,68,68,0.3);">
-          ENTRAR A LA CABINA ▸
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Modal Pantalla Completa para Gráfico Ultrón (Swing y Day) -->
-  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#030407]/98 flex flex-col justify-between p-2 sm:p-4">
-    <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-      <div class="flex items-center gap-2 text-xs font-mono">
-        <span id="uzoom-title" class="font-hud font-bold text-red-400 text-sm">XAUUSD</span>
-        <span id="uzoom-price" class="text-amber-300 font-bold">--</span>
-      </div>
-      <div class="flex items-center gap-1.5 text-xs">
-        <button type="button" onclick="setChartTF('1w');drawUltronChart();" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">1S</button>
-        <button type="button" onclick="setChartTF('1d');drawUltronChart();" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">1D</button>
-        <button type="button" onclick="setChartTF('4h');drawUltronChart();" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">4H</button>
-        <button type="button" onclick="setChartTF('1h');drawUltronChart();" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">1H</button>
-        <button type="button" onclick="setChartTF('15m');drawUltronChart();" class="px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">15M</button>
-        <button type="button" onclick="closeUltronZoom()" class="px-3 py-1 rounded bg-red-500 text-white font-bold">✕ CERRAR</button>
-      </div>
-    </div>
-    <div id="ultron-zoom-body" class="flex-1 flex items-center justify-center overflow-auto py-2"></div>
-  </div>
+def get_sunday_morning_week_id(now_utc):
+    local_tz = timezone(timedelta(hours=-4))
+    local_now = now_utc.astimezone(local_tz)
+    days_since_sunday = (local_now.weekday() + 1) % 7
+    sunday_date = local_now.date() - timedelta(days=days_since_sunday)
+    sunday_8am = datetime(sunday_date.year, sunday_date.month, sunday_date.day, 8, 0, 0, tzinfo=local_tz)
+    if local_now < sunday_8am:
+        sunday_8am = sunday_8am - timedelta(days=7)
+    return sunday_8am.strftime("%Y-%m-%d_08h_UTC-4")
 
-  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#030407]/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
-    <div class="max-w-3xl mx-auto hud-panel border border-purple-500/60 rounded-2xl p-4 sm:p-6 space-y-4 my-2">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <div class="text-[10px] font-mono tracking-[0.25em] text-purple-300">🟣 AULA INTERACTIVA F.R.I.D.A.Y.</div>
-          <h3 id="fmodal-title" class="font-hud text-base sm:text-lg font-bold text-white mt-0.5">--</h3>
-        </div>
-        <button type="button" onclick="closeFridayClassroom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ CERRAR AULA</button>
-      </div>
-      <div class="flex gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
-        <button type="button" id="ftab-study" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold">📖 1. ESTUDIAR LECCIÓN</button>
-        <button type="button" id="ftab-quiz" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg bg-[#090d16] border border-purple-500/50 text-purple-200 font-bold">📝 2. EXAMEN (3 PREGUNTAS)</button>
-      </div>
-      <div id="fstep-study" class="space-y-3 text-xs sm:text-sm leading-relaxed">
-        <div id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold"></div>
-        <div class="bg-[#050811] border border-slate-800 rounded-xl p-4 space-y-3 text-slate-200">
-          <div id="fmodal-body" class="whitespace-pre-line"></div>
-          <div class="bg-sky-950/30 border border-sky-500/30 rounded-lg p-3 text-sky-100">
-            <strong class="text-sky-300">📊 Ejemplo práctico (en LATICCE y fuera):</strong>
-            <div id="fmodal-example" class="mt-1"></div>
-          </div>
-          <div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-3 text-amber-200 font-bold" id="fmodal-rule"></div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="askFridayAboutCurrentLesson()" class="px-3 py-2 rounded-lg bg-[#090d16] border border-purple-400/50 text-purple-200 text-xs font-bold">🎙️ ESCUCHAR EXPLICACIÓN DE F.R.I.D.A.Y.</button>
-          <button type="button" onclick="switchFridayModalStep('QUIZ')" class="px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold text-xs">IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
-        </div>
-      </div>
-      <div id="fstep-quiz" class="hidden space-y-4 text-xs">
-        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para aprobar este módulo):</div>
-        <div id="fmodal-quiz-questions" class="space-y-3"></div>
-        <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="switchFridayModalStep('STUDY')" class="px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-slate-300 font-bold">◂ VOLVER A LEER</button>
-          <button type="button" onclick="submitFridayQuiz()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold">✔ ENVIAR EXAMEN A F.R.I.D.A.Y.</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <div id="agent-intro-overlay" class="hidden fixed inset-0 z-40 bg-[#030407]/90 flex items-center justify-center pointer-events-none">
-    <div class="hud-brackets px-10 py-6 text-center space-y-2 bg-[#050811]/90">
-      <div id="intro-title" class="font-hud text-3xl font-black tracking-[0.28em] text-white">JARVIS</div>
-      <div id="intro-sub" class="text-[11px] font-mono tracking-[0.32em] text-slate-300">DIRECTOR DE MESA</div>
-    </div>
-  </div>
-
-  <header class="relative z-30 border-b border-slate-800/80 bg-[#04060b]/90 sticky top-0 backdrop-blur-md">
-    <div class="overflow-hidden py-1.5 border-b border-slate-800/60 bg-[#020306]">
-      <div id="live-ticker-track" class="ticker-track text-[11px] font-mono text-slate-300 gap-6 px-4">
-        <span>CARGANDO FLUJO DE MERCADO...</span>
-      </div>
-    </div>
-    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="showBoot()" title="Ver Red Neuronal de Inicio" class="w-8 h-8 rounded border border-red-500/50 bg-red-500/10 flex items-center justify-center font-hud font-black text-amber-400 text-xs">L</button>
-        <div class="text-[10px] font-mono">
-          <div class="flex items-center gap-1.5">
-            <span class="font-hud font-bold text-white tracking-widest">LATICCE</span>
-            <span id="killzone-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px]">UTC --:--</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-[9px]">
-            <span id="last-updated" class="text-slate-500">Sincronizando...</span>
-            <span id="live-feed-badge" class="text-emerald-400 font-bold">● LIVE</span>
-          </div>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 font-mono text-[11px]">
-        <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
-        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-cyan-300 hover:border-cyan-400 text-[10px]">🎙️ TIMBRE</button>
-        <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-slate-300 text-[10px]">VOZ ON</button>
-        <button type="button" onclick="toggleViewMode()" id="view-mode-btn" class="px-2.5 py-1 rounded border border-amber-500/70 bg-amber-500/15 text-amber-300 font-bold text-[10px]">PANEL ▸</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-28 flex flex-col justify-between gap-3">
-    <div class="flex flex-col items-center justify-center">
-      <div id="agent-core-visual" class="w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center"></div>
-      <div class="text-center space-y-1 -mt-1">
-        <div id="agent-hero-metric" class="font-hud text-xl sm:text-2xl font-extrabold tracking-wider text-white">ESCANEANDO</div>
-        <div id="agent-hero-sub" class="text-[11px] font-mono tracking-[0.2em] text-amber-300 uppercase">SINCRONIZANDO</div>
-        <div id="agent-role-label" class="text-[10px] font-mono tracking-[0.28em] text-slate-400 uppercase">JARVIS · DIRECTOR DE MESA</div>
-        <div id="agent-voice-profile" class="text-[9px] font-mono text-slate-500">PERFIL VOCAL: MAYORDOMO CULTO</div>
-        <div id="agent-state-label" class="text-[11px] font-mono tracking-[0.38em] font-bold pt-0.5" style="color: var(--agent-color);">E N &nbsp; E S P E R A</div>
-      </div>
-    </div>
-
-    <div class="space-y-2.5 bg-[#04060c]/85 backdrop-blur-md p-3 rounded-xl border border-slate-800/80">
-      <div id="agent-dialogue-box" class="min-h-[86px] max-h-[220px] overflow-y-auto pr-1 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed whitespace-pre-line">
-        A sus órdenes, señor. Conectando red neuronal Laticce.<span class="typing-cursor"></span>
-      </div>
-      <div id="quick-replies" class="flex flex-wrap gap-2"></div>
-      <form onsubmit="handleCockpitChat(event)" class="flex items-center gap-2 pt-1">
-        <button type="button" onclick="stopSpeaking()" title="Detener voz" class="w-10 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-red-400 flex items-center justify-center text-slate-300 shrink-0">■</button>
-        <button type="button" onclick="startVoiceRecognition()" id="mic-btn" class="px-3 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-amber-400 text-xs font-mono font-bold text-slate-200 shrink-0">MIC</button>
-        <input id="cockpit-input" type="text" placeholder="Pregunte por cualquier par, Swing First, Ultrón Day, macro o rachas..." class="flex-1 h-10 rounded-lg border border-slate-700 bg-[#090d16] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
-        <button type="submit" class="px-4 h-10 rounded-lg border font-mono font-bold text-xs shrink-0" style="border-color: var(--agent-color); color: var(--agent-color); background: rgba(255,255,255,0.04);">ENVIAR</button>
-      </form>
-    </div>
-  </main>
-
-  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (22)</button>
-        <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
-        <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
-        <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
-        <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (16)</button>
-        <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
-      </div>
-      <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded border border-slate-700 bg-[#0a0f1a] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
-    </div>
-
-    <section id="ptab-jarvis" class="space-y-3">
-      <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3"></div>
-      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
-        <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (22)</button>
-      </div>
-      <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold" data-pf="ALL">TODOS</button>
-        <button type="button" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-slate-800 text-emerald-400 font-bold" data-pf="ALIGNED">✔ VAN JUNTOS</button>
-        <button type="button" onclick="setPanelFilter('SWING')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-indigo-500/40 text-indigo-300" data-pf="SWING">🌊 POTENCIAL SWING</button>
-        <button type="button" onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-cyan-500/40 text-cyan-300" data-pf="OBFVG">💎 ZONA VÁLIDA</button>
-        <button type="button" onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-yellow-500/40 text-yellow-300" data-pf="NEAR">🟡 CERCA ENTRADA</button>
-      </div>
-      <div class="relative flex items-center">
-        <span class="absolute left-3 text-amber-400 text-sm pointer-events-none">🔍</span>
-        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURUSD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
-        <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
-      </div>
-      <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
-    </section>
-
-    <section id="ptab-daytrading" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING &amp; REENTRADAS INTRADAY (15M / 1H)</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas (≤28 pips), TP1 corto (1:1.5) y reentradas a favor del tramo Swing.</p>
-        </div>
-        <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
-      </div>
-      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-    </section>
-
-    <section id="ptab-streaks" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="font-hud text-sm font-bold text-orange-300">🔥 RACHAS AUTOMÁTICAS SEMANALES (SOLO TP1 O STOP)</h3>
-          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Reinicio automático cada domingo 08:00 AM (UTC-4).</p>
-        </div>
-        <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-[#050811] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-red-500/40 rounded-xl p-3"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-amber-500/40 rounded-xl p-3"><div class="text-[10px] text-amber-400">ACIERTO SEMANAL</div><div id="st-winrate" class="font-hud text-xl font-black text-amber-300 mt-0.5">0%</div></div>
-        <div class="bg-[#050811] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-slate-700 rounded-xl p-3"><div class="text-[10px] text-slate-400">NO CONTADAS</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-0.5">0</div></div>
-      </div>
-      <div id="streaks-records-list" class="space-y-2 text-xs"></div>
-    </section>
-
-    <section id="ptab-vision" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 class="font-hud text-sm font-bold text-sky-400">👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
-        <span id="vision-dxy-badge" class="text-[10px] font-mono text-amber-300 font-bold">DXY -- · US10Y --</span>
-      </div>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
-        <button type="button" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded bg-sky-500 text-black font-bold shrink-0" data-vs="resumen">📊 RESUMEN</button>
-        <button type="button" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE</button>
-        <button type="button" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS / FED</button>
-        <button type="button" onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="tasas">📈 TASAS &amp; DXY</button>
-        <button type="button" onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS &amp; RIESGOS</button>
-      </div>
-      <div id="vision-sub-content" class="space-y-3 text-xs"></div>
-    </section>
-
-    <section id="ptab-ultron" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div class="flex gap-1.5 text-xs font-mono">
-          <button type="button" id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded bg-red-500 text-white font-bold">🌊 ULTRÓN SWING</button>
-          <button type="button" id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded bg-[#090d16] border border-cyan-500/50 text-cyan-300 font-bold">⚡ ULTRÓN DAY (15M/1H)</button>
-        </div>
-        <button type="button" onclick="openUltronZoom()" class="px-3 py-1.5 rounded bg-amber-500/20 border border-amber-400 text-amber-200 font-bold text-xs">⛶ AMPLIAR GRÁFICO</button>
-      </div>
-
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="panel-ultron-selector"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="pu-sym" class="font-hud font-bold text-red-400 text-base">XAUUSD</span>
-          <span id="pu-price" class="font-bold text-amber-300">--</span>
-          <span id="pu-status" class="text-emerald-400">--</span>
-          <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded border border-amber-500/50 bg-[#090d16] text-amber-300 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
-        </div>
-        <div class="flex gap-1">
-          <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="1w">1S</button>
-          <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded bg-red-500 text-white font-bold" data-tf="1d">1D</button>
-          <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="4h">4H</button>
-          <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="1h">1H</button>
-          <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="15m">15M</button>
-        </div>
-      </div>
-
-      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
-        <div class="bg-[#050811] border border-slate-800 rounded-lg p-2.5">
-          <div class="text-[10px] text-slate-400">FUERZA RELATIVA</div>
-          <div id="pu-strength" class="font-bold text-white mt-0.5">--</div>
-        </div>
-        <div class="bg-[#050811] border border-cyan-500/40 rounded-lg p-2.5">
-          <div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div>
-          <div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-0.5">--%</div>
-        </div>
-        <div id="pu-advice-box" class="bg-[#050811] border border-slate-700 rounded-lg p-2.5">
-          <div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div>
-          <div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div>
-        </div>
-      </div>
-
-      <div id="ultron-svg-wrap" onclick="openUltronZoom()" title="Toca para abrir en pantalla completa" class="w-full bg-[#030509] border border-slate-800 rounded-lg overflow-hidden cursor-zoom-in"></div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm">--</div></div>
-        <div class="bg-[#050811] border border-amber-500/30 rounded p-2.5"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm">--</div></div>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
-        <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
-      </div>
-    </section>
-
-    <section id="ptab-friday" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (16 MÓDULOS · PLATAFORMA + TRADING PRO)</h3>
-          <div class="text-[11px] text-slate-400">Toca "📖 ESTUDIAR LECCIÓN" para abrir el aula y presentar el examen de 3 preguntas.</div>
-        </div>
-        <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
-      </div>
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (16)</button>
-        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
-        <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
-        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-sky-500/50 text-sky-300" data-fc="MACRO">🌐 MACROECONOMÍA (5)</button>
-      </div>
-      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-    </section>
-
-    <section id="ptab-karen" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-hud text-sm font-bold text-rose-400">🕸️ AUDITORÍA DE KAREN &amp; ESTADÍSTICA H.O.M.E.R.</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="configureCloudToken()" class="px-3 py-1 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold text-xs">🔑 NUBE</button>
-          <div id="homer-stats-badge" class="text-xs text-lime-400 font-bold">ACIERTO: 0% (+0R)</div>
-        </div>
-      </div>
-      <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-        <select id="j-pair" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
-        <select id="j-dir" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
-        <select id="j-res" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.0R)</option><option value="LOSS">PERDIDA (-1R)</option></select>
-        <input id="j-note" type="text" placeholder="Nota o emoción..." required class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white" />
-        <button type="submit" class="bg-rose-500 text-black font-bold rounded px-3 py-2">ANOTAR</button>
-      </form>
-      <div id="journal-list" class="space-y-2 text-xs"></div>
-    </section>
-  </main>
-
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#04060b]/95 border-t border-slate-800 backdrop-blur overflow-x-auto">
-    <div class="flex min-w-max sm:justify-center mx-auto">
-      <button type="button" onclick="selectAgent('jarvis')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-amber-400 text-amber-400" data-ag="jarvis"><span class="text-sm">⚡</span><span class="text-[10px] font-bold">JARVIS</span></button>
-      <button type="button" onclick="selectAgent('vision')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="vision"><span class="text-sm">👁️</span><span class="text-[10px] font-bold">VISIÓN</span></button>
-      <button type="button" onclick="selectAgent('ultron')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="ultron"><span class="text-sm">🎯</span><span class="text-[10px] font-bold">ULTRÓN</span></button>
-      <button type="button" onclick="selectAgent('friday')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="friday"><span class="text-sm">🟣</span><span class="text-[10px] font-bold">F.R.I.D.A.Y.</span></button>
-      <button type="button" onclick="selectAgent('edith')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="edith"><span class="text-sm">⌖</span><span class="text-[10px] font-bold">E.D.I.T.H.</span></button>
-      <button type="button" onclick="selectAgent('karen')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="karen"><span class="text-sm">🕸️</span><span class="text-[10px] font-bold">KAREN</span></button>
-      <button type="button" onclick="selectAgent('homer')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="homer"><span class="text-sm">📊</span><span class="text-[10px] font-bold">H.O.M.E.R.</span></button>
-    </div>
-  </nav>
-
-  <script>
-    (function initBootNeuralNet() {
-      const c = document.getElementById('boot-canvas');
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let w, h, nodes = [], stars = [];
-      function resize() {
-        w = c.width = window.innerWidth;
-        h = c.height = window.innerHeight;
-        const cx = w / 2, cy = h / 2;
-        stars = Array.from({ length: 160 }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          r: Math.random() * 1.5 + 0.3, a: Math.random() * 0.75 + 0.2
-        }));
-        nodes = Array.from({ length: 48 }, (_, i) => {
-          const angle = (i / 48) * Math.PI * 2 + Math.random() * 0.45;
-          const dist = 45 + Math.random() * Math.max(w, h) * 0.56;
-          return {
-            baseAngle: angle, dist,
-            speed: (Math.random() * 0.0025 + 0.0009) * (i % 2 === 0 ? 1 : -1),
-            r: dist > 180 ? (Math.random() * 3.4 + 2.2) : (Math.random() * 2.2 + 1.2),
-            x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist
-          };
-        });
-      }
-      window.addEventListener('resize', resize);
-      resize();
-      function loop() {
-        const bs = document.getElementById('boot-screen');
-        if (!bs || bs.style.display === 'none') return;
-        ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2;
-        const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.68);
-        bgGrad.addColorStop(0, 'rgba(251, 146, 60, 0.28)');
-        bgGrad.addColorStop(0.35, 'rgba(220, 38, 38, 0.18)');
-        bgGrad.addColorStop(0.75, 'rgba(69, 10, 10, 0.09)');
-        bgGrad.addColorStop(1, 'rgba(3, 4, 7, 0)');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
-        stars.forEach(s => {
-          ctx.fillStyle = `rgba(254, 215, 170, ${s.a})`;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-        });
-        nodes.forEach(n => {
-          n.baseAngle += n.speed;
-          n.x = cx + Math.cos(n.baseAngle) * n.dist;
-          n.y = cy + Math.sin(n.baseAngle) * n.dist;
-        });
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-            if (d < 185) {
-              ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - d / 185) * 0.52})`;
-              ctx.lineWidth = 1.05;
-              ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
-            }
-          }
+def ensure_weekly_streaks_reset(streaks_store, now_utc):
+    current_week = get_sunday_morning_week_id(now_utc)
+    if streaks_store.get("week_id") != current_week:
+        return {
+            "week_id": current_week,
+            "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+            "records": [],
         }
-        nodes.forEach(n => {
-          const glow = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, n.r * 3.6);
-          glow.addColorStop(0, 'rgba(252, 165, 165, 0.98)');
-          glow.addColorStop(0.4, 'rgba(239, 68, 68, 0.68)');
-          glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.6, 0, Math.PI * 2); ctx.fill();
-        });
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
+    if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
+        streaks_store["records"] = []
+    return streaks_store
 
-    (function initBgNeuralNet() {
-      const c = document.getElementById('neural-bg');
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let w, h, dots = [];
-      function resize() {
-        w = c.width = window.innerWidth;
-        h = c.height = window.innerHeight;
-        dots = Array.from({ length: 48 }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-          r: Math.random() * 1.9 + 0.9
-        }));
-      }
-      window.addEventListener('resize', resize);
-      resize();
-      function loop() {
-        ctx.clearRect(0, 0, w, h);
-        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--agent-rgb').trim() || '245, 158, 11';
-        dots.forEach(d => {
-          d.x += d.vx; d.y += d.vy;
-          if (d.x < 0 || d.x > w) d.vx *= -1;
-          if (d.y < 0 || d.y > h) d.vy *= -1;
-        });
-        for (let i = 0; i < dots.length; i++) {
-          for (let j = i + 1; j < dots.length; j++) {
-            const dist = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
-            if (dist < 155) {
-              ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 155) * 0.28})`;
-              ctx.lineWidth = 0.95;
-              ctx.beginPath(); ctx.moveTo(dots[i].x, dots[i].y); ctx.lineTo(dots[j].x, dots[j].y); ctx.stroke();
+
+def is_geometry_valid(direction, entry, sl, tp1):
+    if direction == "BUY":
+        return sl < entry < tp1
+    if direction == "SELL":
+        return sl > entry > tp1
+    return False
+
+
+def has_min_stop_margin(asset_type, entry, sl, pip):
+    if entry is None or sl is None:
+        return False
+    return abs(float(entry) - float(sl)) > 0
+
+
+def is_within_40_pips_cap(asset_type, price, entry, pip):
+    dist = abs(float(price) - float(entry))
+    if asset_type == "forex":
+        return (dist / pip) <= 55.0
+    if asset_type == "metal":
+        return (dist / pip) <= 220.0
+    return (dist / max(float(price), 1e-9)) <= 0.015
+
+
+def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=55.0):
+    risk = max(abs(entry - sl), pip * 2)
+    dist = abs(price - entry)
+
+    if asset_type == "forex":
+        within_near_range = (dist / pip) <= max_pips
+    elif asset_type == "metal":
+        within_near_range = (dist / pip) <= (max_pips * 4.0)
+    else:
+        within_near_range = (dist / max(price, 1e-9)) <= (0.014 if max_pips >= 30 else 0.007)
+
+    if not within_near_range:
+        return False
+
+    if direction == "BUY":
+        not_already_run = price < (entry + risk * 0.75)
+        return (price > sl) and not_already_run
+
+    if direction == "SELL":
+        not_already_run = price > (entry - risk * 0.75)
+        return (price < sl) and not_already_run
+
+    return False
+
+
+def is_near_entry(asset_type, price, entry, pip):
+    diff = abs(price - entry)
+    if asset_type == "forex":
+        units = diff / pip if pip else diff
+        return units <= 28.0
+    if asset_type == "metal":
+        units = diff / pip if pip else diff
+        return units <= 55.0
+    return (diff / max(price, 1e-9)) <= 0.004
+
+
+def load_json_dict(filepath):
+    if os.path.exists(filepath):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+    return {}
+
+
+def save_json_atomic(filepath, data):
+    tmp_path = f"{filepath}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_path, filepath)
+
+
+def send_push(title, message, tags="dart,bell"):
+    if not NTFY_TOPIC:
+        return
+    try:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{NTFY_TOPIC}",
+            data=message.encode("utf-8"),
+            headers={
+                "Title": title.encode("latin-1", "ignore"),
+                "Tags": tags,
+                "Priority": "high",
+                "Click": "https://bab9618-hash.github.io/ultra/",
+            },
+        )
+        urllib.request.urlopen(req, timeout=6)
+    except Exception:
+        pass
+
+
+def fetch_df(ticker, period="60d", interval="1h"):
+    try:
+        df = yf.download(ticker, period=period, interval=interval, progress=False, auto_adjust=True, threads=False)
+        if df is None or df.empty:
+            return None
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+        required = {"Open", "High", "Low", "Close"}
+        if not required.issubset(set(df.columns)):
+            return None
+        df = df.dropna(subset=["Open", "High", "Low", "Close"])
+        return df if not df.empty else None
+    except Exception:
+        return None
+
+
+def df_to_candles(df, decimals, limit=50):
+    if df is None or df.empty:
+        return []
+    sub = df.tail(limit)
+    out = []
+    for idx, row in sub.iterrows():
+        try:
+            ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else int(time.time())
+            out.append({
+                "t": ts,
+                "o": round(float(row["Open"]), decimals),
+                "h": round(float(row["High"]), decimals),
+                "l": round(float(row["Low"]), decimals),
+                "c": round(float(row["Close"]), decimals),
+            })
+        except Exception:
+            continue
+    return out
+
+
+def compute_tf_bias(df):
+    if df is None or len(df) < 15:
+        return "NEUTRAL"
+    closes = df["Close"].astype(float)
+    ema9 = closes.ewm(span=9).mean().iloc[-1]
+    ema21 = closes.ewm(span=21).mean().iloc[-1]
+    last_c = closes.iloc[-1]
+    prev_c = closes.iloc[-4]
+    if last_c > ema9 > ema21 and last_c > prev_c:
+        return "SUBE"
+    if last_c < ema9 < ema21 and last_c < prev_c:
+        return "BAJA"
+    return "NEUTRAL"
+
+
+def compute_atr(df, period=14):
+    if df is None or len(df) < period + 2:
+        return 0.0
+    h = df["High"].astype(float)
+    l = df["Low"].astype(float)
+    c = df["Close"].astype(float)
+    tr = pd.concat([(h - l), (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    val = tr.rolling(period).mean().iloc[-1]
+    return float(val) if pd.notna(val) else 0.0
+
+
+def fetch_forexfactory_calendar():
+    events = []
+    try:
+        req = urllib.request.Request(
+            "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        raw = urllib.request.urlopen(req, timeout=8).read()
+        root = ET.fromstring(raw)
+        today_str = datetime.now(timezone.utc).strftime("%m-%d-%Y")
+        for ev in root.findall("event"):
+            impact = (ev.findtext("impact") or "").strip()
+            date_txt = (ev.findtext("date") or "").strip()
+            if impact == "High" and date_txt == today_str:
+                ccy = (ev.findtext("country") or "").strip()
+                title = (ev.findtext("title") or "").strip()
+                tm = (ev.findtext("time") or "").strip()
+                events.append({
+                    "currency": ccy,
+                    "title": title,
+                    "time": tm,
+                    "date": date_txt,
+                    "impact": "ALTO",
+                    "plain_es": f"Dato macro de alto impacto en {ccy} ({title}). Evita abrir ordenes 15 min antes.",
+                })
+    except Exception:
+        pass
+    return events
+
+
+def fetch_market_news():
+    items = []
+    try:
+        url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,EURUSD=X,^GSPC&region=US&lang=en-US"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = urllib.request.urlopen(req, timeout=8).read()
+        root = ET.fromstring(raw)
+        for it in root.findall(".//item")[:8]:
+            title = (it.findtext("title") or "").strip()
+            link = (it.findtext("link") or "#").strip()
+            pub = (it.findtext("pubDate") or "")[:16]
+            items.append({
+                "title": title,
+                "link": link,
+                "source": "Yahoo Finance",
+                "time": pub,
+                "plain_es": "Titular institucional de seguimiento macro en vivo.",
+            })
+    except Exception:
+        pass
+    return items
+
+
+def compute_currency_strength(dfs_1d, dfs_4h):
+    currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
+    scores = {c: 0.0 for c in currencies}
+    pairs_map = [
+        ("EURUSD", "EUR", "USD"), ("GBPUSD", "GBP", "USD"), ("AUDUSD", "AUD", "USD"),
+        ("NZDUSD", "NZD", "USD"), ("USDJPY", "USD", "JPY"), ("USDCAD", "USD", "CAD"),
+        ("USDCHF", "USD", "CHF"), ("GBPJPY", "GBP", "JPY"), ("EURJPY", "EUR", "JPY"),
+        ("AUDJPY", "AUD", "JPY"), ("GBPAUD", "GBP", "AUD"), ("EURAUD", "EUR", "AUD"),
+        ("AUDNZD", "AUD", "NZD"), ("AUDCAD", "AUD", "CAD"), ("GBPCAD", "GBP", "CAD"),
+    ]
+    for sym, b, q in pairs_map:
+        d1 = dfs_1d.get(sym)
+        h4 = dfs_4h.get(sym)
+        if d1 is not None and len(d1) >= 5 and h4 is not None and len(h4) >= 6:
+            try:
+                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-4])) / float(d1["Close"].iloc[-4])
+                chg_h = (float(h4["Close"].iloc[-1]) - float(h4["Close"].iloc[-6])) / float(h4["Close"].iloc[-6])
+                combo = (chg_d * 0.65 + chg_h * 0.35) * 100
+                scores[b] += combo
+                scores[q] -= combo
+            except Exception:
+                continue
+
+    labels = {}
+    for c, sc in scores.items():
+        if sc >= 0.30:
+            labels[c] = "FUERTE"
+        elif sc <= -0.30:
+            labels[c] = "DEBIL"
+        else:
+            labels[c] = "NEUTRAL"
+    return {"scores": {k: round(v, 2) for k, v in scores.items()}, "labels": labels}
+
+
+def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type, atr_1h, is_pullback_4h=False):
+    if direction not in ("BUY", "SELL"):
+        return {"valid": False}
+
+    candidates = []
+    vol_pad = max(pip * 2.0, atr_1h * 0.25)
+    reentry_prefix = "REENTRADA 4H" if is_pullback_4h else "RETROCESO"
+
+    for tf_name, df, tf_weight in [("1H", df_1h, 1.35), ("4H", df_4h, 1.25)]:
+        if df is None or len(df) < 18:
+            continue
+        sub = df.tail(38).reset_index(drop=True)
+        for i in range(len(sub) - 4, 2, -1):
+            c0 = sub.iloc[i]
+            c1 = sub.iloc[i + 1]
+            c2 = sub.iloc[i + 2]
+            after_slice = sub.iloc[i + 2:]
+            body0 = abs(float(c0["Close"]) - float(c0["Open"]))
+            body1 = abs(float(c1["Close"]) - float(c1["Open"]))
+
+            if body1 >= max(body0 * 1.1, pip * 2.0):
+                if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
+                    ob_low = float(c0["Low"])
+                    ob_high = float(c0["High"])
+                    has_fvg = float(c2["Low"]) > float(c0["High"])
+                    entry = round((ob_high + ob_low) / 2.0, decimals)
+                    sl = round(ob_low - vol_pad, decimals)
+                    not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
+                    if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                        tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
+                        kind = "OB_FVG" if has_fvg else "OB"
+                        candidates.append({
+                            "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
+                            "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
+                            "ob_low": round(ob_low, decimals), "signal_tag": tag,
+                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        })
+
+                if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
+                    ob_low = float(c0["Low"])
+                    ob_high = float(c0["High"])
+                    has_fvg = float(c2["High"]) < float(c0["Low"])
+                    entry = round((ob_high + ob_low) / 2.0, decimals)
+                    sl = round(ob_high + vol_pad, decimals)
+                    not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
+                    if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                        tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
+                        kind = "OB_FVG" if has_fvg else "OB"
+                        candidates.append({
+                            "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
+                            "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
+                            "ob_low": round(ob_low, decimals), "signal_tag": tag,
+                            "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        })
+
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.5:
+                fvg_low = float(c0["High"])
+                fvg_high = float(c2["Low"])
+                entry = round((fvg_high + fvg_low) / 2.0, decimals)
+                sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
+                not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
+                if not_mitigated and entry <= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                    candidates.append({
+                        "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
+                        "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
+                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{reentry_prefix} COMPRA FVG ({tf_name})",
+                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                    })
+
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.5:
+                fvg_high = float(c0["Low"])
+                fvg_low = float(c2["High"])
+                entry = round((fvg_high + fvg_low) / 2.0, decimals)
+                sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
+                not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
+                if not_mitigated and entry >= eq50 and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                    candidates.append({
+                        "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
+                        "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
+                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{reentry_prefix} VENTA FVG ({tf_name})",
+                        "safe_eq": True, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                    })
+
+    if not candidates:
+        return {"valid": False}
+
+    candidates.sort(
+        key=lambda z: (
+            1 if z["safe_eq"] else 0,
+            z["recency"],
+            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
+            z["tf_weight"],
+            -z["dist"],
+        ),
+        reverse=True,
+    )
+    return candidates[0]
+
+
+def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m, is_swing_reentry):
+    if direction not in ("BUY", "SELL"):
+        return {"valid": False}
+
+    candidates = []
+    vol_pad = max(pip * 1.5, atr_15m * 0.35)
+
+    for tf_name, df, tf_weight in [("15M", df_15m, 1.45), ("1H", df_1h, 1.15)]:
+        if df is None or len(df) < 16:
+            continue
+        sub = df.tail(38).reset_index(drop=True)
+        for i in range(len(sub) - 4, 2, -1):
+            c0 = sub.iloc[i]
+            c1 = sub.iloc[i + 1]
+            c2 = sub.iloc[i + 2]
+            after_slice = sub.iloc[i + 2:]
+            body0 = abs(float(c0["Close"]) - float(c0["Open"]))
+            body1 = abs(float(c1["Close"]) - float(c1["Open"]))
+
+            prefix = "REENTRADA SCALP" if is_swing_reentry else "INTRADAY"
+
+            if body1 >= max(body0 * 1.05, pip * 1.5):
+                if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
+                    ob_low = float(c0["Low"])
+                    ob_high = float(c0["High"])
+                    has_fvg = float(c2["Low"]) > float(c0["High"])
+                    entry = round((ob_high + ob_low) / 2.0, decimals)
+                    sl = round(ob_low - vol_pad, decimals)
+                    not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
+                    if not_mitigated and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 28.0):
+                        kind = "OB_FVG" if has_fvg else "OB"
+                        tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
+                        candidates.append({
+                            "valid": True, "kind": kind, "tf": tf_name, "entry": entry, "sl": sl,
+                            "ob_high": round(ob_high, decimals), "ob_low": round(ob_low, decimals),
+                            "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        })
+
+                if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
+                    ob_low = float(c0["Low"])
+                    ob_high = float(c0["High"])
+                    has_fvg = float(c2["High"]) < float(c0["Low"])
+                    entry = round((ob_high + ob_low) / 2.0, decimals)
+                    sl = round(ob_high + vol_pad, decimals)
+                    not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
+                    if not_mitigated and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 28.0):
+                        kind = "OB_FVG" if has_fvg else "OB"
+                        tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
+                        candidates.append({
+                            "valid": True, "kind": kind, "tf": tf_name, "entry": entry, "sl": sl,
+                            "ob_high": round(ob_high, decimals), "ob_low": round(ob_low, decimals),
+                            "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
+                        })
+
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.4:
+                fvg_low = float(c0["High"])
+                fvg_high = float(c2["Low"])
+                entry = round((fvg_high + fvg_low) / 2.0, decimals)
+                sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
+                not_mitigated = all(float(r["Low"]) > entry for _, r in after_slice.iterrows())
+                if not_mitigated and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 28.0):
+                    candidates.append({
+                        "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
+                        "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
+                        "signal_tag": f"{prefix} COMPRA FVG ({tf_name})", "dist": abs(price - entry),
+                        "tf_weight": tf_weight, "recency": i,
+                    })
+
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.4:
+                fvg_high = float(c0["Low"])
+                fvg_low = float(c2["High"])
+                entry = round((fvg_high + fvg_low) / 2.0, decimals)
+                sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
+                not_mitigated = all(float(r["High"]) < entry for _, r in after_slice.iterrows())
+                if not_mitigated and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 28.0):
+                    candidates.append({
+                        "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
+                        "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
+                        "signal_tag": f"{prefix} VENTA FVG ({tf_name})", "dist": abs(price - entry),
+                        "tf_weight": tf_weight, "recency": i,
+                    })
+
+    if not candidates:
+        return {"valid": False}
+
+    candidates.sort(
+        key=lambda z: (
+            z["recency"],
+            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
+            z["tf_weight"],
+            -z["dist"],
+        ),
+        reverse=True,
+    )
+    return candidates[0]
+
+
+def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_1h, price, now_str):
+    records = streaks_store.get("records", [])
+    seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
+
+    if not saved or not saved.get("has_valid_ob"):
+        return
+
+    setup_id = saved.get("setup_id")
+    if not setup_id:
+        return
+
+    s_dir = saved.get("direction", direction)
+    s_entry = float(saved.get("entry", entry))
+    s_sl = float(saved.get("sl", sl))
+    s_tp1 = float(saved.get("tp1", tp1))
+    created_ts = int(saved.get("created_at", 0))
+    entry_touched = bool(saved.get("entry_touched", False))
+
+    outcome = None
+    status_label = ""
+    counted = False
+
+    candles_to_check = []
+    if df_1h is not None and not df_1h.empty:
+        for idx, row in df_1h.tail(72).iterrows():
+            try:
+                ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
+            except Exception:
+                ts = 0
+            if created_ts <= 0 or ts >= created_ts:
+                candles_to_check.append((float(row["Low"]), float(row["High"])))
+    candles_to_check.append((price, price))
+
+    for low_v, high_v in candles_to_check:
+        if not entry_touched:
+            if s_dir == "BUY" and low_v <= s_entry:
+                entry_touched = True
+            elif s_dir == "SELL" and high_v >= s_entry:
+                entry_touched = True
+            else:
+                moved_tp1 = (high_v >= s_tp1) if s_dir == "BUY" else (low_v <= s_tp1)
+                moved_sl = (low_v <= s_sl) if s_dir == "BUY" else (high_v >= s_sl)
+                if moved_tp1 or moved_sl:
+                    outcome = "NO_ENTRY"
+                    status_label = "NO ENTRÓ · NUNCA TOCÓ ENTRADA"
+                    counted = False
+                    break
+                continue
+
+        if s_dir == "BUY":
+            if high_v >= s_tp1:
+                outcome = "WIN"
+                status_label = "GANADA · LLEGÓ A TP1"
+                counted = True
+                break
+            if low_v <= s_sl:
+                outcome = "LOSS"
+                status_label = "PERDIDA · TOCÓ STOP"
+                counted = True
+                break
+        else:
+            if low_v <= s_tp1:
+                outcome = "WIN"
+                status_label = "GANADA · LLEGÓ A TP1"
+                counted = True
+                break
+            if high_v >= s_sl:
+                outcome = "LOSS"
+                status_label = "PERDIDA · TOCÓ STOP"
+                counted = True
+                break
+
+    saved["entry_touched"] = entry_touched
+
+    if outcome and setup_id not in seen_ids:
+        records.insert(0, {
+            "setup_id": setup_id,
+            "symbol": sym,
+            "direction": s_dir,
+            "signal_tag": saved.get("signal_tag", signal_tag),
+            "entry": s_entry,
+            "sl": s_sl,
+            "tp1": s_tp1,
+            "outcome": outcome,
+            "status_label": status_label,
+            "counted": counted,
+            "date": now_str,
+        })
+        streaks_store["records"] = records[:150]
+
+
+def summarize_streaks(streaks_store):
+    records = streaks_store.get("records", [])
+    counted = [r for r in records if r.get("counted") and r.get("outcome") in ("WIN", "LOSS")]
+    wins = sum(1 for r in counted if r.get("outcome") == "WIN")
+    losses = sum(1 for r in counted if r.get("outcome") == "LOSS")
+    skipped = sum(1 for r in records if r.get("outcome") == "NO_ENTRY")
+    total = wins + losses
+    win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
+
+    current_streak = 0
+    streak_type = "NONE"
+    for r in counted:
+        out = r.get("outcome")
+        if current_streak == 0:
+            streak_type = out
+            current_streak = 1
+        elif out == streak_type:
+            current_streak += 1
+        else:
+            break
+
+    best_win_streak = 0
+    cur_w = 0
+    for r in reversed(counted):
+        if r.get("outcome") == "WIN":
+            cur_w += 1
+            best_win_streak = max(best_win_streak, cur_w)
+        else:
+            cur_w = 0
+
+    return {
+        "week_id": streaks_store.get("week_id", ""),
+        "reset_at": streaks_store.get("reset_at", ""),
+        "wins": wins,
+        "losses": losses,
+        "skipped_no_entry": skipped,
+        "total_counted": total,
+        "win_rate": win_rate,
+        "current_streak": current_streak,
+        "streak_type": streak_type,
+        "best_win_streak": best_win_streak,
+        "records": records[:100],
+    }
+
+
+def main():
+    now_utc = datetime.now(timezone.utc)
+    now_ts = int(now_utc.timestamp())
+    now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    active_store = load_json_dict(ACTIVE_SETUPS_FILE)
+    streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
+    alerts_store = load_json_dict(ALERTS_FILE)
+    calendar = fetch_forexfactory_calendar()
+    news = fetch_market_news()
+
+    dxy_df = fetch_df("DX-Y.NYB", period="15d", interval="1d")
+    us10y_df = fetch_df("^TNX", period="15d", interval="1d")
+    dxy_val = round(float(dxy_df["Close"].iloc[-1]), 2) if dxy_df is not None and not dxy_df.empty else 104.20
+    us10y_val = round(float(us10y_df["Close"].iloc[-1]), 2) if us10y_df is not None and not us10y_df.empty else 4.25
+
+    dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_1w = {}, {}, {}, {}, {}
+    for item in ASSETS:
+        sym, ticker = item["symbol"], item["yf"]
+        dfs_1w[sym] = fetch_df(ticker, period="1y", interval="1wk")
+        dfs_1d[sym] = fetch_df(ticker, period="90d", interval="1d")
+        h1_raw = fetch_df(ticker, period="30d", interval="1h")
+        dfs_1h[sym] = h1_raw
+        dfs_15m[sym] = fetch_df(ticker, period="7d", interval="15m")
+        if h1_raw is not None and not h1_raw.empty:
+            try:
+                dfs_4h[sym] = h1_raw.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+            except Exception:
+                dfs_4h[sym] = None
+        else:
+            dfs_4h[sym] = None
+
+    strength = compute_currency_strength(dfs_1d, dfs_4h)
+    assets_out = []
+
+    for item in ASSETS:
+        sym = item["symbol"]
+        dec = item["decimals"]
+        pip = item["pip"]
+        d1, h4, h1, m15, w1 = dfs_1d.get(sym), dfs_4h.get(sym), dfs_1h.get(sym), dfs_15m.get(sym), dfs_1w.get(sym)
+
+        ref_df = h1 if (h1 is not None and not h1.empty) else d1
+        if ref_df is None or ref_df.empty:
+            continue
+
+        price = round(float(ref_df["Close"].iloc[-1]), dec)
+        prev_day = float(d1["Close"].iloc[-2]) if (d1 is not None and len(d1) >= 2) else price
+        chg_day = round(((price - prev_day) / prev_day) * 100, 2) if prev_day else 0.0
+
+        bias_w = compute_tf_bias(w1)
+        bias_d = compute_tf_bias(d1)
+        bias_4h = compute_tf_bias(h4)
+        bias_1h = compute_tf_bias(h1)
+
+        b_lbl = strength["labels"].get(item["base"], "NEUTRAL")
+        q_lbl = strength["labels"].get(item["quote"], "NEUTRAL")
+        economy_short = f"{item['base']} {b_lbl} / {item['quote']} {q_lbl}"
+
+        if b_lbl == "FUERTE" and q_lbl in ("DEBIL", "NEUTRAL"):
+            macro_dir = "SUBE"
+        elif b_lbl == "DEBIL" and q_lbl in ("FUERTE", "NEUTRAL"):
+            macro_dir = "BAJA"
+        elif q_lbl == "FUERTE" and b_lbl == "NEUTRAL":
+            macro_dir = "BAJA"
+        elif q_lbl == "DEBIL" and b_lbl == "NEUTRAL":
+            macro_dir = "SUBE"
+        else:
+            macro_dir = "NEUTRAL"
+
+        if bias_d in ("SUBE", "BAJA"):
+            chart_bias = bias_d
+        elif bias_4h in ("SUBE", "BAJA"):
+            chart_bias = bias_4h
+        elif macro_dir in ("SUBE", "BAJA"):
+            chart_bias = macro_dir
+        else:
+            chart_bias = bias_1h
+
+        direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
+
+        atr_val = compute_atr(d1 if d1 is not None else ref_df, 14)
+        if atr_val <= 0:
+            atr_val = max(price * 0.004, pip * 20)
+        atr_units = round(atr_val / pip, 1) if pip else 0
+
+        atr_1h = compute_atr(h1 if h1 is not None else ref_df, 14)
+        if atr_1h <= 0:
+            atr_1h = max(pip * 4.0, atr_val * 0.25)
+
+        atr_15m = compute_atr(m15 if m15 is not None else h1, 14)
+        if atr_15m <= 0:
+            atr_15m = max(pip * 2.0, atr_1h * 0.45)
+
+        r_df = d1 if (d1 is not None and len(d1) >= 20) else ref_df
+        r20_val = float(r_df["High"].tail(20).max() - r_df["Low"].tail(20).min())
+        r20_units = round(r20_val / pip, 1) if pip else 0
+
+        eq_df = h4.tail(30) if (h4 is not None and len(h4) >= 12) else ref_df.tail(48)
+        bsl = round(float(eq_df["High"].max()), dec)
+        ssl = round(float(eq_df["Low"].min()), dec)
+        eq50 = round((bsl + ssl) / 2.0, dec)
+
+        ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
+        has_news = len(ev_today) > 0
+
+        both_neutral = (b_lbl == "NEUTRAL" and q_lbl == "NEUTRAL")
+        opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
+        opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
+        is_pullback_4h = (bias_4h != chart_bias)
+        # Permite reentradas en retroceso de 4H cuando 1D y Macro acompañan la direccion tendencial
+        aligned_d1_macro = (bias_d == chart_bias and macro_dir == chart_bias)
+        quality_ok = (not both_neutral) and (not opposes_d1) and (not opposes_macro) and (aligned_d1_macro or not is_pullback_4h) and (chart_bias in ("SUBE", "BAJA"))
+
+        saved = active_store.get(sym)
+        if saved and saved.get("has_valid_ob"):
+            update_streaks_tracker(
+                streaks_store, sym, saved, direction,
+                saved.get("entry", price), saved.get("sl", price), saved.get("tp1", price),
+                saved.get("signal_tag", ""), h1, price, now_str
+            )
+
+        closed_ids = {r.get("setup_id") for r in streaks_store.get("records", []) if r.get("setup_id")}
+        use_saved = False
+        if saved and saved.get("has_valid_ob"):
+            s_id = saved.get("setup_id")
+            s_dir = saved.get("direction", "")
+            s_entry = saved.get("entry", 0)
+            s_sl = saved.get("sl", 0)
+            s_tp1 = saved.get("tp1", 0)
+            s_touched = bool(saved.get("entry_touched", False))
+            already_closed = bool(s_id and s_id in closed_ids)
+            d1_opposes_saved = (s_dir == "BUY" and bias_d == "BAJA") or (s_dir == "SELL" and bias_d == "SUBE")
+            in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
+            within_40_cap = True if s_touched else is_within_40_pips_cap(item["type"], price, s_entry, pip)
+
+            if (
+                not already_closed
+                and not d1_opposes_saved
+                and in_play
+                and within_40_cap
+                and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
+                and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
+            ):
+                use_saved = True
+
+        if use_saved:
+            direction = saved["direction"]
+            entry = saved["entry"]
+            sl = saved["sl"]
+            be_trigger = saved["be_trigger"]
+            tp1 = saved["tp1"]
+            tp2 = saved["tp2"]
+            ob_high = saved["ob_high"]
+            ob_low = saved["ob_low"]
+            signal_tag = saved["signal_tag"]
+            zone_kind = saved.get("zone_kind", "OB")
+            has_valid_ob = True
+            has_fvg = saved.get("has_fvg", False)
+            is_pure_fvg = saved.get("is_pure_fvg", False)
+            created_at = saved.get("created_at", now_ts)
+            entry_touched = bool(saved.get("entry_touched", False))
+            active_store[sym] = saved
+        else:
+            zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"], atr_1h, is_pullback_4h) if quality_ok else {"valid": False}
+            if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
+                entry = zone["entry"]
+                sl = zone["sl"]
+                risk = abs(entry - sl)
+                be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
+                tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
+                tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
+                ob_high = zone["ob_high"]
+                ob_low = zone["ob_low"]
+                signal_tag = zone["signal_tag"]
+                zone_kind = zone["kind"]
+                has_valid_ob = True
+                has_fvg = zone["has_fvg"]
+                is_pure_fvg = zone["is_pure_fvg"]
+                created_at = now_ts
+                touched_now = (price <= entry) if direction == "BUY" else (price >= entry)
+                entry_touched = touched_now
+                setup_id = f"{sym}_{direction}_{entry}_{created_at}"
+                active_store[sym] = {
+                    "setup_id": setup_id,
+                    "has_valid_ob": True, "has_fvg": has_fvg, "is_pure_fvg": is_pure_fvg,
+                    "zone_kind": zone_kind, "direction": direction, "entry": entry, "sl": sl,
+                    "be_trigger": be_trigger, "tp1": tp1, "tp2": tp2, "ob_high": ob_high,
+                    "ob_low": ob_low, "signal_tag": signal_tag, "created_at": created_at,
+                    "entry_touched": entry_touched,
+                }
+            else:
+                entry = price
+                sl = round(price - atr_val * 0.75 if direction == "BUY" else price + atr_val * 0.75, dec)
+                risk = max(pip * 20, abs(entry - sl))
+                be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
+                tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
+                tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
+                ob_high = round(price + pip * 6, dec)
+                ob_low = round(price - pip * 6, dec)
+                signal_tag = "SIN ZONA SWING - ESPERAR"
+                zone_kind = "NONE"
+                has_valid_ob = False
+                has_fvg = False
+                is_pure_fvg = False
+                created_at = now_ts
+                entry_touched = False
+                active_store.pop(sym, None)
+
+        if tp1 < entry < sl:
+            direction = "SELL"
+        elif sl < entry < tp1:
+            direction = "BUY"
+
+        caution_reasons = []
+        if has_valid_ob:
+            if has_news:
+                caution_reasons.append("Noticia roja hoy")
+            if is_pullback_4h:
+                caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1D")
+            if (direction == "BUY" and entry > eq50) or (direction == "SELL" and entry < eq50):
+                caution_reasons.append("Zona fuera de EQ-50% (4H)")
+            if bias_1h != "NEUTRAL" and bias_1h != chart_bias:
+                caution_reasons.append(f"Retroceso 1H ({bias_1h})")
+
+        swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
+        near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
+
+        # ULTRON DAY: Escaner independiente intraday/scalping (15M y 1H) con TP1 cercano (1:1.5) y reentradas en retroceso
+        intraday_ok = (not both_neutral) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        is_swing_reentry = bool(has_valid_ob or is_pullback_4h or (bias_d == chart_bias and macro_dir == chart_bias))
+        day_zone = detect_intraday_scalp_zone(h1, m15, direction, price, pip, dec, item["type"], atr_15m, is_swing_reentry) if intraday_ok else {"valid": False}
+
+        if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
+            d_entry = day_zone["entry"]
+            d_sl = day_zone["sl"]
+            d_risk = abs(d_entry - d_sl)
+            d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
+            d_tp1 = round(d_entry + d_risk * 1.5 if direction == "BUY" else d_entry - d_risk * 1.5, dec)
+            d_tp2 = round(d_entry + d_risk * 2.5 if direction == "BUY" else d_entry - d_risk * 2.5, dec)
+            day_score = 72 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (4 if is_swing_reentry else 0)
+            intraday_setup = {
+                "has_valid": True,
+                "is_reentry": is_swing_reentry,
+                "zone_kind": day_zone["kind"],
+                "tf": day_zone["tf"],
+                "win_prob": min(95, day_score),
+                "direction": direction,
+                "signal_tag": day_zone["signal_tag"],
+                "entry": d_entry,
+                "sl": d_sl,
+                "be": d_be,
+                "tp1": d_tp1,
+                "tp2": d_tp2,
+                "ob_high": day_zone["ob_high"],
+                "ob_low": day_zone["ob_low"],
             }
-          }
+        else:
+            intraday_setup = {
+                "has_valid": False,
+                "is_reentry": is_swing_reentry,
+                "zone_kind": "NONE",
+                "tf": "15M",
+                "win_prob": 45,
+                "direction": direction,
+                "signal_tag": "SIN ZONA INTRADAY 15M/1H",
+                "entry": price,
+                "sl": sl,
+                "be": be_trigger,
+                "tp1": tp1,
+                "tp2": tp2,
+                "ob_high": round(price + pip * 4, dec),
+                "ob_low": round(price - pip * 4, dec),
+            }
+
+        if not has_valid_ob:
+            entry_mode = "ESPERAR"
+            verdict_title = "ESPERAR · FILTRO SWING"
+        elif is_pullback_4h:
+            entry_mode = "REENTRADA_4H"
+            verdict_title = "REENTRADA 4H · CON PRECAUCIÓN"
+        elif swing_active and use_saved:
+            entry_mode = "REENTRADA_SWING_PRECAUCION"
+            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL"
+        elif swing_active:
+            entry_mode = "SWING_PRINCIPAL"
+            verdict_title = "SWING PRINCIPAL" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
+        else:
+            entry_mode = "SWING_SECUNDARIO"
+            verdict_title = "SWING" if not caution_reasons else "SWING · CON PRECAUCIÓN"
+
+        is_safe_entry = has_valid_ob and len(caution_reasons) == 0
+
+        score = 65 if has_valid_ob else 45
+        if has_valid_ob:
+            score += 20 if zone_kind == "OB_FVG" else (15 if zone_kind == "OB" else 11)
+        if swing_active:
+            score += 7
+        if near_entry:
+            score += 4
+        if caution_reasons:
+            score -= min(14, len(caution_reasons) * 4)
+        win_prob = max(35, min(96, score))
+
+        alignment = "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL") else ("OPPOSED" if (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias) else "NEUTRAL")
+
+        zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
+        reason_detail = (
+            "Doble divisa NEUTRAL." if both_neutral else
+            ("Choque con 1D o Macro." if (opposes_d1 or opposes_macro) else
+             "Sin retroceso fresco en zona EQ-50% valida.")
+        )
+        macro_reason = (
+            f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
+            + (f"Estado: {verdict_title}." if has_valid_ob else f"ESPERAR: {reason_detail}")
+        )
+
+        swing_plan = (
+            f"1) Entrada Swing en {entry} con SL estructural en {sl}. "
+            f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
+            f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
+        )
+
+        if has_valid_ob and near_entry and is_safe_entry:
+            alert_key = f"NEAR_{sym}_{direction}_{entry}"
+            if alert_key not in alerts_store:
+                send_push(
+                    f"LATICCE: {sym} ({'COMPRA' if direction == 'BUY' else 'VENTA'})",
+                    f"{verdict_title} | {signal_tag} | Ent: {entry} | SL: {sl} | TP1: {tp1}"
+                )
+                alerts_store[alert_key] = now_ts
+
+        assets_out.append({
+            "symbol": sym,
+            "type": item["type"],
+            "base": item["base"],
+            "quote": item["quote"],
+            "decimals": dec,
+            "pip": pip,
+            "price": price,
+            "chg_day": chg_day,
+            "win_prob": win_prob,
+            "has_valid_ob": has_valid_ob,
+            "entry_touched": entry_touched,
+            "zone_kind": zone_kind,
+            "entry_mode": entry_mode,
+            "near_entry": near_entry,
+            "is_safe_entry": is_safe_entry,
+            "caution_reasons": caution_reasons,
+            "economy_short": economy_short,
+            "macro_dir": macro_dir,
+            "chart_bias": chart_bias,
+            "structure_event": "BULLISH BOS" if direction == "BUY" else "BEARISH BOS",
+            "tf_bias": {"weekly": bias_w, "daily": bias_d, "h4": bias_4h, "h1": bias_1h},
+            "volatility": {"atr_units": atr_units, "range20_units": r20_units},
+            "liquidity": {"bsl": bsl, "ssl": ssl, "eq50": eq50},
+            "ob_high": ob_high,
+            "ob_low": ob_low,
+            "created_at": created_at,
+            "macro_reason": macro_reason,
+            "confluence": {
+                "score": win_prob,
+                "alignment": alignment,
+                "verdict_title": verdict_title,
+                "verdict_sub": f"{zone_desc} · {signal_tag}",
+            },
+            "setup": {
+                "direction": direction,
+                "signal_tag": signal_tag,
+                "entry": entry,
+                "sl": sl,
+                "be": be_trigger,
+                "tp1": tp1,
+                "tp2": tp2,
+            },
+            "intraday_setup": intraday_setup,
+            "swing_potential": {"active": swing_active, "plan": swing_plan},
+            "news_warning": {"active": has_news, "currencies": f"{item['base']}/{item['quote']}", "events": ev_today},
+            "candles": {
+                "1w": df_to_candles(w1, dec, 45),
+                "1d": df_to_candles(d1, dec, 45),
+                "4h": df_to_candles(h4, dec, 45),
+                "1h": df_to_candles(h1, dec, 45),
+                "15m": df_to_candles(m15, dec, 50),
+            },
+        })
+
+    if len(alerts_store) > 150:
+        alerts_store = dict(sorted(alerts_store.items(), key=lambda x: x[1])[-150:])
+
+    save_json_atomic(ACTIVE_SETUPS_FILE, active_store)
+    save_json_atomic(STREAKS_FILE, streaks_store)
+    save_json_atomic(ALERTS_FILE, alerts_store)
+    streaks_summary = summarize_streaks(streaks_store)
+
+    ranked = sorted(
+        assets_out,
+        key=lambda x: (
+            1 if x["swing_potential"]["active"] else 0,
+            1 if x["has_valid_ob"] else 0,
+            1 if x["near_entry"] else 0,
+            x["win_prob"],
+        ),
+        reverse=True,
+    )
+    top = ranked[0] if ranked and ranked[0]["has_valid_ob"] else None
+    focus_pick = {}
+    if top:
+        focus_pick = {
+            "primary": {
+                "symbol": top["symbol"],
+                "dir_label": "COMPRA" if top["setup"]["direction"] == "BUY" else "VENTA",
+                "probability": top["win_prob"],
+                "signal_tag": top["setup"]["signal_tag"],
+                "entry": top["setup"]["entry"],
+                "sl": top["setup"]["sl"],
+                "tp1": top["setup"]["tp1"],
+                "is_safe": top["is_safe_entry"],
+                "is_swing": top["swing_potential"]["active"],
+                "near_entry": top["near_entry"],
+                "entry_mode": top["entry_mode"],
+            }
         }
-        dots.forEach(d => {
-          ctx.fillStyle = `rgba(${rgb}, 0.6)`;
-          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-        });
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
-  </script>
+
+    payload = {
+        "last_updated": now_str,
+        "brief": {
+            "dxy": dxy_val,
+            "us10y": us10y_val,
+            "headline": f"Radar Swing & Ultrón Day v15.3 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Reentradas en retroceso 4H/1H/15M, Ultrón Swing + Ultrón Day y rachas binarias WIN/LOSS.",
+        },
+        "currency_strength": strength,
+        "streaks": streaks_summary,
+        "calendar": calendar,
+        "news": news,
+        "focus_pick": focus_pick,
+        "assets": assets_out,
+    }
+
+    save_json_atomic("data.json", payload)
+    print(f"Actualizado LATICCE v15.3 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
+
+
+if __name__ == "__main__":
+    main()
