@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang=”es”>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#030407" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.1</title>
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <meta charset=”UTF-8” />
+  <meta name=”viewport” content=”width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no” />
+  <meta name=”theme-color” content=”#030407” />
+  <meta name=”apple-mobile-web-app-capable” content=”yes” />
+  <meta name=”apple-mobile-web-app-status-bar-style” content=”black-translucent” />
+  <title>LATICCE · Red Neuronal v15.3</title>
+  <link rel=”manifest” href=”./manifest.json” />
+  <script src=https://cdn.tailwindcss.com></script>
+  <link href=https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap rel=”stylesheet”>
   <style>
     :root { --agent-color: #f59e0b; --agent-rgb: 245, 158, 11; }
-    body {
-      background-color: #030407;
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
-      overflow-x: hidden;
-      margin: 0;
+    Body {
+      Background-color: #030407;
+      Color: #e2e8f0;
+      Font-family: ‘JetBrains Mono’, monospace;
+      Overflow-x: hidden;
+      Margin: 0;
       -webkit-tap-highlight-color: transparent;
     }
-    .font-hud { font-family: 'Orbitron', sans-serif; }
+    .font-hud { font-family: ‘Orbitron’, sans-serif; }
     #neural-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
@@ -33,525 +33,538 @@
     .ticker-track { display: flex; width: max-content; animation: tickerScroll 42s linear infinite; }
     .typing-cursor { display: inline-block; width: 7px; height: 13px; background: var(--agent-color); margin-left: 3px; vertical-align: middle; animation: blinkCursor 0.8s infinite; }
     .hud-panel {
-      background: linear-gradient(155deg, rgba(10, 14, 22, 0.86), rgba(5, 8, 13, 0.92));
-      backdrop-filter: blur(10px);
-      border: 1px solid #182234;
+      Background: linear-gradient(155deg, rgba(10, 14, 22, 0.86), rgba(5, 8, 13, 0.92));
+      Backdrop-filter: blur(10px);
+      Border: 1px solid #182234;
     }
     .hud-brackets { position: relative; }
     .hud-brackets::before, .hud-brackets::after {
-      content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none;
+      Content: “”; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none;
     }
     .hud-brackets::before { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
     .hud-brackets::after { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    button { touch-action: manipulation; cursor: pointer; }
+    Button { touch-action: manipulation; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-28 antialiased selection:bg-amber-400 selection:text-black">
+<body class=”min-h-screen flex flex-col pb-28 antialiased selection:bg-amber-400 selection:text-black”>
 
-  <canvas id="neural-bg"></canvas>
+  <canvas id=”neural-bg”></canvas>
 
-  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
-    <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.1 · INICIO EN 4S</div>
-    <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
-      <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
+  <div id=”boot-screen” style=”position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;”>
+    <canvas id=”boot-canvas” style=”position:absolute;inset:0;width:100%;height:100%;pointer-events:none;”></canvas>
+    <div id=”boot-top-status” class=”relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80”>RED NEURONAL EN LÍNEA · v15.3 · INICIO EN 4S</div>
+    <div class=”relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none”>
+      <svg viewBox=”0 0 360 360” class=”w-full h-full overflow-visible”>
         <defs>
-          <radialGradient id="latticeVortex" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#030407" stop-opacity="1"/>
-            <stop offset="14%" stop-color="#fbbf24" stop-opacity="0.88"/>
-            <stop offset="34%" stop-color="#f97316" stop-opacity="0.52"/>
-            <stop offset="65%" stop-color="#dc2626" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#030407" stop-opacity="0"/>
+          <radialGradient id=”latticeVortex” cx=”50%” cy=”50%” r=”50%”>
+            <stop offset=”0%” stop-color=”#030407” stop-opacity=”1”/>
+            <stop offset=”14%” stop-color=”#fbbf24” stop-opacity=”0.88”/>
+            <stop offset=”34%” stop-color=”#f97316” stop-opacity=”0.52”/>
+            <stop offset=”65%” stop-color=”#dc2626” stop-opacity=”0.22”/>
+            <stop offset=”100%” stop-color=”#030407” stop-opacity=”0”/>
           </radialGradient>
         </defs>
-        <circle cx="180" cy="180" r="152" fill="url(#latticeVortex)"/>
-        <circle cx="180" cy="180" r="134" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="3 4"/>
-        <circle cx="180" cy="180" r="95" fill="none" stroke="#9a3412" stroke-width="0.9" stroke-dasharray="2 5"/>
-        <g class="spin-slow" style="transform-origin: 180px 180px;" opacity="0.72">
-          <polygon points="180,36 304,108 304,252 180,324 56,252 56,108" fill="none" stroke="#ef4444" stroke-width="1.2"/>
-          <polygon points="180,68 277,124 277,236 180,292 83,236 83,124" fill="none" stroke="#f97316" stroke-width="1" stroke-dasharray="6 4"/>
-          <circle cx="180" cy="180" r="56" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="14 8 4 8" opacity="0.9"/>
+        <circle cx=”180” cy=”180” r=”152” fill=”url(#latticeVortex)”/>
+        <circle cx=”180” cy=”180” r=”134” fill=”none” stroke=”#7f1d1d” stroke-width=”1” stroke-dasharray=”3 4”/>
+        <circle cx=”180” cy=”180” r=”95” fill=”none” stroke=”#9ª3412” stroke-width=”0.9” stroke-dasharray=”2 5”/>
+        <g class=”spin-slow” style=”transform-origin: 180px 180px;” opacity=”0.72”>
+          <polygon points=”180,36 304,108 304,252 180,324 56,252 56,108” fill=”none” stroke=”#ef4444” stroke-width=”1.2”/>
+          <polygon points=”180,68 277,124 277,236 180,292 83,236 83,124” fill=”none” stroke=”#f97316” stroke-width=”1” stroke-dasharray=”6 4”/>
+          <circle cx=”180” cy=”180” r=”56” fill=”none” stroke=”#fbbf24” stroke-width=”3” stroke-dasharray=”14 8 4 8” opacity=”0.9”/>
         </g>
-        <g stroke="#991b1b" stroke-width="1.2">
-          <line x1="180" y1="180" x2="180" y2="46"/><line x1="180" y1="180" x2="285" y2="96"/>
-          <line x1="180" y1="180" x2="310" y2="210"/><line x1="180" y1="180" x2="238" y2="300"/>
-          <line x1="180" y1="180" x2="122" y2="300"/><line x1="180" y1="180" x2="50" y2="210"/>
-          <line x1="180" y1="180" x2="75" y2="96"/>
-          <polygon points="180,46 285,96 310,210 238,300 122,300 50,210 75,96" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
+        <g stroke=”#991b1b” stroke-width=”1.2”>
+          <line x1=”180” y1=”180” x2=”180” y2=”46”/><line x1=”180” y1=”180” x2=”285” y2=”96”/>
+          <line x1=”180” y1=”180” x2=”310” y2=”210”/><line x1=”180” y1=”180” x2=”238” y2=”300”/>
+          <line x1=”180” y1=”180” x2=”122” y2=”300”/><line x1=”180” y1=”180” x2=”50” y2=”210”/>
+          <line x1=”180” y1=”180” x2=”75” y2=”96”/>
+          <polygon points=”180,46 285,96 310,210 238,300 122,300 50,210 75,96” fill=”none” stroke=”#dc2626” stroke-width=”1” stroke-dasharray=”4 3” opacity=”0.7”/>
         </g>
-        <circle cx="180" cy="180" r="24" fill="none" stroke="#fbbf24" stroke-width="2" class="pulse-core"/>
-        <circle cx="180" cy="180" r="14" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-        <circle cx="180" cy="180" r="7" fill="#030407" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx=”180” cy=”180” r=”24” fill=”none” stroke=”#fbbf24” stroke-width=”2” class=”pulse-core”/>
+        <circle cx=”180” cy=”180” r=”14” fill=”none” stroke=”#ef4444” stroke-width=”1.5”/>
+        <circle cx=”180” cy=”180” r=”7” fill=”#030407” stroke=”#fbbf24” stroke-width=”1.5”/>
 
-        <!-- JARVIS: Rayo / Núcleo -->
-        <g transform="translate(180,46)">
-          <circle r="22" fill="#090508" stroke="#f59e0b" stroke-width="1.6"/>
-          <polygon points="2,-10 -6,2 0,2 -2,10 6,-2 0,-2" fill="#fbbf24"/>
-          <text y="34" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">JARVIS</text>
+        <g transform=”translate(180,46)”>
+          <circle r=”22” fill=”#090508” stroke=”#f59e0b” stroke-width=”1.6”/>
+          <polygon points=”2,-10 -6,2 0,2 -2,10 6,-2 0,-2” fill=”#fbbf24”/>
+          <text y=”34” text-anchor=”middle” fill=”#fbbf24” font-size=”9” font-weight=”bold”>JARVIS</text>
         </g>
-        <!-- E.D.I.T.H.: Mira de precisión -->
-        <g transform="translate(285,96)">
-          <circle r="22" fill="#090508" stroke="#10b981" stroke-width="1.6"/>
-          <circle r="8" fill="none" stroke="#34d399" stroke-width="1.4"/>
-          <line x1="-12" y1="0" x2="12" y2="0" stroke="#34d399" stroke-width="1.2"/>
-          <line x1="0" y1="-12" x2="0" y2="12" stroke="#34d399" stroke-width="1.2"/>
-          <text y="34" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">E.D.I.T.H.</text>
+        <g transform=”translate(285,96)”>
+          <circle r=”22” fill=”#090508” stroke=”#10b981” stroke-width=”1.6”/>
+          <circle r=”8” fill=”none” stroke=”#34d399” stroke-width=”1.4”/>
+          <line x1=”-12” y1=”0” x2=”12” y2=”0” stroke=”#34d399” stroke-width=”1.2”/>
+          <line x1=”0” y1=”-12” x2=”0” y2=”12” stroke=”#34d399” stroke-width=”1.2”/>
+          <text y=”34” text-anchor=”middle” fill=”#34d399” font-size=”9” font-weight=”bold”>E.D.I.T.H.</text>
         </g>
-        <!-- F.R.I.D.A.Y.: Birrete / Academia -->
-        <g transform="translate(310,210)">
-          <circle r="22" fill="#090508" stroke="#a855f7" stroke-width="1.6"/>
-          <polygon points="0,-8 11,-2 0,4 -11,-2" fill="#c084fc"/>
-          <path d="M-6,1 L-6,6 Q0,9 6,6 L6,1" fill="none" stroke="#c084fc" stroke-width="1.3"/>
-          <text y="34" text-anchor="middle" fill="#c084fc" font-size="9" font-weight="bold">F.R.I.D.A.Y.</text>
+        <g transform=”translate(310,210)”>
+          <circle r=”22” fill=”#090508” stroke=”#a855f7” stroke-width=”1.6”/>
+          <polygon points=”0,-8 11,-2 0,4 -11,-2” fill=”#c084fc”/>
+          <path d=”M-6,1 L-6,6 Q0,9 6,6 L6,1” fill=”none” stroke=”#c084fc” stroke-width=”1.3”/>
+          <text y=”34” text-anchor=”middle” fill=”#c084fc” font-size=”9” font-weight=”bold”>F.R.I.D.A.Y.</text>
         </g>
-        <!-- H.O.M.E.R.: Barras estadísticas -->
-        <g transform="translate(238,300)">
-          <circle r="22" fill="#090508" stroke="#84cc16" stroke-width="1.6"/>
-          <rect x="-8" y="1" width="3.5" height="7" fill="#a3e635"/>
-          <rect x="-2" y="-5" width="3.5" height="13" fill="#a3e635"/>
-          <rect x="4" y="-9" width="3.5" height="17" fill="#a3e635"/>
-          <text y="34" text-anchor="middle" fill="#a3e635" font-size="9" font-weight="bold">H.O.M.E.R.</text>
+        <g transform=”translate(238,300)”>
+          <circle r=”22” fill=”#090508” stroke=”#84cc16” stroke-width=”1.6”/>
+          <rect x=”-8” y=”1” width=”3.5” height=”7” fill=”#a3e635”/>
+          <rect x=”-2” y=”-5” width=”3.5” height=”13” fill=”#a3e635”/>
+          <rect x=”4” y=”-9” width=”3.5” height=”17” fill=”#a3e635”/>
+          <text y=”34” text-anchor=”middle” fill=”#a3e635” font-size=”9” font-weight=”bold”>H.O.M.E.R.</text>
         </g>
-        <!-- ULTRÓN: Vela / Estructura -->
-        <g transform="translate(122,300)">
-          <circle r="22" fill="#090508" stroke="#ef4444" stroke-width="1.6"/>
-          <line x1="-4" y1="-10" x2="-4" y2="10" stroke="#f87171" stroke-width="1.3"/>
-          <rect x="-6.5" y="-5" width="5" height="10" fill="#ef4444"/>
-          <line x1="4" y1="-8" x2="4" y2="10" stroke="#34d399" stroke-width="1.3"/>
-          <rect x="1.5" y="-3" width="5" height="8" fill="#10b981"/>
-          <text y="34" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">ULTRÓN</text>
+        <g transform=”translate(122,300)”>
+          <circle r=”22” fill=”#090508” stroke=”#ef4444” stroke-width=”1.6”/>
+          <line x1=”-4” y1=”-10” x2=”-4” y2=”10” stroke=”#f87171” stroke-width=”1.3”/>
+          <rect x=”-6.5” y=”-5” width=”5” height=”10” fill=”#ef4444”/>
+          <line x1=”4” y1=”-8” x2=”4” y2=”10” stroke=”#34d399” stroke-width=”1.3”/>
+          <rect x=”1.5” y=”-3” width=”5” height=”8” fill=”#10b981”/>
+          <text y=”34” text-anchor=”middle” fill=”#f87171” font-size=”9” font-weight=”bold”>ULTRÓN</text>
         </g>
-        <!-- KAREN: Red / Escudo -->
-        <g transform="translate(50,210)">
-          <circle r="22" fill="#090508" stroke="#f43f5e" stroke-width="1.6"/>
-          <polygon points="0,-9 8,-5 8,2 0,10 -8,2 -8,-5" fill="none" stroke="#fb7185" stroke-width="1.4"/>
-          <circle r="2.2" fill="#fb7185"/>
-          <text y="34" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">KAREN</text>
+        <g transform=”translate(50,210)”>
+          <circle r=”22” fill=”#090508” stroke=”#f43f5e” stroke-width=”1.6”/>
+          <polygon points=”0,-9 8,-5 8,2 0,10 -8,2 -8,-5” fill=”none” stroke=”#fb7185” stroke-width=”1.4”/>
+          <circle r=”2.2” fill=”#fb7185”/>
+          <text y=”34” text-anchor=”middle” fill=”#fb7185” font-size=”9” font-weight=”bold”>KAREN</text>
         </g>
-        <!-- VISIÓN: Ojo Macro -->
-        <g transform="translate(75,96)">
-          <circle r="22" fill="#090508" stroke="#38bdf8" stroke-width="1.6"/>
-          <path d="M-11,0 Q0,-8 11,0 Q0,8 -11,0 Z" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
-          <circle r="3.2" fill="#38bdf8"/>
-          <text y="34" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="bold">VISIÓN</text>
+        <g transform=”translate(75,96)”>
+          <circle r=”22” fill=”#090508” stroke=”#38bdf8” stroke-width=”1.6”/>
+          <path d=”M-11,0 Q0,-8 11,0 Q0,8 -11,0 Z” fill=”none” stroke=”#7dd3fc” stroke-width=”1.4”/>
+          <circle r=”3.2” fill=”#38bdf8”/>
+          <text y=”34” text-anchor=”middle” fill=”#7dd3fc” font-size=”9” font-weight=”bold”>VISIÓN</text>
         </g>
       </svg>
     </div>
-    <div class="relative z-10 space-y-2 max-w-md w-full pb-2">
-      <h1 class="font-hud text-3xl sm:text-4xl font-black tracking-[0.38em] text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-red-400">LATICCE</h1>
-      <div class="text-[11px] font-mono tracking-[0.28em] text-red-200/80">LO QUE USTED NO SABE</div>
-      <div class="pt-2">
-        <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:10px 24px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.22);color:#fecaca;font-weight:bold;font-size:12px;letter-spacing:0.2em;box-shadow:0 0 18px rgba(239,68,68,0.3);">
+    <div class=”relative z-10 space-y-2 max-w-md w-full pb-2”>
+      <h1 class=”font-hud text-3xl sm:text-4xl font-black tracking-[0.38em] text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-red-400”>LATICCE</h1>
+      <div class=”text-[11px] font-mono tracking-[0.28em] text-red-200/80”>LO QUE USTED NO SABE</div>
+      <div class=”pt-2”>
+        <button type=”button” id=”boot-enter-btn” onclick=”enterLaticce(true)” style=”padding:10px 24px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.22);color:#fecaca;font-weight:bold;font-size:12px;letter-spacing:0.2em;box-shadow:0 0 18px rgba(239,68,68,0.3);”>
           ENTRAR A LA CABINA ▸
         </button>
       </div>
     </div>
   </div>
 
-  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#030407]/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
-    <div class="max-w-3xl mx-auto hud-panel border border-purple-500/60 rounded-2xl p-4 sm:p-6 space-y-4 my-2">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+  <!—Modal Pantalla Completa para Gráfico Ultrón (Swing y Day) 
+  <div id=”ultron-zoom-modal” class=”hidden fixed inset-0 z-50 bg-[#030407]/98 flex flex-col justify-between p-2 sm:p-4”>
+    <div class=”flex items-center justify-between gap-2 border-b border-slate-800 pb-2”>
+      <div class=”flex items-center gap-2 text-xs font-mono”>
+        <span id=”uzoom-title” class=”font-hud font-bold text-red-400 text-sm”>XAUUSD</span>
+        <span id=”uzoom-price” class=”text-amber-300 font-bold”>--</span>
+      </div>
+      <div class=”flex items-center gap-1.5 text-xs”>
+        <button type=”button” onclick=”setChartTF(‘1w’);drawUltronChart();” class=”px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200”>1S</button>
+        <button type=”button” onclick=”setChartTF(‘1d’);drawUltronChart();” class=”px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200”>1D</button>
+        <button type=”button” onclick=”setChartTF(‘4h’);drawUltronChart();” class=”px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200”>4H</button>
+        <button type=”button” onclick=”setChartTF(‘1h’);drawUltronChart();” class=”px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200”>1H</button>
+        <button type=”button” onclick=”setChartTF(‘15m’);drawUltronChart();” class=”px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200”>15M</button>
+        <button type=”button” onclick=”closeUltronZoom()” class=”px-3 py-1 rounded bg-red-500 text-white font-bold”>✕ CERRAR</button>
+      </div>
+    </div>
+    <div id=”ultron-zoom-body” class=”flex-1 flex items-center justify-center overflow-auto py-2”></div>
+  </div>
+
+  <div id=”Friday-classroom-modal” class=”hidden fixed inset-0 z-50 bg-[#030407]/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6”>
+    <div class=”max-w-3xl mx-auto hud-panel border border-purple-500/60 rounded-2xl p-4 sm:p-6 space-y-4 my-2”>
+      <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3”>
         <div>
-          <div class="text-[10px] font-mono tracking-[0.25em] text-purple-300">🟣 AULA INTERACTIVA F.R.I.D.A.Y.</div>
-          <h3 id="fmodal-title" class="font-hud text-base sm:text-lg font-bold text-white mt-0.5">--</h3>
+          <div class=”text-[10px] font-mono tracking-[0.25em] text-purple-300”>🟣 AULA INTERACTIVA F.R.I.D.A.Y.</div>
+          <h3 id=”fmodal-title” class=”font-hud text-base sm:text-lg font-bold text-white mt-0.5”>--</h3>
         </div>
-        <button type="button" onclick="closeFridayClassroom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ CERRAR AULA</button>
+        <button type=”button” onclick=”closeFridayClassroom()” class=”px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200”>✕ CERRAR AULA</button>
       </div>
-      <div class="flex gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
-        <button type="button" id="ftab-study" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold">📖 1. ESTUDIAR LECCIÓN</button>
-        <button type="button" id="ftab-quiz" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg bg-[#090d16] border border-purple-500/50 text-purple-200 font-bold">📝 2. EXAMEN (3 PREGUNTAS)</button>
+      <div class=”flex gap-2 border-b border-slate-800 pb-2 text-xs font-mono”>
+        <button type=”button” id=”ftab-study” onclick=”switchFridayModalStep(‘STUDY’)” class=”px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold”>📖 1. ESTUDIAR LECCIÓN</button>
+        <button type=”button” id=”ftab-quiz” onclick=”switchFridayModalStep(‘QUIZ’)” class=”px-3 py-1.5 rounded-lg bg-[#090d16] border border-purple-500/50 text-purple-200 font-bold”>📝 2. EXAMEN (3 PREGUNTAS)</button>
       </div>
-      <div id="fstep-study" class="space-y-3 text-xs sm:text-sm leading-relaxed">
-        <div id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold"></div>
-        <div class="bg-[#050811] border border-slate-800 rounded-xl p-4 space-y-3 text-slate-200">
-          <div id="fmodal-body" class="whitespace-pre-line"></div>
-          <div class="bg-sky-950/30 border border-sky-500/30 rounded-lg p-3 text-sky-100">
-            <strong class="text-sky-300">📊 Ejemplo práctico (en LATICCE y fuera):</strong>
-            <div id="fmodal-example" class="mt-1"></div>
+      <div id=”fstep-study” class=”space-y-3 text-xs sm:text-sm leading-relaxed”>
+        <div id=”fmodal-cat-badge” class=”inline-block px-2.5 py-0.5 rounded text-[10px] font-bold”></div>
+        <div class=”bg-[#050811] border border-slate-800 rounded-xl p-4 space-y-3 text-slate-200”>
+          <div id=”fmodal-body” class=”whitespace-pre-line”></div>
+          <div class=”bg-sky-950/30 border border-sky-500/30 rounded-lg p-3 text-sky-100”>
+            <strong class=”text-sky-300”>📊 Ejemplo práctico (en LATICCE y fuera):</strong>
+            <div id=”fmodal-example” class=”mt-1”></div>
           </div>
-          <div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-3 text-amber-200 font-bold" id="fmodal-rule"></div>
+          <div class=”bg-amber-500/10 border border-amber-400/40 rounded-lg p-3 text-amber-200 font-bold” id=”fmodal-rule”></div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="askFridayAboutCurrentLesson()" class="px-3 py-2 rounded-lg bg-[#090d16] border border-purple-400/50 text-purple-200 text-xs font-bold">🎙️ ESCUCHAR EXPLICACIÓN DE F.R.I.D.A.Y.</button>
-          <button type="button" onclick="switchFridayModalStep('QUIZ')" class="px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold text-xs">IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
+        <div class=”flex flex-wrap items-center justify-between gap-2 pt-2”>
+          <button type=”button” onclick=”askFridayAboutCurrentLesson()” class=”px-3 py-2 rounded-lg bg-[#090d16] border border-purple-400/50 text-purple-200 text-xs font-bold”>🎙️ ESCUCHAR EXPLICACIÓN DE F.R.I.D.A.Y.</button>
+          <button type=”button” onclick=”switchFridayModalStep(‘QUIZ’)” class=”px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold text-xs”>IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
         </div>
       </div>
-      <div id="fstep-quiz" class="hidden space-y-4 text-xs">
-        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para aprobar este módulo):</div>
-        <div id="fmodal-quiz-questions" class="space-y-3"></div>
-        <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="switchFridayModalStep('STUDY')" class="px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-slate-300 font-bold">◂ VOLVER A LEER</button>
-          <button type="button" onclick="submitFridayQuiz()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold">✔ ENVIAR EXAMEN A F.R.I.D.A.Y.</button>
+      <div id=”fstep-quiz” class=”hidden space-y-4 text-xs”>
+        <div class=”text-slate-300”>Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para aprobar este módulo):</div>
+        <div id=”fmodal-quiz-questions” class=”space-y-3”></div>
+        <div id=”fmodal-quiz-feedback” class=”hidden rounded-xl p-3.5 text-xs leading-relaxed”></div>
+        <div class=”flex flex-wrap items-center justify-between gap-2 pt-1”>
+          <button type=”button” onclick=”switchFridayModalStep(‘STUDY’)” class=”px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-slate-300 font-bold”>◂ VOLVER A LEER</button>
+          <button type=”button” onclick=”submitFridayQuiz()” class=”px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold”>✔ ENVIAR EXAMEN A F.R.I.D.A.Y.</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="agent-intro-overlay" class="hidden fixed inset-0 z-40 bg-[#030407]/90 flex items-center justify-center pointer-events-none">
-    <div class="hud-brackets px-10 py-6 text-center space-y-2 bg-[#050811]/90">
-      <div id="intro-title" class="font-hud text-3xl font-black tracking-[0.28em] text-white">JARVIS</div>
-      <div id="intro-sub" class="text-[11px] font-mono tracking-[0.32em] text-slate-300">DIRECTOR DE MESA</div>
+  <div id=”agent-intro-overlay” class=”hidden fixed inset-0 z-40 bg-[#030407]/90 flex items-center justify-center pointer-events-none”>
+    <div class=”hud-brackets px-10 py-6 text-center space-y-2 bg-[#050811]/90”>
+      <div id=”intro-title” class=”font-hud text-3xl font-black tracking-[0.28em] text-white”>JARVIS</div>
+      <div id=”intro-sub” class=”text-[11px] font-mono tracking-[0.32em] text-slate-300”>DIRECTOR DE MESA</div>
     </div>
   </div>
 
-  <header class="relative z-30 border-b border-slate-800/80 bg-[#04060b]/90 sticky top-0 backdrop-blur-md">
-    <div class="overflow-hidden py-1.5 border-b border-slate-800/60 bg-[#020306]">
-      <div id="live-ticker-track" class="ticker-track text-[11px] font-mono text-slate-300 gap-6 px-4">
-        <span>CARGANDO FLUJO DE MERCADO...</span>
+  <header class=”relative z-30 border-b border-slate-800/80 bg-[#04060b]/90 sticky top-0 backdrop-blur-md”>
+    <div class=”overflow-hidden py-1.5 border-b border-slate-800/60 bg-[#020306]”>
+      <div id=”live-ticker-track” class=”ticker-track text-[11px] font-mono text-slate-300 gap-6 px-4”>
+        <span>CARGANDO FLUJO DE MERCADO…</span>
       </div>
     </div>
-    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="showBoot()" title="Ver Red Neuronal de Inicio" class="w-8 h-8 rounded border border-red-500/50 bg-red-500/10 flex items-center justify-center font-hud font-black text-amber-400 text-xs">L</button>
-        <div class="text-[10px] font-mono">
-          <div class="flex items-center gap-1.5">
-            <span class="font-hud font-bold text-white tracking-widest">LATICCE</span>
-            <span id="killzone-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px]">UTC --:--</span>
+    <div class=”max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2”>
+      <div class=”flex items-center gap-2”>
+        <button type=”button” onclick=”showBoot()” title=”Ver Red Neuronal de Inicio” class=”w-8 h-8 rounded border border-red-500/50 bg-red-500/10 flex items-center justify-center font-hud font-black text-amber-400 text-xs”>L</button>
+        <div class=”text-[10px] font-mono”>
+          <div class=”flex items-center gap-1.5”>
+            <span class=”font-hud font-bold text-white tracking-widest”>LATICCE</span>
+            <span id=”killzone-badge” class=”px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px]”>UTC --:--</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-[9px]">
-            <span id="last-updated" class="text-slate-500">Sincronizando...</span>
-            <span id="live-feed-badge" class="text-emerald-400 font-bold">● LIVE</span>
+          <div class=”flex flex-wrap items-center gap-2 text-[9px]”>
+            <span id=”last-updated” class=”text-slate-500”>Sincronizando…</span>
+            <span id=”live-feed-badge” class=”text-emerald-400 font-bold”>● LIVE</span>
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 font-mono text-[11px]">
-        <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
-        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-cyan-300 hover:border-cyan-400 text-[10px]">🎙️ TIMBRE</button>
-        <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-slate-300 text-[10px]">VOZ ON</button>
-        <button type="button" onclick="toggleViewMode()" id="view-mode-btn" class="px-2.5 py-1 rounded border border-amber-500/70 bg-amber-500/15 text-amber-300 font-bold text-[10px]">PANEL ▸</button>
+      <div class=”flex items-center gap-1.5 font-mono text-[11px]”>
+        <button type=”button” onclick=”configureGeminiApiKey()” id=”ai-brain-btn” class=”px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-purple-300 hover:border-purple-400 text-[10px] font-bold”>🧠 IA</button>
+        <button type=”button” onclick=”cycleAgentVoice()” class=”px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-cyan-300 hover:border-cyan-400 text-[10px]”>🎙️ TIMBRE</button>
+        <button type=”button” onclick=”toggleVoice()” id=”voice-toggle-btn” class=”px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-slate-300 text-[10px]”>VOZ ON</button>
+        <button type=”button” onclick=”toggleViewMode()” id=”view-mode-btn” class=”px-2.5 py-1 rounded border border-amber-500/70 bg-amber-500/15 text-amber-300 font-bold text-[10px]”>PANEL ▸</button>
       </div>
     </div>
   </header>
 
-  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-28 flex flex-col justify-between gap-3">
-    <div class="flex flex-col items-center justify-center">
-      <div id="agent-core-visual" class="w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center"></div>
-      <div class="text-center space-y-1 -mt-1">
-        <div id="agent-hero-metric" class="font-hud text-xl sm:text-2xl font-extrabold tracking-wider text-white">ESCANEANDO</div>
-        <div id="agent-hero-sub" class="text-[11px] font-mono tracking-[0.2em] text-amber-300 uppercase">SINCRONIZANDO</div>
-        <div id="agent-role-label" class="text-[10px] font-mono tracking-[0.28em] text-slate-400 uppercase">JARVIS · DIRECTOR DE MESA</div>
-        <div id="agent-voice-profile" class="text-[9px] font-mono text-slate-500">PERFIL VOCAL: MAYORDOMO CULTO</div>
-        <div id="agent-state-label" class="text-[11px] font-mono tracking-[0.38em] font-bold pt-0.5" style="color: var(--agent-color);">E N &nbsp; E S P E R A</div>
+  <main id=”cockpit-view” class=”relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-28 flex flex-col justify-between gap-3”>
+    <div class=”flex flex-col items-center justify-center”>
+      <div id=”agent-core-visual” class=”w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center”></div>
+      <div class=”text-center space-y-1 -mt-1”>
+        <div id=”agent-hero-metric” class=”font-hud text-xl sm:text-2xl font-extrabold tracking-wider text-white”>ESCANEANDO</div>
+        <div id=”agent-hero-sub” class=”text-[11px] font-mono tracking-[0.2em] text-amber-300 uppercase”>SINCRONIZANDO</div>
+        <div id=”agent-role-label” class=”text-[10px] font-mono tracking-[0.28em] text-slate-400 uppercase”>JARVIS · DIRECTOR DE MESA</div>
+        <div id=”agent-voice-profile” class=”text-[9px] font-mono text-slate-500”>PERFIL VOCAL: MAYORDOMO CULTO</div>
+        <div id=”agent-state-label” class=”text-[11px] font-mono tracking-[0.38em] font-bold pt-0.5” style=”color: var(--agent-color);”>E N &nbsp; E S P E R A</div>
       </div>
     </div>
 
-    <div class="space-y-2.5 bg-[#04060c]/85 backdrop-blur-md p-3 rounded-xl border border-slate-800/80">
-      <div id="agent-dialogue-box" class="min-h-[86px] max-h-[220px] overflow-y-auto pr-1 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed whitespace-pre-line">
-        A sus órdenes, señor. Conectando red neuronal Laticce.<span class="typing-cursor"></span>
+    <div class=”space-y-2.5 bg-[#04060c]/85 backdrop-blur-md p-3 rounded-xl border border-slate-800/80”>
+      <div id=”agent-dialogue-box” class=”min-h-[86px] max-h-[220px] overflow-y-auto pr-1 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed whitespace-pre-line”>
+        A sus órdenes, señor. Conectando red neuronal Laticce.<span class=”typing-cursor”></span>
       </div>
-      <div id="quick-replies" class="flex flex-wrap gap-2"></div>
-      <form onsubmit="handleCockpitChat(event)" class="flex items-center gap-2 pt-1">
-        <button type="button" onclick="stopSpeaking()" title="Detener voz" class="w-10 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-red-400 flex items-center justify-center text-slate-300 shrink-0">■</button>
-        <button type="button" onclick="startVoiceRecognition()" id="mic-btn" class="px-3 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-amber-400 text-xs font-mono font-bold text-slate-200 shrink-0">MIC</button>
-        <input id="cockpit-input" type="text" placeholder="Pregunte por cualquier par, Swing First, Ultrón Day, macro o rachas..." class="flex-1 h-10 rounded-lg border border-slate-700 bg-[#090d16] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
-        <button type="submit" class="px-4 h-10 rounded-lg border font-mono font-bold text-xs shrink-0" style="border-color: var(--agent-color); color: var(--agent-color); background: rgba(255,255,255,0.04);">ENVIAR</button>
+      <div id=”quick-replies” class=”flex flex-wrap gap-2”></div>
+      <form onsubmit=”handleCockpitChat(event)” class=”flex items-center gap-2 pt-1”>
+        <button type=”button” onclick=”stopSpeaking()” title=”Detener voz” class=”w-10 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-red-400 flex items-center justify-center text-slate-300 shrink-0”>■</button>
+        <button type=”button” onclick=”startVoiceRecognition()” id=”mic-btn” class=”px-3 h-10 rounded-lg border border-slate-700 bg-[#090d16] hover:border-amber-400 text-xs font-mono font-bold text-slate-200 shrink-0”>MIC</button>
+        <input id=”cockpit-input” type=”text” placeholder=”Pregunte por cualquier par, Swing First, Ultrón Day, macro o rachas…” class=”flex-1 h-10 rounded-lg border border-slate-700 bg-[#090d16] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400” />
+        <button type=”submit” class=”px-4 h-10 rounded-lg border font-mono font-bold text-xs shrink-0” style=”border-color: var(--agent-color); color: var(--agent-color); background: rgba(255,255,255,0.04);”>ENVIAR</button>
       </form>
     </div>
   </main>
 
-  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (22)</button>
-        <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
-        <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
-        <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
-        <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (16)</button>
-        <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
+  <main id=”panel-view” class=”hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4”>
+    <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3”>
+      <div class=”flex flex-wrap gap-1.5 text-xs font-mono”>
+        <button type=”button” onclick=”switchPanelTab(‘jarvis’)” class=”ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold” data-pt=”jarvis”>⚡ JARVIS (22)</button>
+        <button type=”button” onclick=”switchPanelTab(‘daytrading’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold” data-pt=”daytrading”>⚡ ULTRÓN DAY</button>
+        <button type=”button” onclick=”switchPanelTab(‘streaks’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold” data-pt=”streaks”>🔥 RACHAS</button>
+        <button type=”button” onclick=”switchPanelTab(‘vision’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300” data-pt=”vision”>👁️ VISIÓN</button>
+        <button type=”button” onclick=”switchPanelTab(‘ultron’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300” data-pt=”ultron”>🎯 GRÁFICO ULTRÓN</button>
+        <button type=”button” onclick=”switchPanelTab(‘Friday’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-purple-300” data-pt=”Friday”>🟣 F.R.I.D.A.Y. (16)</button>
+        <button type=”button” onclick=”switchPanelTab(‘karen’)” class=”ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300” data-pt=”karen”>🕸️ DIARIO KAREN</button>
       </div>
-      <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded border border-slate-700 bg-[#0a0f1a] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
+      <button type=”button” onclick=”toggleViewMode()” class=”px-3 py-1.5 rounded border border-slate-700 bg-[#0a0f1a] text-xs font-mono text-slate-300 hover:text-white”>◂ CABINA</button>
     </div>
 
-    <section id="ptab-jarvis" class="space-y-3">
-      <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3"></div>
-      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
-        <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (22)</button>
+    <section id=”ptab-jarvis” class=”space-y-3”>
+      <div id=”focus-pick-banner” class=”hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3”></div>
+      <div class=”flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono”>
+        <button type=”button” onclick=”setJarvisSubView(‘SWING_FIRST’)” id=”jsub-swing” class=”px-3 py-1.5 rounded bg-indigo-500 text-white font-bold”>🌊 SWING FIRST (PRIORIDAD)</button>
+        <button type=”button” onclick=”setJarvisSubView(‘ALL’)” id=”jsub-all” class=”px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold”>📋 TODOS LOS ACTIVOS (22)</button>
       </div>
-      <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold" data-pf="ALL">TODOS</button>
-        <button type="button" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-slate-800 text-emerald-400 font-bold" data-pf="ALIGNED">✔ VAN JUNTOS</button>
-        <button type="button" onclick="setPanelFilter('SWING')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-indigo-500/40 text-indigo-300" data-pf="SWING">🌊 POTENCIAL SWING</button>
-        <button type="button" onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-cyan-500/40 text-cyan-300" data-pf="OBFVG">💎 ZONA VÁLIDA</button>
-        <button type="button" onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-yellow-500/40 text-yellow-300" data-pf="NEAR">🟡 CERCA ENTRADA</button>
+      <div id=”jarvis-filter-bar” class=”flex flex-wrap gap-1.5 text-xs font-mono”>
+        <button type=”button” onclick=”setPanelFilter(‘ALL’)” class=”pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold” data-pf=”ALL”>TODOS</button>
+        <button type=”button” onclick=”setPanelFilter(‘ALIGNED’)” class=”pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-slate-800 text-emerald-400 font-bold” data-pf=”ALIGNED”>✔ VAN JUNTOS</button>
+        <button type=”button” onclick=”setPanelFilter(‘SWING’)” class=”pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-indigo-500/40 text-indigo-300” data-pf=”SWING”>🌊 POTENCIAL SWING</button>
+        <button type=”button” onclick=”setPanelFilter(‘OBFVG’)” class=”pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-cyan-500/40 text-cyan-300” data-pf=”OBFVG”>💎 ZONA VÁLIDA</button>
+        <button type=”button” onclick=”setPanelFilter(‘NEAR’)” class=”pf-btn px-2.5 py-1 rounded bg-[#0a0f1a] border border-yellow-500/40 text-yellow-300” data-pf=”NEAR”>🟡 CERCA ENTRADA</button>
       </div>
-      <div class="relative flex items-center">
-        <span class="absolute left-3 text-amber-400 text-sm pointer-events-none">🔍</span>
-        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURUSD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
-        <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      <div class=”relative flex items-center”>
+        <span class=”absolute left-3 text-amber-400 text-sm pointer-events-none”>🔍</span>
+        <input id=”pair-search-input” type=”text” oninput=”setPairSearch(this.value)” placeholder=”Buscar par o activo (ej: GBP, AUD, XAU, EURUSD, JPY, BTC…)” class=”w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500” />
+        <button id=”pair-search-clear” type=”button” onclick=”clearPairSearch()” class=”hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold”>✕</button>
       </div>
-      <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
+      <div id=”panel-jarvis-grid” class=”grid grid-cols-1 md:grid-cols-2 gap-4 items-start”></div>
     </section>
 
-    <section id="ptab-daytrading" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <section id=”ptab-daytrading” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3”>
         <div>
-          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING &amp; REENTRADAS INTRADAY (15M / 1H)</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas (≤26 pips), TP1 corto (1:1.5) y reentradas a favor del tramo Swing.</p>
+          <h3 class=”font-hud text-sm font-bold text-cyan-300”>⚡ ULTRÓN DAY · SCALPING &amp; REENTRADAS INTRADAY (15M / 1H)</h3>
+          <p class=”text-[11px] text-slate-400 mt-0.5”>Entradas cercanas (≤28 pips), TP1 corto (1:1.5) y reentradas a favor del tramo Swing.</p>
         </div>
-        <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
+        <span id=”daytrading-count-badge” class=”text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold”>0 INTRADAY</span>
       </div>
-      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      <div id=”panel-daytrading-grid” class=”grid grid-cols-1 md:grid-cols-2 gap-3 text-xs”></div>
     </section>
 
-    <section id="ptab-streaks" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <section id=”ptab-streaks” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3”>
         <div>
-          <h3 class="font-hud text-sm font-bold text-orange-300">🔥 RACHAS AUTOMÁTICAS SEMANALES (SOLO TP1 O STOP)</h3>
-          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Reinicio automático cada domingo 08:00 AM (UTC-4).</p>
+          <h3 class=”font-hud text-sm font-bold text-orange-300”>🔥 RACHAS AUTOMÁTICAS SEMANALES (SOLO TP1 O STOP)</h3>
+          <p id=”streaks-week-subtitle” class=”text-[11px] text-slate-400 mt-0.5”>Reinicio automático cada domingo 08:00 AM (UTC-4).</p>
         </div>
-        <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
+        <span id=”streaks-badge-top” class=”text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold”>RACHA: 0</span>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-[#050811] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-red-500/40 rounded-xl p-3"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-amber-500/40 rounded-xl p-3"><div class="text-[10px] text-amber-400">ACIERTO SEMANAL</div><div id="st-winrate" class="font-hud text-xl font-black text-amber-300 mt-0.5">0%</div></div>
-        <div class="bg-[#050811] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-0.5">0</div></div>
-        <div class="bg-[#050811] border border-slate-700 rounded-xl p-3"><div class="text-[10px] text-slate-400">NO CONTADAS</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-0.5">0</div></div>
+      <div class=”grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs”>
+        <div class=”bg-[#050811] border border-emerald-500/40 rounded-xl p-3”><div class=”text-[10px] text-emerald-400”>GANADAS (TP1)</div><div id=”st-wins” class=”font-hud text-xl font-black text-emerald-300 mt-0.5”>0</div></div>
+        <div class=”bg-[#050811] border border-red-500/40 rounded-xl p-3”><div class=”text-[10px] text-red-400”>PERDIDAS (STOP)</div><div id=”st-losses” class=”font-hud text-xl font-black text-red-300 mt-0.5”>0</div></div>
+        <div class=”bg-[#050811] border border-amber-500/40 rounded-xl p-3”><div class=”text-[10px] text-amber-400”>ACIERTO SEMANAL</div><div id=”st-winrate” class=”font-hud text-xl font-black text-amber-300 mt-0.5”>0%</div></div>
+        <div class=”bg-[#050811] border border-cyan-500/40 rounded-xl p-3”><div class=”text-[10px] text-cyan-300”>MEJOR RACHA</div><div id=”st-best” class=”font-hud text-xl font-black text-cyan-200 mt-0.5”>0</div></div>
+        <div class=”bg-[#050811] border border-slate-700 rounded-xl p-3”><div class=”text-[10px] text-slate-400”>NO CONTADAS</div><div id=”st-skipped” class=”font-hud text-xl font-black text-slate-300 mt-0.5”>0</div></div>
       </div>
-      <div id="streaks-records-list" class="space-y-2 text-xs"></div>
+      <div id=”streaks-records-list” class=”space-y-2 text-xs”></div>
     </section>
 
-    <section id="ptab-vision" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 class="font-hud text-sm font-bold text-sky-400">👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
-        <span id="vision-dxy-badge" class="text-[10px] font-mono text-amber-300 font-bold">DXY -- · US10Y --</span>
+    <section id=”ptab-vision” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex items-center justify-between border-b border-slate-800 pb-2”>
+        <h3 class=”font-hud text-sm font-bold text-sky-400”>👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
+        <span id=”vision-dxy-badge” class=”text-[10px] font-mono text-amber-300 font-bold”>DXY -- · US10Y --</span>
       </div>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
-        <button type="button" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded bg-sky-500 text-black font-bold shrink-0" data-vs="resumen">📊 RESUMEN</button>
-        <button type="button" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE</button>
-        <button type="button" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS / FED</button>
-        <button type="button" onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="tasas">📈 TASAS &amp; DXY</button>
-        <button type="button" onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS &amp; RIESGOS</button>
+      <div class=”flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-mono”>
+        <button type=”button” onclick=”setVisionSubTab(‘resumen’)” class=”vsub px-3 py-1.5 rounded bg-sky-500 text-black font-bold shrink-0” data-vs=”resumen”>📊 RESUMEN</button>
+        <button type=”button” onclick=”setVisionSubTab(‘cuadrante’)” class=”vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0” data-vs=”cuadrante”>🧭 CUADRANTE</button>
+        <button type=”button” onclick=”setVisionSubTab(‘bancos’)” class=”vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0” data-vs=”bancos”>🏦 BANCOS / FED</button>
+        <button type=”button” onclick=”setVisionSubTab(‘tasas’)” class=”vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0” data-vs=”tasas”>📈 TASAS &amp; DXY</button>
+        <button type=”button” onclick=”setVisionSubTab(‘noticias’)” class=”vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0” data-vs=”noticias”>📰 NOTICIAS &amp; RIESGOS</button>
       </div>
-      <div id="vision-sub-content" class="space-y-3 text-xs"></div>
+      <div id=”vision-sub-content” class=”space-y-3 text-xs”></div>
     </section>
 
-    <section id="ptab-ultron" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div class="flex gap-1.5 text-xs font-mono">
-          <button type="button" id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded bg-red-500 text-white font-bold">🌊 ULTRÓN SWING</button>
-          <button type="button" id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded bg-[#090d16] border border-cyan-500/50 text-cyan-300 font-bold">⚡ ULTRÓN DAY (15M/1H)</button>
+    <section id=”ptab-ultron” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5”>
+        <div class=”flex gap-1.5 text-xs font-mono”>
+          <button type=”button” id=”umode-swing” onclick=”setUltronMode(‘SWING’)” class=”px-3 py-1.5 rounded bg-red-500 text-white font-bold”>🌊 ULTRÓN SWING</button>
+          <button type=”button” id=”umode-day” onclick=”setUltronMode(‘DAY’)” class=”px-3 py-1.5 rounded bg-[#090d16] border border-cyan-500/50 text-cyan-300 font-bold”>⚡ ULTRÓN DAY (15M/1H)</button>
         </div>
-        <span class="text-[10px] text-slate-400">Feed Yahoo Finance · Diferencia normal de ticks vs bróker TV</span>
+        <button type=”button” onclick=”openUltronZoom()” class=”px-3 py-1.5 rounded bg-amber-500/20 border border-amber-400 text-amber-200 font-bold text-xs”>⛶ AMPLIAR GRÁFICO</button>
       </div>
 
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="panel-ultron-selector"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="pu-sym" class="font-hud font-bold text-red-400 text-base">XAUUSD</span>
-          <span id="pu-price" class="font-bold text-amber-300">--</span>
-          <span id="pu-status" class="text-emerald-400">--</span>
-          <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded border border-amber-500/50 bg-[#090d16] text-amber-300 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
+      <div class=”grid grid-cols-3 sm:grid-cols-6 gap-1.5” id=”panel-ultron-selector”></div>
+      <div class=”flex flex-wrap items-center justify-between gap-2 text-xs”>
+        <div class=”flex flex-wrap items-center gap-2”>
+          <span id=”pu-sym” class=”font-hud font-bold text-red-400 text-base”>XAUUSD</span>
+          <span id=”pu-price” class=”font-bold text-amber-300”>--</span>
+          <span id=”pu-status” class=”text-emerald-400”>--</span>
+          <button type=”button” id=”pu-pin-btn” onclick=”togglePinCurrentAsset()” class=”px-2.5 py-1 rounded border border-amber-500/50 bg-[#090d16] text-amber-300 font-bold text-[11px]”>📌 FIJAR OPERACIÓN</button>
         </div>
-        <div class="flex gap-1">
-          <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="1w">1S</button>
-          <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded bg-red-500 text-white font-bold" data-tf="1d">1D</button>
-          <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="4h">4H</button>
-          <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="1h">1H</button>
-          <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300" data-tf="15m">15M</button>
-        </div>
-      </div>
-
-      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
-        <div class="bg-[#050811] border border-slate-800 rounded-lg p-2.5">
-          <div class="text-[10px] text-slate-400">FUERZA RELATIVA</div>
-          <div id="pu-strength" class="font-bold text-white mt-0.5">--</div>
-        </div>
-        <div class="bg-[#050811] border border-cyan-500/40 rounded-lg p-2.5">
-          <div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div>
-          <div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-0.5">--%</div>
-        </div>
-        <div id="pu-advice-box" class="bg-[#050811] border border-slate-700 rounded-lg p-2.5">
-          <div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div>
-          <div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div>
+        <div class=”flex gap-1”>
+          <button type=”button” onclick=”setChartTF(‘1w’)” class=”ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300” data-tf=”1w”>1S</button>
+          <button type=”button” onclick=”setChartTF(‘1d’)” class=”ctf px-2.5 py-1 rounded bg-red-500 text-white font-bold” data-tf=”1d”>1D</button>
+          <button type=”button” onclick=”setChartTF(‘4h’)” class=”ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300” data-tf=”4h”>4H</button>
+          <button type=”button” onclick=”setChartTF(‘1h’)” class=”ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300” data-tf=”1h”>1H</button>
+          <button type=”button” onclick=”setChartTF(‘15m’)” class=”ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300” data-tf=”15m”>15M</button>
         </div>
       </div>
 
-      <div id="ultron-svg-wrap" class="w-full bg-[#030509] border border-slate-800 rounded-lg overflow-hidden"></div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm">--</div></div>
-        <div class="bg-[#050811] border border-amber-500/30 rounded p-2.5"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm">--</div></div>
+      <div id=”pu-decision-bar” class=”grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono”>
+        <div class=”bg-[#050811] border border-slate-800 rounded-lg p-2.5”>
+          <div class=”text-[10px] text-slate-400”>FUERZA RELATIVA</div>
+          <div id=”pu-strength” class=”font-bold text-white mt-0.5”>--</div>
+        </div>
+        <div class=”bg-[#050811] border border-cyan-500/40 rounded-lg p-2.5”>
+          <div class=”text-[10px] text-cyan-400”>EFICACIA DEL SETUP</div>
+          <div id=”pu-winprob” class=”font-hud font-bold text-cyan-300 text-sm mt-0.5”>--%</div>
+        </div>
+        <div id=”pu-advice-box” class=”bg-[#050811] border border-slate-700 rounded-lg p-2.5”>
+          <div class=”text-[10px] text-slate-400”>DICTAMEN DE ZONA</div>
+          <div id=”pu-advice” class=”font-bold text-slate-200 mt-0.5”>--</div>
+        </div>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
-        <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
-        <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+
+      <div id=”ultron-svg-wrap” onclick=”openUltronZoom()” title=”Toca para abrir en pantalla completa” class=”w-full bg-[#030509] border border-slate-800 rounded-lg overflow-hidden cursor-zoom-in”></div>
+
+      <div class=”grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs”>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-slate-400”>SEMANAL (1S)</div><div id=”pu-bias-w” class=”font-bold text-white text-sm”>--</div></div>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-slate-400”>DIARIO (1D)</div><div id=”pu-bias-d” class=”font-bold text-white text-sm”>--</div></div>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-slate-400”>4 HORAS (4H)</div><div id=”pu-bias-4h” class=”font-bold text-white text-sm”>--</div></div>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-sky-400”>ATR DIARIO (14)</div><div id=”pu-atr” class=”font-bold text-sky-300 text-sm”>--</div></div>
+        <div class=”bg-[#050811] border border-amber-500/30 rounded p-2.5”><div class=”text-[10px] text-amber-400”>RANGO 20 DÍAS</div><div id=”pu-r20” class=”font-bold text-amber-300 text-sm”>--</div></div>
+      </div>
+      <div class=”grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs”>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-sky-400”>ENTRADA</div><div id=”pu-entry” class=”font-bold text-white text-sm”>--</div><div id=”pu-dist” class=”text-[10px] text-slate-400”>--</div></div>
+        <div class=”bg-[#050811] border border-slate-800 rounded p-2.5”><div class=”text-[10px] text-red-400”>STOP</div><div id=”pu-sl” class=”font-bold text-red-400 text-sm”>--</div><div id=”pu-sl-pips” class=”text-[10px] text-red-300”>--</div></div>
+        <div class=”bg-[#050811] border border-indigo-500/40 rounded p-2.5”><div class=”text-[10px] text-indigo-400”>GATILLO BE</div><div id=”pu-be” class=”font-bold text-indigo-300 text-sm”>--</div><div class=”text-[10px] text-slate-400”>+1R</div></div>
+        <div class=”bg-[#050811] border border-emerald-500/40 rounded p-2.5”><div id=”pu-tp1-lbl” class=”text-[10px] text-emerald-400”>TP1</div><div id=”pu-tp1” class=”font-bold text-emerald-400 text-sm”>--</div><div id=”pu-tp1-pips” class=”text-[10px] text-emerald-300”>--</div></div>
+        <div class=”bg-[#050811] border border-teal-500/40 rounded p-2.5”><div id=”pu-tp2-lbl” class=”text-[10px] text-teal-300”>TP2 / SWING</div><div id=”pu-tp2” class=”font-bold text-teal-300 text-sm”>--</div><div id=”pu-tp2-pips” class=”text-[10px] text-teal-400”>--</div></div>
       </div>
     </section>
 
-    <section id="ptab-friday" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <section id=”ptab-Friday” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3”>
         <div>
-          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (16 MÓDULOS · PLATAFORMA + TRADING PRO)</h3>
-          <div class="text-[11px] text-slate-400">Toca "📖 ESTUDIAR LECCIÓN" para abrir el aula y presentar el examen de 3 preguntas.</div>
+          <h3 class=”font-hud text-sm font-bold text-purple-400”>🟣 ACADEMIA F.R.I.D.A.Y. (16 MÓDULOS · PLATAFORMA + TRADING PRO)</h3>
+          <div class=”text-[11px] text-slate-400”>Toca “📖 ESTUDIAR LECCIÓN” para abrir el aula y presentar el examen de 3 preguntas.</div>
         </div>
-        <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
+        <span id=”panel-course-pct” class=”text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40”>0%</span>
       </div>
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (16)</button>
-        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
-        <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
-        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-sky-500/50 text-sky-300" data-fc="MACRO">🌐 MACROECONOMÍA (5)</button>
+      <div class=”flex flex-wrap gap-1.5 text-xs font-mono”>
+        <button type=”button” onclick=”setFridayCategory(‘ALL’)” class=”fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold” data-fc=”ALL”>TODOS (16)</button>
+        <button type=”button” onclick=”setFridayCategory(‘PLATFORM’)” class=”fcat px-3 py-1.5 rounded bg-[#050811] border border-amber-500/50 text-amber-300 font-bold” data-fc=”PLATFORM”>⚡ DOMINIO LATICCE (5)</button>
+        <button type=”button” onclick=”setFridayCategory(‘TECH’)” class=”fcat px-3 py-1.5 rounded bg-[#050811] border border-purple-500/50 text-purple-300” data-fc=”TECH”>🎯 ESTRUCTURA SMC (6)</button>
+        <button type=”button” onclick=”setFridayCategory(‘MACRO’)” class=”fcat px-3 py-1.5 rounded bg-[#050811] border border-sky-500/50 text-sky-300” data-fc=”MACRO”>🌐 MACROECONOMÍA (5)</button>
       </div>
-      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      <div id=”panel-lessons-list” class=”grid grid-cols-1 md:grid-cols-2 gap-3 text-xs”></div>
     </section>
 
-    <section id="ptab-karen" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-hud text-sm font-bold text-rose-400">🕸️ AUDITORÍA DE KAREN &amp; ESTADÍSTICA H.O.M.E.R.</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="configureCloudToken()" class="px-3 py-1 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold text-xs">🔑 NUBE</button>
-          <div id="homer-stats-badge" class="text-xs text-lime-400 font-bold">ACIERTO: 0% (+0R)</div>
+    <section id=”ptab-karen” class=”hidden hud-panel rounded-xl p-4 space-y-4”>
+      <div class=”flex flex-wrap items-center justify-between gap-2”>
+        <h3 class=”font-hud text-sm font-bold text-rose-400”>🕸️ AUDITORÍA DE KAREN &amp; ESTADÍSTICA H.O.M.E.R.</h3>
+        <div class=”flex items-center gap-2”>
+          <button type=”button” onclick=”configureCloudToken()” class=”px-3 py-1 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold text-xs”>🔑 NUBE</button>
+          <div id=”homer-stats-badge” class=”text-xs text-lime-400 font-bold”>ACIERTO: 0% (+0R)</div>
         </div>
       </div>
-      <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-        <select id="j-pair" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
-        <select id="j-dir" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
-        <select id="j-res" class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.0R)</option><option value="LOSS">PERDIDA (-1R)</option></select>
-        <input id="j-note" type="text" placeholder="Nota o emoción..." required class="bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white" />
-        <button type="submit" class="bg-rose-500 text-black font-bold rounded px-3 py-2">ANOTAR</button>
+      <form id=”journal-form” class=”grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs”>
+        <select id=”j-pair” class=”bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white”><option value=”XAUUSD”>XAUUSD</option></select>
+        <select id=”j-dir” class=”bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white”><option value=”COMPRA”>COMPRA</option><option value=”VENTA”>VENTA</option></select>
+        <select id=”j-res” class=”bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white”><option value=”WIN”>GANADA (+2.0R)</option><option value=”LOSS”>PERDIDA (-1R)</option></select>
+        <input id=”j-note” type=”text” placeholder=”Nota o emoción…” required class=”bg-[#050811] border border-slate-800 rounded px-2.5 py-2 text-white” />
+        <button type=”submit” class=”bg-rose-500 text-black font-bold rounded px-3 py-2”>ANOTAR</button>
       </form>
-      <div id="journal-list" class="space-y-2 text-xs"></div>
+      <div id=”journal-list” class=”space-y-2 text-xs”></div>
     </section>
   </main>
 
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#04060b]/95 border-t border-slate-800 backdrop-blur overflow-x-auto">
-    <div class="flex min-w-max sm:justify-center mx-auto">
-      <button type="button" onclick="selectAgent('jarvis')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-amber-400 text-amber-400" data-ag="jarvis"><span class="text-sm">⚡</span><span class="text-[10px] font-bold">JARVIS</span></button>
-      <button type="button" onclick="selectAgent('vision')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="vision"><span class="text-sm">👁️</span><span class="text-[10px] font-bold">VISIÓN</span></button>
-      <button type="button" onclick="selectAgent('ultron')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="ultron"><span class="text-sm">🎯</span><span class="text-[10px] font-bold">ULTRÓN</span></button>
-      <button type="button" onclick="selectAgent('friday')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="friday"><span class="text-sm">🟣</span><span class="text-[10px] font-bold">F.R.I.D.A.Y.</span></button>
-      <button type="button" onclick="selectAgent('edith')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="edith"><span class="text-sm">⌖</span><span class="text-[10px] font-bold">E.D.I.T.H.</span></button>
-      <button type="button" onclick="selectAgent('karen')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="karen"><span class="text-sm">🕸️</span><span class="text-[10px] font-bold">KAREN</span></button>
-      <button type="button" onclick="selectAgent('homer')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="homer"><span class="text-sm">📊</span><span class="text-[10px] font-bold">H.O.M.E.R.</span></button>
+  <nav class=”fixed bottom-0 inset-x-0 z-30 bg-[#04060b]/95 border-t border-slate-800 backdrop-blur overflow-x-auto”>
+    <div class=”flex min-w-max sm:justify-center mx-auto”>
+      <button type=”button” onclick=”selectAgent(‘jarvis’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-amber-400 text-amber-400” data-ag=”jarvis”><span class=”text-sm”>⚡</span><span class=”text-[10px] font-bold”>JARVIS</span></button>
+      <button type=”button” onclick=”selectAgent(‘vision’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”vision”><span class=”text-sm”>👁️</span><span class=”text-[10px] font-bold”>VISIÓN</span></button>
+      <button type=”button” onclick=”selectAgent(‘ultron’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”ultron”><span class=”text-sm”>🎯</span><span class=”text-[10px] font-bold”>ULTRÓN</span></button>
+      <button type=”button” onclick=”selectAgent(‘Friday’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”Friday”><span class=”text-sm”>🟣</span><span class=”text-[10px] font-bold”>F.R.I.D.A.Y.</span></button>
+      <button type=”button” onclick=”selectAgent(‘edith’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”edith”><span class=”text-sm”>⌖</span><span class=”text-[10px] font-bold”>E.D.I.T.H.</span></button>
+      <button type=”button” onclick=”selectAgent(‘karen’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”karen”><span class=”text-sm”>🕸️</span><span class=”text-[10px] font-bold”>KAREN</span></button>
+      <button type=”button” onclick=”selectAgent(‘homer’)” class=”ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400” data-ag=”homer”><span class=”text-sm”>📊</span><span class=”text-[10px] font-bold”>H.O.M.E.R.</span></button>
     </div>
   </nav>
 
   <script>
     (function initBootNeuralNet() {
-      const c = document.getElementById('boot-canvas');
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let w, h, nodes = [], stars = [];
-      function resize() {
-        w = c.width = window.innerWidth;
-        h = c.height = window.innerHeight;
-        const cx = w / 2, cy = h / 2;
-        stars = Array.from({ length: 160 }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          r: Math.random() * 1.5 + 0.3, a: Math.random() * 0.75 + 0.2
+      Const c = document.getElementById(‘boot-canvas’);
+      If (¡c) return;
+      Const ctx = c.getContext(‘2d’);
+      Let w, h, nodes = [], stars = [];
+      Function resize() {
+        W = c.width = window.innerWidth;
+        H = c.height = window.innerHeight;
+        Const cx = w / 2, cy = h / 2;
+        Stars = Array.from({ length: 160 }, () => ({
+          X: Math.random() * w, y: Math.random() * h,
+          R: Math.random() * 1.5 + 0.3, a: Math.random() * 0.75 + 0.2
         }));
-        nodes = Array.from({ length: 48 }, (_, i) => {
-          const angle = (i / 48) * Math.PI * 2 + Math.random() * 0.45;
-          const dist = 45 + Math.random() * Math.max(w, h) * 0.56;
-          return {
+        Nodes = Array.from({ length: 48 }, (_, i) => {
+          Const angle = (i / 48) * Math.PI * 2 + Math.random() * 0.45;
+          Const dist = 45 + Math.random() * Math.max(w, h) * 0.56;
+          Return {
             baseAngle: angle, dist,
-            speed: (Math.random() * 0.0025 + 0.0009) * (i % 2 === 0 ? 1 : -1),
-            r: dist > 180 ? (Math.random() * 3.4 + 2.2) : (Math.random() * 2.2 + 1.2),
+            speed: (Math.random() * 0.0025 + 0.0009) * (i % 2 === 0 ¿ 1 : -1),
+            r: dist > 180 ¿ (Math.random() * 3.4 + 2.2) : (Math.random() * 2.2 + 1.2),
             x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist
           };
         });
       }
-      window.addEventListener('resize', resize);
-      resize();
-      function loop() {
-        const bs = document.getElementById('boot-screen');
-        if (!bs || bs.style.display === 'none') return;
-        ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2;
-        const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.68);
-        bgGrad.addColorStop(0, 'rgba(251, 146, 60, 0.28)');
-        bgGrad.addColorStop(0.35, 'rgba(220, 38, 38, 0.18)');
-        bgGrad.addColorStop(0.75, 'rgba(69, 10, 10, 0.09)');
-        bgGrad.addColorStop(1, 'rgba(3, 4, 7, 0)');
+      Window.addEventListener(‘resize’, resize);
+      Resize();
+      Function loop() {
+        Const bs = document.getElementById(‘boot-screen’);
+        If (¡bs || bs.style.display === ‘none’) return;
+        Ctx.clearRect(0, 0, w, h);
+        Const cx = w / 2, cy = h / 2;
+        Const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.68);
+        bgGrad.addColorStop(0, ‘rgba(251, 146, 60, 0.28)’);
+        bgGrad.addColorStop(0.35, ‘rgba(220, 38, 38, 0.18)’);
+        bgGrad.addColorStop(0.75, ‘rgba(69, 10, 10, 0.09)’);
+        bgGrad.addColorStop(1, ‘rgba(3, 4, 7, 0)’);
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
         stars.forEach(s => {
           ctx.fillStyle = `rgba(254, 215, 170, ${s.a})`;
           ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         });
-        nodes.forEach(n => {
+        Nodes.forEach(n => {
           n.baseAngle += n.speed;
           n.x = cx + Math.cos(n.baseAngle) * n.dist;
           n.y = cy + Math.sin(n.baseAngle) * n.dist;
         });
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-            if (d < 185) {
-              ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - d / 185) * 0.52})`;
-              ctx.lineWidth = 1.05;
-              ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+        For (let i = 0; i < nodes.length; i++) {
+          For (let j = i + 1; j < nodes.length; j++) {
+            Const d = Math.hypot(nodes[i].x – nodes[j].x, nodes[i].y – nodes[j].y);
+            If (d < 185) {
+              Ctx.strokeStyle = `rgba(239, 68, 68, ${(1 – d / 185) * 0.52})`;
+              Ctx.lineWidth = 1.05;
+              Ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
             }
           }
         }
-        nodes.forEach(n => {
-          const glow = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, n.r * 3.6);
-          glow.addColorStop(0, 'rgba(252, 165, 165, 0.98)');
-          glow.addColorStop(0.4, 'rgba(239, 68, 68, 0.68)');
-          glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.6, 0, Math.PI * 2); ctx.fill();
+        Nodes.forEach(n => {
+          Const glow = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, n.r * 3.6);
+          Glow.addColorStop(0, ‘rgba(252, 165, 165, 0.98)’);
+          Glow.addColorStop(0.4, ‘rgba(239, 68, 68, 0.68)’);
+          Glow.addColorStop(1, ‘rgba(239, 68, 68, 0)’);
+          Ctx.fillStyle = glow;
+          Ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.6, 0, Math.PI * 2); ctx.fill();
         });
         requestAnimationFrame(loop);
       }
-      loop();
+      Loop();
     })();
 
     (function initBgNeuralNet() {
-      const c = document.getElementById('neural-bg');
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let w, h, dots = [];
-      function resize() {
-        w = c.width = window.innerWidth;
-        h = c.height = window.innerHeight;
-        dots = Array.from({ length: 48 }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-          r: Math.random() * 1.9 + 0.9
+      Const c = document.getElementById(‘neural-bg’);
+      If (¡c) return;
+      Const ctx = c.getContext(‘2d’);
+      Let w, h, dots = [];
+      Function resize() {
+        W = c.width = window.innerWidth;
+        H = c.height = window.innerHeight;
+        Dots = Array.from({ length: 48 }, () => ({
+          X: Math.random() * w, y: Math.random() * h,
+          Vx: (Math.random() – 0.5) * 0.35, vy: (Math.random() – 0.5) * 0.35,
+          R: Math.random() * 1.9 + 0.9
         }));
       }
-      window.addEventListener('resize', resize);
-      resize();
-      function loop() {
-        ctx.clearRect(0, 0, w, h);
-        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--agent-rgb').trim() || '245, 158, 11';
-        dots.forEach(d => {
+      Window.addEventListener(‘resize’, resize);
+      Resize();
+      Function loop() {
+        Ctx.clearRect(0, 0, w, h);
+        Const rgb = getComputedStyle(document.documentElement).getPropertyValue(‘—agent-rgb’).trim() || ‘245, 158, 11’;
+        Dots.forEach(d => {
           d.x += d.vx; d.y += d.vy;
           if (d.x < 0 || d.x > w) d.vx *= -1;
           if (d.y < 0 || d.y > h) d.vy *= -1;
         });
-        for (let i = 0; i < dots.length; i++) {
-          for (let j = i + 1; j < dots.length; j++) {
-            const dist = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
-            if (dist < 155) {
-              ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 155) * 0.28})`;
-              ctx.lineWidth = 0.95;
-              ctx.beginPath(); ctx.moveTo(dots[i].x, dots[i].y); ctx.lineTo(dots[j].x, dots[j].y); ctx.stroke();
+        For (let i = 0; i < dots.length; i++) {
+          For (let j = i + 1; j < dots.length; j++) {
+            Const dist = Math.hypot(dots[i].x – dots[j].x, dots[i].y – dots[j].y);
+            If (dist < 155) {
+              Ctx.strokeStyle = `rgba(${rgb}, ${(1 – dist / 155) * 0.28})`;
+              Ctx.lineWidth = 0.95;
+              Ctx.beginPath(); ctx.moveTo(dots[i].x, dots[i].y); ctx.lineTo(dots[j].x, dots[j].y); ctx.stroke();
             }
           }
         }
-        dots.forEach(d => {
-          ctx.fillStyle = `rgba(${rgb}, 0.6)`;
-          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+        Dots.forEach(d => {
+          Ctx.fillStyle = `rgba(${rgb}, 0.6)`;
+          Ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
         });
         requestAnimationFrame(loop);
       }
-      loop();
+      Loop();
     })();
-  </script><script>
+  </script>
+<script>
     const GH_OWNER = 'bab9618-hash';
     const GH_REPO = 'ultra';
     const GH_BRANCH = 'principal';
@@ -573,15 +586,15 @@
       },
       {
         id: 2, cat: 'PLATFORM',
-        title: '2. Protocolo Swing First y Reentradas en Ultrón Day',
-        summary: 'Cómo acompañar un recorrido Swing con reentradas scalping/intraday en 15m y 1H.',
-        body: 'Cuando un par como GBPCAD entra en impulso Swing, Ultrón Swing mantiene los objetivos amplios (1:2.0 y 1:3.5) mientras Ultrón Day detecta bloques OB/FVG frescos en 15m y 1H con TP1 cercano (1:1.5) en todo ese recorrido.',
-        example: 'Si GBPCAD va en Swing bajista, Ultrón Day te muestra bloques de venta en 15m/1H cada vez que retrocede.',
-        rule: 'Regla LATICCE: Protege tu entrada base en BE (+1R) antes de añadir reentradas en Ultrón Day.',
+        title: '2. Protocolo Swing First y Reentradas en Retroceso 4H',
+        summary: 'Cómo aprovechar retrocesos de 4H/1H para entrar en bloques OB o FVG a favor de 1D.',
+        body: 'Cuando 1D y Macro acompañan la tendencia, un retroceso en 4H o 1H es oportunidad de reentrada en el OB o FVG que quedó atrás.',
+        example: 'Si 1D baja y 4H sube en retroceso hacia un FVG bajista, LATICCE activa Reentrada 4H.',
+        rule: 'Regla LATICCE: Usa Ultrón Day para scalping rápido y Ultrón Swing para recorridos amplios.',
         quiz: [
           { q: '¿Qué temporalidades escanea ULTRÓN DAY para reentradas rápidas?', opts: ['15 minutos (15M) y 1 Hora (1H)', 'Solo mensual', 'Gráficos anuales'], ans: 0 },
           { q: '¿Qué ratio proyecta TP1 en ULTRÓN DAY?', opts: ['1:1.5 (más cercano para asegurar rápido)', '1:10', '1:0.2'], ans: 0 },
-          { q: '¿Qué ocurre si una orden pendiente se aleja más de 40 pips antes de tocar entrada?', opts: ['El sistema la reemplaza automáticamente por una zona cercana fresca', 'Se queda pegada todo el mes', 'Se convierte en compra'], ans: 0 }
+          { q: '¿Qué hace LATICCE si 1D y Macro van juntos y 4H hace un retroceso?', opts: ['Busca reentradas en los bloques OB o FVG que quedaron atrás', 'Bloquea todo el mercado', 'Abre operaciones al azar'], ans: 0 }
         ]
       },
       {
@@ -593,7 +606,7 @@
         rule: 'Regla LATICCE: En tarjetas con ⚠️ CON PRECAUCIÓN reduce el riesgo a la mitad.',
         quiz: [
           { q: '¿Qué significa ✔ VAN JUNTOS?', opts: ['Que gráfico y fuerza macroeconómica van en la misma dirección', 'Que el mercado cerró', 'Que no hay liquidez'], ans: 0 },
-          { q: '¿Qué indica ⚠️ CON PRECAUCIÓN?', opts: ['Noticia roja hoy o retroceso menor en 1H', 'Stop Loss en cero', 'Error de red'], ans: 0 },
+          { q: '¿Qué indica ⚠️ CON PRECAUCIÓN?', opts: ['Noticia roja hoy o retroceso en 4H/1H', 'Stop Loss en cero', 'Error de red'], ans: 0 },
           { q: '¿Para qué sirve "¿Por qué?"?', opts: ['Explica en palabras simples el motivo de la entrada o espera', 'Borra el activo', 'Cambia de cuenta'], ans: 0 }
         ]
       },
@@ -858,7 +871,7 @@
     function formatTextForSpeech(raw) {
       return String(raw || '')
         .replace(/<[^>]*>/g, '')
-        .replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌]/g, '')
+        .replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄]/g, '')
         .replace(/XAUUSD/g, 'Oro Dólar').replace(/BTCUSD/g, 'Bitcoin')
         .replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen')
         .replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen')
@@ -1127,8 +1140,6 @@
         let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
         if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') {
           motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara para empujar una tendencia.`;
-        } else if (a.macro_reason && a.macro_reason.includes('4H no acompana')) {
-          motivoEspera = `el gráfico de 4H no acompaña la dirección principal (evitando entrar contra el impulso del día).`;
         } else if (a.macro_reason && a.macro_reason.includes('Choque')) {
           motivoEspera = `el sesgo choca con la tendencia diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
         }
@@ -1194,7 +1205,7 @@
       if (fp) {
         return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
       }
-      return `Señor, he actualizado los 22 activos con Ultrón Swing, Ultrón Day (15m/1H) y gráficos vectoriales HD.`;
+      return `Señor, he actualizado los 22 activos con reentradas en retroceso 4H, Ultrón Day (15m/1H) y gráficos ampliables.`;
     }
 
     async function processQuery(qRaw) {
@@ -1318,13 +1329,13 @@
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status');
       const btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.1 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.3 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
 
       bootCountdownTimer = setInterval(() => {
         secs--;
         if (secs > 0) {
-          if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.1 · INICIO EN ${secs}S`;
+          if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.3 · INICIO EN ${secs}S`;
           if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
         } else {
           clearInterval(bootCountdownTimer);
@@ -1404,7 +1415,7 @@
     function openInPanelChart(sym, mode = 'SWING') {
       selectedSymbol = sym;
       ultronMode = mode;
-      selectedTF = mode === 'DAY' ? '15m' : '1d';
+      selectedTF = mode === 'DAY' ? '15m' : '4h';
       if (!isPanelMode) toggleViewMode();
       switchPanelTab('ultron');
       updateUltronModeButtons();
@@ -1416,7 +1427,7 @@
       if (mode === 'DAY' && (selectedTF === '1w' || selectedTF === '1d')) {
         selectedTF = '15m';
       } else if (mode === 'SWING' && selectedTF === '15m') {
-        selectedTF = '1d';
+        selectedTF = '4h';
       }
       updateUltronModeButtons();
       renderPanelUltron();
@@ -1440,6 +1451,117 @@
           ? 'ctf px-2.5 py-1 rounded bg-red-500 text-white font-bold'
           : 'ctf px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-slate-300';
       });
+    }
+
+    function buildUltronSVGMarkup(a, eff, isZoomed = false) {
+      const candles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1h']) || [];
+      if (!candles.length) {
+        return '<div class="p-8 text-center text-xs text-slate-400">Sin velas disponibles para esta temporalidad.</div>';
+      }
+
+      const W = isZoomed ? 640 : 500;
+      const H = isZoomed ? 560 : 500;
+      const padR = isZoomed ? 155 : 142;
+      const padL = 8;
+      const padT = 24;
+      const padB = 24;
+      const chartW = W - padL - padR;
+
+      const hasLevels = eff.hasValid;
+      const lvls = hasLevels
+        ? [a.price, eff.entry, eff.sl, eff.be, eff.tp1, eff.tp2, a.liquidity?.bsl, a.liquidity?.ssl, a.liquidity?.eq50]
+        : [a.price, a.liquidity?.bsl, a.liquidity?.ssl, a.liquidity?.eq50];
+      const valid = lvls.filter(v => typeof v === 'number' && !isNaN(v));
+      let hi = Math.max(...candles.map(c => c.h), ...valid);
+      let lo = Math.min(...candles.map(c => c.l), ...valid);
+      const pad = (hi - lo) * 0.09 || 0.001;
+      hi += pad;
+      lo -= pad;
+
+      const yOf = p => +(padT + ((hi - p) / (hi - lo)) * (H - padT - padB)).toFixed(2);
+      const cw = chartW / candles.length;
+      const fontSz = isZoomed ? '14' : '12.5';
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;min-height:${isZoomed ? '78vh' : '480px'};height:auto;display:block;background:#030509;" shape-rendering="geometricPrecision">`;
+
+      for (let g = 1; g <= 4; g++) {
+        const gy = +(padT + ((H - padT - padB) * g) / 5).toFixed(2);
+        svg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#141d2e" stroke-width="1"/>`;
+      }
+
+      if (hasLevels && eff.ob_high && eff.ob_low && !eff.isPinned) {
+        const y1 = yOf(eff.ob_high);
+        const y2 = yOf(eff.ob_low);
+        const zFill = eff.direction === 'BUY' ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
+        const zStroke = eff.direction === 'BUY' ? 'rgba(16,185,129,0.55)' : 'rgba(239,68,68,0.55)';
+        svg += `<rect x="${padL}" y="${Math.min(y1, y2)}" width="${chartW}" height="${Math.max(7, Math.abs(y2 - y1))}" fill="${zFill}" stroke="${zStroke}" stroke-width="1.1"/>`;
+      }
+
+      candles.forEach((c, i) => {
+        const x = +(padL + i * cw + cw * 0.5).toFixed(2);
+        const up = c.c >= c.o;
+        const col = up ? '#10b981' : '#ef4444';
+        const yh = yOf(c.h);
+        const yl = yOf(c.l);
+        const top = yOf(Math.max(c.o, c.c));
+        const bot = yOf(Math.min(c.o, c.c));
+        const bw = Math.max(3.8, +(cw * 0.68).toFixed(2));
+        const bh = Math.max(2.5, +(bot - top).toFixed(2));
+        svg += `<line x1="${x}" y1="${yh}" x2="${x}" y2="${yl}" stroke="${col}" stroke-width="1.6"/>`;
+        svg += `<rect x="${+(x - bw / 2).toFixed(2)}" y="${top}" width="${bw}" height="${bh}" fill="${col}" rx="0.8"/>`;
+      });
+
+      const addLine = (val, col, lbl, solid) => {
+        if (typeof val !== 'number' || isNaN(val)) return;
+        const y = yOf(val);
+        const dash = solid ? '' : 'stroke-dasharray="5,4"';
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-width="${solid ? '1.8' : '1.3'}" ${dash}/>`;
+        svg += `<rect x="${W - padR + 4}" y="${+(y - 10.5).toFixed(2)}" width="${padR - 6}" height="21" rx="3.5" fill="#050811" stroke="${col}" stroke-width="1"/>`;
+        svg += `<text x="${W - padR + 8}" y="${+(y + 4.5).toFixed(2)}" fill="${col}" font-family="JetBrains Mono, monospace" font-size="${fontSz}" font-weight="bold">${lbl} ${val}</text>`;
+      };
+
+      addLine(a.liquidity?.bsl, '#fb7185', 'BSL', false);
+      addLine(a.liquidity?.ssl, '#2dd4bf', 'SSL', false);
+      addLine(a.liquidity?.eq50, '#cbd5e1', 'EQ50', false);
+      addLine(a.price, '#fbbf24', 'ACT', true);
+
+      if (hasLevels) {
+        addLine(eff.entry, eff.isPinned ? '#f59e0b' : '#38bdf8', eff.isPinned ? 'PIN' : 'ENT', true);
+        addLine(eff.sl, '#ef4444', 'SL', true);
+        addLine(eff.be, '#818cf8', 'BE', false);
+        addLine(eff.tp1, '#34d399', 'TP1', true);
+        addLine(eff.tp2, '#10b981', ultronMode === 'DAY' ? 'TP2' : 'SWG', false);
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function drawUltronChart() {
+      if (!data) return;
+      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
+      const eff = getEffectiveLevels(a);
+      const wrap = document.getElementById('ultron-svg-wrap');
+      if (wrap) wrap.innerHTML = buildUltronSVGMarkup(a, eff, false);
+
+      const zm = document.getElementById('ultron-zoom-modal');
+      if (zm && !zm.classList.contains('hidden')) {
+        document.getElementById('uzoom-title').textContent = `${a.symbol} (${selectedTF.toUpperCase()} · ${ultronMode})`;
+        document.getElementById('uzoom-price').textContent = a.price;
+        document.getElementById('ultron-zoom-body').innerHTML = buildUltronSVGMarkup(a, eff, true);
+      }
+    }
+
+    function openUltronZoom() {
+      const zm = document.getElementById('ultron-zoom-modal');
+      if (!zm) return;
+      zm.classList.remove('hidden');
+      drawUltronChart();
+    }
+
+    function closeUltronZoom() {
+      const zm = document.getElementById('ultron-zoom-modal');
+      if (zm) zm.classList.add('hidden');
     }
 
     function renderPanelJarvis() {
@@ -1557,12 +1679,14 @@
         const dSet = a.intraday_setup;
         const d = getAssetUnitsDist(a, dSet.entry);
         const pip = Number(a.pip || 0.0001);
-        const slU = pip > 0 ? Math.round((Math.abs(dSet.entry - dSet.sl) / pip) * 10) / 10 : 0;
-        const tp1U = pip > 0 ? Math.round((Math.abs(dSet.tp1 - dSet.entry) / pip) * 10) / 10 : 0;
+        const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
+        const slU = toU(dSet.entry - dSet.sl);
+        const tp1U = toU(dSet.tp1 - dSet.entry);
+        const tp2U = toU(dSet.tp2 - dSet.entry);
         const isBuy = dSet.direction === 'BUY';
 
         return `
-          <div class="bg-[#050811] border ${dSet.is_reentry ? 'border-indigo-400/70' : 'border-cyan-500/50'} rounded-xl p-3.5 space-y-2">
+          <div class="bg-[#050811] border ${dSet.is_reentry ? 'border-indigo-400/70' : 'border-cyan-500/50'} rounded-xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="font-hud text-sm text-white">${a.symbol}</strong>
@@ -1573,13 +1697,14 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
               <span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag} · ${dSet.win_prob}%</span>
-              <span class="text-slate-300">A <strong>${d.units} ${d.label}</strong> · SL ${slU} ${d.label}</span>
+              <span class="text-amber-300 font-bold">A ${d.units} ${d.label} de entrada</span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#03050a] p-2 rounded border border-slate-800">
-              <div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${dSet.entry}</div></div>
-              <div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl}</div></div>
-              <div><span class="text-slate-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be}</div></div>
-              <div><span class="text-slate-400">TP1 (1:1.5)</span><div class="text-emerald-400 font-bold">${dSet.tp1} (+${tp1U})</div></div>
+            <div class="grid grid-cols-5 gap-1.5 text-[10px] bg-[#03050a] p-2 rounded border border-slate-800">
+              <div><span class="text-sky-400">ENTRADA</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
+              <div><span class="text-red-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl}</div><div class="text-red-300">${slU} ${d.label}</div></div>
+              <div><span class="text-indigo-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be}</div><div class="text-slate-400">+${slU} ${d.label}</div></div>
+              <div><span class="text-emerald-400">TP1 (1:1.5)</span><div class="text-emerald-400 font-bold">${dSet.tp1}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div>
+              <div><span class="text-teal-300">TP2 (1:2.5)</span><div class="text-teal-300 font-bold">${dSet.tp2}</div><div class="text-teal-400">+${tp2U} ${d.label}</div></div>
             </div>
           </div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">No hay entradas intraday 15M/1H activas en este momento.</div>';
@@ -1777,96 +1902,6 @@
       document.getElementById('pu-tp2').textContent = eff.hasValid ? eff.tp2 : '--';
       document.getElementById('pu-tp2-pips').textContent = eff.hasValid ? `+${eff.tp2Units} ${eff.unitLabel}` : '--';
       drawUltronChart();
-    }
-
-    function drawUltronChart() {
-      if (!data) return;
-      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
-      const eff = getEffectiveLevels(a);
-      const wrap = document.getElementById('ultron-svg-wrap');
-      if (!wrap) return;
-
-      const candles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1h']) || [];
-      if (!candles.length) {
-        wrap.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Sin velas disponibles para esta temporalidad.</div>';
-        return;
-      }
-
-      const W = 720;
-      const H = 420;
-      const padR = 118;
-      const padL = 12;
-      const padT = 20;
-      const padB = 20;
-      const chartW = W - padL - padR;
-
-      const hasLevels = eff.hasValid;
-      const lvls = hasLevels
-        ? [a.price, eff.entry, eff.sl, eff.be, eff.tp1, eff.tp2, a.liquidity?.bsl, a.liquidity?.ssl, a.liquidity?.eq50]
-        : [a.price, a.liquidity?.bsl, a.liquidity?.ssl, a.liquidity?.eq50];
-      const valid = lvls.filter(v => typeof v === 'number' && !isNaN(v));
-      let hi = Math.max(...candles.map(c => c.h), ...valid);
-      let lo = Math.min(...candles.map(c => c.l), ...valid);
-      const pad = (hi - lo) * 0.09 || 0.001;
-      hi += pad;
-      lo -= pad;
-
-      const yOf = p => +(padT + ((hi - p) / (hi - lo)) * (H - padT - padB)).toFixed(2);
-      const cw = chartW / candles.length;
-
-      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;background:#030509;" shape-rendering="geometricPrecision">`;
-
-      for (let g = 1; g <= 4; g++) {
-        const gy = +(padT + ((H - padT - padB) * g) / 5).toFixed(2);
-        svg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#141d2e" stroke-width="1"/>`;
-      }
-
-      if (hasLevels && eff.ob_high && eff.ob_low && !eff.isPinned) {
-        const y1 = yOf(eff.ob_high);
-        const y2 = yOf(eff.ob_low);
-        const zFill = eff.direction === 'BUY' ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)';
-        const zStroke = eff.direction === 'BUY' ? 'rgba(16,185,129,0.45)' : 'rgba(239,68,68,0.45)';
-        svg += `<rect x="${padL}" y="${Math.min(y1, y2)}" width="${chartW}" height="${Math.max(5, Math.abs(y2 - y1))}" fill="${zFill}" stroke="${zStroke}" stroke-width="0.8"/>`;
-      }
-
-      candles.forEach((c, i) => {
-        const x = +(padL + i * cw + cw * 0.5).toFixed(2);
-        const up = c.c >= c.o;
-        const col = up ? '#10b981' : '#ef4444';
-        const yh = yOf(c.h);
-        const yl = yOf(c.l);
-        const top = yOf(Math.max(c.o, c.c));
-        const bot = yOf(Math.min(c.o, c.c));
-        const bw = Math.max(3.2, +(cw * 0.62).toFixed(2));
-        const bh = Math.max(2, +(bot - top).toFixed(2));
-        svg += `<line x1="${x}" y1="${yh}" x2="${x}" y2="${yl}" stroke="${col}" stroke-width="1.3"/>`;
-        svg += `<rect x="${+(x - bw / 2).toFixed(2)}" y="${top}" width="${bw}" height="${bh}" fill="${col}" rx="0.6"/>`;
-      });
-
-      const addLine = (val, col, lbl, solid) => {
-        if (typeof val !== 'number' || isNaN(val)) return;
-        const y = yOf(val);
-        const dash = solid ? '' : 'stroke-dasharray="5,4"';
-        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-width="${solid ? '1.5' : '1.15'}" ${dash}/>`;
-        svg += `<rect x="${W - padR + 4}" y="${+(y - 8).toFixed(2)}" width="${padR - 8}" height="16" rx="3" fill="#050811" stroke="${col}" stroke-width="0.7"/>`;
-        svg += `<text x="${W - padR + 8}" y="${+(y + 3.5).toFixed(2)}" fill="${col}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold">${lbl} ${val}</text>`;
-      };
-
-      addLine(a.liquidity?.bsl, '#fb7185', 'BSL', false);
-      addLine(a.liquidity?.ssl, '#2dd4bf', 'SSL', false);
-      addLine(a.liquidity?.eq50, '#cbd5e1', 'EQ50', false);
-      addLine(a.price, '#fbbf24', 'ACT', true);
-
-      if (hasLevels) {
-        addLine(eff.entry, eff.isPinned ? '#f59e0b' : '#38bdf8', eff.isPinned ? 'PIN' : 'ENT', true);
-        addLine(eff.sl, '#ef4444', 'SL', true);
-        addLine(eff.be, '#818cf8', 'BE', false);
-        addLine(eff.tp1, '#34d399', 'TP1', true);
-        addLine(eff.tp2, '#10b981', ultronMode === 'DAY' ? 'TP2' : 'SWG', false);
-      }
-
-      svg += `</svg>`;
-      wrap.innerHTML = svg;
     }
 
     function setFridayCategory(cat) {
@@ -2146,7 +2181,7 @@
     });
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=15.1').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=15.3').catch(() => {});
     }
 
     startBootAutoTimer();
