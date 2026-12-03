@@ -313,7 +313,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
     candidates = []
     vol_pad = max(pip * 2.0, atr_1h * 0.25)
-    reentry_prefix = "REENTRADA 4H" if is_pullback_4h else "RETROCESO"
+    reentry_prefix = "REENTRADA 1S/4H" if is_pullback_4h else "RETROCESO"
     eq_buy_cap = eq50 * 1.0035
     eq_sell_floor = eq50 * 0.9965
 
@@ -709,7 +709,10 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        if bias_d in ("SUBE", "BAJA"):
+        # Jerarquia institucional Top-Down: Semanal (1S) manda si tiene tendencia; evita operar rebotes tempranos contra 1S
+        if bias_w in ("SUBE", "BAJA"):
+            chart_bias = bias_w
+        elif bias_d in ("SUBE", "BAJA"):
             chart_bias = bias_d
         elif bias_4h in ("SUBE", "BAJA"):
             chart_bias = bias_4h
@@ -745,11 +748,13 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
+        opposes_1w = (bias_w != "NEUTRAL" and bias_w != chart_bias)
         opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
-        is_pullback_4h = (bias_4h != chart_bias)
-        # Solo bloquea si 1D o Macro contradicen frontalmente; si Macro esta NEUTRAL permite operar con precaucion
-        quality_ok = (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        is_pullback_ltf = (bias_d != chart_bias) or (bias_4h != chart_bias)
+        # Si 1S manda la direccion, un rebote en 1D/4H se aprovecha como retroceso a favor de 1S en vez de bloquearlo
+        d1_block = opposes_d1 if bias_w == "NEUTRAL" else False
+        quality_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -769,13 +774,16 @@ def main():
             s_tp1 = saved.get("tp1", 0)
             s_touched = bool(saved.get("entry_touched", False))
             already_closed = bool(s_id and s_id in closed_ids)
-            d1_opposes_saved = (s_dir == "BUY" and bias_d == "BAJA") or (s_dir == "SELL" and bias_d == "SUBE")
+            htf_opposes_saved = (
+                (s_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
+                or (s_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
+            )
             in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
             within_40_cap = True if s_touched else is_within_40_pips_cap(item["type"], price, s_entry, pip)
 
             if (
                 not already_closed
-                and not d1_opposes_saved
+                and not htf_opposes_saved
                 and in_play
                 and within_40_cap
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
@@ -801,7 +809,7 @@ def main():
             entry_touched = bool(saved.get("entry_touched", False))
             active_store[sym] = saved
         else:
-            zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"], atr_1h, is_pullback_4h) if quality_ok else {"valid": False}
+            zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"], atr_1h, is_pullback_ltf) if quality_ok else {"valid": False}
             if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
                 entry = zone["entry"]
                 sl = zone["sl"]
@@ -855,21 +863,25 @@ def main():
         if has_valid_ob:
             if has_news:
                 caution_reasons.append("Noticia roja hoy")
+            if bias_w == "NEUTRAL":
+                caution_reasons.append("Semanal (1S) lateral")
             if macro_dir == "NEUTRAL":
                 caution_reasons.append("Macro en rotacion (NEUTRAL)")
-            if is_pullback_4h:
-                caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1D")
+            if bias_d != "NEUTRAL" and bias_d != chart_bias:
+                caution_reasons.append(f"Rebote diario ({bias_d}) en retroceso de 1S")
+            if bias_4h != "NEUTRAL" and bias_4h != chart_bias:
+                caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1S/1D")
             if (direction == "BUY" and entry > eq50) or (direction == "SELL" and entry < eq50):
                 caution_reasons.append("Zona en borde EQ-50% (4H)")
             if bias_1h != "NEUTRAL" and bias_1h != chart_bias:
                 caution_reasons.append(f"Retroceso 1H ({bias_1h})")
 
-        swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
+        swing_active = has_valid_ob and (bias_w == chart_bias) and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        # ULTRON DAY: Escaner independiente intraday/scalping (15M y 1H) con TP1 cercano (1:1.5)
-        intraday_ok = (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
-        is_swing_reentry = bool(has_valid_ob or is_pullback_4h or (bias_d == chart_bias))
+        # ULTRON DAY: Escaner independiente intraday/scalping (15M y 1H) alineado con 1S/1D
+        intraday_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
         day_zone = detect_intraday_scalp_zone(h1, m15, direction, price, pip, dec, item["type"], atr_15m, is_swing_reentry) if intraday_ok else {"valid": False}
 
         if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
@@ -917,15 +929,15 @@ def main():
         if not has_valid_ob:
             entry_mode = "ESPERAR"
             verdict_title = "ESPERAR · FILTRO SWING"
-        elif is_pullback_4h:
-            entry_mode = "REENTRADA_4H"
-            verdict_title = "REENTRADA 4H · CON PRECAUCIÓN"
         elif swing_active and use_saved:
             entry_mode = "REENTRADA_SWING_PRECAUCION"
-            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL"
+            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL (1S+1D)"
         elif swing_active:
             entry_mode = "SWING_PRINCIPAL"
-            verdict_title = "SWING PRINCIPAL" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
+            verdict_title = "SWING PRINCIPAL (1S+1D)" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
+        elif is_pullback_ltf:
+            entry_mode = "REENTRADA_1S_4H"
+            verdict_title = "REENTRADA 1S/4H · CON PRECAUCIÓN"
         else:
             entry_mode = "SWING_SECUNDARIO"
             verdict_title = "SWING" if not caution_reasons else "SWING · CON PRECAUCIÓN"
@@ -936,18 +948,18 @@ def main():
         if has_valid_ob:
             score += 20 if zone_kind == "OB_FVG" else (15 if zone_kind == "OB" else 11)
         if swing_active:
-            score += 7
+            score += 8
         if near_entry:
             score += 4
         if caution_reasons:
-            score -= min(14, len(caution_reasons) * 4)
+            score -= min(14, len(caution_reasons) * 3)
         win_prob = max(35, min(96, score))
 
         alignment = "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL") else ("OPPOSED" if (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias) else "NEUTRAL")
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Choque frontal con 1D o Macro." if (opposes_d1 or opposes_macro) else
+            "Choque frontal con 1S, 1D o Macro." if (opposes_1w or d1_block or opposes_macro) else
             "Sin retroceso fresco en zona EQ-50% valida."
         )
         macro_reason = (
@@ -956,7 +968,7 @@ def main():
         )
 
         swing_plan = (
-            f"1) Entrada Swing en {entry} con SL estructural en {sl}. "
+            f"1) Entrada Swing a favor de Semanal (1S) en {entry} con SL estructural en {sl}. "
             f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
             f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
         )
@@ -1067,8 +1079,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v15.4 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Escaneo equilibrado en 1D/4H/1H/15M con fuerza relativa calibrada, EQ-50% flexible en tendencia y rachas binarias.",
+            "headline": f"Radar Swing & Ultrón Day v15.5 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Jerarquia Top-Down 1S -> 1D -> 4H -> 1H: evita operar rebotes tempranos contra Semanal y busca reentradas en OB/FVG.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1079,7 +1091,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v15.4 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
+    print(f"Actualizado LATICCE v15.5 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
 
 
 if __name__ == "__main__":
