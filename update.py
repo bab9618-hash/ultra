@@ -78,14 +78,6 @@ def has_min_stop_margin(asset_type, entry, sl, pip):
     return abs(float(entry) - float(sl)) > 0
 
 
-def get_swing_min_stop_dist(asset_type, price, pip):
-    if asset_type == "forex":
-        return pip * 25.0
-    if asset_type == "metal":
-        return pip * 120.0
-    return max(float(price) * 0.006, pip * 10.0)
-
-
 def is_within_40_pips_cap(asset_type, price, entry, pip):
     dist = abs(float(price) - float(entry))
     if asset_type == "forex":
@@ -332,8 +324,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         return {"valid": False}
 
     candidates = []
-    vol_pad = max(pip * 3.0, atr_1h * 0.35)
-    min_stop_dist = get_swing_min_stop_dist(asset_type, price, pip)
+    vol_pad = max(pip * 2.0, atr_1h * 0.25)
     reentry_prefix = "REENTRADA 1S/4H" if is_pullback_4h else "RETROCESO"
     eq_buy_cap = eq50 * 1.0035
     eq_sell_floor = eq50 * 0.9965
@@ -356,8 +347,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["Low"]) > float(c0["High"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    raw_sl = ob_low - vol_pad
-                    sl = round(min(raw_sl, entry - min_stop_dist), decimals)
+                    sl = round(ob_low - vol_pad, decimals)
                     not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
                     if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
@@ -374,8 +364,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     ob_high = float(c0["High"])
                     has_fvg = float(c2["High"]) < float(c0["Low"])
                     entry = round((ob_high + ob_low) / 2.0, decimals)
-                    raw_sl = ob_high + vol_pad
-                    sl = round(max(raw_sl, entry + min_stop_dist), decimals)
+                    sl = round(ob_high + vol_pad, decimals)
                     not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
                     if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
@@ -391,8 +380,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                raw_sl = min(float(c1["Low"]), float(c0["Low"])) - vol_pad
-                sl = round(min(raw_sl, entry - min_stop_dist), decimals)
+                sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
                 if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
                     candidates.append({
@@ -406,8 +394,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                raw_sl = max(float(c1["High"]), float(c0["High"])) + vol_pad
-                sl = round(max(raw_sl, entry + min_stop_dist), decimals)
+                sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
                 if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
                     candidates.append({
@@ -438,7 +425,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
         return {"valid": False}
 
     candidates = []
-    vol_pad = max(pip * 2.0, atr_15m * 0.4)
+    vol_pad = max(pip * 1.5, atr_15m * 0.35)
 
     for tf_name, df, tf_weight in [("15M", df_15m, 1.45), ("1H", df_1h, 1.15)]:
         if df is None or len(df) < 16:
@@ -545,7 +532,6 @@ def update_streaks_tracker(
         return
 
     created_ts = int(saved.get("created_at", 0))
-    # Evita evaluar la orden en el mismo minuto en que acaba de crearse
     if created_ts <= 0 or (now_ts - created_ts) < 60:
         return
 
@@ -566,7 +552,6 @@ def update_streaks_tracker(
                 ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
             except Exception:
                 ts = 0
-            # Solo velas estrictamente posteriores al cierre de la vela en la que nacio la señal
             if ts >= (created_ts + candle_seconds):
                 candles_to_check.append((float(row["Low"]), float(row["High"])))
     candles_to_check.append((price, price))
@@ -1190,8 +1175,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v15.9 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera de 20 activos con Stop minimo Swing de 25 pips y auditoria de velas futuras en Rachas.",
+            "headline": f"Radar Swing & Ultrón Day v15.9.1 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera de 20 activos con rachas semanales independientes para Swing y Day/Scalping.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1203,7 +1188,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v15.9 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v15.9.1 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
