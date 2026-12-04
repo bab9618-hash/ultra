@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.6</title>
+  <title>LATICCE · Red Neuronal v15.8</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -56,7 +56,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.6 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.8 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -229,7 +229,7 @@
   <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
       <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (22)</button>
+        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (20)</button>
         <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
         <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
         <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
@@ -244,7 +244,7 @@
       <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3"></div>
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
         <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (22)</button>
+        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (20)</button>
       </div>
       <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
         <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold" data-pf="ALL">TODOS</button>
@@ -255,7 +255,7 @@
       </div>
       <div class="relative flex items-center">
         <span class="absolute left-3 text-amber-400 text-sm pointer-events-none">🔍</span>
-        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURUSD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
+        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURCAD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
         <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
@@ -279,6 +279,10 @@
           <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Reinicio automático cada domingo 08:00 AM (UTC-4).</p>
         </div>
         <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
+      </div>
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2.5 text-xs font-mono">
+        <button type="button" id="stab-swing" onclick="setStreaksSubTab('SWING')" class="px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING (0)</button>
+        <button type="button" id="stab-day" onclick="setStreaksSubTab('DAY')" class="px-3.5 py-1.5 rounded bg-[#050811] border border-cyan-500/50 text-cyan-300 font-bold">⚡ DAY / SCALPING (0)</button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
         <div class="bg-[#050811] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-0.5">0</div></div>
@@ -346,8 +350,8 @@
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
         <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
+        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
       </div>
     </section>
 
@@ -515,6 +519,7 @@
     let jarvisSubView = 'SWING_FIRST';
     let panelFilter = 'ALL';
     let pairSearchTerm = '';
+    let streaksSubTab = 'SWING';
     let visionSubTab = 'resumen';
     let selectedSymbol = 'XAUUSD';
     let selectedTF = '1d';
@@ -802,7 +807,8 @@
       if (asset) selectedSymbol = asset.symbol;
       const fp = getFocusPick();
       const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, week_id: '' };
-      if (q.includes('racha') || q.includes('perdida') || q.includes('ganada') || agKey === 'homer') return `H.O.M.E.R. · Rachas semanales (${st.week_id || 'semana activa'}): Llevas ${st.wins} ganadas (TP1), ${st.losses} perdidas (Stop) y ${st.skipped_no_entry} no contadas. Acierto semanal: ${st.win_rate}%.`;
+      const dst = data.day_streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0 };
+      if (q.includes('racha') || q.includes('perdida') || q.includes('ganada') || agKey === 'homer') return `H.O.M.E.R. · Rachas semanales (${st.week_id || 'semana activa'}): En Swing llevas ${st.wins} ganadas y ${st.losses} perdidas (${st.win_rate}%). En Day/Scalping llevas ${dst.wins} ganadas y ${dst.losses} perdidas (${dst.win_rate}%).`;
       if (q.includes('macro') || q.includes('dxy') || q.includes('noticia') || q.includes('tasa') || agKey === 'vision') {
         const lbls = data.currency_strength?.labels || {};
         return `VISIÓN · DXY en ${data.brief?.dxy || '--'} y bonos US10Y en ${data.brief?.us10y || '--'}%. Fuertes: [${Object.keys(lbls).filter(c => lbls[c] === 'FUERTE').join(', ') || 'equilibradas'}] vs Débiles: [${Object.keys(lbls).filter(c => lbls[c] === 'DEBIL').join(', ') || 'equilibradas'}].`;
@@ -815,7 +821,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, he actualizado los 22 activos con jerarquía Semanal (1S) y Ultrón Day con fuerza de divisas y explicación integrada.`;
+      return `Señor, he actualizado los 20 activos con rachas separadas para Swing y Day/Scalping.`;
     }
 
     async function processQuery(qRaw) {
@@ -889,7 +895,7 @@
       const fp = getFocusPick(), st = (data && data.streaks) || { wins: 0, losses: 0, win_rate: 0 };
       if (key === 'jarvis') { document.getElementById('agent-hero-metric').textContent = fp ? `🎯 ${fp.symbol} (${fp.probability}%)` : 'ESCANEANDO'; document.getElementById('agent-hero-sub').textContent = fp ? `${fp.dir_label} · ${fp.signal_tag}` : 'SWING FIRST'; }
       else if (key === 'friday') { const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100); document.getElementById('agent-hero-metric').textContent = `🎓 ${pct}% CURSO`; document.getElementById('agent-hero-sub').textContent = `${completedLessons.length}/${FRIDAY_CURRICULUM.length} MÓDULOS APROBADOS`; }
-      else if (key === 'homer') { document.getElementById('agent-hero-metric').textContent = `${st.wins}W / ${st.losses}L`; document.getElementById('agent-hero-sub').textContent = `ACIERTO SEMANAL: ${st.win_rate}%`; }
+      else if (key === 'homer') { document.getElementById('agent-hero-metric').textContent = `${st.wins}W / ${st.losses}L`; document.getElementById('agent-hero-sub').textContent = `ACIERTO SWING: ${st.win_rate}%`; }
       else if (key === 'vision') { document.getElementById('agent-hero-metric').textContent = data ? `DXY ${data.brief.dxy}` : '--'; document.getElementById('agent-hero-sub').textContent = data ? `US10Y ${data.brief.us10y}%` : 'MACRO'; }
       typeAgentDialogue(buildSmartResponse('resumen', key), withIntro);
     }
@@ -900,11 +906,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.6 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.8 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.6 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.8 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1070,17 +1076,47 @@
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">No hay entradas intraday 15M/1H activas en este momento.</div>';
     }
 
+    function setStreaksSubTab(mode) {
+      streaksSubTab = mode;
+      renderStreaksPanel();
+    }
+
     function renderStreaksPanel() {
       if (!data) return;
-      const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, week_id: '', records: [] };
+      const emptySt = { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, week_id: '', records: [] };
+      const swingSt = data.streaks || emptySt;
+      const daySt = data.day_streaks || emptySt;
+      const isDay = streaksSubTab === 'DAY';
+      const st = isDay ? daySt : swingSt;
+
+      const btnSw = document.getElementById('stab-swing');
+      const btnDy = document.getElementById('stab-day');
+      if (btnSw) {
+        btnSw.textContent = `🌊 SWING (${swingSt.wins || 0}W / ${swingSt.losses || 0}L)`;
+        btnSw.className = !isDay
+          ? 'px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold'
+          : 'px-3.5 py-1.5 rounded bg-[#050811] border border-slate-700 text-slate-300 font-bold';
+      }
+      if (btnDy) {
+        btnDy.textContent = `⚡ DAY / SCALPING (${daySt.wins || 0}W / ${daySt.losses || 0}L)`;
+        btnDy.className = isDay
+          ? 'px-3.5 py-1.5 rounded bg-cyan-500 text-black font-bold'
+          : 'px-3.5 py-1.5 rounded bg-[#050811] border border-cyan-500/50 text-cyan-300 font-bold';
+      }
+
       const sub = document.getElementById('streaks-week-subtitle'), topB = document.getElementById('streaks-badge-top');
-      if (sub && st.week_id) sub.textContent = `Semana activa: ${st.week_id} · Solo cuenta TP1 ganado o Stop tocado.`;
-      if (topB) topB.textContent = st.current_streak > 0 ? `RACHA: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : 'PERDIDAS'}` : 'RACHA: 0';
-      document.getElementById('st-wins').textContent = st.wins || 0; document.getElementById('st-losses').textContent = st.losses || 0; document.getElementById('st-winrate').textContent = `${st.win_rate || 0}%`; document.getElementById('st-best').textContent = st.best_win_streak || 0; document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
+      const modeTitle = isDay ? 'DAY / SCALPING (15M/1H)' : 'SWING';
+      if (sub && (st.week_id || swingSt.week_id)) sub.textContent = `Semana activa: ${st.week_id || swingSt.week_id} · Modalidad: ${modeTitle} · Solo cuenta TP1 o Stop.`;
+      if (topB) topB.textContent = st.current_streak > 0 ? `RACHA ${isDay ? 'DAY' : 'SWING'}: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : 'PERDIDAS'}` : 'RACHA: 0';
+      document.getElementById('st-wins').textContent = st.wins || 0;
+      document.getElementById('st-losses').textContent = st.losses || 0;
+      document.getElementById('st-winrate').textContent = `${st.win_rate || 0}%`;
+      document.getElementById('st-best').textContent = st.best_win_streak || 0;
+      document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
       document.getElementById('streaks-records-list').innerHTML = (st.records || []).filter(r => r.outcome !== 'BE').map(r => {
         const cls = r.outcome === 'WIN' ? 'border-emerald-500/50 text-emerald-300' : (r.outcome === 'LOSS' ? 'border-red-500/50 text-red-300' : 'border-slate-700 text-slate-300');
-        return `<div class="bg-[#050811] border ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="font-bold">${r.status_label || r.outcome}</span><div class="text-[11px] text-slate-300 mt-0.5">Entrada: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1}</div></div><span class="text-[10px] text-slate-400">${r.date || ''}</span></div>`;
-      }).join('') || '<div class="text-slate-400 text-center py-6">Aún no hay operaciones cerradas en la semana activa.</div>';
+        return `<div class="bg-[#050811] border ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="font-bold">${r.status_label || r.outcome}</span><div class="text-[11px] text-slate-300 mt-0.5">Entrada: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · <span class="text-slate-400">${r.signal_tag || ''}</span></div></div><span class="text-[10px] text-slate-400">${r.date || ''}</span></div>`;
+      }).join('') || `<div class="text-slate-400 text-center py-6">Aún no hay operaciones ${isDay ? 'de Day / Scalping' : 'Swing'} cerradas en la semana activa.</div>`;
     }
 
     function setVisionSubTab(sub) { visionSubTab = sub; document.querySelectorAll('.vsub').forEach(b => { b.className = b.dataset.vs === sub ? 'vsub px-3 py-1.5 rounded bg-sky-500 text-black font-bold shrink-0' : 'vsub px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-slate-300 shrink-0'; }); renderVisionPanel(); }
@@ -1205,7 +1241,7 @@
       if (lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.6').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.8').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
