@@ -6,21 +6,14 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.9.2</title>
+  <title>LATICCE · Red Neuronal v15.9.3</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
   <style>
     :root { --agent-color: #f59e0b; --agent-rgb: 245, 158, 11; }
     * { box-sizing: border-box; }
-    body {
-      background-color: #030407;
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
-      overflow-x: hidden;
-      margin: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { background-color: #030407; color: #e2e8f0; font-family: 'JetBrains Mono', monospace; overflow-x: hidden; margin: 0; -webkit-tap-highlight-color: transparent; }
     .hidden { display: none !important; }
     .font-hud { font-family: 'Orbitron', sans-serif; }
     #neural-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
@@ -34,15 +27,9 @@
     .pulse-core { animation: pulseCore 2.6s ease-in-out infinite; }
     .ticker-track { display: flex; width: max-content; animation: tickerScroll 42s linear infinite; }
     .typing-cursor { display: inline-block; width: 7px; height: 13px; background: var(--agent-color); margin-left: 3px; vertical-align: middle; animation: blinkCursor 0.8s infinite; }
-    .hud-panel {
-      background: linear-gradient(155deg, rgba(10, 14, 22, 0.86), rgba(5, 8, 13, 0.92));
-      backdrop-filter: blur(10px);
-      border: 1px solid #182234;
-    }
+    .hud-panel { background: linear-gradient(155deg, rgba(10, 14, 22, 0.86), rgba(5, 8, 13, 0.92)); backdrop-filter: blur(10px); border: 1px solid #182234; }
     .hud-brackets { position: relative; }
-    .hud-brackets::before, .hud-brackets::after {
-      content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none;
-    }
+    .hud-brackets::before, .hud-brackets::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none; }
     .hud-brackets::before { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
     .hud-brackets::after { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -56,7 +43,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.9.2 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -350,8 +337,8 @@
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
         <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
+        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
       </div>
     </section>
 
@@ -906,11 +893,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.2 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.2 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1170,7 +1157,9 @@
       else { const motivo = (a.caution_reasons && a.caution_reasons[0]) || 'Precaución activa'; advBox.className = 'bg-orange-950/40 border border-orange-500/60 rounded-lg p-2.5'; advEl.className = 'font-bold text-orange-300 mt-0.5'; advEl.textContent = `⚠️ ENTRAR CON PRECAUCIÓN (${motivo})`; }
       document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || '--'; document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || '--'; document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || '--';
       document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units || '--'} ${d.label}`; document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units || '--'} ${d.label}`;
-      document.getElementById('pu-tp1-lbl').textContent = isDay ? 'TP1 DAY (1:1.5)' : 'TP1 SWING (1:2)'; document.getElementById('pu-tp2-lbl').textContent = isDay ? 'TP2 DAY (1:2.5)' : 'SWING TP (1:3.5)';
+      const tp1Lbl = document.getElementById('pu-tp1-lbl'), tp2Lbl = document.getElementById('pu-tp2-lbl');
+      if (tp1Lbl) tp1Lbl.textContent = isDay ? 'TP1 DAY (1:1.5)' : 'TP1 SWING (1:2)';
+      if (tp2Lbl) tp2Lbl.textContent = isDay ? 'TP2 DAY (1:2.5)' : 'SWING TP (1:3.5)';
       document.getElementById('pu-entry').textContent = showNums ? eff.entry : 'ESPERAR'; document.getElementById('pu-dist').textContent = showNums ? `A ${d.units} ${d.label}` : `EQ-50%: ${a.liquidity?.eq50 || '--'}`;
       document.getElementById('pu-sl').textContent = showNums ? eff.sl : '--'; document.getElementById('pu-sl-pips').textContent = showNums ? `${eff.slUnits} ${eff.unitLabel}` : '--';
       document.getElementById('pu-be').textContent = showNums ? eff.be : '--';
@@ -1242,7 +1231,7 @@
       if (!data && lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.9.2').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.9.3').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
