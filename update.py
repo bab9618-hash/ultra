@@ -8,6 +8,7 @@ import pandas as pd
 import yfinance as yf
 
 ACTIVE_SETUPS_FILE = "active_setups.json"
+ACTIVE_DAY_SETUPS_FILE = "active_day_setups.json"
 STREAKS_FILE = "streaks_history.json"
 ALERTS_FILE = "alerts_sent.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
@@ -54,9 +55,12 @@ def ensure_weekly_streaks_reset(streaks_store, now_utc):
             "week_id": current_week,
             "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
             "records": [],
+            "day_records": [],
         }
     if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
         streaks_store["records"] = []
+    if "day_records" not in streaks_store or not isinstance(streaks_store["day_records"], list):
+        streaks_store["day_records"] = []
     return streaks_store
 
 
@@ -81,6 +85,15 @@ def is_within_40_pips_cap(asset_type, price, entry, pip):
     if asset_type == "metal":
         return (dist / pip) <= 260.0
     return (dist / max(float(price), 1e-9)) <= 0.018
+
+
+def is_within_day_cap(asset_type, price, entry, pip):
+    dist = abs(float(price) - float(entry))
+    if asset_type == "forex":
+        return (dist / pip) <= 35.0
+    if asset_type == "metal":
+        return (dist / pip) <= 140.0
+    return (dist / max(float(price), 1e-9)) <= 0.009
 
 
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=65.0):
@@ -504,11 +517,11 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
     return candidates[0]
 
 
-def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_1h, price, now_str):
-    records = streaks_store.get("records", [])
+def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag, df_ref, price, now_str, list_key="records", active_flag_key="has_valid_ob"):
+    records = streaks_store.get(list_key, [])
     seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
 
-    if not saved or not saved.get("has_valid_ob"):
+    if not saved or not saved.get(active_flag_key):
         return
 
     setup_id = saved.get("setup_id")
@@ -527,8 +540,8 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
     counted = False
 
     candles_to_check = []
-    if df_1h is not None and not df_1h.empty:
-        for idx, row in df_1h.tail(72).iterrows():
+    if df_ref is not None and not df_ref.empty:
+        for idx, row in df_ref.tail(120).iterrows():
             try:
                 ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
             except Exception:
@@ -592,11 +605,11 @@ def update_streaks_tracker(streaks_store, sym, saved, direction, entry, sl, tp1,
             "counted": counted,
             "date": now_str,
         })
-        streaks_store["records"] = records[:150]
+        streaks_store[list_key] = records[:150]
 
 
-def summarize_streaks(streaks_store):
-    records = streaks_store.get("records", [])
+def summarize_streaks(streaks_store, list_key="records"):
+    records = streaks_store.get(list_key, [])
     counted = [r for r in records if r.get("counted") and r.get("outcome") in ("WIN", "LOSS")]
     wins = sum(1 for r in counted if r.get("outcome") == "WIN")
     losses = sum(1 for r in counted if r.get("outcome") == "LOSS")
@@ -645,6 +658,7 @@ def main():
     now_ts = int(now_utc.timestamp())
     now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     active_store = load_json_dict(ACTIVE_SETUPS_FILE)
+    active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
     streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
     alerts_store = load_json_dict(ALERTS_FILE)
     calendar = fetch_forexfactory_calendar()
@@ -758,7 +772,8 @@ def main():
             update_streaks_tracker(
                 streaks_store, sym, saved, direction,
                 saved.get("entry", price), saved.get("sl", price), saved.get("tp1", price),
-                saved.get("signal_tag", ""), h1, price, now_str
+                saved.get("signal_tag", ""), h1, price, now_str,
+                list_key="records", active_flag_key="has_valid_ob"
             )
 
         closed_ids = {r.get("setup_id") for r in streaks_store.get("records", []) if r.get("setup_id")}
@@ -876,51 +891,130 @@ def main():
         swing_active = has_valid_ob and (bias_w == chart_bias) and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
+        # Persistencia y rachas independientes para ULTRON DAY / SCALPING (15M / 1H)
         intraday_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
         is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
-        day_zone = detect_intraday_scalp_zone(h1, m15, direction, price, pip, dec, item["type"], atr_15m, is_swing_reentry) if intraday_ok else {"valid": False}
+        day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
 
-        if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
-            d_entry = day_zone["entry"]
-            d_sl = day_zone["sl"]
-            d_risk = abs(d_entry - d_sl)
-            d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
-            d_tp1 = round(d_entry + d_risk * 1.5 if direction == "BUY" else d_entry - d_risk * 1.5, dec)
-            d_tp2 = round(d_entry + d_risk * 2.5 if direction == "BUY" else d_entry - d_risk * 2.5, dec)
-            day_score = 72 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (4 if is_swing_reentry else 0)
+        saved_day = active_day_store.get(sym)
+        if saved_day and saved_day.get("has_valid"):
+            update_streaks_tracker(
+                streaks_store, sym, saved_day, direction,
+                saved_day.get("entry", price), saved_day.get("sl", price), saved_day.get("tp1", price),
+                saved_day.get("signal_tag", ""), day_ref_df, price, now_str,
+                list_key="day_records", active_flag_key="has_valid"
+            )
+
+        closed_day_ids = {r.get("setup_id") for r in streaks_store.get("day_records", []) if r.get("setup_id")}
+        use_saved_day = False
+        if saved_day and saved_day.get("has_valid"):
+            ds_id = saved_day.get("setup_id")
+            ds_dir = saved_day.get("direction", "")
+            ds_entry = saved_day.get("entry", 0)
+            ds_sl = saved_day.get("sl", 0)
+            ds_tp1 = saved_day.get("tp1", 0)
+            ds_touched = bool(saved_day.get("entry_touched", False))
+            ds_closed = bool(ds_id and ds_id in closed_day_ids)
+            ds_htf_opp = (
+                (ds_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
+                or (ds_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
+            )
+            ds_in_play = (ds_sl < price < ds_tp1) if ds_dir == "BUY" else (ds_tp1 < price < ds_sl)
+            ds_within_cap = True if ds_touched else is_within_day_cap(item["type"], price, ds_entry, pip)
+
+            if (
+                not ds_closed
+                and not ds_htf_opp
+                and ds_in_play
+                and ds_within_cap
+                and is_geometry_valid(ds_dir, ds_entry, ds_sl, ds_tp1)
+                and has_min_stop_margin(item["type"], ds_entry, ds_sl, pip)
+            ):
+                use_saved_day = True
+
+        if use_saved_day:
             intraday_setup = {
                 "has_valid": True,
-                "is_reentry": is_swing_reentry,
-                "zone_kind": day_zone["kind"],
-                "tf": day_zone["tf"],
-                "win_prob": min(95, day_score),
-                "direction": direction,
-                "signal_tag": day_zone["signal_tag"],
-                "entry": d_entry,
-                "sl": d_sl,
-                "be": d_be,
-                "tp1": d_tp1,
-                "tp2": d_tp2,
-                "ob_high": day_zone["ob_high"],
-                "ob_low": day_zone["ob_low"],
+                "is_reentry": bool(saved_day.get("is_reentry", is_swing_reentry)),
+                "zone_kind": saved_day.get("zone_kind", "OB"),
+                "tf": saved_day.get("tf", "15M"),
+                "win_prob": int(saved_day.get("win_prob", 80)),
+                "direction": saved_day["direction"],
+                "signal_tag": saved_day["signal_tag"],
+                "entry": saved_day["entry"],
+                "sl": saved_day["sl"],
+                "be": saved_day["be"],
+                "tp1": saved_day["tp1"],
+                "tp2": saved_day["tp2"],
+                "ob_high": saved_day["ob_high"],
+                "ob_low": saved_day["ob_low"],
             }
+            active_day_store[sym] = saved_day
         else:
-            intraday_setup = {
-                "has_valid": False,
-                "is_reentry": is_swing_reentry,
-                "zone_kind": "NONE",
-                "tf": "15M",
-                "win_prob": 45,
-                "direction": direction,
-                "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-                "entry": price,
-                "sl": sl,
-                "be": be_trigger,
-                "tp1": tp1,
-                "tp2": tp2,
-                "ob_high": round(price + pip * 4, dec),
-                "ob_low": round(price - pip * 4, dec),
-            }
+            day_zone = detect_intraday_scalp_zone(h1, m15, direction, price, pip, dec, item["type"], atr_15m, is_swing_reentry) if intraday_ok else {"valid": False}
+            if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
+                d_entry = day_zone["entry"]
+                d_sl = day_zone["sl"]
+                d_risk = abs(d_entry - d_sl)
+                d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
+                d_tp1 = round(d_entry + d_risk * 1.5 if direction == "BUY" else d_entry - d_risk * 1.5, dec)
+                d_tp2 = round(d_entry + d_risk * 2.5 if direction == "BUY" else d_entry - d_risk * 2.5, dec)
+                day_score = min(95, 72 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (4 if is_swing_reentry else 0))
+                d_touched_now = (price <= d_entry) if direction == "BUY" else (price >= d_entry)
+                d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
+                intraday_setup = {
+                    "has_valid": True,
+                    "is_reentry": is_swing_reentry,
+                    "zone_kind": day_zone["kind"],
+                    "tf": day_zone["tf"],
+                    "win_prob": day_score,
+                    "direction": direction,
+                    "signal_tag": day_zone["signal_tag"],
+                    "entry": d_entry,
+                    "sl": d_sl,
+                    "be": d_be,
+                    "tp1": d_tp1,
+                    "tp2": d_tp2,
+                    "ob_high": day_zone["ob_high"],
+                    "ob_low": day_zone["ob_low"],
+                }
+                active_day_store[sym] = {
+                    "setup_id": d_setup_id,
+                    "has_valid": True,
+                    "is_reentry": is_swing_reentry,
+                    "zone_kind": day_zone["kind"],
+                    "tf": day_zone["tf"],
+                    "win_prob": day_score,
+                    "direction": direction,
+                    "signal_tag": day_zone["signal_tag"],
+                    "entry": d_entry,
+                    "sl": d_sl,
+                    "be": d_be,
+                    "tp1": d_tp1,
+                    "tp2": d_tp2,
+                    "ob_high": day_zone["ob_high"],
+                    "ob_low": day_zone["ob_low"],
+                    "created_at": now_ts,
+                    "entry_touched": d_touched_now,
+                }
+            else:
+                intraday_setup = {
+                    "has_valid": False,
+                    "is_reentry": is_swing_reentry,
+                    "zone_kind": "NONE",
+                    "tf": "15M",
+                    "win_prob": 45,
+                    "direction": direction,
+                    "signal_tag": "SIN ZONA INTRADAY 15M/1H",
+                    "entry": price,
+                    "sl": sl,
+                    "be": be_trigger,
+                    "tp1": tp1,
+                    "tp2": tp2,
+                    "ob_high": round(price + pip * 4, dec),
+                    "ob_low": round(price - pip * 4, dec),
+                }
+                active_day_store.pop(sym, None)
 
         if not has_valid_ob:
             entry_mode = "ESPERAR"
@@ -1037,9 +1131,11 @@ def main():
         alerts_store = dict(sorted(alerts_store.items(), key=lambda x: x[1])[-150:])
 
     save_json_atomic(ACTIVE_SETUPS_FILE, active_store)
+    save_json_atomic(ACTIVE_DAY_SETUPS_FILE, active_day_store)
     save_json_atomic(STREAKS_FILE, streaks_store)
     save_json_atomic(ALERTS_FILE, alerts_store)
-    streaks_summary = summarize_streaks(streaks_store)
+    streaks_summary = summarize_streaks(streaks_store, list_key="records")
+    day_streaks_summary = summarize_streaks(streaks_store, list_key="day_records")
 
     ranked = sorted(
         assets_out,
@@ -1075,11 +1171,12 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v15.7 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera depurada de 20 activos (con EURCAD, EURGBP, NZDJPY, CADJPY y US30) bajo jerarquia Top-Down 1S -> 1D -> 4H.",
+            "headline": f"Radar Swing & Ultrón Day v15.8 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera de 20 activos con rachas semanales independientes para Swing y Day/Scalping.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
+        "day_streaks": day_streaks_summary,
         "calendar": calendar,
         "news": news,
         "focus_pick": focus_pick,
@@ -1087,7 +1184,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v15.7 ({len(assets_out)} activos · Semana {streaks_summary['week_id']} · {streaks_summary['wins']}W/{streaks_summary['losses']}L/{streaks_summary['skipped_no_entry']}NE)")
+    print(f"Actualizado LATICCE v15.8 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
