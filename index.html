@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.9.3</title>
+  <title>LATICCE · Red Neuronal v15.9.4</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -129,8 +129,8 @@
         <div class="bg-[#050811] border border-slate-800 rounded-xl p-4 space-y-3 text-slate-200">
           <div id="fmodal-body" class="whitespace-pre-line"></div>
           <div class="bg-sky-950/30 border border-sky-500/30 rounded-lg p-3 text-sky-100">
-            <strong class="text-sky-300">📊 Ejemplo práctico (en LATICCE y fuera):</strong>
-            <div id="fmodal-example" class="mt-1"></div>
+            <strong class="text-sky-300">📊 Ejemplo práctico paso a paso:</strong>
+            <div id="fmodal-example" class="mt-1 whitespace-pre-line"></div>
           </div>
           <div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-3 text-amber-200 font-bold" id="fmodal-rule"></div>
         </div>
@@ -346,7 +346,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (16 MÓDULOS · PLATAFORMA + TRADING PRO)</h3>
-          <div class="text-[11px] text-slate-400">Toca "📖 ESTUDIAR LECCIÓN" para abrir el aula y presentar el examen de 3 preguntas.</div>
+          <div class="text-[11px] text-slate-400">Toca "📖 ESTUDIAR LECCIÓN" para abrir el aula con explicaciones claras, glosario fácil y examen de 3 preguntas.</div>
         </div>
         <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
       </div>
@@ -472,22 +472,230 @@
     const GH_JOURNAL_PATH = 'journal.json';
 
     const FRIDAY_CURRICULUM = [
-      { id: 1, cat: 'PLATFORM', title: '1. Cabina Neuronal y Roles de los 7 Agentes', summary: 'Cómo consultar a JARVIS, VISIÓN, ULTRÓN, F.R.I.D.A.Y., E.D.I.T.H., KAREN y H.O.M.E.R.', body: 'Cada agente en LATICCE audita una dimensión distinta:\n• JARVIS: Foco Principal #1 bajo prioridad Swing First.\n• VISIÓN: DXY, US10Y, fuerza de divisas y noticias rojas.\n• ULTRÓN: Bloques OB/FVG en Swing (1D/4H) y Ultrón Day (15m/1H).\n• E.D.I.T.H.: Pips, Gatillo BE (+1R) y objetivos.\n• KAREN y H.O.M.E.R.: Bitácora nube y rachas semanales.', example: 'Usa Ultrón Swing para el tramo mayor y Ultrón Day para reentradas en 15m/1H.', rule: 'Regla LATICCE: Cruza siempre estructura + macro + riesgo.', quiz: [{ q: '¿Qué agente calcula pips y Gatillo BE (+1R)?', opts: ['E.D.I.T.H.', 'H.O.M.E.R.', 'KAREN'], ans: 0 }, { q: '¿Para qué sirve ULTRÓN DAY?', opts: ['Entradas cercanas en 15m/1H con TP1 corto y reentradas a favor de tendencia', 'Operar sin Stop Loss', 'Borrar historial'], ans: 0 }, { q: '¿Función principal de JARVIS?', opts: ['Priorizar Swing First y señalar el Foco #1', 'Cambiar spread', 'Cerrar navegador'], ans: 0 }] },
-      { id: 2, cat: 'PLATFORM', title: '2. Protocolo Swing First y Reentradas en Retroceso 4H', summary: 'Aprovecha retrocesos de 4H/1H para entrar en bloques OB o FVG a favor de 1S/1D.', body: 'Cuando 1S y 1D acompañan la tendencia, un retroceso en 4H o 1H es oportunidad de reentrada en el OB o FVG que quedó atrás.', example: 'Si 1S/1D baja y 4H sube en retroceso hacia un FVG bajista, LATICCE activa Reentrada 1S/4H.', rule: 'Regla LATICCE: Usa Ultrón Day para scalping rápido a favor de tendencia y Ultrón Swing para recorridos amplios.', quiz: [{ q: '¿Temporalidades de ULTRÓN DAY?', opts: ['15M y 1H', 'Mensual', 'Anual'], ans: 0 }, { q: '¿Ratio de TP1 en ULTRÓN DAY?', opts: ['1:1.5', '1:10', '1:0.2'], ans: 0 }, { q: '¿Los scalping en Ultrón Day van a favor o en contra de la tendencia mayor?', opts: ['Siempre a favor de la tendencia Semanal/Diaria', 'En contra de la semana', 'Al azar'], ans: 0 }] },
-      { id: 3, cat: 'PLATFORM', title: '3. Cómo Leer Tarjetas: Van Juntos, ¿Por qué? y Precaución', summary: 'Interpreta fuerza relativa, filtros de seguridad y gráfico vectorial.', body: 'Cada tarjeta muestra si divisas y gráfico VAN JUNTOS, la fuerza de cada moneda y el botón "¿Por qué?".', example: 'GBP DÉBIL + USD FUERTE y gráfico bajista = ✔ VAN JUNTOS.', rule: 'Regla LATICCE: En ⚠️ CON PRECAUCIÓN reduce el riesgo a la mitad.', quiz: [{ q: '¿Qué significa ✔ VAN JUNTOS?', opts: ['Gráfico y fuerza macro en la misma dirección', 'Mercado cerrado', 'Sin liquidez'], ans: 0 }, { q: '¿Qué indica ⚠️ CON PRECAUCIÓN?', opts: ['Noticia roja o retroceso en 4H/1H', 'Stop cero', 'Error de red'], ans: 0 }, { q: '¿Para qué sirve "¿Por qué?"?', opts: ['Explica el motivo de la entrada o espera', 'Borra el activo', 'Cambia cuenta'], ans: 0 }] },
-      { id: 4, cat: 'PLATFORM', title: '4. Gestión de Capital, Gatillo BE (+1R) y Objetivos', summary: 'Ejecución ordenada desde el toque de entrada hasta el cierre.', body: '1) ENTRADA en centro de OB o FVG.\n2) STOP detrás del extremo con colchón ATR.\n3) GATILLO BE (+1R) para proteger en cero riesgo.\n4) TP1 (1:2.0 en Swing / 1:1.5 en Day).', example: 'Con 25 pips de Stop, al ganar +25 pips activas BE y en +50 pips cobras TP1 Swing.', rule: 'Regla LATICCE: Una operación que alcanzó +1R jamás debe terminar en pérdida.', quiz: [{ q: '¿Qué haces al tocar GATILLO BE (+1R)?', opts: ['Mover Stop Loss a entrada', 'Quitar Stop', 'Cerrar con miedo'], ans: 0 }, { q: '¿Cuánto es 0.5% de $1,000?', opts: ['$5 USD', '$50 USD', '$100 USD'], ans: 0 }, { q: '¿Ratio de TP1 en Ultrón Swing?', opts: ['1:2.0', '1:0.5', '1:8'], ans: 0 }] },
-      { id: 5, cat: 'PLATFORM', title: '5. Auditoría de Rachas Binarias (WIN / LOSS)', summary: 'Medición estricta: solo cuenta TP1 ganado o Stop tocado.', body: 'La pestaña 🔥 RACHAS marca GANADA si llega a TP1 y PERDIDA si toca Stop Loss. Las órdenes que nunca tocaron entrada quedan en NO CONTADAS.', example: '7 ganadas y 3 perdidas = 70% de efectividad real auditada.', rule: 'Regla LATICCE: Reinicio semanal cada domingo 08:00 AM UTC-4.', quiz: [{ q: '¿Qué resultados cuentan en 🔥 RACHAS?', opts: ['GANADA (TP1) y PERDIDA (STOP)', 'Las que no entraron', 'Canceladas'], ans: 0 }, { q: '¿Cuándo se reinician las rachas?', opts: ['Domingos 08:00 AM UTC-4', 'Cada hora', 'Nunca'], ans: 0 }, { q: '¿Orden que nunca tocó entrada?', opts: ['NO CONTADA', 'Pérdida', 'Ganada'], ans: 0 }] },
-      { id: 6, cat: 'TECH', title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real', summary: 'Lee la dirección institucional sin indicadores.', body: 'Un BOS confirma continuación con cierre de cuerpo; un CHoCH alerta el primer giro estructural.', example: 'Cierre de vela sobre el último máximo decreciente = CHoCH alcista.', rule: 'Regla Pro: Exige cierre con cuerpo, no solo mecha.', quiz: [{ q: '¿Qué confirma un BOS?', opts: ['Continuación de tendencia', 'Cierre de sesión', 'Noticia roja'], ans: 0 }, { q: '¿Qué valida una ruptura limpia?', opts: ['Cierre con cuerpo', 'Mecha de 1 pip', 'RSI'], ans: 0 }, { q: '¿Mapa mayor?', opts: ['1S, 1D y 4H', '1 minuto', '5 segundos'], ans: 0 }] },
-      { id: 7, cat: 'TECH', title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)', summary: 'Huellas de órdenes institucionales antes de un impulso.', body: 'LATICCE detecta OB + FVG, OB y FVG en 4H/1H para Swing y en 15m/1H para Ultrón Day.', example: 'Última vela contraria antes de 3 velas fuertes de expansión.', rule: 'Regla Pro: Coloca el Stop detrás del bloque con margen de volatilidad.', quiz: [{ q: '¿Velas de un FVG?', opts: ['3 velas', '1 vela', '10 velas'], ans: 0 }, { q: '¿Temporalidad de Ultrón Day?', opts: ['15M y 1H', 'Mensual', 'Anual'], ans: 0 }, { q: '¿OB bajista?', opts: ['Última vela alcista antes de caída', 'Cualquier vela roja', 'Doji'], ans: 0 }] },
-      { id: 8, cat: 'TECH', title: '8. Liquidez Externa (BSL / SSL) y Trampas', summary: 'Barridos de máximos y mínimos antes del movimiento real.', body: 'BSL se acumula sobre máximos iguales y SSL debajo de mínimos iguales.', example: 'Perforación falsa de doble piso (SSL) antes de subir.', rule: 'Regla Pro: Nunca pongas Stop en dobles pisos/techos obvios.', quiz: [{ q: '¿Dónde está BSL?', opts: ['Sobre máximos iguales', 'Bajo mínimos', 'Centro'], ans: 0 }, { q: '¿Por qué barren soportes obvios?', opts: ['Tomar liquidez SSL', 'Error', 'Spread'], ans: 0 }, { q: '¿Dónde va el Stop?', opts: ['Detrás del bloque estructural', 'Sobre doble techo', 'Sin Stop'], ans: 0 }] },
-      { id: 9, cat: 'TECH', title: '9. Equilibrio EQ-50%: Descuento vs. Prima en 4H', summary: 'Compras debajo del 50% y ventas encima del 50%.', body: 'En Swing, las compras deben estar en Zona Descuento (<= EQ50) y las ventas en Zona Prima (>= EQ50).', example: 'Rango 1.0800–1.1000 -> EQ50 en 1.0900.', rule: 'Regla Pro: Revisa la línea punteada EQ50 en Ultrón.', quiz: [{ q: '¿Dónde se compra respecto a EQ50?', opts: ['Por debajo (Descuento)', 'Por encima', 'En BSL'], ans: 0 }, { q: '¿Dónde se vende respecto a EQ50?', opts: ['Por encima (Prima)', 'Por debajo', 'En SSL'], ans: 0 }, { q: '¿Marco del EQ50 Swing?', opts: ['4H (30 velas)', '1 minuto', 'Anual'], ans: 0 }] },
-      { id: 10, cat: 'TECH', title: '10. Killzones de Londres y Nueva York', summary: 'Ventanas de máxima liquidez institucional.', body: 'Londres (07:00–11:00 UTC) y Nueva York (12:00–16:00 UTC) concentran los mejores desplazamientos.', example: 'Retroceso a OB+FVG a las 13:30 UTC.', rule: 'Regla Pro: Evita operar al cierre lento de sesión.', quiz: [{ q: '¿Killzone Nueva York?', opts: ['12:00 a 16:00 UTC', '22:00 a 00:00 UTC', 'Sábados'], ans: 0 }, { q: '¿Qué barre Londres?', opts: ['Rango asiático', 'Cierre semanal', 'Nada'], ans: 0 }, { q: '¿Por qué evitar horas muertas?', opts: ['Bajo volumen y spreads amplios', 'Sin velas', 'Cierra GitHub'], ans: 0 }] },
-      { id: 11, cat: 'TECH', title: '11. Gatillo en 15m y Control Anti-FOMO', summary: 'Confirmación precisa en Ultrón Day.', body: 'Observa rechazo en 15m cuando el precio llega a tu bloque sin perseguir velas.', example: 'Vela envolvente en 15m sobre zona de Ultrón Day.', rule: 'Regla Pro: Usa 📌 FIJAR OPERACIÓN para seguir tu plan.', quiz: [{ q: '¿Qué buscas en 15m al tocar bloque?', opts: ['Rechazo o envolvente', 'Entrar sin mirar', 'Quitar TP'], ans: 0 }, { q: '¿Qué es FOMO?', opts: ['Perseguir el precio', 'Mover a BE', 'Calcular riesgo'], ans: 0 }, { q: '¿Para qué sirve 📌 FIJAR OPERACIÓN?', opts: ['Congelar niveles en gráfico', 'Borrar datos', 'Cambiar idioma'], ans: 0 }] },
-      { id: 12, cat: 'MACRO', title: '12. Bancos Centrales: Hawkish vs. Dovish', summary: 'Diferencial de tasas que mueve tendencias.', body: 'Hawkish fortalece la divisa; Dovish la debilita.', example: 'Fed Hawkish + BoJ Dovish = tendencia alcista USDJPY.', rule: 'Regla Macro: Compra moneda fuerte contra moneda débil.', quiz: [{ q: '¿Qué hace un banco Hawkish?', opts: ['Mantiene o sube tasas', 'Imprime sin límite', 'No actúa'], ans: 0 }, { q: '¿Efecto Dovish?', opts: ['Debilita la divisa', 'La dispara', 'Ninguno'], ans: 0 }, { q: '¿Qué buscan los fondos?', opts: ['Mayor rendimiento real', 'Inflación', 'Azar'], ans: 0 }] },
-      { id: 13, cat: 'MACRO', title: '13. Índice DXY y Bonos US10Y', summary: 'Termómetro directo del dólar.', body: 'DXY y US10Y al alza presionan a la baja a XAUUSD, EURUSD y GBPUSD.', example: 'Revisar VISIÓN antes de comprar Oro.', rule: 'Regla Macro: DXY fuerte apoya ventas en EURUSD/XAUUSD.', quiz: [{ q: '¿Si DXY y US10Y suben fuerte qué hace XAUUSD?', opts: ['Presión bajista', 'Sube sin parar', 'Nada'], ans: 0 }, { q: '¿Qué mide DXY?', opts: ['Fuerza del dólar USD', 'Petróleo', 'Oro'], ans: 0 }, { q: '¿Par favorecido por US10Y alto?', opts: ['USDJPY', 'EURUSD', 'AUDUSD'], ans: 0 }] },
-      { id: 14, cat: 'MACRO', title: '14. Noticias Rojas: CPI y NFP', summary: 'Protección ante volatilidad extrema.', body: 'Evita abrir órdenes 15 min antes de CPI o NFP.', example: 'Revisar calendario en VISIÓN.', rule: 'Regla Macro: Respeta la alerta de noticia roja.', quiz: [{ q: '¿Si CPI sale muy alto?', opts: ['Fortalece expectativa de tasas altas', 'Bajan tasas', 'Cierra mercado'], ans: 0 }, { q: '¿Riesgo antes del NFP?', opts: ['Latigazos de liquidez', 'Ninguno', 'Spread cero'], ans: 0 }, { q: '¿Dónde ves noticias?', opts: ['En VISIÓN', 'Calculadora', 'Reloj'], ans: 0 }] },
-      { id: 15, cat: 'MACRO', title: '15. Risk-On vs. Risk-Off', summary: 'Apetito por riesgo frente a refugios.', body: 'Risk-On impulsa AUD/NZD/CAD; Risk-Off impulsa USD/JPY/CHF/Oro.', example: 'AUDJPY refleja el sentimiento global.', rule: 'Regla Macro: Alinea tus pares con el sentimiento del día.', quiz: [{ q: '¿Divisas Risk-On?', opts: ['AUD, NZD, CAD', 'Solo JPY', 'Ninguna'], ans: 0 }, { q: '¿Refugios Risk-Off?', opts: ['USD, JPY, CHF, Oro', 'Solo cripto', 'Ninguno'], ans: 0 }, { q: '¿Termómetro riesgo/refugio?', opts: ['AUDJPY', 'EURGBP', 'USDCAD'], ans: 0 }] },
-      { id: 16, cat: 'MACRO', title: '16. Fuerza Relativa de Divisas', summary: 'Cruza la moneda más fuerte con la más débil.', body: 'Evita pares donde ambas monedas estén NEUTRALES.', example: 'USD FUERTE + JPY DÉBIL = compras claras en USDJPY.', rule: 'Regla Macro: Opera siempre asimetría de fuerza.', quiz: [{ q: '¿Combinación ideal?', opts: ['FUERTE vs DÉBIL', 'NEUTRAL vs NEUTRAL', 'DÉBIL vs DÉBIL'], ans: 0 }, { q: '¿Por qué evitar doble neutral?', opts: ['Rangos sin dirección', 'Mucha tendencia', 'Sin spread'], ans: 0 }, { q: '¿Carry Trade?', opts: ['Comprar tasa alta vs tasa baja', 'Cubrirse', 'Scalping 1s'], ans: 0 }] }
+      {
+        id: 1,
+        cat: 'PLATFORM',
+        title: '1. Cabina Neuronal y Roles de los 7 Agentes',
+        summary: 'Conoce qué hace cada asistente de LATICCE para tomar decisiones sin confundirte.',
+        body: 'LATICCE está dividido en 7 especialistas que revisan cada moneda o activo desde un ángulo distinto antes de que arriesgues tu dinero:\n\n• JARVIS (Director): Ordena los 20 activos del mejor al peor y te señala cuál es la oportunidad #1 del momento.\n• VISIÓN (Economía y Noticias): Revisa si el dólar (DXY) sube o baja, qué divisa está fuerte o débil y si hoy hay noticias económicas peligrosas.\n• ULTRÓN (Gráfico y Zonas): Dibuja las velas y marca exactamente dónde entrar (ENT), dónde poner el freno de seguridad (SL) y dónde cobrar ganancias (TP1).\n• E.D.I.T.H. (Matemática y Riesgo): Calcula cuántos pips hay de distancia y en qué punto debes proteger tu operación sin riesgo.\n• F.R.I.D.A.Y. (Profesora): Te enseña paso a paso cómo funciona el mercado y la plataforma.\n• KAREN y H.O.M.E.R. (Auditores): Guardan tu historial y llevan el marcador real de ganadas y perdidas de la semana.\n\n📖 Glosario fácil:\n• Activo / Par: Es el enfrentamiento entre dos monedas (por ejemplo EURUSD = Euro contra Dólar) o un metal/índice como el Oro (XAUUSD).\n• Pip: Es la unidad mínima con la que medimos cuánto se mueve el precio en divisas (como medir centímetros en una regla).',
+        example: 'Antes de abrir una operación en tu broker:\n1) Miras en JARVIS qué par tiene alta probabilidad.\n2) Revisas en VISIÓN que no haya noticia roja en 15 minutos.\n3) Abres ULTRÓN para copiar los precios exactos de Entrada, Stop y TP1.',
+        rule: 'Regla LATICCE: Nunca entres por corazonada; cruza siempre dirección del gráfico + fuerza económica + riesgo controlado.',
+        quiz: [
+          { q: '¿Qué agente calcula pips y el punto para proteger la operación?', opts: ['E.D.I.T.H.', 'H.O.M.E.R.', 'KAREN'], ans: 0 },
+          { q: '¿Para qué sirve la pestaña ULTRÓN DAY?', opts: ['Buscar entradas rápidas en gráficos de 15 minutos y 1 hora a favor de la tendencia', 'Operar sin Stop Loss', 'Borrar el historial'], ans: 0 },
+          { q: '¿Qué es un Pip en palabras sencillas?', opts: ['La unidad mínima con la que se mide cuánto sube o baja el precio de una divisa', 'Un impuesto del banco', 'Una noticia económica'], ans: 0 }
+        ]
+      },
+      {
+        id: 2,
+        cat: 'PLATFORM',
+        title: '2. Operativa Swing vs. Ultrón Day (Scalping a Favor)',
+        summary: 'Aprende la diferencia entre operaciones largas de varios días y entradas rápidas del día.',
+        body: 'En LATICCE tienes dos formas de operar, ambas respetando siempre la tendencia principal:\n\n1) ULTRÓN SWING (Operaciones de mediano recorrido):\n• Mira el mapa grande: primero revisa la semana (1S) y el día (1D) para saber hacia dónde va la corriente principal.\n• Si la semana y el día bajan, LATICCE jamás te mandará compras aunque el precio suba un poquito en las primeras horas del día.\n• Busca ganancias amplias (ganar el doble o el triple de lo que arriesgas).\n\n2) ULTRÓN DAY (Scalping / Entradas rápidas del día):\n• Usa gráficos más rápidos (15 minutos y 1 hora) para aprovechar pequeños retrocesos dentro de esa misma tendencia grande.\n• Tiene objetivos más cercanos (TP1 a 1:1.5) para entrar y salir el mismo día.\n\n📖 Glosario fácil:\n• Swing Trading: Operación paciente que busca movimientos grandes y puede durar desde varias horas hasta 2 o 3 días.\n• Scalping / Day Trading: Operación rápida dentro del mismo día que busca movimientos cortos y precisos.\n• Retroceso: Es una pausa o descanso temporal del precio en dirección contraria antes de seguir su camino principal (como tomar aire antes de seguir corriendo).',
+        example: 'Imagina que el Oro (XAUUSD) lleva toda la semana subiendo (1S SUBE y 1D SUBE), pero hoy por la mañana bajó un poco a descansar:\n• Ese descanso NO es para vender en contra de la semana.\n• LATICCE lo usa como "Reentrada" para comprar más barato en cuanto el precio toca una zona de apoyo en 1H o 15M.',
+        rule: 'Regla LATICCE: Opera siempre a favor de la corriente semanal y diaria; usa los retrocesos para entrar mejor, nunca para ir en contra.',
+        quiz: [
+          { q: '¿Qué gráficos utiliza ULTRÓN DAY para buscar entradas rápidas?', opts: ['15 minutos (15M) y 1 hora (1H)', 'Gráfico mensual', 'Gráfico anual'], ans: 0 },
+          { q: '¿Qué significa un "retroceso" en el precio?', opts: ['Un descanso temporal en dirección contraria antes de continuar la tendencia principal', 'Que el mercado cerró para siempre', 'Un error de conexión'], ans: 0 },
+          { q: '¿Las entradas rápidas de Ultrón Day van a favor o en contra de la tendencia semanal?', opts: ['Siempre a favor de la tendencia mayor', 'Siempre en contra de la semana', 'Al azar'], ans: 0 }
+        ]
+      },
+      {
+        id: 3,
+        cat: 'PLATFORM',
+        title: '3. Cómo Leer Tarjetas: Van Juntos, ¿Por qué? y Precaución',
+        summary: 'Entiende en 10 segundos si una señal es limpia o requiere bajar el riesgo.',
+        body: 'Cada tarjeta de moneda en JARVIS y en ULTRÓN DAY te resume toda la situación con etiquetas visuales muy claras:\n\n• ✔ VAN JUNTOS: Significa que el dibujo del gráfico (velas) y la economía real de las dos monedas empujan hacia el mismo lado. Es la señal más confiable.\n• ● NEUTRAL: Significa que una de las dos monedas está en pausa o sin fuerza clara todavía.\n• ⚠️ CON PRECAUCIÓN: La entrada es válida, pero existe algún detalle para tener cuidado (por ejemplo: hoy hay noticia económica importante, la semana está lateral o el precio está en un retroceso).\n• Botón "¿Por qué?": Si lo tocas, LATICCE te explica en español sencillo exactamente qué vio en el gráfico y por qué conviene entrar o esperar.\n\n📖 Glosario fácil:\n• Fuerza Relativa: Es comparar cuál de las dos monedas del par está ganando fuerza hoy y cuál está perdiendo valor.\n• Lateral / Rango: Cuando el precio rebota arriba y abajo entre dos paredes sin decidirse a subir ni a bajar.',
+        example: 'Si ves GBPUSD con "GBP DÉBIL / USD FUERTE" y la etiqueta "✔ VAN JUNTOS":\n• Como la Libra esterlina (GBP) está débil y el Dólar (USD) está fuerte, lo lógico es que GBPUSD baje.\n• Si además dice "⚠️ CON PRECAUCIÓN (Noticia roja hoy)", puedes entrar pero usando la mitad del tamaño de lote habitual.',
+        rule: 'Regla LATICCE: Cuando una tarjeta marque ⚠️ CON PRECAUCIÓN, reduce tu riesgo a la mitad; cuando marque ESPERAR, no abras ninguna orden.',
+        quiz: [
+          { q: '¿Qué significa la etiqueta verde ✔ VAN JUNTOS?', opts: ['Que el gráfico y la fuerza de las monedas empujan en la misma dirección', 'Que el mercado está cerrado', 'Que debes cerrar tu cuenta'], ans: 0 },
+          { q: '¿Qué debes hacer si una entrada válida dice ⚠️ CON PRECAUCIÓN?', opts: ['Operar con menor riesgo (la mitad de lo normal) por haber noticia o retroceso', 'Arriesgar todo el capital', 'Quitar el Stop Loss'], ans: 0 },
+          { q: '¿Para qué sirve el botón "¿Por qué?" en cada tarjeta?', opts: ['Para leer en palabras simples el motivo exacto de la entrada o de la espera', 'Para borrar el par', 'Para cambiar la hora'], ans: 0 }
+        ]
+      },
+      {
+        id: 4,
+        cat: 'PLATFORM',
+        title: '4. Gestión de Capital, Gatillo BE (+1R) y Objetivos',
+        summary: 'Cómo proteger tu dinero para que una buena operación nunca termine en pérdida.',
+        body: 'Ganar en trading no consiste en adivinar todas las operaciones, sino en perder poquito cuando te equivocas y ganar mucho más cuando aciertas. Así se gestiona cada operación de LATICCE:\n\n1) ENTRADA (ENT): Es el precio exacto donde pones tu orden pendiente (Buy Limit o Sell Limit) esperando que el precio retroceda a tocarla.\n2) STOP LOSS (SL): Es tu cinturón de seguridad. Si el precio llega ahí, la operación se cierra automáticamente con una pérdida pequeña y controlada (nunca arriesgues más del 0.5% o 1% de tu cuenta).\n3) GATILLO BE (+1R): Cuando el precio avanza a tu favor la misma distancia que arriesgaste en el Stop, mueves tu Stop Loss al precio de Entrada. Desde ese instante, pase lo que pase, ¡ya no puedes perder dinero!\n4) TP1 y TP2 (Take Profit): Son las metas donde cobras tus ganancias automáticamente.\n\n📖 Glosario fácil:\n• Stop Loss (SL): Orden automática de protección que corta una pérdida a tiempo.\n• Break Even (BE): Mover el Stop Loss al punto de entrada para quedar en "cero riesgo" (ni ganas ni pierdes si el precio se devuelve).\n• Ratio Riesgo/Beneficio (1:2): Arriesgar 1 dólar para ganar 2 dólares (por ejemplo, arriesgar 25 pips para ganar 50 pips).',
+        example: 'Tienes una cuenta de $1,000 USD y arriesgas 1% ($10 USD) en EURUSD:\n• Entrada en 1.1000 y Stop Loss en 1.0975 (25 pips de riesgo = $10).\n• El precio sube a 1.1025 (+25 pips = +1R): mueves tu SL a 1.1000 (Break Even).\n• El precio llega a TP1 en 1.1050 (+50 pips): cobras +$20 USD (el doble de lo arriesgado).',
+        rule: 'Regla LATICCE: Una operación que ya alcanzó el Gatillo BE (+1R) jamás debe terminar en pérdida.',
+        quiz: [
+          { q: '¿Qué debes hacer en tu broker cuando el precio toca el GATILLO BE (+1R)?', opts: ['Mover tu Stop Loss al precio de Entrada para eliminar el riesgo', 'Quitar el Stop Loss', 'Cerrar la app y no mirar'], ans: 0 },
+          { q: '¿Qué significa un Ratio Riesgo/Beneficio de 1:2?', opts: ['Que buscas ganar el doble de lo que estás arriesgando (ej. arriesgar 25 pips para ganar 50)', 'Que vas a perder el doble', 'Que el Stop y el TP miden lo mismo'], ans: 0 },
+          { q: 'Si tu cuenta es de $1,000 USD y arriesgas el 1% por operación, ¿cuánto es tu pérdida máxima en Stop?', opts: ['$10 USD', '$100 USD', '$500 USD'], ans: 0 }
+        ]
+      },
+      {
+        id: 5,
+        cat: 'PLATFORM',
+        title: '5. Auditoría de Rachas Binarias (SWING y DAY)',
+        summary: 'Cómo mide LATICCE la efectividad real sin trucos ni maquillaje.',
+        body: 'En la pestaña 🔥 RACHAS tienes dos marcadores separados: uno para **🌊 SWING** y otro para **⚡ DAY / SCALPING**, para que sepas exactamente cómo rinde cada estilo.\n\nEl sistema audita cada señal de forma estricta con estas reglas:\n• Primero espera a que el precio realmente toque el punto de ENTRADA.\n• Si el precio toca ENTRADA y luego llega a **TP1**, suma **1 GANADA (WIN)**.\n• Si el precio toca ENTRADA y luego toca **STOP LOSS**, suma **1 PERDIDA (LOSS)**.\n• Si el precio se fue directo hacia el objetivo o hacia el Stop sin haber tocado nunca tu punto de entrada, la operación no se activó y pasa a **NO CONTADAS** (no te suma ni te resta).\n\n📖 Glosario fácil:\n• Acierto Semanal (Win Rate): Es el porcentaje de operaciones ganadas sobre el total de operaciones que sí se activaron.\n• Orden No Activada: Cuando pusiste una trampa en un precio, pero el mercado nunca bajó o subió a tocarla.',
+        example: 'Si en la semana se activaron 10 operaciones en Ultrón Day:\n• 7 tocaron Entrada y llegaron a TP1.\n• 3 tocaron Entrada y tocaron Stop Loss.\n• 4 nunca tocaron Entrada (quedan en No Contadas).\nTu efectividad real auditada es 7 de 10 = 70%.',
+        rule: 'Regla LATICCE: El marcador se reinicia automáticamente cada domingo a las 08:00 AM (hora de Bolivia, UTC-4) para evaluar cada semana limpia.',
+        quiz: [
+          { q: '¿Qué resultados suman en el porcentaje de acierto de 🔥 RACHAS?', opts: ['Únicamente las que tocaron Entrada y llegaron a TP1 (Ganada) o Stop (Perdida)', 'Todas las señales aunque nunca hayan tocado entrada', 'Solo las ganadas'], ans: 0 },
+          { q: '¿Qué pasa si el precio llega a la zona de TP1 pero nunca retrocedió a tocar tu Entrada?', opts: ['Se registra como NO CONTADA porque la orden nunca se activó', 'Se cuenta como pérdida', 'Se cuenta como doble ganancia'], ans: 0 },
+          { q: '¿Cuándo se reinician automáticamente las estadísticas semanales?', opts: ['Cada domingo a las 08:00 AM (UTC-4)', 'Cada 15 minutos', 'Nunca se reinician'], ans: 0 }
+        ]
+      },
+      {
+        id: 6,
+        cat: 'TECH',
+        title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real',
+        summary: 'Aprende a leer hacia dónde va el precio mirando solo las velas, sin llenar el gráfico de rayas.',
+        body: 'El precio nunca se mueve en línea recta; sube y baja formando escalones (máximos y mínimos). Saber leer esos escalones te dice quién manda en el mercado:\n\n• TENDENCIA ALCISTA (Subida): El precio hace escalones cada vez más altos (sube, descansa un poco sin caer por debajo del piso anterior, y vuelve a subir superando el techo anterior).\n• TENDENCIA BAJISTA (Bajada): El precio hace escalones cada vez más bajos (cae, rebota un poco sin superar el techo anterior, y vuelve a caer rompiendo el piso anterior).\n• BOS (Break of Structure = Ruptura de Estructura): Ocurre cuando una vela cierra con su cuerpo por encima del techo anterior (en subida) o por debajo del piso anterior (en bajada). Confirma que la tendencia sigue viva y con fuerza.\n• CHoCH (Change of Character = Cambio de Carácter): Es la primera señal de alarma de que la tendencia se cansó y está girando. Ocurre cuando un precio que venía bajando rompe por primera vez hacia arriba su último techo.\n\n📖 Glosario fácil:\n• Cuerpo de vela: La parte gruesa y rellena de la vela (muestra dónde abrió y cerró realmente el precio).\n• Mecha (Sombra): La línea delgada que sale arriba o abajo de la vela (muestra hasta dónde intentó llegar el precio pero fue rechazado).',
+        example: 'Imagina que EURUSD viene bajando formando techos en 1.1000, 1.0950 y 1.0900:\n• Si una vela cae y cierra debajo del piso anterior, eso es un **BOS bajista** (la caída continúa).\n• Si en cambio el precio sube y cierra con cuerpo por encima de 1.0900 (el último techo), eso es un **CHoCH alcista** (avisa que los compradores tomaron el control).',
+        rule: 'Regla Pro: Para que un BOS o un CHoCH sea real, exige que la vela CIERRE con cuerpo más allá del nivel, no basta con que lo pinche solo con una mecha.',
+        quiz: [
+          { q: '¿Qué significa la sigla BOS en español sencillo?', opts: ['Ruptura de Estructura: confirma que la tendencia actual continúa con fuerza', 'Que el mercado está cerrado', 'Que debes vender de inmediato'], ans: 0 },
+          { q: '¿Qué nos avisa un CHoCH (Cambio de Carácter)?', opts: ['El primer giro o cambio de dirección de una tendencia que venía agotándose', 'Que no hay noticias hoy', 'El tamaño del Stop Loss'], ans: 0 },
+          { q: '¿Qué condición hace válida una ruptura de estructura (BOS o CHoCH)?', opts: ['Que la vela cierre con su cuerpo por encima/debajo del nivel, no solo con una mecha', 'Que sea viernes por la tarde', 'Que el precio toque el nivel por 1 segundo'], ans: 0 }
+        ]
+      },
+      {
+        id: 7,
+        cat: 'TECH',
+        title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)',
+        summary: 'Descubre las huellas exactas que dejan los grandes bancos antes de mover el precio.',
+        body: 'Los grandes bancos y fondos no pueden comprar o vender millones de dólares de un solo golpe porque moverían el precio en su contra. Por eso dividen sus órdenes en zonas específicas que dejan dos huellas visibles en el gráfico:\n\n1) ORDER BLOCK (OB = Bloque de Órdenes):\n• Es la última vela contraria justo antes de un movimiento fuerte y explosivo.\n• Ejemplo: Antes de que el precio se dispare hacia arriba con 3 velas verdes grandes, suele haber una última vela roja donde los bancos acumularon sus compras.\n• Cuando el precio regresa tiempo después a esa vela (el OB), los bancos activan las órdenes que les faltaban y el precio vuelve a rebotar.\n\n2) FAIR VALUE GAP (FVG = Vacío de Liquidez o Desequilibrio):\n• Es un hueco o espacio vacío que se forma entre 3 velas consecutivas cuando el precio se mueve tan rápido que no dio tiempo a que hubiera compradores y vendedores equilibrados (la mecha de la vela 1 no alcanza a tocar la mecha de la vela 3).\n• El mercado funciona como un imán: casi siempre regresa a rellenar ese hueco (FVG) antes de continuar su viaje.\n\n📖 Glosario fácil:\n• Liquidez: Dinero y órdenes disponibles para comprar o vender en un nivel de precio.\n• Desplazamiento: Movimiento rápido con velas grandes y decididas que demuestra fuerza institucional.',
+        example: 'Cuando LATICCE te marca "RETROCESO COMPRA OB + FVG (1H)":\n• Significa que en el gráfico de 1 hora encontró un bloque de órdenes bancarias (OB) pegado a un hueco de velocidad (FVG).\n• Ponemos nuestra entrada justo en el centro (50%) de esa zona y el Stop Loss un poco por debajo del bloque.',
+        rule: 'Regla Pro: La combinación de OB + FVG en la misma zona es la huella institucional de mayor probabilidad en LATICCE.',
+        quiz: [
+          { q: '¿Qué es un Order Block (OB) alcista en palabras sencillas?', opts: ['La última vela bajista (roja) justo antes de una subida fuerte y explosiva', 'Cualquier vela verde pequeña', 'El precio más alto del año'], ans: 0 },
+          { q: '¿Cuántas velas consecutivas se necesitan para ver un Fair Value Gap (FVG)?', opts: ['3 velas (donde queda un hueco entre la mecha de la 1.ª y la 3.ª)', '1 sola vela', '20 velas'], ans: 0 },
+          { q: '¿Por qué regresa el precio a tocar un OB o un FVG?', opts: ['Para rellenar el desequilibrio y activar las órdenes institucionales pendientes', 'Por casualidad', 'Porque se cayó el internet'], ans: 0 }
+        ]
+      },
+      {
+        id: 8,
+        cat: 'TECH',
+        title: '8. Liquidez Externa (BSL / SSL) y Trampas de Mercado',
+        summary: 'Entiende por qué el precio suele tocar tu Stop Loss y justo después irse hacia donde tú decías.',
+        body: '¿Alguna vez viste que el precio rompe un soporte obvio, toca tu Stop Loss y enseguida sube con fuerza? Eso no es mala suerte: se llama **toma de liquidez**.\n\nLos grandes participantes saben que la mayoría de traders pequeños ponen sus Stop Loss exactamente encima de los techos obvios (dobles techos) o debajo de los pisos obvios (dobles pisos).\n\n• BSL (Buy-Side Liquidity = Liquidez de Compradores): Es el dinero acumulado encima de los máximos anteriores (donde están los Stop Loss de quienes vendieron).\n• SSL (Sell-Side Liquidity = Liquidez de Vendedores): Es el dinero acumulado debajo de los mínimos anteriores (donde están los Stop Loss de quienes compraron).\n\nAntes de iniciar un movimiento grande, el mercado suele hacer una "barrida" (una mecha rápida que perfora el piso o techo obvio para activar todos esos Stop Loss y capturar ese dinero) y luego arranca en la dirección real.\n\n📖 Glosario fácil:\n• Barrida de Liquidez (Sweep): Movimiento rápido que rompe brevemente un máximo o mínimo para hacer saltar los Stop Loss del público antes de darse la vuelta.',
+        example: 'En el gráfico de Ultrón verás dos líneas punteadas: **BSL** arriba y **SSL** abajo.\n• Si el precio cae, perfora por unos pips la línea **SSL** con una mecha larga y vuelve a subir cerrando adentro, acaba de barrer la liquidez y está listo para subir hacia **BSL**.',
+        rule: 'Regla Pro: Nunca coloques tu Stop Loss exactamente debajo de un doble piso obvio; escóndelo siempre detrás del bloque estructural (OB/FVG).',
+        quiz: [
+          { q: '¿Dónde se acumula la liquidez BSL (Buy-Side Liquidity)?', opts: ['Por encima de los máximos o techos iguales anteriores', 'Por debajo de los mínimos', 'En el medio del gráfico'], ans: 0 },
+          { q: '¿Por qué los grandes bancos empujan el precio a romper brevemente un doble piso (SSL)?', opts: ['Para activar los Stop Loss acumulados allí y obtener liquidez antes de subir', 'Porque no saben analizar', 'Para cerrar el mercado'], ans: 0 },
+          { q: '¿Dónde debes proteger tu Stop Loss para evitar caer en trampas de liquidez?', opts: ['Detrás del extremo del Order Block o FVG con margen de volatilidad', 'Justo encima de un doble techo obvio', 'No usar Stop Loss'], ans: 0 }
+        ]
+      },
+      {
+        id: 9,
+        cat: 'TECH',
+        title: '9. Equilibrio EQ-50%: Comprar Barato y Vender Caro',
+        summary: 'La regla de oro de todo comerciante aplicada al gráfico de 4 horas.',
+        body: 'En cualquier negocio del mundo, para ganar dinero debes **comprar barato y vender caro**. En los gráficos funciona exactamente igual.\n\nLATICCE mide el rango de precios de los últimos 5 días en el gráfico de **4 horas (4H)** (desde el punto más bajo SSL hasta el más alto BSL) y traza una línea justo a la mitad: esa línea se llama **EQ-50% (Equilibrio)**.\n\n• ZONA DESCUENTO (Debajo de EQ-50%): Aquí el precio está "en oferta" o barato. Es la única zona saludable para buscar **COMPRAS**.\n• ZONA PRIMA (Encima de EQ-50%): Aquí el precio está "caro". Es la única zona saludable para buscar **VENTAS**.\n\nSi compras por encima del EQ-50%, estás comprando caro cuando el precio ya subió demasiado y tiene poco espacio para seguir subiendo.\n\n📖 Glosario fácil:\n• EQ-50% (Equilibrio): El punto medio exacto (50%) entre el techo y el piso del rango reciente.\n• Zona Descuento (Discount): La mitad inferior del rango (zona barata para comprar).\n• Zona Prima (Premium): La mitad superior del rango (zona cara para vender).',
+        example: 'Imagina que EURUSD se movió esta semana entre un piso en **1.0800** y un techo en **1.1000**:\n• La mitad exacta (**EQ-50%**) está en **1.0900**.\n• Si LATICCE detecta una compra en **1.0840** (debajo de 1.0900), estás comprando barato en Zona Descuento con mucho recorrido hasta 1.1000.',
+        rule: 'Regla Pro: En Swing Trading, compra siempre por debajo de la línea punteada EQ-50% y vende siempre por encima de EQ-50%.',
+        quiz: [
+          { q: '¿En qué zona respecto al EQ-50% debemos buscar COMPRAS?', opts: ['Por debajo de EQ-50% (Zona Descuento / barato)', 'Por encima de EQ-50%', 'Justo en el techo máximo'], ans: 0 },
+          { q: '¿En qué zona respecto al EQ-50% debemos buscar VENTAS?', opts: ['Por encima de EQ-50% (Zona Prima / caro)', 'Por debajo de EQ-50%', 'En el piso mínimo'], ans: 0 },
+          { q: '¿Qué representa la línea EQ-50% en el gráfico de Ultrón?', opts: ['El punto medio exacto (50%) entre el máximo (BSL) y el mínimo (SSL) de 4H', 'La ganancia del día', 'El spread del broker'], ans: 0 }
+        ]
+      },
+      {
+        id: 10,
+        cat: 'TECH',
+        title: '10. Killzones: Las Mejores Horas del Día para Operar',
+        summary: 'Evita las horas muertas y opera solo cuando los grandes bancos abren sus mesas.',
+        body: 'El mercado Forex está abierto 24 horas al día de lunes a viernes, pero **no todas las horas sirven para operar**. Durante muchas horas el precio apenas se mueve y solo te hace perder paciencia.\n\nLos movimientos reales ocurren en las **Killzones** (ventanas horarias de máxima actividad bancaria):\n\n1) SESIÓN DE ASIA (00:00 a 06:00 UTC): El mercado suele moverse lento, formando una caja o rango estrecho. Sirve para acumular liquidez.\n2) KILLZONE DE LONDRES (07:00 a 11:00 UTC): Abren los bancos europeos. Suelen romper la caja de Asia para atrapar órdenes y arrancan la tendencia de la mañana.\n3) KILLZONE DE NUEVA YORK (12:00 a 16:00 UTC): Es el momento más explosivo del día porque coinciden Europa y Estados Unidos abiertos al mismo tiempo.\n\n📖 Glosario fácil:\n• Hora UTC: Es el reloj mundial estándar que ves arriba a la izquierda en LATICCE (por ejemplo, 13:00 UTC son las 09:00 AM en Bolivia).\n• Killzone: Ventana de 3 a 4 horas donde entra el mayor volumen de dinero institucional del día.',
+        example: 'En la barra superior de LATICCE tienes el reloj **UTC** en vivo:\n• Si son las **13:30 UTC**, estás dentro de la Killzone de Nueva York: es el momento ideal para que el precio toque tu Order Block y avance rápido hacia TP1.\n• Si son las **21:00 UTC** (cierre de tarde), el mercado está lento y conviene esperar al día siguiente.',
+        rule: 'Regla Pro: Concentra tus entradas en las Killzones de Londres (07:00–11:00 UTC) y Nueva York (12:00–16:00 UTC); evita abrir órdenes en horas muertas.',
+        quiz: [
+          { q: '¿Cuál es el horario de la Killzone de Nueva York en reloj UTC?', opts: ['De 12:00 a 16:00 UTC', 'De 22:00 a 00:00 UTC', 'Los sábados por la tarde'], ans: 0 },
+          { q: '¿Qué suele ocurrir en la Killzone de Londres (07:00–11:00 UTC)?', opts: ['Se barre el rango lento de Asia y arranca el movimiento fuerte de la sesión', 'Se cierra el mercado toda la semana', 'No se mueve ningún par'], ans: 0 },
+          { q: '¿Por qué es mala idea abrir operaciones al final de la tarde (horas muertas)?', opts: ['Porque hay muy poco volumen, el precio se estanca y las comisiones (spread) suben', 'Porque los gráficos se borran', 'Porque se gana demasiado rápido'], ans: 0 }
+        ]
+      },
+      {
+        id: 11,
+        cat: 'TECH',
+        title: '11. Confirmación en 15m y Control Anti-FOMO',
+        summary: 'Cómo evitar entrar tarde por ansiedad y cómo usar el botón Fijar Operación.',
+        body: 'Uno de los errores más costosos de cualquier trader es el **FOMO**: ver una vela gigante subiendo o bajando y entrar corriendo por miedo a quedarse fuera, justo cuando el movimiento ya terminó y va a retroceder.\n\nEn LATICCE vencemos el FOMO con tres hábitos sencillos:\n1) **Deja que el precio venga a ti:** Nunca persigas una vela. Espera a que el precio retroceda hasta tu línea azul de ENTRADA.\n2) **Observa la vela de 15 minutos (15M):** Cuando el precio toque tu bloque en Ultrón Day, mira que la vela de 15M muestre rechazo (mecha larga en contra) o una vela fuerte en tu dirección.\n3) **Usa el botón 📌 FIJAR OPERACIÓN:** Una vez que decides entrar en un plan, tócalo en el gráfico de Ultrón para congelar tus líneas de Entrada, Stop y TP1 y seguirlas con calma.\n\n📖 Glosario fácil:\n• FOMO (Fear Of Missing Out): Miedo a perderse una oportunidad; es el impulso emocional de entrar tarde cuando el precio ya se escapó.\n• Vela Envolvente: Una vela grande que cubre por completo el cuerpo de la vela anterior, mostrando que entró fuerza en esa dirección.',
+        example: 'Ves que USDJPY subió 40 pips de golpe y está lejos de tu entrada:\n• Si entras ahí arriba por ansiedad (FOMO), tu Stop Loss queda lejísimos y el retroceso normal te sacará en pérdida.\n• Si esperas con paciencia a que regrese a tu zona en 15M, entras con un Stop corto y ganas.',
+        rule: 'Regla Pro: Si el tren ya salió sin ti, déjalo ir; en el mercado siempre pasa otro tren cada pocas horas.',
+        quiz: [
+          { q: '¿Qué es el FOMO en el trading?', opts: ['La ansiedad de entrar tarde persiguiendo el precio cuando ya se movió demasiado', 'Una estrategia institucional', 'Un tipo de Stop Loss'], ans: 0 },
+          { q: '¿Qué señal buscamos en el gráfico de 15 minutos cuando el precio toca nuestra zona?', opts: ['Una vela de rechazo o envolvente que confirme que el bloque está defendiendo el precio', 'Que siga cayendo sin parar', 'Quitar el Take Profit'], ans: 0 },
+          { q: '¿Para qué sirve el botón 📌 FIJAR OPERACIÓN en el gráfico de Ultrón?', opts: ['Para congelar en pantalla tus niveles de Entrada, Stop y TP1 mientras gestionas el trade', 'Para borrar la cuenta', 'Para apagar el internet'], ans: 0 }
+        ]
+      },
+      {
+        id: 12,
+        cat: 'MACRO',
+        title: '12. Bancos Centrales: Hawkish vs. Dovish sin Enredos',
+        summary: 'Descubre quién mueve realmente las tendencias de meses en las monedas.',
+        body: 'Detrás de cada moneda hay un Banco Central (como la Reserva Federal en EE. UU. o el Banco Central Europeo en Europa) que decide cuánto cuestan los préstamos en su país mediante las **tasas de interés**.\n\nLos grandes fondos de inversión siempre mueven su dinero hacia el país que pague mejores intereses. Por eso existen dos palabras clave que escucharás en las noticias:\n\n• HAWKISH (Postura Dura / Halcón): Significa que el banco central quiere **subir o mantener altas las tasas de interés** para frenar la inflación. Esto hace que esa moneda se vuelva más atractiva y **SUBA de valor**.\n• DOVISH (Postura Blanda / Paloma): Significa que el banco central quiere **bajar las tasas de interés** o imprimir dinero para ayudar a la economía. Esto hace que esa moneda pierda atractivo y **BAJE de valor**.\n\n📖 Glosario fácil:\n• Tasa de Interés: El porcentaje de ganancia que paga un país por tener dinero invertido en su moneda.\n• Inflación: Cuando los precios de las cosas suben mucho y el dinero pierde poder de compra.',
+        example: 'Si Estados Unidos (USD) está **Hawkish** (tasas altas del 5%) y Japón (JPY) está **Dovish** (tasas muy bajas cerca de 0.25%):\n• Los inversores venden yenes (JPY) y compran dólares (USD) para ganar ese interés.\n• Por eso **USDJPY** sube con tanta fuerza.',
+        rule: 'Regla Macro: En la pestaña VISIÓN -> BANCOS / FED puedes ver qué postura tiene cada banco central para apoyar siempre a la moneda con tasas más fuertes.',
+        quiz: [
+          { q: '¿Qué hace con su moneda un Banco Central con postura HAWKISH (dura)?', opts: ['Sube o mantiene altas las tasas de interés, lo que fortalece y hace subir su moneda', 'Regala dinero sin límite', 'Cierra los bancos'], ans: 0 },
+          { q: '¿Qué efecto tiene una postura DOVISH (blanda) sobre una divisa?', opts: ['La debilita porque reduce el interés que pagan los inversores por tenerla', 'La dispara hacia arriba', 'No tiene ningún efecto'], ans: 0 },
+          { q: '¿Hacia dónde mueven su dinero los grandes fondos institucionales?', opts: ['Hacia las monedas de países con tasas de interés más altas y sólidas', 'Hacia la moneda más débil', 'Hacia donde haya menos información'], ans: 0 }
+        ]
+      },
+      {
+        id: 13,
+        cat: 'MACRO',
+        title: '13. Índice DXY y Bonos US10Y: La Brújula del Dólar',
+        summary: 'Cómo saber en 5 segundos si el Dólar está aplastando al Oro y al Euro.',
+        body: 'El Dólar estadounidense (USD) participa en casi el 85% de todas las operaciones del mundo. Para saber si el Dólar está fuerte o débil hoy, LATICCE mide dos termómetros arriba en **VISIÓN**:\n\n1) ÍNDICE DXY (Índice del Dólar): Es un marcador que mide la fuerza del Dólar frente a las otras monedas principales.\n• Si **DXY sube**: El Dólar se está fortaleciendo. Como resultado, los pares donde el dólar va segundo (**EURUSD, GBPUSD, AUDUSD, XAUUSD**) tienden a **BAJAR**, y donde va primero (**USDJPY, USDCAD, USDCHF**) tienden a **SUBIR**.\n\n2) BONOS US10Y (Rendimiento del Tesoro a 10 años): Mide cuánto pagan los bonos del gobierno de EE. UU.\n• Si **US10Y sube fuerte**: El Oro (**XAUUSD**) suele caer porque el Oro no paga intereses y los inversores prefieren los bonos.\n\n📖 Glosario fácil:\n• Correlación Inversa: Cuando dos activos se mueven como un sube y baja: si uno sube (DXY), el otro baja (EURUSD y Oro).',
+        example: 'Abres VISIÓN y ves: **DXY subiendo a 105.00** y **US10Y subiendo a 5.00%**:\n• Eso te confirma que el Dólar está muy fuerte.\n• Si estabas pensando en comprar Oro (XAUUSD) o Euro (EURUSD), mejor ten mucha cautela o busca ventas a favor del dólar.',
+        rule: 'Regla Macro: Antes de operar Oro (XAUUSD) o cualquier par con USD, mira el DXY y el US10Y en la pestaña VISIÓN.',
+        quiz: [
+          { q: 'Si el índice DXY y los bonos US10Y suben con fuerza, ¿qué suele pasar con el Oro (XAUUSD) y EURUSD?', opts: ['Sufren presión bajista (tienden a bajar porque el Dólar se fortalece)', 'Suben sin parar', 'Se quedan congelados'], ans: 0 },
+          { q: '¿Qué mide exactamente el índice DXY?', opts: ['La fuerza general del Dólar estadounidense frente a una cesta de monedas principales', 'El precio del petróleo', 'El valor del Bitcoin'], ans: 0 },
+          { q: '¿Qué par tiende a SUBIR cuando los bonos US10Y y el DXY suben?', opts: ['USDJPY (porque el Dólar va primero en el par)', 'EURUSD', 'AUDUSD'], ans: 0 }
+        ]
+      },
+      {
+        id: 14,
+        cat: 'MACRO',
+        title: '14. Noticias Rojas: CPI, NFP y Protección de Cuenta',
+        summary: 'Cómo sobrevivir a los días de noticias sin que un latigazo barra tu Stop Loss.',
+        body: 'Hay días del mes en que Estados Unidos o Europa publican datos económicos muy importantes. En esos minutos exactos, los algoritmos bancarios lanzan miles de órdenes por segundo y el precio puede saltar 50 o 100 pips en 3 segundos hacia ambos lados.\n\nLas dos noticias más explosivas del calendario son:\n• **CPI (Índice de Precios al Consumidor):** Mide la inflación (si la vida subió de precio). Si sale más alto de lo esperado, el Dólar suele dispararse hacia arriba.\n• **NFP (Nóminas No Agrícolas):** Mide cuántos empleos nuevos se crearon en EE. UU. (sale el primer viernes de cada mes). Provoca movimientos gigantescos en Dólar y Oro.\n\n📖 Glosario fácil:\n• Spread: La pequeña diferencia entre el precio de compra y el de venta que cobra el broker; durante noticias rojas el spread se agranda muchísimo.\n• Latigazo (Whipsaw): Cuando el precio sube violentamente, toca los Stop Loss de arriba, y en el mismo minuto cae violentamente tocando los Stop Loss de abajo.',
+        example: 'Si en la tarjeta de USDJPY ves el aviso **"⚠️ Noticia roja hoy"** y en VISIÓN ves que el dato sale a las **13:30 UTC**:\n• No abras órdenes nuevas entre las **13:15 UTC y las 13:45 UTC**.\n• Si ya tenías una operación abierta con ganancia, asegúrala en Break Even antes de la noticia.',
+        rule: 'Regla Macro: Nunca abras una operación nueva 15 minutos antes de una noticia de alto impacto (CPI, NFP o decisión de tasas).',
+        quiz: [
+          { q: '¿Qué mide el dato económico CPI?', opts: ['La inflación (cuánto subieron los precios al consumidor)', 'La temperatura del clima', 'El precio del oro'], ans: 0 },
+          { q: '¿Por qué es peligroso abrir operaciones justo 5 minutos antes del NFP?', opts: ['Por los latigazos violentos de precio y el aumento del spread que barren los Stop Loss', 'Porque el mercado cierra', 'Porque no hay movimiento'], ans: 0 },
+          { q: '¿Dónde te avisa LATICCE si hoy hay noticias de alto impacto?', opts: ['En el aviso de precaución de la tarjeta y en la pestaña VISIÓN', 'En la calculadora del teléfono', 'No avisa'], ans: 0 }
+        ]
+      },
+      {
+        id: 15,
+        cat: 'MACRO',
+        title: '15. Sentimiento Global: Risk-On vs. Risk-Off',
+        summary: 'Aprende a leer el humor de los grandes inversores en todo el mundo.',
+        body: 'Los grandes inversionistas del mundo cambian de humor según las noticias globales (guerras, elecciones, datos económicos). Ese humor divide a las monedas en dos equipos:\n\n1) MODO RISK-ON (Apetito por Riesgo = Optimismo):\n• Cuando las noticias son buenas y la economía crece, los inversores buscan ganancias altas.\n• Suben las bolsas (**US30, USTEC**) y suben las monedas ligadas a materias primas: **AUD (Dólar Australiano), NZD (Dólar Neozelandés) y CAD (Dólar Canadiense)**.\n\n2) MODO RISK-OFF (Aversión al Riesgo = Miedo / Refugio):\n• Cuando hay miedo, crisis o incertidumbre, los inversores sacan su dinero de activos riesgosos y lo esconden en refugios seguros.\n• Suben los refugios: **USD (Dólar), JPY (Yen Japonés), CHF (Franco Suizo) y XAUUSD (Oro)**.\n\n📖 Glosario fácil:\n• Activo Refugio: Moneda o metal (como el Oro, el Yen o el Franco Suizo) donde los bancos guardan su dinero cuando hay miedo en el mundo.',
+        example: 'El par **AUDJPY** (Australiano contra Yen) es el mejor termómetro del humor mundial:\n• Si **AUDJPY sube con fuerza**, el mundo está optimista (**Risk-On**).\n• Si **AUDJPY cae con fuerza**, hay miedo en los mercados (**Risk-Off**) y conviene favorecer ventas en AUD/NZD y compras en refugios.',
+        rule: 'Regla Macro: No remes contra el humor del día; si el mercado está en miedo (Risk-Off), no compres monedas riesgosas como AUD o NZD.',
+        quiz: [
+          { q: '¿Qué monedas suben cuando hay optimismo económico (modo Risk-On)?', opts: ['AUD, NZD y CAD (monedas ligadas a crecimiento y materias primas)', 'Solo el Yen japonés', 'Ninguna'], ans: 0 },
+          { q: '¿Dónde refugian su dinero los grandes bancos cuando hay miedo o crisis (modo Risk-Off)?', opts: ['En USD, JPY, CHF y Oro (XAUUSD)', 'En acciones pequeñas', 'En monedas sin respaldo'], ans: 0 },
+          { q: '¿Qué par funciona como el mejor termómetro entre optimismo (riesgo) y miedo (refugio)?', opts: ['AUDJPY', 'EURGBP', 'USDCAD'], ans: 0 }
+        ]
+      },
+      {
+        id: 16,
+        cat: 'MACRO',
+        title: '16. Fuerza Relativa: Cómo Elegir el Par Ganador',
+        summary: 'El secreto final para juntar la moneda más fuerte contra la más débil.',
+        body: 'En Forex siempre operas una pareja (una moneda contra otra). Si compras una moneda fuerte contra otra que también está fuerte, el gráfico se quedará empatado sin moverse.\n\nEl secreto de los traders institucionales es buscar **asimetría máxima**: enfrentar al **campeón más fuerte del día** contra el **más débil del día**.\n\n• **Escenario Ideal (FUERTE vs. DÉBIL):** Si el Dólar (**USD**) está **FUERTE** y el Yen (**JPY**) está **DÉBIL**, el par **USDJPY** tendrá una tendencia limpia, rápida y con menos retrocesos falsos.\n• **Escenario a Evitar (NEUTRAL vs. NEUTRAL):** Si ambas monedas están neutrales, el precio solo dará vueltas en círculo.\n\n📖 Glosario fácil:\n• Asimetría de Fuerza: Diferencia clara entre una moneda que todos están comprando (FUERTE) y otra que todos están vendiendo (DÉBIL).\n• Carry Trade: Estrategia bancaria que consiste en pedir prestado en una moneda con intereses bajos (como JPY) para invertir en otra con intereses altos (como USD), impulsando tendencias largas.',
+        example: 'Entras a **VISIÓN -> CUADRANTE** y ves:\n• **USD: FUERTE (+3.04)**\n• **CAD: FUERTE (+1.82)**\n• **JPY: DÉBIL (-1.52)**\n• **GBP: DÉBIL (-0.90)**\nEn lugar de operar USDCAD (fuerte contra fuerte = empate), eliges **USDJPY** o **CADJPY** (fuerte contra débil = tendencia limpia).',
+        rule: 'Regla Macro: Revisa el Cuadrante de VISIÓN cada mañana y prioriza siempre los pares donde una moneda esté FUERTE y la otra DÉBIL.',
+        quiz: [
+          { q: '¿Cuál es la combinación ideal de monedas para operar un par con tendencia limpia?', opts: ['Una moneda FUERTE contra una moneda DÉBIL', 'NEUTRAL contra NEUTRAL', 'FUERTE contra FUERTE'], ans: 0 },
+          { q: '¿Por qué debemos evitar pares donde ambas monedas están en NEUTRAL?', opts: ['Porque suelen quedarse atrapados en rangos laterales sin dirección clara', 'Porque se mueven demasiado rápido', 'Porque no tienen gráfico'], ans: 0 },
+          { q: '¿Qué es el Carry Trade en palabras sencillas?', opts: ['Comprar una moneda que paga intereses altos vendiendo una que paga intereses muy bajos', 'Cerrar todas las operaciones los lunes', 'Operar sin mirar el gráfico'], ans: 0 }
+        ]
+      }
     ];
 
     const AGENTS = {
@@ -800,7 +1008,7 @@
         const lbls = data.currency_strength?.labels || {};
         return `VISIÓN · DXY en ${data.brief?.dxy || '--'} y bonos US10Y en ${data.brief?.us10y || '--'}%. Fuertes: [${Object.keys(lbls).filter(c => lbls[c] === 'FUERTE').join(', ') || 'equilibradas'}] vs Débiles: [${Object.keys(lbls).filter(c => lbls[c] === 'DEBIL').join(', ') || 'equilibradas'}].`;
       }
-      if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Abre F.R.I.D.A.Y. (16) para estudiar y presentar el examen.`;
+      if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Abre F.R.I.D.A.Y. (16) para leer las lecciones ampliadas con glosario fácil y presentar los exámenes.`;
       if (asset) {
         const d = getAssetUnitsDist(asset), daySet = asset.intraday_setup || {};
         const dayTxt = daySet.has_valid ? ` En ULTRÓN DAY (${daySet.tf}) tienes ${daySet.signal_tag} en ${daySet.entry} con TP1 corto en ${daySet.tp1}.` : '';
@@ -808,7 +1016,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, he actualizado los 20 activos con rachas separadas para Swing y Day/Scalping.`;
+      return `Señor, he actualizado los 20 activos y ampliado las 16 lecciones de F.R.I.D.A.Y. con glosario fácil.`;
     }
 
     async function processQuery(qRaw) {
@@ -819,7 +1027,7 @@
       if (geminiApiKey) {
         try {
           const ag = AGENTS[currentAgent] || AGENTS.jarvis;
-          const prompt = `${ag.personaPrompt} Responde en español directo (3 a 5 oraciones, sin asteriscos) usando estos datos: Foco=${JSON.stringify(getFocusPick())}, DXY=${data?.brief?.dxy}, US10Y=${data?.brief?.us10y}. Pregunta: ${qRaw}`;
+          const prompt = `${ag.personaPrompt} Responde en español directo y sencillo (sin tecnicismos sin explicar, sin asteriscos) usando estos datos: Foco=${JSON.stringify(getFocusPick())}, DXY=${data?.brief?.dxy}, US10Y=${data?.brief?.us10y}. Pregunta: ${qRaw}`;
           for (const m of ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite']) {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(geminiApiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 360 } }) });
             if (!res.ok) continue;
@@ -893,11 +1101,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.3 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1231,7 +1439,7 @@
       if (!data && lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.9.3').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.9.4').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
