@@ -56,11 +56,14 @@ def ensure_weekly_streaks_reset(streaks_store, now_utc):
             "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
             "records": [],
             "day_records": [],
+            "active_day_map": {},
         }
     if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
         streaks_store["records"] = []
     if "day_records" not in streaks_store or not isinstance(streaks_store["day_records"], list):
         streaks_store["day_records"] = []
+    if "active_day_map" not in streaks_store or not isinstance(streaks_store["active_day_map"], dict):
+        streaks_store["active_day_map"] = {}
     return streaks_store
 
 
@@ -90,10 +93,10 @@ def is_within_40_pips_cap(asset_type, price, entry, pip):
 def is_within_day_cap(asset_type, price, entry, pip):
     dist = abs(float(price) - float(entry))
     if asset_type == "forex":
-        return (dist / pip) <= 35.0
+        return (dist / pip) <= 45.0
     if asset_type == "metal":
-        return (dist / pip) <= 140.0
-    return (dist / max(float(price), 1e-9)) <= 0.009
+        return (dist / pip) <= 180.0
+    return (dist / max(float(price), 1e-9)) <= 0.012
 
 
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=65.0):
@@ -664,8 +667,10 @@ def main():
     now_ts = int(now_utc.timestamp())
     now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     active_store = load_json_dict(ACTIVE_SETUPS_FILE)
-    active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
     streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
+    active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
+    if not active_day_store and isinstance(streaks_store.get("active_day_map"), dict):
+        active_day_store = dict(streaks_store["active_day_map"])
     alerts_store = load_json_dict(ALERTS_FILE)
     calendar = fetch_forexfactory_calendar()
     news = fetch_market_news()
@@ -899,7 +904,7 @@ def main():
         intraday_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
         is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
-        day_candle_sec = 900 if (m15 is not None and not m15.empty) else 3600
+        day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
 
         saved_day = active_day_store.get(sym)
         if saved_day and saved_day.get("has_valid"):
@@ -1134,6 +1139,7 @@ def main():
     if len(alerts_store) > 150:
         alerts_store = dict(sorted(alerts_store.items(), key=lambda x: x[1])[-150:])
 
+    streaks_store["active_day_map"] = active_day_store
     save_json_atomic(ACTIVE_SETUPS_FILE, active_store)
     save_json_atomic(ACTIVE_DAY_SETUPS_FILE, active_day_store)
     save_json_atomic(STREAKS_FILE, streaks_store)
@@ -1175,8 +1181,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v15.9.1 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera de 20 activos con rachas semanales independientes para Swing y Day/Scalping.",
+            "headline": f"Radar Swing & Ultrón Day v15.9.5 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera de 20 activos con persistencia blindada de rachas Swing y Day/Scalping.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1188,7 +1194,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v15.9.1 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v15.9.5 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
