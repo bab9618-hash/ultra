@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.1</title>
+  <title>LATICCE · Red Neuronal v16.3</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v16.1 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v16.3 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -140,7 +140,7 @@
         </div>
       </div>
       <div id="fstep-quiz" class="hidden space-y-4 text-xs">
-        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (necesitas al menos <strong>2/3</strong> para aprobar este módulo):</div>
+        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (las opciones cambian de orden en cada intento; necesitas al menos <strong>2/3</strong> para aprobar):</div>
         <div id="fmodal-quiz-questions" class="space-y-3"></div>
         <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -221,7 +221,7 @@
         <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
         <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
         <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (16)</button>
+        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (22)</button>
         <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
       </div>
       <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded border border-slate-700 bg-[#0a0f1a] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
@@ -345,16 +345,19 @@
     <section id="ptab-friday" class="hidden hud-panel rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (16 MÓDULOS · PLATAFORMA + TRADING PRO)</h3>
-          <div class="text-[11px] text-slate-400">Toca "📖 ESTUDIAR LECCIÓN" para abrir el aula con explicaciones claras, glosario fácil y examen de 3 preguntas.</div>
+          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (22 MÓDULOS · PLATAFORMA + SMC + MACRO PRO)</h3>
+          <div class="text-[11px] text-slate-400">Tu progreso se sincroniza automáticamente entre celular y PC usando tu clave Nube.</div>
         </div>
-        <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold text-xs">☁️ SYNC PC/MÓVIL</button>
+          <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
+        </div>
       </div>
       <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (16)</button>
+        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (22)</button>
         <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
         <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
-        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-sky-500/50 text-sky-300" data-fc="MACRO">🌐 MACROECONOMÍA (5)</button>
+        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded bg-[#050811] border border-sky-500/50 text-sky-300 font-bold" data-fc="MACRO">🌐 MACROECONOMÍA PRO (11)</button>
       </div>
       <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
     </section>
@@ -470,6 +473,7 @@
     const GH_REPO = 'ultra';
     const GH_BRANCH = 'principal';
     const GH_JOURNAL_PATH = 'journal.json';
+    const GH_COURSE_PATH = 'course_progress.json';
 
     const FRIDAY_CURRICULUM = [
       {
@@ -695,6 +699,90 @@
           { q: '¿Por qué debemos evitar pares donde ambas monedas están en NEUTRAL?', opts: ['Porque suelen quedarse atrapados en rangos laterales sin dirección clara', 'Porque se mueven demasiado rápido', 'Porque no tienen gráfico'], ans: 0 },
           { q: '¿Qué es el Carry Trade en palabras sencillas?', opts: ['Comprar una moneda que paga intereses altos vendiendo una que paga intereses muy bajos', 'Cerrar todas las operaciones los lunes', 'Operar sin mirar el gráfico'], ans: 0 }
         ]
+      },
+      {
+        id: 17,
+        cat: 'MACRO',
+        title: '17. Macro Pro: Curva de Tipos (Yield Curve) e Inversión de Bonos',
+        summary: 'Cómo los bancos de inversión predicen recesiones y giros de largo plazo mirando los bonos de 2 y 10 años.',
+        body: 'En los mercados institucionales, los bonos del gobierno de Estados Unidos son el cerebro del dinero mundial. Normalmente, prestarle dinero al gobierno por **10 años (US10Y)** paga más interés que prestarle por **2 años (US02Y)**, porque esperar 10 años conlleva más tiempo.\n\nSin embargo, cuando los grandes fondos sospechan que se acerca una frenada económica o recesión, compran masivamente bonos de 10 años para asegurar tasa fija, haciendo que el interés de 10 años caiga por debajo del de 2 años. A eso se le llama **Curva Invertida**.\n\n• **Curva Normal (US10Y > US02Y):** La economía crece sano; favorece bolsas (**US30, USTEC**) y monedas cíclicas (**AUD, CAD**).\n• **Curva Invertida (US02Y > US10Y):** Alerta institucional de desaceleración; primero fortalece al Dólar (**USD**) por tasas cortas altas, y meses después, cuando la curva vuelve a empinarse porque la Fed empieza a recortar tasas, dispara al Oro (**XAUUSD**) y al Yen (**JPY**).\n\n📖 Glosario fácil:\n• Bono Soberano (Treasury): Es un préstamo que los inversores le hacen al gobierno de EE. UU. a cambio de un pago de interés garantizado.\n• Curva de Tipos (Yield Curve): La comparación entre lo que pagan los bonos a corto plazo (2 años) frente a los bonos a largo plazo (10 años).',
+        example: 'Si ves en las noticias financieras que **"el spread 2s10s se está desinvirtiendo porque caen los rendimientos de 2 años"**:\n• Significa que el mercado descuenta recortes agresivos de la Reserva Federal.\n• Institucionalmente, eso debilita al Dólar (**DXY**) y favorece compras Swing en **EURUSD**, **GBPUSD** y **XAUUSD**.',
+        rule: 'Regla Macro Pro: El bono de 2 años (US02Y) refleja lo que hará la Fed en los próximos meses; el bono de 10 años (US10Y) refleja el crecimiento y la inflación futura.',
+        quiz: [
+          { q: '¿Qué ocurre cuando la Curva de Tipos (Yield Curve) se invierte?', opts: ['El bono de corto plazo (2 años) paga más interés que el de largo plazo (10 años), alertando desaceleración futura', 'Los bancos dejan de prestar dólares para siempre', 'El Oro deja de cotizar'], ans: 0 },
+          { q: '¿Qué activo suele dispararse al alza cuando la Fed empieza a recortar tasas tras una curva invertida?', opts: ['El Oro (XAUUSD) y las divisas frente al Dólar', 'Ninguno', 'Solo las materias primas agrícolas'], ans: 0 },
+          { q: '¿Qué refleja principalmente el rendimiento del bono de 2 años (US02Y)?', opts: ['Las expectativas inmediatas de subida o bajada de tasas de la Reserva Federal', 'El precio del petróleo en Asia', 'El horario de apertura de Londres'], ans: 0 }
+        ]
+      },
+      {
+        id: 18,
+        cat: 'MACRO',
+        title: '18. Macro Pro: Tasas Reales vs. Tasas Nominales (El Secreto del Oro)',
+        summary: 'Por qué el Oro a veces sube incluso cuando las tasas de interés parecen altas.',
+        body: 'Muchos traders principiantes cometen el error de mirar solo la **tasa nominal** (el número que anuncia el banco central, por ejemplo 5%). Los bancos institucionales jamás miran la tasa nominal sola: miran la **Tasa Real**.\n\nLa fórmula institucional es muy simple:\n**Tasa Real = Tasa Nominal (Bonos) − Inflación Esperada**\n\n• **Ejemplo A:** Si el bono paga **5%** pero la inflación es **2%**, tu ganancia real es **+3% positivo**. El dinero fluye hacia el Dólar y presiona a la baja al Oro (**XAUUSD**).\n• **Ejemplo B:** Si el bono paga **4%** pero la inflación sube al **5%**, tu ganancia real es **-1% negativo** (estás perdiendo poder de compra aunque cobres interés). En ese momento los grandes fondos huyen de los bonos y compran **Oro (XAUUSD)** masivamente.\n\n📖 Glosario fácil:\n• Tasa Nominal: El porcentaje oficial publicado sin descontar la subida de precios.\n• Tasa Real (TIPS): El rendimiento verdadero que te queda en el bolsillo después de restarle la inflación.',
+        example: 'Imagina que sale un dato de inflación (**CPI**) muy alto, pero la Reserva Federal dice que **no va a subir más las tasas**:\n• Como la inflación sube y la tasa se queda quieta, la **Tasa Real cae**.\n• Resultado institucional: **XAUUSD (Oro)** sube con fuerza porque protege el poder de compra frente a la inflación.',
+        rule: 'Regla Macro Pro: El Oro (XAUUSD) tiene correlación inversa directa con las Tasas Reales de EE. UU.; si las tasas reales caen, el Oro sube.',
+        quiz: [
+          { q: '¿Cómo se calcula la Tasa de Interés Real que vigilan los grandes bancos?', opts: ['Restando la inflación esperada a la tasa nominal de los bonos', 'Sumando el precio del Oro y el Euro', 'Multiplicando el DXY por 10'], ans: 0 },
+          { q: '¿Qué ocurre con el Oro (XAUUSD) cuando las Tasas Reales se vuelven negativas o caen fuerte?', opts: ['El Oro sube con fuerza porque los fondos buscan proteger su capital de la inflación', 'El Oro cae a cero', 'No tiene ninguna relación'], ans: 0 },
+          { q: '¿Qué son los TIPS en el mercado estadounidense?', opts: ['Bonos del Tesoro protegidos contra la inflación que permiten medir la tasa real', 'Un tipo de vela japonesa', 'Una comisión nocturna (swap)'], ans: 0 }
+        ]
+      },
+      {
+        id: 19,
+        cat: 'MACRO',
+        title: '19. Macro Pro: Flujos Comerciales, Materias Primas y Repatriación',
+        summary: 'Cómo el comercio internacional mueve silenciosamente a AUD, NZD, CAD, JPY y CHF.',
+        body: 'Más allá de la especulación diaria, miles de millones de dólares se mueven cada semana por comercio real entre países:\n\n1) DIVISAS DE MATERIAS PRIMAS (Commodity Currencies):\n• **CAD (Dólar Canadiense):** Canadá es uno de los mayores exportadores de **Petróleo**. Si el petróleo sube fuerte, entran dólares a Canadá y el **CAD se fortalece** (haciendo bajar a USDCAD y subir a CADJPY).\n• **AUD (Dólar Australiano):** Australia exporta **Hierro, Carbón y Oro** hacia China y Asia. Si la economía asiática crece y suben los metales, el **AUD sube**.\n• **NZD (Dólar Neozelandés):** Depende fuertemente de exportaciones agrícolas y lácteas hacia Asia.\n\n2) DIVISAS ACREEDORAS Y REPATRIACIÓN (JPY y CHF):\n• Japón (**JPY**) y Suiza (**CHF**) tienen enormes inversiones repartidas por todo el mundo. Cuando estalla una crisis financiera global, sus bancos venden activos en el extranjero y **repatrían** (traen de vuelta) su dinero a casa, disparando el valor del Yen y del Franco Suizo.\n\n📖 Glosario fácil:\n• Balanza Comercial: Diferencia entre lo que un país vende al extranjero (exportaciones) y lo que compra (importaciones).\n• Repatriación de Capital: Cuando los bancos de un país traen de regreso su dinero desde el extranjero en momentos de incertidumbre.',
+        example: 'Si ves en el Cuadrante de VISIÓN que **CAD está FUERTE** y **CHF está DÉBIL**:\n• Detrás suele haber subida en materias primas/energía y tranquilidad en los mercados.\n• El cruce **CADCHF** captura exactamente ese flujo comercial sin depender del Dólar estadounidense.',
+        rule: 'Regla Macro Pro: Usa cruces directos como AUDNZD o CADCHF cuando el Dólar (USD) esté atrapado en noticias o lateralidad.',
+        quiz: [
+          { q: '¿Qué materia prima impulsa históricamente la fortaleza del Dólar Canadiense (CAD)?', opts: ['El Petróleo y la energía', 'El café', 'Los semiconductores'], ans: 0 },
+          { q: '¿Por qué el Yen Japonés (JPY) y el Franco Suizo (CHF) suben con fuerza durante las crisis globales?', opts: ['Porque son países acreedores cuyos bancos repatrían capital hacia casa cuando hay pánico', 'Porque imprimen billetes más bonitos', 'Porque tienen las tasas más altas del mundo'], ans: 0 },
+          { q: '¿De qué región depende principalmente la demanda de exportaciones de Australia (AUD)?', opts: ['De China y las economías industriales de Asia', 'De Sudamérica', 'De África'], ans: 0 }
+        ]
+      },
+      {
+        id: 20,
+        cat: 'MACRO',
+        title: '20. Macro Pro: Triangulación Intermercado (Bonos · DXY · Oro · Yen)',
+        summary: 'Aprende a confirmar una operación cruzando 4 mercados en menos de 20 segundos.',
+        body: 'Los mercados financieros no son islas separadas; están conectados por cables invisibles. Antes de ejecutar una entrada Swing de alta convicción, los operadores institucionales hacen una **triangulación de 4 piezas**:\n\n• **Pieza 1: Bonos US10Y** (El motor de tasas).\n• **Pieza 2: Índice DXY** (El termómetro del Dólar).\n• **Pieza 3: Oro XAUUSD** (El detector de liquidez y tasas reales).\n• **Pieza 4: Par USDJPY** (El par más sensible al diferencial de tasas).\n\n**Cómo se alinean:**\n• Si **US10Y sube** + **DXY sube** -> **USDJPY sube** y **XAUUSD / EURUSD bajan**.\n• Si **US10Y cae** + **DXY cae** -> **USDJPY baja** y **XAUUSD / EURUSD suben**.\n\nSi ves que quieres comprar EURUSD, pero al mismo tiempo US10Y y DXY están subiendo con fuerza, la triangulación te avisa que estás nadando contra la corriente institucional.\n\n📖 Glosario fácil:\n• Análisis Intermercado: Observar cómo se mueven los bonos, materias primas e índices para confirmar si una señal en divisas es genuina o una trampa.',
+        example: 'Tienes una señal de **VENTA en GBPUSD** en Ultrón Swing:\n• Revisas VISIÓN: **DXY subiendo** y **US10Y en 5.02%**.\n• Revisas USDJPY: también subiendo.\n• Las 4 piezas apuntan a fortaleza real del Dólar -> Confirmación institucional completa.',
+        rule: 'Regla Macro Pro: Cuando Bonos (US10Y), DXY y el gráfico de tu par apuntan en la misma dirección, tienes máxima confluencia institucional.',
+        quiz: [
+          { q: 'En una triangulación intermercado limpia, si US10Y y DXY caen con fuerza, ¿qué dirección favorece en XAUUSD y EURUSD?', opts: ['Dirección alcista (compras), porque el Dólar y los rendimientos pierden fuerza', 'Dirección bajista', 'Lateralidad eterna'], ans: 0 },
+          { q: '¿Qué par de divisas reacciona de forma más directa y sensible a los movimientos de los bonos US10Y?', opts: ['USDJPY', 'AUDNZD', 'EURGBP'], ans: 0 },
+          { q: '¿Para qué sirve revisar 4 mercados relacionados antes de entrar en un trade?', opts: ['Para confirmar que el flujo de dinero real respalda nuestra señal técnica y evitar trampas', 'Para perder tiempo', 'Para cambiar el tamaño de la pantalla'], ans: 0 }
+        ]
+      },
+      {
+        id: 21,
+        cat: 'MACRO',
+        title: '21. Macro Pro: Las 4 Estaciones del Ciclo Económico',
+        summary: 'Qué compran los fondos institucionales en Expansión, Sobrecalentamiento, Estanflación y Recesión.',
+        body: 'La economía mundial gira en un ciclo continuo de **4 estaciones**. Saber en qué estación estamos te indica qué activos tienen el viento a favor durante meses:\n\n1) **EXPANSIÓN (Crecimiento sube, Inflación baja):**\n• Es la primavera económica. Suben las bolsas (**US30, USTEC**) y las monedas de crecimiento (**AUD, CAD, GBP**).\n\n2) **SOBRECALENTAMIENTO (Crecimiento alto, Inflación sube fuerte):**\n• Los bancos centrales suben tasas agresivamente para enfriar la economía. Suben las materias primas y las monedas de bancos **Hawkish** (**USD**).\n\n3) **ESTANFLACIÓN (Crecimiento cae, Inflación sigue alta):**\n• El peor escenario para las acciones. Las bolsas sufren y el rey absoluto es el **Oro (XAUUSD)** junto con el **Franco Suizo (CHF)**.\n\n4) **RECESIÓN / DEFLACIÓN (Crecimiento cae, Inflación cae):**\n• Los bancos centrales recortan tasas de emergencia. Ganan los **Bonos del Tesoro**, el **Yen Japonés (JPY)** y posteriormente el **Oro (XAUUSD)**.\n\n📖 Glosario fácil:\n• Estanflación: Combinación peligrosa de estancamiento económico (poco empleo/crecimiento) con precios subiendo (alta inflación).',
+        example: 'Si los datos muestran que la economía europea se frena pero los precios siguen altos (**Estanflación**):\n• El Euro (**EUR**) sufre debilidad estructural.\n• Buscar ventas en **EURUSD**, **EURJPY** o **EURCAD** cuando LATICCE marque bloque bajista tiene respaldo macroeconómico de fondo.',
+        rule: 'Regla Macro Pro: Adapta tus expectativas: en Expansión brillan los índices y cruces AUD/CAD; en Estanflación o Recesión brillan el Oro y los refugios.',
+        quiz: [
+          { q: '¿Qué significa el término económico "Estanflación"?', opts: ['Estancamiento del crecimiento económico combinado con alta inflación', 'Crecimiento rápido sin inflación', 'Caída de todos los precios'], ans: 0 },
+          { q: '¿Qué activos suelen liderar durante la fase de Expansión económica?', opts: ['Índices bursátiles (US30, USTEC) y monedas ligadas a crecimiento (AUD, CAD)', 'Solo los refugios de pánico', 'Ninguno'], ans: 0 },
+          { q: '¿Qué activo destaca como protección principal durante un entorno de Estanflación?', opts: ['El Oro (XAUUSD)', 'Las aerolíneas', 'Las monedas sin respaldo'], ans: 0 }
+        ]
+      },
+      {
+        id: 22,
+        cat: 'MACRO',
+        title: '22. Macro Pro: Actas FOMC, Dot Plot y Trampas Post-Noticia',
+        summary: 'Cómo leer las comunicaciones de la Reserva Federal y evitar el falso movimiento inicial.',
+        body: 'Ocho veces al año, el comité de la Reserva Federal (**FOMC**) se reúne para decidir las tasas de interés de EE. UU. Más importante que la decisión de hoy es el **Forward Guidance** (la guía futura de lo que harán en los próximos 6 meses).\n\n• **El Dot Plot (Gráfico de Puntos):** Es un mapa anónimo donde cada miembro de la Fed marca con un punto dónde cree que estarán las tasas a fin de año. Si los puntos suben respecto a la reunión anterior, el **Dólar se dispara**.\n• **Las Actas (FOMC Minutes):** Se publican 3 semanas después y revelan el debate interno detrás de puertas cerradas.\n\n**La Trampa Institucional del Primer Movimiento:**\nCuando sale la decisión a las 18:00 UTC (o 19:00 UTC), el primer latigazo de los primeros 5 minutos suele barrer liquidez hacia un lado, y luego, durante la rueda de prensa del presidente de la Fed (30 minutos después), el precio se da la vuelta con la tendencia verdadera.\n\n📖 Glosario fácil:\n• FOMC: Comité Federal de Mercado Abierto; el grupo de banqueros que decide las tasas de interés en Estados Unidos.\n• Forward Guidance: Pistas verbales que da el banco central para preparar al mercado sobre sus próximos movimientos.',
+        example: 'Día de decisión de tasas de la Fed:\n• A las 18:00 UTC sale el comunicado y EURUSD salta 45 pips hacia arriba.\n• No entres en ese primer salto; espera a que hable el presidente de la Fed en la conferencia y a que cierre la vela de 1 hora para confirmar la dirección real.',
+        rule: 'Regla Macro Pro: En días de FOMC, deja que pase el ruido inicial y opera únicamente después de que cierre la vela horaria post-conferencia.',
+        quiz: [
+          { q: '¿Qué muestra el "Dot Plot" (Gráfico de Puntos) de la Reserva Federal?', opts: ['La proyección de dónde espera cada miembro de la Fed que estén las tasas de interés en el futuro', 'Los soportes y resistencias del Oro', 'El volumen de operaciones de Londres'], ans: 0 },
+          { q: '¿Qué significa "Forward Guidance" en política monetaria?', opts: ['Las pistas y comunicación del banco central sobre sus futuras decisiones de tasas', 'Una orden Stop Loss', 'El cierre del año fiscal'], ans: 0 },
+          { q: '¿Cuál es la conducta profesional ante el primer latigazo de una decisión del FOMC?', opts: ['Esperar a que pase la conferencia de prensa y cierre la vela horaria para evitar la trampa inicial', 'Entrar con el máximo lote en el primer segundo', 'Quitar todos los límites de riesgo'], ans: 0 }
+        ]
       }
     ];
 
@@ -725,6 +813,7 @@
     let openWhyPanels = {};
     let openDayWhyPanels = {};
     let activeFridayIdx = 0;
+    let activeFridayQuiz = [];
     let fridayCatFilter = 'ALL';
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
     let trades = JSON.parse(localStorage.getItem('oraculo_trades_v6') || '[]');
@@ -788,7 +877,7 @@
     }
 
     function formatTextForSpeech(raw) {
-      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
+      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
     }
 
     function updateVoiceUI() {
@@ -1007,7 +1096,7 @@
         const lbls = data.currency_strength?.labels || {};
         return `VISIÓN · DXY en ${data.brief?.dxy || '--'} y bonos US10Y en ${data.brief?.us10y || '--'}%. Fuertes: [${Object.keys(lbls).filter(c => lbls[c] === 'FUERTE').join(', ') || 'equilibradas'}] vs Débiles: [${Object.keys(lbls).filter(c => lbls[c] === 'DEBIL').join(', ') || 'equilibradas'}].`;
       }
-      if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Abre F.R.I.D.A.Y. (16) para leer las lecciones ampliadas con glosario fácil y presentar los exámenes.`;
+      if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Tu avance se sincroniza entre celular y PC cuando activas Nube.`;
       if (asset) {
         const d = getAssetUnitsDist(asset), daySet = asset.intraday_setup || {};
         const dayTxt = daySet.has_valid ? ` En ULTRÓN DAY (${daySet.tf}) tienes ${daySet.signal_tag} en ${daySet.entry} con TP1 corto en ${daySet.tp1}.` : '';
@@ -1015,7 +1104,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, ya está cargada la cartera depurada de 18 activos únicos sin cruces repetidos ni BTCUSD.`;
+      return `Señor, F.R.I.D.A.Y. ya tiene los 22 módulos (11 de Macroeconomía Pro), exámenes con opciones aleatorias y sincronización celular/PC.`;
     }
 
     async function processQuery(qRaw) {
@@ -1057,7 +1146,7 @@
     function renderQuickReplies(key) {
       const qr = document.getElementById('quick-replies');
       if (!qr) return;
-      const list = key === 'friday' ? ['Abrir Aula F.R.I.D.A.Y. (16)', 'Explícame Ultrón Day', 'Explícame EQ-50% en 4H'] : (key === 'homer' ? ['Resumen de rachas semanales', 'Abrir Pestaña Rachas'] : (key === 'vision' ? ['Panorama DXY y US10Y', 'Fuerza de divisas hoy'] : ['¿Cuál es el Foco #1 hoy?', 'Abrir Ultrón Day (15m/1H)', 'Abrir Panel Swing First']));
+      const list = key === 'friday' ? ['Abrir Aula F.R.I.D.A.Y. (22)', 'Explícame Curva de Tipos', 'Explícame Tasas Reales'] : (key === 'homer' ? ['Resumen de rachas semanales', 'Abrir Pestaña Rachas'] : (key === 'vision' ? ['Panorama DXY y US10Y', 'Fuerza de divisas hoy'] : ['¿Cuál es el Foco #1 hoy?', 'Abrir Ultrón Day (15m/1H)', 'Abrir Panel Swing First']));
       qr.innerHTML = list.map(q => `<button type="button" onclick="handleQuickChip('${q}')" class="px-3 py-1.5 rounded border border-slate-700 bg-[#090d16] hover:border-amber-400 text-xs font-mono text-slate-200">${q}</button>`).join('');
     }
 
@@ -1100,11 +1189,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.1 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.3 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.1 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.3 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1380,17 +1469,42 @@
       drawUltronChart();
     }
 
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledQuizForLesson(lesson) {
+      return lesson.quiz.map(qItem => {
+        const indexedOpts = qItem.opts.map((text, idx) => ({
+          text,
+          isCorrect: idx === qItem.ans
+        }));
+        const shuffled = shuffleArray(indexedOpts);
+        return {
+          q: qItem.q,
+          opts: shuffled.map(o => o.text),
+          ans: shuffled.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
     function setFridayCategory(cat) { fridayCatFilter = cat; document.querySelectorAll('.fcat').forEach(b => { const on = b.dataset.fc === cat; b.className = on ? 'fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded bg-[#050811] border border-slate-800 text-purple-300'; }); renderFridayPanel(); }
     function openFridayClassroom(idx, step = 'STUDY') {
       activeFridayIdx = idx; const l = FRIDAY_CURRICULUM[idx]; if (!l) return;
+      activeFridayQuiz = buildShuffledQuizForLesson(l);
       document.getElementById('friday-classroom-modal').classList.remove('hidden');
       document.getElementById('fmodal-title').textContent = l.title;
       const catBadge = document.getElementById('fmodal-cat-badge');
       if (l.cat === 'PLATFORM') { catBadge.textContent = '⚡ MÓDULO DE PLATAFORMA LATICCE'; catBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'; }
-      else if (l.cat === 'MACRO') { catBadge.textContent = '🌐 MÓDULO DE MACROECONOMÍA'; catBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'; }
+      else if (l.cat === 'MACRO') { catBadge.textContent = '🌐 MÓDULO DE MACROECONOMÍA PRO'; catBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'; }
       else { catBadge.textContent = '🎯 MÓDULO TÉCNICO SMC'; catBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40'; }
       document.getElementById('fmodal-body').textContent = l.body; document.getElementById('fmodal-example').textContent = l.example; document.getElementById('fmodal-rule').textContent = l.rule;
-      document.getElementById('fmodal-quiz-questions').innerHTML = l.quiz.map((qItem, qi) => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3 space-y-2"><div class="font-bold text-white">${qi + 1}. ${qItem.q}</div><div class="space-y-1.5">${qItem.opts.map((opt, oi) => `<label class="flex items-center gap-2.5 p-2 rounded-lg bg-[#090d16] border border-slate-800 hover:border-purple-400 cursor-pointer"><input type="radio" name="fq_${qi}" value="${oi}" class="accent-purple-500" /><span class="text-slate-200">${opt}</span></label>`).join('')}</div></div>`).join('');
+      document.getElementById('fmodal-quiz-questions').innerHTML = activeFridayQuiz.map((qItem, qi) => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3 space-y-2"><div class="font-bold text-white">${qi + 1}. ${qItem.q}</div><div class="space-y-1.5">${qItem.opts.map((opt, oi) => `<label class="flex items-center gap-2.5 p-2 rounded-lg bg-[#090d16] border border-slate-800 hover:border-purple-400 cursor-pointer"><input type="radio" name="fq_${qi}" value="${oi}" class="accent-purple-500" /><span class="text-slate-200">${opt}</span></label>`).join('')}</div></div>`).join('');
       document.getElementById('fmodal-quiz-feedback').classList.add('hidden');
       switchFridayModalStep(step);
     }
@@ -1399,21 +1513,85 @@
     function askFridayAboutCurrentLesson() { const l = FRIDAY_CURRICULUM[activeFridayIdx]; if (l) speakText(`${l.title}. ${l.body.replace(/\n/g, ' ')} ${l.rule}`, 'friday'); }
     function submitFridayQuiz() {
       const l = FRIDAY_CURRICULUM[activeFridayIdx]; if (!l) return;
+      const quizList = activeFridayQuiz.length ? activeFridayQuiz : l.quiz;
       let score = 0, missing = false; const details = [];
-      l.quiz.forEach((qItem, qi) => { const sel = document.querySelector(`input[name="fq_${qi}"]:checked`); if (!sel) { missing = true; return; } if (Number(sel.value) === qItem.ans) { score++; details.push(`✔ Pregunta ${qi + 1}: Correcta.`); } else details.push(`✕ Pregunta ${qi + 1}: Incorrecta. Respuesta: "${qItem.opts[qItem.ans]}".`); });
+      quizList.forEach((qItem, qi) => { const sel = document.querySelector(`input[name="fq_${qi}"]:checked`); if (!sel) { missing = true; return; } if (Number(sel.value) === qItem.ans) { score++; details.push(`✔ Pregunta ${qi + 1}: Correcta.`); } else details.push(`✕ Pregunta ${qi + 1}: Incorrecta. Respuesta: "${qItem.opts[qItem.ans]}".`); });
       const fb = document.getElementById('fmodal-quiz-feedback'); fb.classList.remove('hidden');
       if (missing) { fb.className = 'rounded-xl p-3.5 bg-amber-500/15 border border-amber-400/60 text-amber-200'; fb.textContent = '⚠️ Responde las 3 preguntas antes de enviar.'; return; }
-      if (score >= 2) { if (!completedLessons.includes(l.id)) { completedLessons.push(l.id); localStorage.setItem('oraculo_course', JSON.stringify(completedLessons)); } fb.className = 'rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-200 space-y-1.5'; fb.innerHTML = `<div class="font-bold text-sm">🎉 ¡MÓDULO APROBADO (${score}/3)!</div><div>${details.join('<br>')}</div>`; speakText(`Excelente trabajo, señor. Has aprobado el módulo ${l.title}.`, 'friday'); renderFridayPanel(); }
-      else { fb.className = 'rounded-xl p-3.5 bg-red-500/15 border border-red-400/60 text-red-200 space-y-1.5'; fb.innerHTML = `<div class="font-bold text-sm">❌ NO APROBADO (${score}/3). Repasa e inténtalo de nuevo.</div><div>${details.join('<br>')}</div>`; }
+      if (score >= 2) {
+        if (!completedLessons.includes(l.id)) {
+          completedLessons.push(l.id);
+          completedLessons.sort((a, b) => a - b);
+          localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
+        }
+        saveCloudCourse();
+        fb.className = 'rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-400/60 text-emerald-200 space-y-1.5';
+        fb.innerHTML = `<div class="font-bold text-sm">🎉 ¡MÓDULO APROBADO (${score}/3)!</div><div>${details.join('<br>')}</div>`;
+        speakText(`Excelente trabajo, señor. Has aprobado el módulo ${l.title}.`, 'friday');
+        renderFridayPanel();
+      } else {
+        fb.className = 'rounded-xl p-3.5 bg-red-500/15 border border-red-400/60 text-red-200 space-y-1.5';
+        fb.innerHTML = `<div class="font-bold text-sm">❌ NO APROBADO (${score}/3). Repasa e inténtalo de nuevo.</div><div>${details.join('<br>')}</div>`;
+      }
     }
     function renderFridayPanel() {
       const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100), badge = document.getElementById('panel-course-pct');
       if (badge) badge.textContent = `${pct}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
       const filtered = fridayCatFilter === 'ALL' ? FRIDAY_CURRICULUM : FRIDAY_CURRICULUM.filter(x => x.cat === fridayCatFilter);
       document.getElementById('panel-lessons-list').innerHTML = filtered.map(item => {
-        const idx = FRIDAY_CURRICULUM.findIndex(x => x.id === item.id), done = completedLessons.includes(item.id), tagLabel = item.cat === 'PLATFORM' ? '⚡ PLATAFORMA' : (item.cat === 'MACRO' ? '🌐 MACRO' : '🎯 SMC');
+        const idx = FRIDAY_CURRICULUM.findIndex(x => x.id === item.id), done = completedLessons.includes(item.id), tagLabel = item.cat === 'PLATFORM' ? '⚡ PLATAFORMA' : (item.cat === 'MACRO' ? '🌐 MACRO PRO' : '🎯 SMC');
         return `<div class="bg-[#050811] border ${done ? 'border-emerald-500/60' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col justify-between gap-3"><div class="space-y-1"><div class="flex items-center justify-between gap-2"><span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${tagLabel}</span><span class="text-[11px] font-bold ${done ? 'text-emerald-400' : 'text-slate-400'}">${done ? '✔ APROBADO' : '○ PENDIENTE'}</span></div><div class="font-bold text-white text-sm pt-0.5">${item.title}</div><p class="text-slate-400 text-[11px]">${item.summary}</p></div><div class="flex gap-2 pt-1"><button type="button" onclick="openFridayClassroom(${idx}, 'STUDY')" class="flex-1 py-2 px-3 rounded-lg bg-purple-500/20 border border-purple-400/60 hover:bg-purple-500 hover:text-black text-purple-200 font-bold text-[11px]">📖 ESTUDIAR LECCIÓN</button><button type="button" onclick="openFridayClassroom(${idx}, 'QUIZ')" class="py-2 px-3 rounded-lg bg-[#090d16] border border-slate-700 hover:border-emerald-400 text-emerald-300 font-bold text-[11px]">📝 EXAMEN (3)</button></div></div>`;
       }).join('');
+    }
+
+    async function loadCloudCourse() {
+      renderFridayPanel();
+      const urls = [];
+      if (ghToken) urls.push({ url: `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`, auth: true });
+      urls.push({ url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${GH_COURSE_PATH}?t=${Date.now()}`, auth: false });
+      for (const item of urls) {
+        try {
+          const opts = item.auth ? { headers: { Authorization: `token ${ghToken}` } } : { cache: 'no-store' };
+          const res = await fetch(item.url, opts);
+          if (!res.ok) continue;
+          const j = await res.json();
+          const parsed = item.auth ? JSON.parse(decodeURIComponent(escape(atob(String(j.content || '').replace(/\s+/g, ''))))) : j;
+          if (Array.isArray(parsed)) {
+            const merged = Array.from(new Set([...completedLessons, ...parsed.map(Number)])).filter(n => !isNaN(n)).sort((a, b) => a - b);
+            completedLessons = merged;
+            localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
+            renderFridayPanel();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function saveCloudCourse() {
+      if (!ghToken) return;
+      try {
+        let sha;
+        const g = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers: { Authorization: `token ${ghToken}` } });
+        if (g.ok) {
+          const gj = await g.json();
+          sha = gj.sha;
+          try {
+            const remoteArr = JSON.parse(decodeURIComponent(escape(atob(String(gj.content || '').replace(/\s+/g, '')))));
+            if (Array.isArray(remoteArr)) {
+              completedLessons = Array.from(new Set([...completedLessons, ...remoteArr.map(Number)])).filter(n => !isNaN(n)).sort((a, b) => a - b);
+              localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
+            }
+          } catch (e) {}
+        }
+        const content = btoa(unescape(encodeURIComponent(JSON.stringify(completedLessons, null, 2))));
+        const bodyObj = { message: 'Sincronizar progreso Academia F.R.I.D.A.Y.', content, branch: GH_BRANCH };
+        if (sha) bodyObj.sha = sha;
+        await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}`, {
+          method: 'PUT',
+          headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj)
+        });
+      } catch (e) {}
     }
 
     function renderTrades() {
@@ -1424,7 +1602,7 @@
       if (list) list.innerHTML = trades.map((t, i) => `<div class="bg-[#050811] border border-slate-800 rounded p-2.5 flex justify-between"><span><strong class="text-white">${t.pair} · ${t.dir}</strong> [${t.res}] - ${t.note}</span><button onclick="deleteTrade(${i})" class="text-red-400 font-bold">✕</button></div>`).join('') || '<div class="text-slate-500 text-center py-3">Sin registros aún.</div>';
     }
     function deleteTrade(i) { trades.splice(i, 1); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderTrades(); saveCloudJournal(); }
-    function configureCloudToken() { const tk = prompt('GitHub Personal Access Token (permiso repo):', ghToken); if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); loadCloudJournal(); } }
+    function configureCloudToken() { const tk = prompt('GitHub Personal Access Token (sincroniza Diario Karen y Progreso F.R.I.D.A.Y. entre celular y PC):', ghToken); if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); loadCloudJournal(); loadCloudCourse().then(() => saveCloudCourse()); } }
     async function loadCloudJournal() { renderTrades(); if (!ghToken) return; try { const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers: { Authorization: `token ${ghToken}` } }); if (res.ok) { const j = await res.json(); const parsed = JSON.parse(decodeURIComponent(escape(atob(String(j.content || '').replace(/\s+/g, ''))))); if (Array.isArray(parsed)) { trades = parsed; localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderTrades(); } } } catch (e) {} }
     async function saveCloudJournal() { if (!ghToken) return; try { let sha; const g = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}?ref=${GH_BRANCH}`, { headers: { Authorization: `token ${ghToken}` } }); if (g.ok) sha = (await g.json()).sha; const content = btoa(unescape(encodeURIComponent(JSON.stringify(trades, null, 2)))); await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}`, { method: 'PUT', headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Actualizar diario Karen', content, branch: GH_BRANCH, sha }) }); } catch (e) {} }
 
@@ -1443,8 +1621,8 @@
       if (!data && lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=16.1').catch(() => {});
-    startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=16.3').catch(() => {});
+    startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadCloudCourse(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
 </html>
