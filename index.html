@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v15.9.4</title>
+  <title>LATICCE · Red Neuronal v16.1</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v16.1 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -216,7 +216,7 @@
   <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
       <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (20)</button>
+        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-amber-500 text-black font-bold" data-pt="jarvis">⚡ JARVIS (18)</button>
         <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
         <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
         <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
@@ -231,7 +231,7 @@
       <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-amber-400/70 bg-gradient-to-r from-amber-500/15 via-[#0a0f1a]/90 to-emerald-500/10 flex flex-wrap items-center justify-between gap-3"></div>
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
         <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (20)</button>
+        <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#0a0f1a] border border-slate-800 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (18)</button>
       </div>
       <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
         <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-amber-500 text-black font-bold" data-pf="ALL">TODOS</button>
@@ -242,7 +242,7 @@
       </div>
       <div class="relative flex items-center">
         <span class="absolute left-3 text-amber-400 text-sm pointer-events-none">🔍</span>
-        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURCAD, JPY, BTC...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
+        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURCAD, AUDNZD, CADCHF...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#050811]/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-slate-500" />
         <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
@@ -477,7 +477,7 @@
         cat: 'PLATFORM',
         title: '1. Cabina Neuronal y Roles de los 7 Agentes',
         summary: 'Conoce qué hace cada asistente de LATICCE para tomar decisiones sin confundirte.',
-        body: 'LATICCE está dividido en 7 especialistas que revisan cada moneda o activo desde un ángulo distinto antes de que arriesgues tu dinero:\n\n• JARVIS (Director): Ordena los 20 activos del mejor al peor y te señala cuál es la oportunidad #1 del momento.\n• VISIÓN (Economía y Noticias): Revisa si el dólar (DXY) sube o baja, qué divisa está fuerte o débil y si hoy hay noticias económicas peligrosas.\n• ULTRÓN (Gráfico y Zonas): Dibuja las velas y marca exactamente dónde entrar (ENT), dónde poner el freno de seguridad (SL) y dónde cobrar ganancias (TP1).\n• E.D.I.T.H. (Matemática y Riesgo): Calcula cuántos pips hay de distancia y en qué punto debes proteger tu operación sin riesgo.\n• F.R.I.D.A.Y. (Profesora): Te enseña paso a paso cómo funciona el mercado y la plataforma.\n• KAREN y H.O.M.E.R. (Auditores): Guardan tu historial y llevan el marcador real de ganadas y perdidas de la semana.\n\n📖 Glosario fácil:\n• Activo / Par: Es el enfrentamiento entre dos monedas (por ejemplo EURUSD = Euro contra Dólar) o un metal/índice como el Oro (XAUUSD).\n• Pip: Es la unidad mínima con la que medimos cuánto se mueve el precio en divisas (como medir centímetros en una regla).',
+        body: 'LATICCE está dividido en 7 especialistas que revisan cada moneda o activo desde un ángulo distinto antes de que arriesgues tu dinero:\n\n• JARVIS (Director): Ordena los 18 activos del mejor al peor y te señala cuál es la oportunidad #1 del momento.\n• VISIÓN (Economía y Noticias): Revisa si el dólar (DXY) sube o baja, qué divisa está fuerte o débil y si hoy hay noticias económicas peligrosas.\n• ULTRÓN (Gráfico y Zonas): Dibuja las velas y marca exactamente dónde entrar (ENT), dónde poner el freno de seguridad (SL) y dónde cobrar ganancias (TP1).\n• E.D.I.T.H. (Matemática y Riesgo): Calcula cuántos pips hay de distancia y en qué punto debes proteger tu operación sin riesgo.\n• F.R.I.D.A.Y. (Profesora): Te enseña paso a paso cómo funciona el mercado y la plataforma.\n• KAREN y H.O.M.E.R. (Auditores): Guardan tu historial y llevan el marcador real de ganadas y perdidas de la semana.\n\n📖 Glosario fácil:\n• Activo / Par: Es el enfrentamiento entre dos monedas (por ejemplo EURUSD = Euro contra Dólar) o un metal/índice como el Oro (XAUUSD).\n• Pip: Es la unidad mínima con la que medimos cuánto se mueve el precio en divisas (como medir centímetros en una regla).',
         example: 'Antes de abrir una operación en tu broker:\n1) Miras en JARVIS qué par tiene alta probabilidad.\n2) Revisas en VISIÓN que no haya noticia roja en 15 minutos.\n3) Abres ULTRÓN para copiar los precios exactos de Entrada, Stop y TP1.',
         rule: 'Regla LATICCE: Nunca entres por corazonada; cruza siempre dirección del gráfico + fuerza económica + riesgo controlado.',
         quiz: [
@@ -650,7 +650,7 @@
         rule: 'Regla Macro: Antes de operar Oro (XAUUSD) o cualquier par con USD, mira el DXY y el US10Y en la pestaña VISIÓN.',
         quiz: [
           { q: 'Si el índice DXY y los bonos US10Y suben con fuerza, ¿qué suele pasar con el Oro (XAUUSD) y EURUSD?', opts: ['Sufren presión bajista (tienden a bajar porque el Dólar se fortalece)', 'Suben sin parar', 'Se quedan congelados'], ans: 0 },
-          { q: '¿Qué mide exactamente el índice DXY?', opts: ['La fuerza general del Dólar estadounidense frente a una cesta de monedas principales', 'El precio del petróleo', 'El valor del Bitcoin'], ans: 0 },
+          { q: '¿Qué mide exactamente el índice DXY?', opts: ['La fuerza general del Dólar estadounidense frente a una cesta de monedas principales', 'El precio del petróleo', 'El valor del Oro'], ans: 0 },
           { q: '¿Qué par tiende a SUBIR cuando los bonos US10Y y el DXY suben?', opts: ['USDJPY (porque el Dólar va primero en el par)', 'EURUSD', 'AUDUSD'], ans: 0 }
         ]
       },
@@ -673,7 +673,7 @@
         cat: 'MACRO',
         title: '15. Sentimiento Global: Risk-On vs. Risk-Off',
         summary: 'Aprende a leer el humor de los grandes inversores en todo el mundo.',
-        body: 'Los grandes inversionistas del mundo cambian de humor según las noticias globales (guerras, elecciones, datos económicos). Ese humor divide a las monedas en dos equipos:\n\n1) MODO RISK-ON (Apetito por Riesgo = Optimismo):\n• Cuando las noticias son buenas y la economía crece, los inversores buscan ganancias altas.\n• Suben las bolsas (**US30, USTEC**) y suben las monedas ligadas a materias primas: **AUD (Dólar Australiano), NZD (Dólar Neozelandés) y CAD (Dólar Canadiense)**.\n\n2) MODO RISK-OFF (Aversión al Riesgo = Miedo / Refugio):\n• Cuando hay miedo, crisis o incertidumbre, los inversores sacan su dinero de activos riesgosos y lo esconden en refugios seguros.\n• Suben los refugios: **USD (Dólar), JPY (Yen Japonés), CHF (Franco Suizo) y XAUUSD (Oro)**.\n\n📖 Glosario fácil:\n• Activo Refugio: Moneda o metal (como el Oro, el Yen o el Franco Suizo) donde los bancos guardan su dinero cuando hay miedo en el mundo.',
+        body: 'Los grandes inversionistas del mundo cambian de humor según las noticias globales (guerras, elecciones, datos económicos). Ese humor divide a los mercados en dos equipos:\n\n1) MODO RISK-ON (Apetito por Riesgo = Optimismo):\n• Cuando las noticias son buenas y la economía crece, los inversores buscan ganancias altas.\n• Suben las bolsas (**US30, USTEC**) y suben las monedas ligadas a materias primas: **AUD (Dólar Australiano), NZD (Dólar Neozelandés) y CAD (Dólar Canadiense)**.\n\n2) MODO RISK-OFF (Aversión al Riesgo = Miedo / Refugio):\n• Cuando hay miedo, crisis o incertidumbre, los inversores sacan su dinero de activos riesgosos y lo esconden en refugios seguros.\n• Suben los refugios: **USD (Dólar), JPY (Yen Japonés), CHF (Franco Suizo) y XAUUSD (Oro)**.\n\n📖 Glosario fácil:\n• Activo Refugio: Moneda o metal (como el Oro, el Yen o el Franco Suizo) donde los bancos guardan su dinero cuando hay miedo en el mundo.',
         example: 'El par **AUDJPY** (Australiano contra Yen) es el mejor termómetro del humor mundial:\n• Si **AUDJPY sube con fuerza**, el mundo está optimista (**Risk-On**).\n• Si **AUDJPY cae con fuerza**, hay miedo en los mercados (**Risk-Off**) y conviene favorecer ventas en AUD/NZD y compras en refugios.',
         rule: 'Regla Macro: No remes contra el humor del día; si el mercado está en miedo (Risk-Off), no compres monedas riesgosas como AUD o NZD.',
         quiz: [
@@ -686,9 +686,9 @@
         id: 16,
         cat: 'MACRO',
         title: '16. Fuerza Relativa: Cómo Elegir el Par Ganador',
-        summary: 'El secreto final para juntar la moneda más fuerte contra la más débil.',
-        body: 'En Forex siempre operas una pareja (una moneda contra otra). Si compras una moneda fuerte contra otra que también está fuerte, el gráfico se quedará empatado sin moverse.\n\nEl secreto de los traders institucionales es buscar **asimetría máxima**: enfrentar al **campeón más fuerte del día** contra el **más débil del día**.\n\n• **Escenario Ideal (FUERTE vs. DÉBIL):** Si el Dólar (**USD**) está **FUERTE** y el Yen (**JPY**) está **DÉBIL**, el par **USDJPY** tendrá una tendencia limpia, rápida y con menos retrocesos falsos.\n• **Escenario a Evitar (NEUTRAL vs. NEUTRAL):** Si ambas monedas están neutrales, el precio solo dará vueltas en círculo.\n\n📖 Glosario fácil:\n• Asimetría de Fuerza: Diferencia clara entre una moneda que todos están comprando (FUERTE) y otra que todos están vendiendo (DÉBIL).\n• Carry Trade: Estrategia bancaria que consiste en pedir prestado en una moneda con intereses bajos (como JPY) para invertir en otra con intereses altos (como USD), impulsando tendencias largas.',
-        example: 'Entras a **VISIÓN -> CUADRANTE** y ves:\n• **USD: FUERTE (+3.04)**\n• **CAD: FUERTE (+1.82)**\n• **JPY: DÉBIL (-1.52)**\n• **GBP: DÉBIL (-0.90)**\nEn lugar de operar USDCAD (fuerte contra fuerte = empate), eliges **USDJPY** o **CADJPY** (fuerte contra débil = tendencia limpia).',
+        summary: 'El secreto final para juntar la moneda más fuerte contra la más débil sin pares repetidos.',
+        body: 'En Forex siempre operas una pareja (una moneda contra otra). Si compras una moneda fuerte contra otra que también está fuerte, el gráfico se quedará empatado sin moverse.\n\nEl secreto de los traders institucionales es buscar **asimetría máxima**: enfrentar al **campeón más fuerte del día** contra el **más débil del día**, evitando pares duplicados o espejos que repiten el mismo riesgo.\n\n• **Escenario Ideal (FUERTE vs. DÉBIL):** Si el Dólar (**USD**) está **FUERTE** y el Yen (**JPY**) está **DÉBIL**, el par **USDJPY** tendrá una tendencia limpia, rápida y con menos retrocesos falsos.\n• **Escenario a Evitar (NEUTRAL vs. NEUTRAL):** Si ambas monedas están neutrales, el precio solo dará vueltas en círculo.\n\n📖 Glosario fácil:\n• Asimetría de Fuerza: Diferencia clara entre una moneda que todos están comprando (FUERTE) y otra que todos están vendiendo (DÉBIL).\n• Carry Trade: Estrategia bancaria que consiste en pedir prestado en una moneda con intereses bajos (como JPY) para invertir en otra con intereses altos (como USD), impulsando tendencias largas.',
+        example: 'Entras a **VISIÓN -> CUADRANTE** y ves:\n• **USD: FUERTE** y **CAD: FUERTE**\n• **JPY: DÉBIL** y **EUR: DÉBIL**\nEn lugar de operar USDCAD (fuerte contra fuerte = empate), eliges **USDJPY**, **EURUSD** o **EURCAD** (fuerte contra débil = tendencia limpia).',
         rule: 'Regla Macro: Revisa el Cuadrante de VISIÓN cada mañana y prioriza siempre los pares donde una moneda esté FUERTE y la otra DÉBIL.',
         quiz: [
           { q: '¿Cuál es la combinación ideal de monedas para operar un par con tendencia limpia?', opts: ['Una moneda FUERTE contra una moneda DÉBIL', 'NEUTRAL contra NEUTRAL', 'FUERTE contra FUERTE'], ans: 0 },
@@ -788,7 +788,7 @@
     }
 
     function formatTextForSpeech(raw) {
-      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/BTCUSD/g, 'Bitcoin').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
+      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
     }
 
     function updateVoiceUI() {
@@ -991,7 +991,6 @@
       const clean = qRaw.toUpperCase().replace(/[^A-Z0-9]/g, '');
       let found = data.assets.find(a => clean.includes(a.symbol));
       if (!found && (clean.includes('ORO') || clean.includes('GOLD') || clean.includes('XAU'))) found = data.assets.find(a => a.symbol === 'XAUUSD');
-      if (!found && (clean.includes('BITCOIN') || clean.includes('BTC'))) found = data.assets.find(a => a.symbol === 'BTCUSD');
       return found;
     }
 
@@ -1016,7 +1015,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, he actualizado los 20 activos y ampliado las 16 lecciones de F.R.I.D.A.Y. con glosario fácil.`;
+      return `Señor, ya está cargada la cartera depurada de 18 activos únicos sin cruces repetidos ni BTCUSD.`;
     }
 
     async function processQuery(qRaw) {
@@ -1101,11 +1100,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.1 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v15.9.4 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.1 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1321,7 +1320,12 @@
       if (badge) badge.textContent = `DXY ${b.dxy || '--'} · US10Y ${b.us10y || '--'}%`;
       const box = document.getElementById('vision-sub-content');
       if (!box) return;
-      if (visionSubTab === 'cuadrante') { const lbls = data.currency_strength?.labels || {}; box.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">` + Object.keys(lbls).map(c => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3 text-center"><div class="font-hud font-bold text-white">${c}</div><div class="font-bold mt-1 ${lbls[c] === 'FUERTE' ? 'text-emerald-400' : (lbls[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${lbls[c]}</div></div>`).join('') + `</div>`; return; }
+      if (visionSubTab === 'cuadrante') {
+        const lbls = data.currency_strength?.labels || {};
+        const order = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"].filter(c => lbls[c]);
+        box.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">` + order.map(c => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3 text-center"><div class="font-hud font-bold text-white">${c}</div><div class="font-bold mt-1 ${lbls[c] === 'FUERTE' ? 'text-emerald-400' : (lbls[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${lbls[c]}</div></div>`).join('') + `</div>`;
+        return;
+      }
       if (visionSubTab === 'bancos') { const banks = [{ n: 'FED (EE.UU. · USD)', s: 'RESTRICTIVO / NEUTRAL', d: 'Mantiene tasas elevadas vigilando inflación y empleo.' }, { n: 'BCE (Eurozona · EUR)', s: 'CAUTELA', d: 'Evalúa crecimiento moderado frente a estabilidad de precios.' }, { n: 'BoE (Reino Unido · GBP)', s: 'GRADUAL', d: 'Inflación de servicios condiciona el ritmo de recortes.' }, { n: 'BoJ (Japón · JPY)', s: 'NORMALIZACIÓN LENTA', d: 'Diferencial de tasas aún favorece cruces JPY.' }]; box.innerHTML = banks.map(x => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3"><div class="flex justify-between"><strong class="text-white">${x.n}</strong><span class="text-sky-300 font-bold">${x.s}</span></div><p class="text-slate-400 mt-1">${x.d}</p></div>`).join(''); return; }
       if (visionSubTab === 'tasas') { box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#050811] border border-sky-500/40 rounded-xl p-3.5"><div class="text-[10px] text-sky-400 font-bold">ÍNDICE DEL DÓLAR (DXY)</div><div class="font-hud text-xl font-black text-white mt-1">${b.dxy || '--'}</div></div><div class="bg-[#050811] border border-amber-500/40 rounded-xl p-3.5"><div class="text-[10px] text-amber-400 font-bold">BONO TESORO 10 AÑOS (US10Y)</div><div class="font-hud text-xl font-black text-white mt-1">${b.us10y || '--'}%</div></div></div>`; return; }
       if (visionSubTab === 'noticias') { box.innerHTML = (data.news || []).map(n => `<div class="bg-[#050811] border border-slate-800 rounded-xl p-3"><a href="${n.link}" target="_blank" rel="noopener" class="font-bold text-white hover:text-sky-300">${n.title}</a><div class="text-emerald-300 text-[11px] mt-1">${n.plain_es || ''}</div></div>`).join('') || '<div class="text-slate-400">Sin noticias recientes.</div>'; return; }
@@ -1439,7 +1443,7 @@
       if (!data && lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15.9.4').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=16.1').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
