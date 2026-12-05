@@ -14,26 +14,45 @@ ALERTS_FILE = "alerts_sent.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
 
 ASSETS = [
+    # Metales, Cripto e Indices (4)
     {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
-    {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
-    {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
-    {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
-    {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
-    {"symbol": "GBPNZD", "yf": "GBPNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "NZD"},
-    {"symbol": "GBPCAD", "yf": "GBPCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CAD"},
-    {"symbol": "EURCAD", "yf": "EURCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "CAD"},
-    {"symbol": "EURGBP", "yf": "EURGBP=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "GBP"},
-    {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
-    {"symbol": "AUDUSD", "yf": "AUDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "USD"},
-    {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
-    {"symbol": "NZDUSD", "yf": "NZDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "USD"},
-    {"symbol": "NZDJPY", "yf": "NZDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "NZD", "quote": "JPY"},
-    {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
-    {"symbol": "CADJPY", "yf": "CADJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CAD", "quote": "JPY"},
-    {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
     {"symbol": "BTCUSD", "yf": "BTC-USD", "type": "crypto", "decimals": 2, "pip": 1.0, "base": "BTC", "quote": "USD"},
     {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
     {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
+    # Majors USD (7)
+    {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
+    {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
+    {"symbol": "AUDUSD", "yf": "AUDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "USD"},
+    {"symbol": "NZDUSD", "yf": "NZDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "USD"},
+    {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
+    {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
+    {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
+    # Cruces EUR (6)
+    {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
+    {"symbol": "EURGBP", "yf": "EURGBP=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "GBP"},
+    {"symbol": "EURAUD", "yf": "EURAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "AUD"},
+    {"symbol": "EURNZD", "yf": "EURNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "NZD"},
+    {"symbol": "EURCAD", "yf": "EURCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "CAD"},
+    {"symbol": "EURCHF", "yf": "EURCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "CHF"},
+    # Cruces GBP (5)
+    {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
+    {"symbol": "GBPAUD", "yf": "GBPAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "AUD"},
+    {"symbol": "GBPNZD", "yf": "GBPNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "NZD"},
+    {"symbol": "GBPCAD", "yf": "GBPCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CAD"},
+    {"symbol": "GBPCHF", "yf": "GBPCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CHF"},
+    # Cruces AUD (4)
+    {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
+    {"symbol": "AUDNZD", "yf": "AUDNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "NZD"},
+    {"symbol": "AUDCAD", "yf": "AUDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CAD"},
+    {"symbol": "AUDCHF", "yf": "AUDCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CHF"},
+    # Cruces NZD (3)
+    {"symbol": "NZDJPY", "yf": "NZDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "NZD", "quote": "JPY"},
+    {"symbol": "NZDCAD", "yf": "NZDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CAD"},
+    {"symbol": "NZDCHF", "yf": "NZDCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CHF"},
+    # Cruces CAD y CHF (3)
+    {"symbol": "CADJPY", "yf": "CADJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CAD", "quote": "JPY"},
+    {"symbol": "CADCHF", "yf": "CADCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "CAD", "quote": "CHF"},
+    {"symbol": "CHFJPY", "yf": "CHFJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CHF", "quote": "JPY"},
 ]
 
 
@@ -267,7 +286,7 @@ def fetch_forexfactory_calendar():
 def fetch_market_news():
     items = []
     try:
-        url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,EURUSD=X,^GSPC&region=US&lang=en-US"
+        url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,EURUSD=X,BTC-USD,^GSPC&region=US&lang=en-US"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         raw = urllib.request.urlopen(req, timeout=8).read()
         root = ET.fromstring(raw)
@@ -290,13 +309,18 @@ def fetch_market_news():
 def compute_currency_strength(dfs_1d, dfs_4h):
     currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
     scores = {c: 0.0 for c in currencies}
+    # Todos los 28 cruces posibles entre las 8 divisas principales
     pairs_map = [
         ("EURUSD", "EUR", "USD"), ("GBPUSD", "GBP", "USD"), ("AUDUSD", "AUD", "USD"),
         ("NZDUSD", "NZD", "USD"), ("USDJPY", "USD", "JPY"), ("USDCAD", "USD", "CAD"),
-        ("USDCHF", "USD", "CHF"), ("GBPJPY", "GBP", "JPY"), ("EURJPY", "EUR", "JPY"),
-        ("AUDJPY", "AUD", "JPY"), ("NZDJPY", "NZD", "JPY"), ("CADJPY", "CAD", "JPY"),
-        ("EURCAD", "EUR", "CAD"), ("EURGBP", "EUR", "GBP"), ("GBPCAD", "GBP", "CAD"),
-        ("GBPNZD", "GBP", "NZD"),
+        ("USDCHF", "USD", "CHF"), ("EURJPY", "EUR", "JPY"), ("EURGBP", "EUR", "GBP"),
+        ("EURAUD", "EUR", "AUD"), ("EURNZD", "EUR", "NZD"), ("EURCAD", "EUR", "CAD"),
+        ("EURCHF", "EUR", "CHF"), ("GBPJPY", "GBP", "JPY"), ("GBPAUD", "GBP", "AUD"),
+        ("GBPNZD", "GBP", "NZD"), ("GBPCAD", "GBP", "CAD"), ("GBPCHF", "GBP", "CHF"),
+        ("AUDJPY", "AUD", "JPY"), ("AUDNZD", "AUD", "NZD"), ("AUDCAD", "AUD", "CAD"),
+        ("AUDCHF", "AUD", "CHF"), ("NZDJPY", "NZD", "JPY"), ("NZDCAD", "NZD", "CAD"),
+        ("NZDCHF", "NZD", "CHF"), ("CADJPY", "CAD", "JPY"), ("CADCHF", "CAD", "CHF"),
+        ("CHFJPY", "CHF", "JPY"),
     ]
     for sym, b, q in pairs_map:
         d1 = dfs_1d.get(sym)
@@ -311,6 +335,23 @@ def compute_currency_strength(dfs_1d, dfs_4h):
             except Exception:
                 continue
 
+    # Normalizar escala de 7 pares por divisa para mantener precision institucional
+    for c in currencies:
+        scores[c] = scores[c] * (4.0 / 7.0)
+
+    # Fuerza relativa de Bitcoin (BTC)
+    btc_score = 0.0
+    btc_d1 = dfs_1d.get("BTCUSD")
+    btc_h4 = dfs_4h.get("BTCUSD")
+    if btc_d1 is not None and len(btc_d1) >= 5 and btc_h4 is not None and len(btc_h4) >= 6:
+        try:
+            chg_d = (float(btc_d1["Close"].iloc[-1]) - float(btc_d1["Close"].iloc[-4])) / float(btc_d1["Close"].iloc[-4])
+            chg_h = (float(btc_h4["Close"].iloc[-1]) - float(btc_h4["Close"].iloc[-6])) / float(btc_h4["Close"].iloc[-6])
+            btc_score = (chg_d * 0.65 + chg_h * 0.35) * 45.0
+        except Exception:
+            btc_score = 0.0
+    scores["BTC"] = btc_score
+
     labels = {}
     for c, sc in scores.items():
         if sc >= 0.18:
@@ -320,6 +361,44 @@ def compute_currency_strength(dfs_1d, dfs_4h):
         else:
             labels[c] = "NEUTRAL"
     return {"scores": {k: round(v, 2) for k, v in scores.items()}, "labels": labels}
+
+
+def build_btc_macro_insight(btc_d1, btc_h4, dxy_val, us10y_val, strength):
+    btc_lbl = strength["labels"].get("BTC", "NEUTRAL")
+    usd_lbl = strength["labels"].get("USD", "NEUTRAL")
+    btc_sc = strength["scores"].get("BTC", 0.0)
+    price = round(float(btc_d1["Close"].iloc[-1]), 2) if (btc_d1 is not None and not btc_d1.empty) else 0.0
+    prev = float(btc_d1["Close"].iloc[-2]) if (btc_d1 is not None and len(btc_d1) >= 2) else price
+    chg = round(((price - prev) / prev) * 100, 2) if prev else 0.0
+
+    if btc_lbl == "FUERTE" and usd_lbl != "FUERTE":
+        regime = "EXPANSIÓN · LIQUIDEZ RISK-ON"
+        summary = (
+            f"Bitcoin ({price} USD · {chg:+.2f}%) lidera el flujo institucional con fuerza relativa ({btc_sc:+.2f}), "
+            f"apoyado por un Dólar contenido (DXY {dxy_val}) y bonos US10Y en {us10y_val}%. Escenario favorable para buscar compras en retroceso."
+        )
+    elif btc_lbl == "DEBIL" or (usd_lbl == "FUERTE" and us10y_val >= 4.45):
+        regime = "PRESIÓN MACRO · REFUGIO EN DÓLAR"
+        summary = (
+            f"Bitcoin ({price} USD · {chg:+.2f}%) enfrenta salida de liquidez especulativa ante un Dólar fuerte (DXY {dxy_val}) "
+            f"y rendimientos altos en US10Y ({us10y_val}%). Priorizar precaución en compras y vigilar bloques bajistas."
+        )
+    else:
+        regime = "ROTACIÓN · EQUILIBRIO DE LIQUIDEZ"
+        summary = (
+            f"Bitcoin ({price} USD · {chg:+.2f}%) opera en fase de absorción institucional ({btc_lbl}) mientras DXY ({dxy_val}) "
+            f"y US10Y ({us10y_val}%) definen el próximo impulso de liquidez global."
+        )
+
+    return {
+        "symbol": "BTCUSD",
+        "price": price,
+        "chg_day": chg,
+        "status": btc_lbl,
+        "score": btc_sc,
+        "regime": regime,
+        "summary": summary,
+    }
 
 
 def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type, atr_1h, is_pullback_4h=False):
@@ -697,6 +776,7 @@ def main():
             dfs_4h[sym] = None
 
     strength = compute_currency_strength(dfs_1d, dfs_4h)
+    btc_macro = build_btc_macro_insight(dfs_1d.get("BTCUSD"), dfs_4h.get("BTCUSD"), dxy_val, us10y_val, strength)
     assets_out = []
 
     for item in ASSETS:
@@ -1181,10 +1261,11 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v15.9.5 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera de 20 activos con persistencia blindada de rachas Swing y Day/Scalping.",
+            "headline": f"Radar Swing & Ultrón Day v16.0 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera completa de 32 activos (28 cruces de divisas + Oro, BTC, US30 y USTEC) con macro de Bitcoin en VISIÓN.",
         },
         "currency_strength": strength,
+        "btc_macro": btc_macro,
         "streaks": streaks_summary,
         "day_streaks": day_streaks_summary,
         "calendar": calendar,
@@ -1194,7 +1275,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v15.9.5 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.0 ({len(assets_out)} activos · BTC {btc_macro['status']} · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
