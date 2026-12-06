@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#030407" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.3</title>
+  <title>LATICCE · Red Neuronal v16.4</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 
   <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#030407;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v16.3 · INICIO EN 4S</div>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-red-200/80">RED NEURONAL EN LÍNEA · v16.4 · INICIO EN 4S</div>
     <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
       <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
         <defs>
@@ -180,7 +180,7 @@
       </div>
       <div class="flex items-center gap-1.5 font-mono text-[11px]">
         <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
-        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-cyan-300 hover:border-cyan-400 text-[10px]">🎙️ TIMBRE</button>
+        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-cyan-300 hover:border-cyan-400 text-[10px] font-bold">🎙️ TIMBRE</button>
         <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2 py-1 rounded border border-slate-700 bg-[#0a0e17] text-slate-300 text-[10px]">VOZ ON</button>
         <button type="button" onclick="toggleViewMode()" id="view-mode-btn" class="px-2.5 py-1 rounded border border-amber-500/70 bg-amber-500/15 text-amber-300 font-bold text-[10px]">PANEL ▸</button>
       </div>
@@ -194,7 +194,7 @@
         <div id="agent-hero-metric" class="font-hud text-xl sm:text-2xl font-extrabold tracking-wider text-white">ESCANEANDO</div>
         <div id="agent-hero-sub" class="text-[11px] font-mono tracking-[0.2em] text-amber-300 uppercase">SINCRONIZANDO</div>
         <div id="agent-role-label" class="text-[10px] font-mono tracking-[0.28em] text-slate-400 uppercase">JARVIS · DIRECTOR DE MESA</div>
-        <div id="agent-voice-profile" class="text-[9px] font-mono text-slate-500">PERFIL VOCAL: MAYORDOMO CULTO</div>
+        <div id="agent-voice-profile" class="text-[9px] font-mono text-cyan-300/90">PERFIL VOCAL: MAYORDOMO CULTO</div>
         <div id="agent-state-label" class="text-[11px] font-mono tracking-[0.38em] font-bold pt-0.5" style="color: var(--agent-color);">E N &nbsp; E S P E R A</div>
       </div>
     </div>
@@ -337,8 +337,8 @@
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
         <div class="bg-[#050811] border border-slate-800 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
         <div class="bg-[#050811] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+        <div class="bg-[#050811] border border-emerald-500/40 rounded p-2.5"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
+        <div class="bg-[#050811] border border-teal-500/40 rounded p-2.5"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
       </div>
     </section>
 
@@ -786,14 +786,23 @@
       }
     ];
 
+    const VOICE_PROFILES = [
+      { id: 'M_SERENO', label: 'HOMBRE · SERENO CULTO', gender: 'M', variant: 0, pitch: 0.90, rate: 0.98 },
+      { id: 'M_GRAVE',  label: 'HOMBRE · GRAVE PROFUNDO', gender: 'M', variant: 1, pitch: 0.85, rate: 0.94 },
+      { id: 'M_VETERANO', label: 'HOMBRE · ANALISTA FIRME', gender: 'M', variant: 2, pitch: 0.94, rate: 1.00 },
+      { id: 'F_AGIL',   label: 'MUJER · ÁGIL CLARA', gender: 'F', variant: 0, pitch: 1.12, rate: 1.02 },
+      { id: 'F_TACTICA', label: 'MUJER · TÁCTICA PRECISA', gender: 'F', variant: 1, pitch: 1.05, rate: 1.00 },
+      { id: 'F_CALIDA', label: 'MUJER · CÁLIDA AGUDA', gender: 'F', variant: 2, pitch: 1.18, rate: 0.97 }
+    ];
+
     const AGENTS = {
-      jarvis: { name: 'JARVIS', sub: 'ASISTENTE DE MANDO', personaPrompt: 'Eres JARVIS, director táctico de LATICCE.', voiceDesc: 'TIMBRE: MASCULINO CULTO · SERENO', gender: 'M', variant: 0, color: '#f59e0b', rgb: '245, 158, 11', pitch: 0.86, rate: 0.98 },
-      vision: { name: 'VISIÓN', sub: 'ANALISTA MACRO', personaPrompt: 'Eres VISIÓN, analista macroeconómico de LATICCE.', voiceDesc: 'TIMBRE: SINTEZOID PROFUNDO · SERENO', gender: 'M', variant: 1, color: '#38bdf8', rgb: '56, 189, 248', pitch: 0.74, rate: 0.90 },
-      ultron: { name: 'ULTRÓN', sub: 'LECTOR DE ESTRUCTURA', personaPrompt: 'Eres ULTRÓN, especialista en OB, FVG, Ultrón Swing y Ultrón Day.', voiceDesc: 'TIMBRE: METÁLICO GRAVE · IMPLACABLE', gender: 'M', variant: 2, color: '#ef4444', rgb: '239, 68, 68', pitch: 0.62, rate: 1.00 },
-      friday: { name: 'F.R.I.D.A.Y.', sub: 'ACADEMIA INSTITUCIONAL', personaPrompt: 'Eres F.R.I.D.A.Y., mentora didáctica de LATICCE.', voiceDesc: 'TIMBRE: FEMENINO ÁGIL · CLARA', gender: 'F', variant: 0, color: '#a855f7', rgb: '168, 85, 247', pitch: 1.14, rate: 1.03 },
-      edith:  { name: 'E.D.I.T.H.', sub: 'SISTEMA DE PUNTERÍA SWING', personaPrompt: 'Eres E.D.I.T.H., oficial de riesgo y ejecución.', voiceDesc: 'TIMBRE: FEMENINO TÁCTICO · PRECISA', gender: 'F', variant: 1, color: '#10b981', rgb: '16, 185, 129', pitch: 1.06, rate: 1.02 },
-      karen:  { name: 'KAREN', sub: 'AUDITORÍA PSICOLÓGICA', personaPrompt: 'Eres KAREN, psicóloga de trading en LATICCE.', voiceDesc: 'TIMBRE: FEMENINO CÁLIDO · PROTECTORA', gender: 'F', variant: 2, color: '#f43f5e', rgb: '244, 63, 94', pitch: 1.18, rate: 0.97 },
-      homer:  { name: 'H.O.M.E.R.', sub: 'ESTADÍSTICA Y RACHAS', personaPrompt: 'Eres H.O.M.E.R., auditor estadístico de rachas semanales.', voiceDesc: 'TIMBRE: ANALISTA VETERANO · IRÓNICO', gender: 'M', variant: 3, color: '#84cc16', rgb: '132, 204, 22', pitch: 0.80, rate: 0.96 }
+      jarvis: { name: 'JARVIS', sub: 'ASISTENTE DE MANDO', personaPrompt: 'Eres JARVIS, director táctico de LATICCE.', defaultProfileId: 'M_SERENO', color: '#f59e0b', rgb: '245, 158, 11' },
+      vision: { name: 'VISIÓN', sub: 'ANALISTA MACRO', personaPrompt: 'Eres VISIÓN, analista macroeconómico de LATICCE.', defaultProfileId: 'M_GRAVE', color: '#38bdf8', rgb: '56, 189, 248' },
+      ultron: { name: 'ULTRÓN', sub: 'LECTOR DE ESTRUCTURA', personaPrompt: 'Eres ULTRÓN, especialista en OB, FVG, Ultrón Swing y Ultrón Day.', defaultProfileId: 'M_GRAVE', color: '#ef4444', rgb: '239, 68, 68' },
+      friday: { name: 'F.R.I.D.A.Y.', sub: 'ACADEMIA INSTITUCIONAL', personaPrompt: 'Eres F.R.I.D.A.Y., mentora didáctica de LATICCE.', defaultProfileId: 'F_AGIL', color: '#a855f7', rgb: '168, 85, 247' },
+      edith:  { name: 'E.D.I.T.H.', sub: 'SISTEMA DE PUNTERÍA SWING', personaPrompt: 'Eres E.D.I.T.H., oficial de riesgo y ejecución.', defaultProfileId: 'F_TACTICA', color: '#10b981', rgb: '16, 185, 129' },
+      karen:  { name: 'KAREN', sub: 'AUDITORÍA PSICOLÓGICA', personaPrompt: 'Eres KAREN, psicóloga de trading en LATICCE.', defaultProfileId: 'F_CALIDA', color: '#f43f5e', rgb: '244, 63, 94' },
+      homer:  { name: 'H.O.M.E.R.', sub: 'ESTADÍSTICA Y RACHAS', personaPrompt: 'Eres H.O.M.E.R., auditor estadístico de rachas semanales.', defaultProfileId: 'M_VETERANO', color: '#84cc16', rgb: '132, 204, 22' }
     };
 
     let data = null;
@@ -818,7 +827,7 @@
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
     let trades = JSON.parse(localStorage.getItem('oraculo_trades_v6') || '[]');
     let completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
-    let customVoiceMap = JSON.parse(localStorage.getItem('oraculo_voice_map') || '{}');
+    let savedVoiceProfiles = JSON.parse(localStorage.getItem('oraculo_voice_profiles_v1') || '{}');
     let pinnedTrades = JSON.parse(localStorage.getItem('oraculo_pinned_v1') || '{}');
     let ghToken = localStorage.getItem('oraculo_gh_token') || '';
     let geminiApiKey = localStorage.getItem('laticce_gemini_key') || '';
@@ -835,45 +844,68 @@
     if ('speechSynthesis' in window) {
       loadSpanishVoices();
       window.speechSynthesis.onvoiceschanged = loadSpanishVoices;
-      setTimeout(loadSpanishVoices, 300);
+      setTimeout(loadSpanishVoices, 350);
     }
 
-    const MALE_CODES = ['es-us-x-esd', 'es-us-x-esf', 'es-es-x-eed', 'es-es-x-eef', 'alvaro', 'jorge', 'pablo', 'diego', 'tomas', 'carlos', 'raul', 'alonso', 'male', 'hombre'];
-    const FEMALE_CODES = ['es-us-x-sfb', 'es-es-x-eec', 'es-es-x-eea', 'dalia', 'helena', 'elvira', 'paulina', 'monica', 'laura', 'sabina', 'female', 'mujer'];
+    const MALE_CODES = ['es-us-x-esd', 'es-us-x-esf', 'es-es-x-eed', 'es-es-x-eef', 'alvaro', 'jorge', 'pablo', 'diego', 'tomas', 'carlos', 'raul', 'alonso', 'mateo', 'male', 'hombre'];
+    const FEMALE_CODES = ['es-us-x-sfb', 'es-es-x-eec', 'es-es-x-eea', 'dalia', 'helena', 'elvira', 'paulina', 'monica', 'laura', 'sabina', 'elena', 'leticia', 'female', 'mujer'];
 
-    function pickCharacterVoice(agentKey) {
+    function getAgentVoiceConfig(agentKey) {
+      const ag = AGENTS[agentKey] || AGENTS.jarvis;
+      const saved = savedVoiceProfiles[agentKey] || {};
+      const profileId = saved.profileId || ag.defaultProfileId;
+      const profile = VOICE_PROFILES.find(p => p.id === profileId) || VOICE_PROFILES[0];
+      return { profile, voiceName: saved.voiceName || '' };
+    }
+
+    function pickSystemVoiceForProfile(profile, preferredName) {
       if (!cachedEsVoices.length) loadSpanishVoices();
       if (!cachedEsVoices.length) return null;
-      if (typeof customVoiceMap[agentKey] === 'number' && cachedEsVoices[customVoiceMap[agentKey]]) return cachedEsVoices[customVoiceMap[agentKey]];
-      const ag = AGENTS[agentKey] || AGENTS.jarvis;
+      if (preferredName) {
+        const exact = cachedEsVoices.find(v => v.name === preferredName);
+        if (exact) return exact;
+      }
       const idOf = v => `${v.name} ${v.voiceURI}`.toLowerCase();
       const males = cachedEsVoices.filter(v => MALE_CODES.some(c => idOf(v).includes(c)));
       const females = cachedEsVoices.filter(v => FEMALE_CODES.some(c => idOf(v).includes(c)));
-      if (ag.gender === 'M') {
-        if (males.length) return males[ag.variant % males.length];
-        if (cachedEsVoices.length > 1) return cachedEsVoices[1 + (ag.variant % (cachedEsVoices.length - 1))];
-      } else if (females.length) {
-        return females[ag.variant % females.length];
+      if (profile.gender === 'M') {
+        if (males.length) return males[profile.variant % males.length];
+        if (cachedEsVoices.length > 1) return cachedEsVoices[1 + (profile.variant % (cachedEsVoices.length - 1))];
+      } else {
+        if (females.length) return females[profile.variant % females.length];
       }
-      return cachedEsVoices[0];
+      return cachedEsVoices[profile.variant % cachedEsVoices.length] || cachedEsVoices[0];
     }
 
     function updateVoiceProfileLabel() {
       const el = document.getElementById('agent-voice-profile');
       if (!el) return;
-      const ag = AGENTS[currentAgent] || AGENTS.jarvis;
-      const v = pickCharacterVoice(currentAgent);
-      el.textContent = v ? `${ag.voiceDesc} · [${v.name.slice(0, 20)}]` : ag.voiceDesc;
+      const cfg = getAgentVoiceConfig(currentAgent);
+      const sysV = pickSystemVoiceForProfile(cfg.profile, cfg.voiceName);
+      const sysTag = (sysV && sysV.name && !sysV.name.toLowerCase().includes('system')) ? ` · [${sysV.name.slice(0, 18)}]` : '';
+      el.textContent = `TIMBRE: ${cfg.profile.label}${sysTag}`;
     }
 
     function cycleAgentVoice() {
       loadSpanishVoices();
-      if (!cachedEsVoices.length) return;
-      const cur = typeof customVoiceMap[currentAgent] === 'number' ? customVoiceMap[currentAgent] : 0;
-      customVoiceMap[currentAgent] = (cur + 1) % cachedEsVoices.length;
-      localStorage.setItem('oraculo_voice_map', JSON.stringify(customVoiceMap));
+      const cfg = getAgentVoiceConfig(currentAgent);
+      const curIdx = VOICE_PROFILES.findIndex(p => p.id === cfg.profile.id);
+      const nextIdx = (curIdx + 1) % VOICE_PROFILES.length;
+      const nextProfile = VOICE_PROFILES[nextIdx];
+
+      let nextVoiceName = '';
+      if (cachedEsVoices.length > 1) {
+        const curVIdx = cachedEsVoices.findIndex(v => v.name === cfg.voiceName);
+        const sysV = cachedEsVoices[(curVIdx + 1) % cachedEsVoices.length];
+        nextVoiceName = sysV ? sysV.name : '';
+      } else if (cachedEsVoices.length === 1) {
+        nextVoiceName = cachedEsVoices[0].name;
+      }
+
+      savedVoiceProfiles[currentAgent] = { profileId: nextProfile.id, voiceName: nextVoiceName };
+      localStorage.setItem('oraculo_voice_profiles_v1', JSON.stringify(savedVoiceProfiles));
       updateVoiceProfileLabel();
-      speakText(`Timbre calibrado para ${AGENTS[currentAgent].name}, señor.`, currentAgent);
+      speakText(`Timbre ${nextProfile.label.toLowerCase()} asignado a ${AGENTS[currentAgent].name}, señor.`, currentAgent);
     }
 
     function formatTextForSpeech(raw) {
@@ -903,13 +935,15 @@
     function speakText(text, agentKey = currentAgent) {
       if (!voiceEnabled || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const ag = AGENTS[agentKey] || AGENTS.jarvis;
-      const chosen = pickCharacterVoice(agentKey);
+      const cfg = getAgentVoiceConfig(agentKey);
+      const chosen = pickSystemVoiceForProfile(cfg.profile, cfg.voiceName);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const u = new SpeechSynthesisUtterance(formatTextForSpeech(text));
       if (chosen) u.voice = chosen;
-      u.lang = chosen ? chosen.lang : 'es-ES';
-      u.pitch = ag.pitch;
-      u.rate = ag.rate;
+      u.lang = (chosen && chosen.lang) ? chosen.lang : 'es-ES';
+      // Suavizar rango en móvil para evitar efecto metálico manteniendo contraste hombre/mujer
+      u.pitch = isMobile ? Math.max(0.85, Math.min(1.18, cfg.profile.pitch)) : cfg.profile.pitch;
+      u.rate = cfg.profile.rate;
       u.onstart = () => setStateLabel('HABLANDO');
       u.onend = () => setStateLabel('EN ESPERA');
       window.speechSynthesis.speak(u);
@@ -1104,7 +1138,7 @@
         return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
-      return `Señor, F.R.I.D.A.Y. ya tiene los 22 módulos (11 de Macroeconomía Pro), exámenes con opciones aleatorias y sincronización celular/PC.`;
+      return `Señor, timbre vocal calibrado en modo local sin API y 22 módulos listos en F.R.I.D.A.Y.`;
     }
 
     async function processQuery(qRaw) {
@@ -1189,11 +1223,11 @@
       clearTimeout(bootTimer); clearInterval(bootCountdownTimer);
       let secs = 4;
       const topLbl = document.getElementById('boot-top-status'), btn = document.getElementById('boot-enter-btn');
-      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.3 · INICIO EN ${secs}S`;
+      if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.4 · INICIO EN ${secs}S`;
       if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`;
       bootCountdownTimer = setInterval(() => {
         secs--;
-        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.3 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
+        if (secs > 0) { if (topLbl) topLbl.textContent = `RED NEURONAL EN LÍNEA · v16.4 · INICIO EN ${secs}S`; if (btn) btn.textContent = `ENTRAR A LA CABINA (${secs}S) ▸`; }
         else clearInterval(bootCountdownTimer);
       }, 1000);
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
@@ -1621,7 +1655,7 @@
       if (!data && lbl) lbl.textContent = 'Sin conexión a data.json';
     }
     document.getElementById('journal-form').addEventListener('submit', e => { e.preventDefault(); trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC' }); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); e.target.reset(); renderTrades(); saveCloudJournal(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=16.3').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=16.4').catch(() => {});
     startBootAutoTimer(); updateClock(); setInterval(updateClock, 1000); loadCloudJournal(); loadCloudCourse(); loadData(); setInterval(loadData, 45000);
   </script>
 </body>
