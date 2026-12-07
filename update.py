@@ -136,6 +136,15 @@ def is_near_entry(asset_type, price, entry, pip):
     return (diff / max(price, 1e-9)) <= 0.0045
 
 
+def is_allowed_by_strength(direction, b_lbl, q_lbl):
+    """Candado estricto: nunca permite VENTA si base FUERTE y quote DEBIL, ni COMPRA si base DEBIL y quote FUERTE."""
+    if direction == "SELL" and b_lbl == "FUERTE" and q_lbl == "DEBIL":
+        return False
+    if direction == "BUY" and b_lbl == "DEBIL" and q_lbl == "FUERTE":
+        return False
+    return True
+
+
 def load_json_dict(filepath):
     if os.path.exists(filepath):
         try:
@@ -314,7 +323,6 @@ def compute_currency_strength(dfs_1d, dfs_4h):
             except Exception:
                 continue
 
-    # Normalizar por cantidad de cruces de cada divisa para mantener comparacion justa
     for c in currencies:
         if counts[c] > 0:
             scores[c] = (scores[c] / counts[c]) * 4.0
@@ -741,18 +749,19 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        if bias_w in ("SUBE", "BAJA"):
+        if macro_dir in ("SUBE", "BAJA"):
+            chart_bias = macro_dir
+        elif bias_w in ("SUBE", "BAJA"):
             chart_bias = bias_w
         elif bias_d in ("SUBE", "BAJA"):
             chart_bias = bias_d
         elif bias_4h in ("SUBE", "BAJA"):
             chart_bias = bias_4h
-        elif macro_dir in ("SUBE", "BAJA"):
-            chart_bias = macro_dir
         else:
             chart_bias = bias_1h
 
         direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
+        strength_ok = is_allowed_by_strength(direction, b_lbl, q_lbl)
 
         atr_val = compute_atr(d1 if d1 is not None else ref_df, 14)
         if atr_val <= 0:
@@ -784,7 +793,7 @@ def main():
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
         is_pullback_ltf = (bias_d != chart_bias) or (bias_4h != chart_bias)
         d1_block = opposes_d1 if bias_w == "NEUTRAL" else False
-        quality_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        quality_ok = strength_ok and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -805,6 +814,7 @@ def main():
             s_tp1 = saved.get("tp1", 0)
             s_touched = bool(saved.get("entry_touched", False))
             already_closed = bool(s_id and s_id in closed_ids)
+            strength_contradicts_saved = not is_allowed_by_strength(s_dir, b_lbl, q_lbl)
             htf_opposes_saved = (
                 (s_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
                 or (s_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
@@ -814,6 +824,7 @@ def main():
 
             if (
                 not already_closed
+                and not strength_contradicts_saved
                 and not htf_opposes_saved
                 and in_play
                 and within_40_cap
@@ -889,6 +900,12 @@ def main():
         elif sl < entry < tp1:
             direction = "BUY"
 
+        if has_valid_ob and not is_allowed_by_strength(direction, b_lbl, q_lbl):
+            has_valid_ob = False
+            signal_tag = "BLOQUEADO POR FUERZA RELATIVA"
+            zone_kind = "NONE"
+            active_store.pop(sym, None)
+
         caution_reasons = []
         if has_valid_ob:
             if has_news:
@@ -909,7 +926,7 @@ def main():
         swing_active = has_valid_ob and (bias_w == chart_bias) and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        intraday_ok = (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        intraday_ok = strength_ok and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
         is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
         day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
@@ -933,6 +950,7 @@ def main():
             ds_tp1 = saved_day.get("tp1", 0)
             ds_touched = bool(saved_day.get("entry_touched", False))
             ds_closed = bool(ds_id and ds_id in closed_day_ids)
+            ds_strength_opp = not is_allowed_by_strength(ds_dir, b_lbl, q_lbl)
             ds_htf_opp = (
                 (ds_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
                 or (ds_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
@@ -942,6 +960,7 @@ def main():
 
             if (
                 not ds_closed
+                and not ds_strength_opp
                 and not ds_htf_opp
                 and ds_in_play
                 and ds_within_cap
@@ -970,7 +989,7 @@ def main():
             active_day_store[sym] = saved_day
         else:
             day_zone = detect_intraday_scalp_zone(h1, m15, direction, price, pip, dec, item["type"], atr_15m, is_swing_reentry) if intraday_ok else {"valid": False}
-            if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
+            if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip) and is_allowed_by_strength(direction, b_lbl, q_lbl):
                 d_entry = day_zone["entry"]
                 d_sl = day_zone["sl"]
                 d_risk = abs(d_entry - d_sl)
@@ -1066,7 +1085,7 @@ def main():
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Choque frontal con 1S, 1D o Macro." if (opposes_1w or d1_block or opposes_macro) else
+            "Choque con fuerza de divisas o temporalidades." if (not strength_ok or opposes_1w or d1_block or opposes_macro) else
             "Sin retroceso fresco en zona EQ-50% valida."
         )
         macro_reason = (
@@ -1147,7 +1166,6 @@ def main():
     if len(alerts_store) > 150:
         alerts_store = dict(sorted(alerts_store.items(), key=lambda x: x[1])[-150:])
 
-    # Limpiar posibles residuos de activos eliminados (ej. BTCUSD o cruces espejo) en tiendas activas
     valid_syms = {a["symbol"] for a in assets_out}
     active_store = {k: v for k, v in active_store.items() if k in valid_syms}
     active_day_store = {k: v for k, v in active_day_store.items() if k in valid_syms}
@@ -1194,8 +1212,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.1 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera depurada de 18 activos institucionales sin pares redundantes ni BTCUSD.",
+            "headline": f"Radar Swing & Ultrón Day v16.2 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera depurada de 18 activos con candado estricto de fuerza relativa.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1207,7 +1225,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.1 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.2 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
