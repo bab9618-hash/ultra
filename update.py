@@ -94,10 +94,10 @@ def is_within_40_pips_cap(asset_type, price, entry, pip):
 def is_within_day_cap(asset_type, price, entry, pip):
     dist = abs(float(price) - float(entry))
     if asset_type == "forex":
-        return (dist / pip) <= 45.0
+        return (dist / pip) <= 40.0
     if asset_type == "metal":
-        return (dist / pip) <= 180.0
-    return (dist / max(float(price), 1e-9)) <= 0.012
+        return (dist / pip) <= 160.0
+    return (dist / max(float(price), 1e-9)) <= 0.011
 
 
 def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=65.0):
@@ -115,11 +115,11 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_
         return False
 
     if direction == "BUY":
-        not_already_run = price < (entry + risk * 0.90)
+        not_already_run = price < (entry + risk * 0.85)
         return (price > sl) and not_already_run
 
     if direction == "SELL":
-        not_already_run = price > (entry - risk * 0.90)
+        not_already_run = price > (entry - risk * 0.85)
         return (price < sl) and not_already_run
 
     return False
@@ -129,20 +129,24 @@ def is_near_entry(asset_type, price, entry, pip):
     diff = abs(price - entry)
     if asset_type == "forex":
         units = diff / pip if pip else diff
-        return units <= 30.0
+        return units <= 28.0
     if asset_type == "metal":
         units = diff / pip if pip else diff
-        return units <= 60.0
+        return units <= 55.0
     return (diff / max(price, 1e-9)) <= 0.0045
 
 
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Candado estricto: nunca permite VENTA si base FUERTE y quote DEBIL, ni COMPRA si base DEBIL y quote FUERTE."""
+    """Candado estricto: exige coherencia de fuerza relativa y bloquea direcciones opuestas."""
     if direction == "SELL" and b_lbl == "FUERTE" and q_lbl == "DEBIL":
         return False
     if direction == "BUY" and b_lbl == "DEBIL" and q_lbl == "FUERTE":
         return False
-    return True
+    if direction == "BUY":
+        return (b_lbl == "FUERTE" and q_lbl != "FUERTE") or (q_lbl == "DEBIL" and b_lbl != "DEBIL")
+    if direction == "SELL":
+        return (b_lbl == "DEBIL" and q_lbl != "DEBIL") or (q_lbl == "FUERTE" and b_lbl != "FUERTE")
+    return False
 
 
 def load_json_dict(filepath):
@@ -329,9 +333,9 @@ def compute_currency_strength(dfs_1d, dfs_4h):
 
     labels = {}
     for c, sc in scores.items():
-        if sc >= 0.18:
+        if sc >= 0.22:
             labels[c] = "FUERTE"
-        elif sc <= -0.18:
+        elif sc <= -0.22:
             labels[c] = "DEBIL"
         else:
             labels[c] = "NEUTRAL"
@@ -343,10 +347,10 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
         return {"valid": False}
 
     candidates = []
-    vol_pad = max(pip * 2.0, atr_1h * 0.25)
+    vol_pad = max(pip * 3.5, atr_1h * 0.45)
     reentry_prefix = "REENTRADA 1S/4H" if is_pullback_4h else "RETROCESO"
-    eq_buy_cap = eq50 * 1.0035
-    eq_sell_floor = eq50 * 0.9965
+    eq_buy_cap = eq50 * 1.0025
+    eq_sell_floor = eq50 * 0.9975
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.35), ("4H", df_4h, 1.25)]:
         if df is None or len(df) < 18:
@@ -360,7 +364,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            if body1 >= max(body0 * 1.05, pip * 1.8):
+            if body1 >= max(body0 * 1.15, pip * 2.2):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
@@ -368,7 +372,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
+                    if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -385,7 +389,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
+                    if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -395,13 +399,13 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                             "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.4:
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.6:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
+                if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -409,13 +413,13 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                         "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                     })
 
-            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.4:
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.6:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 65.0):
+                if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -429,8 +433,8 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
     candidates.sort(
         key=lambda z: (
             1 if z["safe_eq"] else 0,
+            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.35),
             z["recency"],
-            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
             z["tf_weight"],
             -z["dist"],
         ),
@@ -444,9 +448,9 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
         return {"valid": False}
 
     candidates = []
-    vol_pad = max(pip * 1.5, atr_15m * 0.35)
+    vol_pad = max(pip * 3.0, atr_15m * 0.65)
 
-    for tf_name, df, tf_weight in [("15M", df_15m, 1.45), ("1H", df_1h, 1.15)]:
+    for tf_name, df, tf_weight in [("1H", df_1h, 1.40), ("15M", df_15m, 1.20)]:
         if df is None or len(df) < 16:
             continue
         sub = df.tail(48).reset_index(drop=True)
@@ -460,7 +464,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
 
             prefix = "REENTRADA SCALP" if is_swing_reentry else "INTRADAY"
 
-            if body1 >= max(body0 * 1.02, pip * 1.2):
+            if body1 >= max(body0 * 1.15, pip * 1.8):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
                     ob_low = float(c0["Low"])
                     ob_high = float(c0["High"])
@@ -468,7 +472,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 32.0):
+                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
                         candidates.append({
@@ -484,7 +488,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 32.0):
+                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
                         candidates.append({
@@ -493,13 +497,13 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                             "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.3:
+            if tf_name == "1H" and direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.6:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 32.0):
+                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -507,13 +511,13 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                         "tf_weight": tf_weight, "recency": i,
                     })
 
-            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.3:
+            if tf_name == "1H" and direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.6:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 32.0):
+                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -526,8 +530,8 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
 
     candidates.sort(
         key=lambda z: (
+            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.35),
             z["recency"],
-            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.5),
             z["tf_weight"],
             -z["dist"],
         ),
@@ -738,13 +742,13 @@ def main():
         q_lbl = strength["labels"].get(item["quote"], "NEUTRAL")
         economy_short = f"{item['base']} {b_lbl} / {item['quote']} {q_lbl}"
 
-        if b_lbl == "FUERTE" and q_lbl in ("DEBIL", "NEUTRAL"):
+        if b_lbl == "FUERTE" and q_lbl != "FUERTE":
             macro_dir = "SUBE"
-        elif b_lbl == "DEBIL" and q_lbl in ("FUERTE", "NEUTRAL"):
+        elif b_lbl == "DEBIL" and q_lbl != "DEBIL":
             macro_dir = "BAJA"
-        elif q_lbl == "FUERTE" and b_lbl == "NEUTRAL":
+        elif q_lbl == "FUERTE" and b_lbl != "FUERTE":
             macro_dir = "BAJA"
-        elif q_lbl == "DEBIL" and b_lbl == "NEUTRAL":
+        elif q_lbl == "DEBIL" and b_lbl != "DEBIL":
             macro_dir = "SUBE"
         else:
             macro_dir = "NEUTRAL"
@@ -793,7 +797,7 @@ def main():
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
         is_pullback_ltf = (bias_d != chart_bias) or (bias_4h != chart_bias)
         d1_block = opposes_d1 if bias_w == "NEUTRAL" else False
-        quality_ok = strength_ok and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        quality_ok = strength_ok and (not has_news) and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -824,6 +828,7 @@ def main():
 
             if (
                 not already_closed
+                and not has_news
                 and not strength_contradicts_saved
                 and not htf_opposes_saved
                 and in_play
@@ -879,8 +884,8 @@ def main():
                 }
             else:
                 entry = price
-                sl = round(price - atr_val * 0.75 if direction == "BUY" else price + atr_val * 0.75, dec)
-                risk = max(pip * 20, abs(entry - sl))
+                sl = round(price - atr_val * 0.85 if direction == "BUY" else price + atr_val * 0.85, dec)
+                risk = max(pip * 25, abs(entry - sl))
                 be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
                 tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
                 tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
@@ -900,16 +905,14 @@ def main():
         elif sl < entry < tp1:
             direction = "BUY"
 
-        if has_valid_ob and not is_allowed_by_strength(direction, b_lbl, q_lbl):
+        if has_valid_ob and (has_news or not is_allowed_by_strength(direction, b_lbl, q_lbl)):
             has_valid_ob = False
-            signal_tag = "BLOQUEADO POR FUERZA RELATIVA"
+            signal_tag = "FILTRADO POR FUERZA / NOTICIA"
             zone_kind = "NONE"
             active_store.pop(sym, None)
 
         caution_reasons = []
         if has_valid_ob:
-            if has_news:
-                caution_reasons.append("Noticia roja hoy")
             if bias_w == "NEUTRAL":
                 caution_reasons.append("Semanal (1S) lateral")
             if macro_dir == "NEUTRAL":
@@ -926,7 +929,7 @@ def main():
         swing_active = has_valid_ob and (bias_w == chart_bias) and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        intraday_ok = strength_ok and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        intraday_ok = strength_ok and (not has_news) and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
         is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
         day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
@@ -960,6 +963,7 @@ def main():
 
             if (
                 not ds_closed
+                and not has_news
                 and not ds_strength_opp
                 and not ds_htf_opp
                 and ds_in_play
@@ -1085,7 +1089,7 @@ def main():
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Choque con fuerza de divisas o temporalidades." if (not strength_ok or opposes_1w or d1_block or opposes_macro) else
+            "Bloqueado por noticia roja o choque con fuerza de divisas." if (has_news or not strength_ok or opposes_1w or d1_block or opposes_macro) else
             "Sin retroceso fresco en zona EQ-50% valida."
         )
         macro_reason = (
@@ -1212,8 +1216,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.2 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera depurada de 18 activos con candado estricto de fuerza relativa.",
+            "headline": f"Radar Swing & Ultrón Day v16.3 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cartera depurada de 18 activos con filtro estricto de fuerza relativa y mayor margen de Stop Loss.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1225,7 +1229,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.2 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.3 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
