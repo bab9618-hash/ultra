@@ -13,8 +13,11 @@ STREAKS_FILE = "streaks_history.json"
 ALERTS_FILE = "alerts_sent.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
 
+BOLIVIA_TZ = timezone(timedelta(hours=-4))
+NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
+
 ASSETS = [
-    # Metales e Indices (3) - Sin BTCUSD ni pares redundantes
+    # Metales e Indices (3)
     {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
     {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
     {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
@@ -26,7 +29,7 @@ ASSETS = [
     {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
     {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
     {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
-    # Cruces Institucionales Depurados (8) - Sin correlacion redundante ni espejos
+    # Cruces Institucionales (8)
     {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
     {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
     {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
@@ -38,27 +41,35 @@ ASSETS = [
 ]
 
 
-def get_sunday_morning_week_id(now_utc):
-    local_tz = timezone(timedelta(hours=-4))
-    local_now = now_utc.astimezone(local_tz)
-    days_since_sunday = (local_now.weekday() + 1) % 7
-    sunday_date = local_now.date() - timedelta(days=days_since_sunday)
-    sunday_8am = datetime(sunday_date.year, sunday_date.month, sunday_date.day, 8, 0, 0, tzinfo=local_tz)
-    if local_now < sunday_8am:
-        sunday_8am = sunday_8am - timedelta(days=7)
-    return sunday_8am.strftime("%Y-%m-%d_08h_UTC-4")
+def get_monday_ny_window(now_utc):
+    """Devuelve (week_id, start_ts_utc) desde el lunes a las 07:00 AM hora Bolivia (UTC-4)."""
+    local_now = now_utc.astimezone(BOLIVIA_TZ)
+    # weekday(): lunes = 0 ... domingo = 6
+    days_since_monday = local_now.weekday()
+    monday_date = local_now.date() - timedelta(days=days_since_monday)
+    monday_ny_open = datetime(
+        monday_date.year, monday_date.month, monday_date.day,
+        NY_OPEN_HOUR_BO, 0, 0, tzinfo=BOLIVIA_TZ
+    )
+    if local_now < monday_ny_open:
+        monday_ny_open = monday_ny_open - timedelta(days=7)
+    week_id = monday_ny_open.strftime("%Y-%m-%d_07hNY_UTC-4")
+    start_ts_utc = int(monday_ny_open.astimezone(timezone.utc).timestamp())
+    return week_id, start_ts_utc
 
 
 def ensure_weekly_streaks_reset(streaks_store, now_utc):
-    current_week = get_sunday_morning_week_id(now_utc)
+    current_week, start_ts_utc = get_monday_ny_window(now_utc)
     if streaks_store.get("week_id") != current_week:
         return {
             "week_id": current_week,
+            "week_start_ts": start_ts_utc,
             "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
             "records": [],
             "day_records": [],
             "active_day_map": {},
         }
+    streaks_store["week_start_ts"] = start_ts_utc
     if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
         streaks_store["records"] = []
     if "day_records" not in streaks_store or not isinstance(streaks_store["day_records"], list):
@@ -137,15 +148,15 @@ def is_near_entry(asset_type, price, entry, pip):
 
 
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Candado estricto: exige coherencia de fuerza relativa y bloquea direcciones opuestas."""
+    """Exige coherencia de fuerza relativa sin bloquear neutralidad moderada."""
     if direction == "SELL" and b_lbl == "FUERTE" and q_lbl == "DEBIL":
         return False
     if direction == "BUY" and b_lbl == "DEBIL" and q_lbl == "FUERTE":
         return False
     if direction == "BUY":
-        return (b_lbl == "FUERTE" and q_lbl != "FUERTE") or (q_lbl == "DEBIL" and b_lbl != "DEBIL")
+        return (b_lbl == "FUERTE" and q_lbl != "FUERTE") or (q_lbl == "DEBIL" and b_lbl != "DEBIL") or (b_lbl != "DEBIL" and q_lbl != "FUERTE")
     if direction == "SELL":
-        return (b_lbl == "DEBIL" and q_lbl != "DEBIL") or (q_lbl == "FUERTE" and b_lbl != "FUERTE")
+        return (b_lbl == "DEBIL" and q_lbl != "DEBIL") or (q_lbl == "FUERTE" and b_lbl != "FUERTE") or (b_lbl != "FUERTE" and q_lbl != "DEBIL")
     return False
 
 
@@ -226,13 +237,13 @@ def compute_tf_bias(df):
     if df is None or len(df) < 15:
         return "NEUTRAL"
     closes = df["Close"].astype(float)
-    ema9 = closes.ewm(span=9).mean().iloc[-1]
-    ema21 = closes.ewm(span=21).mean().iloc[-1]
+    ema12 = closes.ewm(span=12).mean().iloc[-1]
+    ema26 = closes.ewm(span=26).mean().iloc[-1]
     last_c = closes.iloc[-1]
-    prev_c = closes.iloc[-4]
-    if last_c > ema9 and last_c > prev_c and ema9 >= ema21 * 0.9992:
+    prev_c = closes.iloc[-5]
+    if last_c > ema12 and last_c > prev_c and ema12 >= ema26 * 0.9990:
         return "SUBE"
-    if last_c < ema9 and last_c < prev_c and ema9 <= ema21 * 1.0008:
+    if last_c < ema12 and last_c < prev_c and ema12 <= ema26 * 1.0010:
         return "BAJA"
     return "NEUTRAL"
 
@@ -302,6 +313,7 @@ def fetch_market_news():
 
 
 def compute_currency_strength(dfs_1d, dfs_4h):
+    """Fuerza de divisas estable (mayor peso a 1D y ventana amplia en 4H) para evitar giros bruscos por hora."""
     currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
     scores = {c: 0.0 for c in currencies}
     counts = {c: 0 for c in currencies}
@@ -315,11 +327,11 @@ def compute_currency_strength(dfs_1d, dfs_4h):
     for sym, b, q in pairs_map:
         d1 = dfs_1d.get(sym)
         h4 = dfs_4h.get(sym)
-        if d1 is not None and len(d1) >= 5 and h4 is not None and len(h4) >= 6:
+        if d1 is not None and len(d1) >= 7 and h4 is not None and len(h4) >= 10:
             try:
-                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-4])) / float(d1["Close"].iloc[-4])
-                chg_h = (float(h4["Close"].iloc[-1]) - float(h4["Close"].iloc[-6])) / float(h4["Close"].iloc[-6])
-                combo = (chg_d * 0.65 + chg_h * 0.35) * 100
+                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-6])) / float(d1["Close"].iloc[-6])
+                chg_h = (float(h4["Close"].iloc[-1]) - float(h4["Close"].iloc[-9])) / float(h4["Close"].iloc[-9])
+                combo = (chg_d * 0.75 + chg_h * 0.25) * 100
                 scores[b] += combo
                 scores[q] -= combo
                 counts[b] += 1
@@ -329,13 +341,13 @@ def compute_currency_strength(dfs_1d, dfs_4h):
 
     for c in currencies:
         if counts[c] > 0:
-            scores[c] = (scores[c] / counts[c]) * 4.0
+            scores[c] = (scores[c] / counts[c]) * 3.5
 
     labels = {}
     for c, sc in scores.items():
-        if sc >= 0.22:
+        if sc >= 0.35:
             labels[c] = "FUERTE"
-        elif sc <= -0.22:
+        elif sc <= -0.35:
             labels[c] = "DEBIL"
         else:
             labels[c] = "NEUTRAL"
@@ -444,11 +456,13 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 
 def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m, is_swing_reentry):
+    """Detecta OB, OB + FVG y FVG en 1H y 15M con margen de Stop Loss."""
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
     candidates = []
     vol_pad = max(pip * 3.0, atr_15m * 0.65)
+    fvg_min_gap = pip * 0.8 if asset_type == "forex" else (pip * 3.0 if asset_type == "metal" else max(price * 0.0006, pip))
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.40), ("15M", df_15m, 1.20)]:
         if df is None or len(df) < 16:
@@ -497,7 +511,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                             "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            if tf_name == "1H" and direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + pip * 0.6:
+            if direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + fvg_min_gap:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
@@ -511,7 +525,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                         "tf_weight": tf_weight, "recency": i,
                     })
 
-            if tf_name == "1H" and direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - pip * 0.6:
+            if direction == "SELL" and float(c2["High"]) < float(c0["Low"]) - fvg_min_gap:
                 fvg_high = float(c0["Low"])
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
@@ -530,7 +544,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
 
     candidates.sort(
         key=lambda z: (
-            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.35),
+            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.45),
             z["recency"],
             z["tf_weight"],
             -z["dist"],
@@ -544,6 +558,7 @@ def update_streaks_tracker(
     streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag,
     df_ref, price, now_str, now_ts, list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
 ):
+    week_start_ts = int(streaks_store.get("week_start_ts", 0) or 0)
     records = streaks_store.get(list_key, [])
     seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
 
@@ -556,6 +571,10 @@ def update_streaks_tracker(
 
     created_ts = int(saved.get("created_at", 0))
     if created_ts <= 0 or (now_ts - created_ts) < 60:
+        return
+
+    # Solo contabiliza operaciones creadas desde el inicio de la ventana semanal (lunes apertura NY hora Bolivia)
+    if week_start_ts > 0 and created_ts < week_start_ts:
         return
 
     s_dir = saved.get("direction", direction)
@@ -575,7 +594,7 @@ def update_streaks_tracker(
                 ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
             except Exception:
                 ts = 0
-            if ts >= (created_ts + candle_seconds):
+            if ts >= max(created_ts + candle_seconds, week_start_ts):
                 candles_to_check.append((float(row["Low"]), float(row["High"])))
     candles_to_check.append((price, price))
 
@@ -755,12 +774,12 @@ def main():
 
         if macro_dir in ("SUBE", "BAJA"):
             chart_bias = macro_dir
-        elif bias_w in ("SUBE", "BAJA"):
-            chart_bias = bias_w
         elif bias_d in ("SUBE", "BAJA"):
             chart_bias = bias_d
         elif bias_4h in ("SUBE", "BAJA"):
             chart_bias = bias_4h
+        elif bias_w in ("SUBE", "BAJA"):
+            chart_bias = bias_w
         else:
             chart_bias = bias_1h
 
@@ -792,12 +811,10 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
-        opposes_1w = (bias_w != "NEUTRAL" and bias_w != chart_bias)
         opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
         is_pullback_ltf = (bias_d != chart_bias) or (bias_4h != chart_bias)
-        d1_block = opposes_d1 if bias_w == "NEUTRAL" else False
-        quality_ok = strength_ok and (not has_news) and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        quality_ok = strength_ok and (not has_news) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -820,8 +837,8 @@ def main():
             already_closed = bool(s_id and s_id in closed_ids)
             strength_contradicts_saved = not is_allowed_by_strength(s_dir, b_lbl, q_lbl)
             htf_opposes_saved = (
-                (s_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
-                or (s_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
+                (s_dir == "BUY" and bias_d == "BAJA")
+                or (s_dir == "SELL" and bias_d == "SUBE")
             )
             in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
             within_40_cap = True if s_touched else is_within_40_pips_cap(item["type"], price, s_entry, pip)
@@ -916,21 +933,19 @@ def main():
             if bias_w == "NEUTRAL":
                 caution_reasons.append("Semanal (1S) lateral")
             if macro_dir == "NEUTRAL":
-                caution_reasons.append("Macro en rotacion (NEUTRAL)")
+                caution_reasons.append("Divisas en equilibrio (NEUTRAL)")
             if bias_d != "NEUTRAL" and bias_d != chart_bias:
-                caution_reasons.append(f"Rebote diario ({bias_d}) en retroceso de 1S")
+                caution_reasons.append(f"Rebote diario ({bias_d})")
             if bias_4h != "NEUTRAL" and bias_4h != chart_bias:
-                caution_reasons.append(f"Retroceso 4H ({bias_4h}) a favor de 1S/1D")
+                caution_reasons.append(f"Retroceso 4H ({bias_4h})")
             if (direction == "BUY" and entry > eq50) or (direction == "SELL" and entry < eq50):
                 caution_reasons.append("Zona en borde EQ-50% (4H)")
-            if bias_1h != "NEUTRAL" and bias_1h != chart_bias:
-                caution_reasons.append(f"Retroceso 1H ({bias_1h})")
 
-        swing_active = has_valid_ob and (bias_w == chart_bias) and (bias_d == chart_bias) and (macro_dir == chart_bias)
+        swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        intraday_ok = strength_ok and (not has_news) and (not opposes_1w) and (not d1_block) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
-        is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_w == chart_bias))
+        intraday_ok = strength_ok and (not has_news) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        is_swing_reentry = bool(has_valid_ob or is_pullback_ltf or (bias_d == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
         day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
 
@@ -955,8 +970,8 @@ def main():
             ds_closed = bool(ds_id and ds_id in closed_day_ids)
             ds_strength_opp = not is_allowed_by_strength(ds_dir, b_lbl, q_lbl)
             ds_htf_opp = (
-                (ds_dir == "BUY" and (bias_w == "BAJA" or (bias_w == "NEUTRAL" and bias_d == "BAJA")))
-                or (ds_dir == "SELL" and (bias_w == "SUBE" or (bias_w == "NEUTRAL" and bias_d == "SUBE")))
+                (ds_dir == "BUY" and bias_d == "BAJA")
+                or (ds_dir == "SELL" and bias_d == "SUBE")
             )
             ds_in_play = (ds_sl < price < ds_tp1) if ds_dir == "BUY" else (ds_tp1 < price < ds_sl)
             ds_within_cap = True if ds_touched else is_within_day_cap(item["type"], price, ds_entry, pip)
@@ -1061,13 +1076,13 @@ def main():
             verdict_title = "ESPERAR · FILTRO SWING"
         elif swing_active and use_saved:
             entry_mode = "REENTRADA_SWING_PRECAUCION"
-            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL (1S+1D)"
+            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL (1D+4H)"
         elif swing_active:
             entry_mode = "SWING_PRINCIPAL"
-            verdict_title = "SWING PRINCIPAL (1S+1D)" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
+            verdict_title = "SWING PRINCIPAL (1D+4H)" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
         elif is_pullback_ltf:
             entry_mode = "REENTRADA_1S_4H"
-            verdict_title = "REENTRADA 1S/4H · CON PRECAUCIÓN"
+            verdict_title = "REENTRADA 4H/1H · CON PRECAUCIÓN"
         else:
             entry_mode = "SWING_SECUNDARIO"
             verdict_title = "SWING" if not caution_reasons else "SWING · CON PRECAUCIÓN"
@@ -1089,7 +1104,7 @@ def main():
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Bloqueado por noticia roja o choque con fuerza de divisas." if (has_news or not strength_ok or opposes_1w or d1_block or opposes_macro) else
+            "Bloqueado por noticia roja o choque con fuerza de divisas." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
             "Sin retroceso fresco en zona EQ-50% valida."
         )
         macro_reason = (
@@ -1098,7 +1113,7 @@ def main():
         )
 
         swing_plan = (
-            f"1) Entrada Swing a favor de Semanal (1S) en {entry} con SL estructural en {sl}. "
+            f"1) Entrada Swing a favor de tendencia en {entry} con SL estructural en {sl}. "
             f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
             f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
         )
@@ -1216,8 +1231,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.3 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cartera depurada de 18 activos con filtro estricto de fuerza relativa y mayor margen de Stop Loss.",
+            "headline": f"Radar Swing & Ultrón Day v16.4 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Fuerza de divisas estable, FVG en 15M/1H y rachas desde apertura NY (lunes hora Bolivia).",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1229,7 +1244,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.3 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.4 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
