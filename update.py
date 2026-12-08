@@ -29,14 +29,24 @@ ASSETS = [
     {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
     {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
     {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
-    # Cruces Institucionales Forex CFD (8)
+    # Cruces Institucionales Forex CFD (18)
     {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
     {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
     {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
+    {"symbol": "NZDJPY", "yf": "NZDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "NZD", "quote": "JPY"},
+    {"symbol": "CADJPY", "yf": "CADJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CAD", "quote": "JPY"},
+    {"symbol": "CHFJPY", "yf": "CHFJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CHF", "quote": "JPY"},
     {"symbol": "EURGBP", "yf": "EURGBP=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "GBP"},
+    {"symbol": "EURAUD", "yf": "EURAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "AUD"},
+    {"symbol": "EURNZD", "yf": "EURNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "NZD"},
     {"symbol": "EURCAD", "yf": "EURCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "CAD"},
+    {"symbol": "GBPAUD", "yf": "GBPAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "AUD"},
+    {"symbol": "GBPNZD", "yf": "GBPNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "NZD"},
     {"symbol": "GBPCAD", "yf": "GBPCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CAD"},
+    {"symbol": "AUDCAD", "yf": "AUDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CAD"},
     {"symbol": "AUDNZD", "yf": "AUDNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "NZD"},
+    {"symbol": "NZDCAD", "yf": "NZDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CAD"},
+    {"symbol": "NZDCHF", "yf": "NZDCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CHF"},
     {"symbol": "CADCHF", "yf": "CADCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "CAD", "quote": "CHF"},
 ]
 
@@ -353,8 +363,12 @@ def compute_currency_strength(dfs_1d, dfs_4h):
         ("EURUSD", "EUR", "USD"), ("GBPUSD", "GBP", "USD"), ("AUDUSD", "AUD", "USD"),
         ("NZDUSD", "NZD", "USD"), ("USDJPY", "USD", "JPY"), ("USDCAD", "USD", "CAD"),
         ("USDCHF", "USD", "CHF"), ("EURJPY", "EUR", "JPY"), ("GBPJPY", "GBP", "JPY"),
-        ("AUDJPY", "AUD", "JPY"), ("EURGBP", "EUR", "GBP"), ("EURCAD", "EUR", "CAD"),
-        ("GBPCAD", "GBP", "CAD"), ("AUDNZD", "AUD", "NZD"), ("CADCHF", "CAD", "CHF"),
+        ("AUDJPY", "AUD", "JPY"), ("NZDJPY", "NZD", "JPY"), ("CADJPY", "CAD", "JPY"),
+        ("CHFJPY", "CHF", "JPY"), ("EURGBP", "EUR", "GBP"), ("EURAUD", "EUR", "AUD"),
+        ("EURNZD", "EUR", "NZD"), ("EURCAD", "EUR", "CAD"), ("GBPAUD", "GBP", "AUD"),
+        ("GBPNZD", "GBP", "NZD"), ("GBPCAD", "GBP", "CAD"), ("AUDCAD", "AUD", "CAD"),
+        ("AUDNZD", "AUD", "NZD"), ("NZDCAD", "NZD", "CAD"), ("NZDCHF", "NZD", "CHF"),
+        ("CADCHF", "CAD", "CHF"),
     ]
     for sym, b, q in pairs_map:
         d1 = dfs_1d.get(sym)
@@ -1262,8 +1276,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.7 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "US30 (YM=F) y USTEC (NQ=F) alineados a futuros CFD, pares Forex CFD (=X) y filtros de freno/asimetría activos.",
+            "headline": f"Radar Swing & Ultrón Day v16.8 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "28 activos (US30 YM=F, USTEC NQ=F, XAUUSD y 25 pares/cruces Forex CFD =X) con filtros de freno y fuerza relativa.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1275,7 +1289,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.7 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.8 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
