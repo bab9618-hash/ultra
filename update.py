@@ -42,9 +42,7 @@ ASSETS = [
 
 
 def get_monday_ny_window(now_utc):
-    """Devuelve (week_id, start_ts_utc) desde el lunes a las 07:00 AM hora Bolivia (UTC-4)."""
     local_now = now_utc.astimezone(BOLIVIA_TZ)
-    # weekday(): lunes = 0 ... domingo = 6
     days_since_monday = local_now.weekday()
     monday_date = local_now.date() - timedelta(days=days_since_monday)
     monday_ny_open = datetime(
@@ -136,6 +134,43 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_
     return False
 
 
+def has_price_stall(df, direction, entry, pip):
+    """Detecta freno o rechazo en el gráfico para evitar entrar a ciegas contra un impulso fuerte."""
+    if df is None or len(df) < 6:
+        return False
+    sub = df.tail(5).reset_index(drop=True)
+    last_row = sub.iloc[-1]
+    prev_row = sub.iloc[-2]
+    prior_rows = sub.iloc[:-2]
+
+    last_o, last_h, last_l, last_c = float(last_row["Open"]), float(last_row["High"]), float(last_row["Low"]), float(last_row["Close"])
+    prev_o, prev_h, prev_l, prev_c = float(prev_row["Open"]), float(prev_row["High"]), float(prev_row["Low"]), float(prev_row["Close"])
+
+    avg_prior_body = sum(abs(float(r["Close"]) - float(r["Open"])) for _, r in prior_rows.iterrows()) / max(len(prior_rows), 1)
+    last_body = abs(last_c - last_o)
+    prev_body = abs(prev_c - prev_o)
+
+    if direction == "BUY":
+        # En compra: el precio está bajando hacia la zona; buscamos frenado bajista o mecha inferior de rechazo
+        lower_wick = min(last_o, last_c) - last_l
+        prev_lower_wick = min(prev_o, prev_c) - prev_l
+        slowed_down = (last_c >= prev_c) or (last_body < avg_prior_body * 0.85 and prev_body < avg_prior_body * 0.95)
+        has_rejection = (lower_wick >= max(last_body * 0.9, pip * 1.2)) or (prev_lower_wick >= max(prev_body * 0.9, pip * 1.2))
+        near_or_at_zone = abs(last_c - entry) <= max(abs(prev_h - prev_l) * 2.5, pip * 12)
+        return (slowed_down or has_rejection) and near_or_at_zone
+
+    if direction == "SELL":
+        # En venta: el precio está subiendo hacia la zona; buscamos frenado alcista o mecha superior de rechazo
+        upper_wick = last_h - max(last_o, last_c)
+        prev_upper_wick = prev_h - max(prev_o, prev_c)
+        slowed_up = (last_c <= prev_c) or (last_body < avg_prior_body * 0.85 and prev_body < avg_prior_body * 0.95)
+        has_rejection = (upper_wick >= max(last_body * 0.9, pip * 1.2)) or (prev_upper_wick >= max(prev_body * 0.9, pip * 1.2))
+        near_or_at_zone = abs(last_c - entry) <= max(abs(prev_h - prev_l) * 2.5, pip * 12)
+        return (slowed_up or has_rejection) and near_or_at_zone
+
+    return False
+
+
 def is_near_entry(asset_type, price, entry, pip):
     diff = abs(price - entry)
     if asset_type == "forex":
@@ -148,15 +183,15 @@ def is_near_entry(asset_type, price, entry, pip):
 
 
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Exige coherencia de fuerza relativa sin bloquear neutralidad moderada."""
-    if direction == "SELL" and b_lbl == "FUERTE" and q_lbl == "DEBIL":
-        return False
-    if direction == "BUY" and b_lbl == "DEBIL" and q_lbl == "FUERTE":
-        return False
+    """Exige coherencia clara de fuerza relativa y bloquea cruces sin ventaja."""
     if direction == "BUY":
-        return (b_lbl == "FUERTE" and q_lbl != "FUERTE") or (q_lbl == "DEBIL" and b_lbl != "DEBIL") or (b_lbl != "DEBIL" and q_lbl != "FUERTE")
+        if b_lbl == "DEBIL" or q_lbl == "FUERTE":
+            return False
+        return (b_lbl == "FUERTE") or (q_lbl == "DEBIL")
     if direction == "SELL":
-        return (b_lbl == "DEBIL" and q_lbl != "DEBIL") or (q_lbl == "FUERTE" and b_lbl != "FUERTE") or (b_lbl != "FUERTE" and q_lbl != "DEBIL")
+        if b_lbl == "FUERTE" or q_lbl == "DEBIL":
+            return False
+        return (b_lbl == "DEBIL") or (q_lbl == "FUERTE")
     return False
 
 
@@ -313,7 +348,6 @@ def fetch_market_news():
 
 
 def compute_currency_strength(dfs_1d, dfs_4h):
-    """Fuerza de divisas estable (mayor peso a 1D y ventana amplia en 4H) para evitar giros bruscos por hora."""
     currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
     scores = {c: 0.0 for c in currencies}
     counts = {c: 0 for c in currencies}
@@ -384,7 +418,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
+                    if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0) and has_price_stall(df, direction, entry, pip):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -401,7 +435,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
+                    if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0) and has_price_stall(df, direction, entry, pip):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -417,7 +451,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
+                if not_broken and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0) and has_price_stall(df, direction, entry, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -431,7 +465,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0):
+                if not_broken and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 60.0) and has_price_stall(df, direction, entry, pip):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -456,7 +490,6 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 
 def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m, is_swing_reentry):
-    """Detecta OB, OB + FVG y FVG en 1H y 15M con margen de Stop Loss."""
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
@@ -486,7 +519,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
+                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0) and has_price_stall(df, direction, entry, pip):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
                         candidates.append({
@@ -502,7 +535,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
+                    if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0) and has_price_stall(df, direction, entry, pip):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
                         candidates.append({
@@ -517,7 +550,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
+                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0) and has_price_stall(df, direction, entry, pip):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -531,7 +564,7 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0):
+                if not_broken and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 30.0) and has_price_stall(df, direction, entry, pip):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -573,7 +606,6 @@ def update_streaks_tracker(
     if created_ts <= 0 or (now_ts - created_ts) < 60:
         return
 
-    # Solo contabiliza operaciones creadas desde el inicio de la ventana semanal (lunes apertura NY hora Bolivia)
     if week_start_ts > 0 and created_ts < week_start_ts:
         return
 
@@ -883,7 +915,7 @@ def main():
                 tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
                 ob_high = zone["ob_high"]
                 ob_low = zone["ob_low"]
-                signal_tag = zone["signal_tag"]
+                signal_tag = f"{zone['signal_tag']} · FRENO"
                 zone_kind = zone["kind"]
                 has_valid_ob = True
                 has_fvg = zone["has_fvg"]
@@ -1017,6 +1049,7 @@ def main():
                 d_tp2 = round(d_entry + d_risk * 2.5 if direction == "BUY" else d_entry - d_risk * 2.5, dec)
                 day_score = min(95, 72 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (4 if is_swing_reentry else 0))
                 d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
+                d_tag = f"{day_zone['signal_tag']} · FRENO"
                 intraday_setup = {
                     "has_valid": True,
                     "is_reentry": is_swing_reentry,
@@ -1024,7 +1057,7 @@ def main():
                     "tf": day_zone["tf"],
                     "win_prob": day_score,
                     "direction": direction,
-                    "signal_tag": day_zone["signal_tag"],
+                    "signal_tag": d_tag,
                     "entry": d_entry,
                     "sl": d_sl,
                     "be": d_be,
@@ -1041,7 +1074,7 @@ def main():
                     "tf": day_zone["tf"],
                     "win_prob": day_score,
                     "direction": direction,
-                    "signal_tag": day_zone["signal_tag"],
+                    "signal_tag": d_tag,
                     "entry": d_entry,
                     "sl": d_sl,
                     "be": d_be,
@@ -1073,19 +1106,19 @@ def main():
 
         if not has_valid_ob:
             entry_mode = "ESPERAR"
-            verdict_title = "ESPERAR · FILTRO SWING"
+            verdict_title = "ESPERAR · SIN FRENO / FILTRO"
         elif swing_active and use_saved:
             entry_mode = "REENTRADA_SWING_PRECAUCION"
-            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL (1D+4H)"
+            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL · FRENO"
         elif swing_active:
             entry_mode = "SWING_PRINCIPAL"
-            verdict_title = "SWING PRINCIPAL (1D+4H)" if not caution_reasons else "SWING PRINCIPAL · CON PRECAUCIÓN"
+            verdict_title = "SWING PRINCIPAL · FRENO" if not caution_reasons else "SWING PRINCIPAL · PRECAUCIÓN"
         elif is_pullback_ltf:
             entry_mode = "REENTRADA_1S_4H"
-            verdict_title = "REENTRADA 4H/1H · CON PRECAUCIÓN"
+            verdict_title = "REENTRADA 4H/1H · FRENO"
         else:
             entry_mode = "SWING_SECUNDARIO"
-            verdict_title = "SWING" if not caution_reasons else "SWING · CON PRECAUCIÓN"
+            verdict_title = "SWING · FRENO" if not caution_reasons else "SWING · PRECAUCIÓN"
 
         is_safe_entry = has_valid_ob and len(caution_reasons) == 0
 
@@ -1104,8 +1137,8 @@ def main():
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Bloqueado por noticia roja o choque con fuerza de divisas." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
-            "Sin retroceso fresco en zona EQ-50% valida."
+            "Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
+            "Sin retroceso fresco con freno en zona valida."
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
@@ -1113,7 +1146,7 @@ def main():
         )
 
         swing_plan = (
-            f"1) Entrada Swing a favor de tendencia en {entry} con SL estructural en {sl}. "
+            f"1) Entrada Swing tras freno en {entry} con SL estructural en {sl}. "
             f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
             f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
         )
@@ -1231,8 +1264,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.4 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Fuerza de divisas estable, FVG en 15M/1H y rachas desde apertura NY (lunes hora Bolivia).",
+            "headline": f"Radar Swing & Ultrón Day v16.5 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Entradas filtradas por freno/rechazo en el gráfico, asimetría de divisas y rachas desde apertura NY (lunes hora Bolivia).",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1244,7 +1277,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.4 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.5 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
