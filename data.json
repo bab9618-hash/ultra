@@ -1,26 +1,26 @@
 {
-  "last_updated": "2026-12-08 14:40 UTC",
+  "last_updated": "2026-12-08 14:55 UTC",
   "brief": {
-    "dxy": 104.75,
+    "dxy": 104.81,
     "us10y": 4.99,
-    "headline": "Radar Swing & Ultrón Day v16.4 · DXY 104.75 · Bonos US10Y 4.99%",
-    "summary": "Fuerza de divisas estable, FVG en 15M/1H y rachas desde apertura NY (lunes hora Bolivia)."
+    "headline": "Radar Swing & Ultrón Day v16.5 · DXY 104.81 · Bonos US10Y 4.99%",
+    "summary": "Entradas filtradas por freno/rechazo en el gráfico, asimetría de divisas y rachas desde apertura NY (lunes hora Bolivia)."
   },
   "currency_strength": {
     "scores": {
-      "USD": 1.35,
-      "EUR": 0.46,
-      "GBP": -0.33,
-      "JPY": -0.93,
-      "AUD": -1.06,
-      "NZD": 0.27,
-      "CAD": 1.22,
-      "CHF": -4.27
+      "USD": 1.53,
+      "EUR": 0.21,
+      "GBP": -0.39,
+      "JPY": -1.07,
+      "AUD": -0.8,
+      "NZD": 0.05,
+      "CAD": 1.59,
+      "CHF": -4.87
     },
     "labels": {
       "USD": "FUERTE",
-      "EUR": "FUERTE",
-      "GBP": "NEUTRAL",
+      "EUR": "NEUTRAL",
+      "GBP": "DEBIL",
       "JPY": "DEBIL",
       "AUD": "DEBIL",
       "NZD": "NEUTRAL",
@@ -110,15 +110,41 @@
   "day_streaks": {
     "week_id": "2026-12-07_07hNY_UTC-4",
     "reset_at": "2026-12-08 00:33 UTC",
-    "wins": 8,
-    "losses": 14,
+    "wins": 9,
+    "losses": 15,
     "skipped_no_entry": 9,
-    "total_counted": 22,
-    "win_rate": 36.4,
-    "current_streak": 4,
-    "streak_type": "LOSS",
+    "total_counted": 24,
+    "win_rate": 37.5,
+    "current_streak": 1,
+    "streak_type": "WIN",
     "best_win_streak": 2,
     "records": [
+      {
+        "setup_id": "DAY_USDJPY_BUY_160.636_1796736299",
+        "symbol": "USDJPY",
+        "direction": "BUY",
+        "signal_tag": "REENTRADA SCALP COMPRA OB + FVG (15M)",
+        "entry": 160.636,
+        "sl": 160.57,
+        "tp1": 160.735,
+        "outcome": "WIN",
+        "status_label": "GANADA · LLEGÓ A TP1",
+        "counted": true,
+        "date": "2026-12-08 14:55 UTC"
+      },
+      {
+        "setup_id": "DAY_USTEC_SELL_23859.86_1796740841",
+        "symbol": "USTEC",
+        "direction": "SELL",
+        "signal_tag": "REENTRADA SCALP VENTA OB (1H)",
+        "entry": 23859.86,
+        "sl": 24007.29,
+        "tp1": 23638.72,
+        "outcome": "LOSS",
+        "status_label": "PERDIDA · TOCÓ STOP",
+        "counted": true,
+        "date": "2026-12-08 14:55 UTC"
+      },
       {
         "setup_id": "DAY_EURCAD_SELL_1.54821_1796719830",
         "symbol": "EURCAD",
@@ -610,17 +636,17 @@
   ],
   "focus_pick": {
     "primary": {
-      "symbol": "GBPUSD",
+      "symbol": "EURCAD",
       "dir_label": "VENTA",
-      "probability": 89,
-      "signal_tag": "REENTRADA 1S/4H VENTA OB (4H)",
-      "entry": 1.30078,
-      "sl": 1.30264,
-      "tp1": 1.29706,
-      "is_safe": false,
+      "probability": 96,
+      "signal_tag": "REENTRADA 1S/4H VENTA OB + FVG (4H) · FRENO",
+      "entry": 1.54941,
+      "sl": 1.55101,
+      "tp1": 1.54621,
+      "is_safe": true,
       "is_swing": true,
       "near_entry": true,
-      "entry_mode": "REENTRADA_SWING_PRECAUCION"
+      "entry_mode": "SWING_PRINCIPAL"
     }
   },
   "assets": [
@@ -631,14 +657,14 @@
       "quote": "USD",
       "decimals": 2,
       "pip": 0.1,
-      "price": 3807.4,
-      "chg_day": 0.6,
-      "win_prob": 77,
+      "price": 3803.2,
+      "chg_day": 0.49,
+      "win_prob": 81,
       "has_valid_ob": true,
-      "entry_touched": true,
+      "entry_touched": false,
       "zone_kind": "OB",
       "entry_mode": "REENTRADA_1S_4H",
-      "near_entry": false,
+      "near_entry": true,
       "is_safe_entry": false,
       "caution_reasons": [
         "Retroceso 4H (SUBE)"
@@ -651,10 +677,10 @@
         "weekly": "BAJA",
         "daily": "NEUTRAL",
         "h4": "SUBE",
-        "h1": "SUBE"
+        "h1": "NEUTRAL"
       },
       "volatility": {
-        "atr_units": 1289.8,
+        "atr_units": 1293.6,
         "range20_units": 7310.0
       },
       "liquidity": {
@@ -664,22 +690,22 @@
       },
       "ob_high": 3823.1,
       "ob_low": 3778.0,
-      "created_at": 1796690020,
-      "macro_reason": "XAU NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 3721.3. Estado: REENTRADA 4H/1H · CON PRECAUCIÓN.",
+      "created_at": 1796741756,
+      "macro_reason": "XAU NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:NEUTRAL, 4H:SUBE, 1H:NEUTRAL | EQ-50% (4H): 3721.3. Estado: REENTRADA 4H/1H · FRENO.",
       "confluence": {
-        "score": 77,
+        "score": 81,
         "alignment": "ALIGNED",
-        "verdict_title": "REENTRADA 4H/1H · CON PRECAUCIÓN",
-        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (4H)"
+        "verdict_title": "REENTRADA 4H/1H · FRENO",
+        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (4H) · FRENO"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "REENTRADA 1S/4H VENTA OB (4H)",
+        "signal_tag": "REENTRADA 1S/4H VENTA OB (4H) · FRENO",
         "entry": 3800.55,
-        "sl": 3830.85,
-        "be": 3770.25,
-        "tp1": 3739.95,
-        "tp2": 3694.5
+        "sl": 3831.13,
+        "be": 3769.97,
+        "tp1": 3739.39,
+        "tp2": 3693.52
       },
       "intraday_setup": {
         "has_valid": true,
@@ -699,7 +725,7 @@
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 3800.55 con SL estructural en 3830.85. 2) Al tocar 3770.25 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 3739.95) y buscar Swing TP (1:3.5 en 3694.5)."
+        "plan": "1) Entrada Swing tras freno en 3800.55 con SL estructural en 3831.13. 2) Al tocar 3769.97 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 3739.39) y buscar Swing TP (1:3.5 en 3693.52)."
       },
       "news_warning": {
         "active": false,
@@ -1021,7 +1047,7 @@
             "o": 3825.6,
             "h": 3847.8,
             "l": 3771.6,
-            "c": 3807.4
+            "c": 3803.2
           }
         ],
         "1d": [
@@ -1335,16 +1361,16 @@
           },
           {
             "t": 1796688000,
-            "o": 3805.2,
-            "h": 3820.9,
+            "o": 3825.6,
+            "h": 3826.3,
             "l": 3781.5,
-            "c": 3807.4
+            "c": 3803.2
           }
         ],
         "4h": [
           {
             "t": 1795654800,
-            "o": 3590.1,
+            "o": 3590.6,
             "h": 3634.7,
             "l": 3578.8,
             "c": 3620.4
@@ -1358,21 +1384,21 @@
           },
           {
             "t": 1795798800,
-            "o": 3660.7,
+            "o": 3661.0,
             "h": 3675.9,
             "l": 3655.0,
-            "c": 3674.7
+            "c": 3674.6
           },
           {
             "t": 1795986000,
-            "o": 3692.3,
+            "o": 3692.8,
             "h": 3729.4,
             "l": 3691.6,
             "c": 3717.4
           },
           {
             "t": 1796000400,
-            "o": 3715.9,
+            "o": 3716.3,
             "h": 3731.3,
             "l": 3685.7,
             "c": 3700.7
@@ -1386,14 +1412,14 @@
           },
           {
             "t": 1796029200,
-            "o": 3681.3,
+            "o": 3680.8,
             "h": 3692.7,
             "l": 3666.4,
             "c": 3672.6
           },
           {
             "t": 1796043600,
-            "o": 3672.6,
+            "o": 3672.7,
             "h": 3686.9,
             "l": 3634.6,
             "c": 3657.1
@@ -1403,11 +1429,11 @@
             "o": 3656.9,
             "h": 3671.2,
             "l": 3651.1,
-            "c": 3651.7
+            "c": 3651.6
           },
           {
             "t": 1796072400,
-            "o": 3651.4,
+            "o": 3651.9,
             "h": 3661.4,
             "l": 3629.8,
             "c": 3637.4
@@ -1428,28 +1454,28 @@
           },
           {
             "t": 1796115600,
-            "o": 3674.2,
+            "o": 3674.7,
             "h": 3704.2,
             "l": 3671.6,
             "c": 3689.9
           },
           {
             "t": 1796130000,
-            "o": 3690.2,
+            "o": 3690.1,
             "h": 3696.0,
             "l": 3622.4,
-            "c": 3635.6
+            "c": 3635.7
           },
           {
             "t": 1796144400,
-            "o": 3635.5,
+            "o": 3635.4,
             "h": 3644.7,
             "l": 3620.4,
             "c": 3634.7
           },
           {
             "t": 1796158800,
-            "o": 3634.9,
+            "o": 3634.5,
             "h": 3637.7,
             "l": 3606.9,
             "c": 3611.2
@@ -1484,7 +1510,7 @@
           },
           {
             "t": 1796230800,
-            "o": 3672.5,
+            "o": 3672.7,
             "h": 3695.6,
             "l": 3664.8,
             "c": 3688.0
@@ -1498,7 +1524,7 @@
           },
           {
             "t": 1796259600,
-            "o": 3666.6,
+            "o": 3667.3,
             "h": 3704.5,
             "l": 3663.4,
             "c": 3678.0
@@ -1512,7 +1538,7 @@
           },
           {
             "t": 1796288400,
-            "o": 3677.0,
+            "o": 3677.3,
             "h": 3786.2,
             "l": 3676.8,
             "c": 3780.5
@@ -1526,7 +1552,7 @@
           },
           {
             "t": 1796317200,
-            "o": 3763.5,
+            "o": 3763.8,
             "h": 3791.0,
             "l": 3762.9,
             "c": 3767.2
@@ -1534,13 +1560,13 @@
           {
             "t": 1796331600,
             "o": 3767.4,
-            "h": 3769.1,
+            "h": 3769.0,
             "l": 3750.9,
             "c": 3765.9
           },
           {
             "t": 1796346000,
-            "o": 3765.9,
+            "o": 3765.8,
             "h": 3778.7,
             "l": 3697.1,
             "c": 3697.6
@@ -1554,42 +1580,42 @@
           },
           {
             "t": 1796374800,
-            "o": 3665.4,
+            "o": 3664.6,
             "h": 3681.9,
             "l": 3656.9,
             "c": 3672.1
           },
           {
             "t": 1796389200,
-            "o": 3672.0,
+            "o": 3672.3,
             "h": 3794.0,
             "l": 3654.1,
             "c": 3790.7
           },
           {
             "t": 1796403600,
-            "o": 3791.0,
+            "o": 3790.6,
             "h": 3814.8,
             "l": 3779.0,
-            "c": 3811.2
+            "c": 3811.0
           },
           {
             "t": 1796418000,
-            "o": 3811.1,
+            "o": 3810.8,
             "h": 3821.8,
             "l": 3783.3,
             "c": 3783.3
           },
           {
             "t": 1796590800,
-            "o": 3820.1,
+            "o": 3820.8,
             "h": 3847.8,
             "l": 3815.5,
             "c": 3817.9
           },
           {
             "t": 1796605200,
-            "o": 3818.4,
+            "o": 3819.1,
             "h": 3824.8,
             "l": 3779.1,
             "c": 3792.1
@@ -1610,7 +1636,7 @@
           },
           {
             "t": 1796648400,
-            "o": 3786.2,
+            "o": 3786.1,
             "h": 3813.9,
             "l": 3774.5,
             "c": 3781.8
@@ -1624,7 +1650,7 @@
           },
           {
             "t": 1796677200,
-            "o": 3806.0,
+            "o": 3805.6,
             "h": 3820.9,
             "l": 3786.6,
             "c": 3787.7
@@ -1638,7 +1664,7 @@
           },
           {
             "t": 1796706000,
-            "o": 3800.3,
+            "o": 3800.1,
             "h": 3815.8,
             "l": 3794.1,
             "c": 3800.0
@@ -1652,10 +1678,10 @@
           },
           {
             "t": 1796734800,
-            "o": 3797.6,
-            "h": 3810.8,
+            "o": 3797.0,
+            "h": 3826.3,
             "l": 3781.5,
-            "c": 3807.4
+            "c": 3803.2
           }
         ],
         "1h": [
@@ -1668,7 +1694,7 @@
           },
           {
             "t": 1796403600,
-            "o": 3791.0,
+            "o": 3790.6,
             "h": 3797.5,
             "l": 3784.2,
             "c": 3787.5
@@ -1689,35 +1715,35 @@
           },
           {
             "t": 1796414400,
-            "o": 3809.5,
+            "o": 3810.4,
             "h": 3814.8,
             "l": 3803.2,
-            "c": 3811.2
+            "c": 3811.0
           },
           {
             "t": 1796418000,
-            "o": 3811.1,
+            "o": 3810.8,
             "h": 3821.8,
             "l": 3783.3,
             "c": 3783.3
           },
           {
             "t": 1796598000,
-            "o": 3820.1,
+            "o": 3820.8,
             "h": 3843.2,
             "l": 3819.5,
             "c": 3835.0
           },
           {
             "t": 1796601600,
-            "o": 3835.7,
+            "o": 3834.9,
             "h": 3847.8,
             "l": 3815.5,
             "c": 3817.9
           },
           {
             "t": 1796605200,
-            "o": 3818.4,
+            "o": 3819.1,
             "h": 3824.8,
             "l": 3779.1,
             "c": 3791.8
@@ -1738,7 +1764,7 @@
           },
           {
             "t": 1796616000,
-            "o": 3790.6,
+            "o": 3790.7,
             "h": 3797.3,
             "l": 3787.2,
             "c": 3792.1
@@ -1755,11 +1781,11 @@
             "o": 3780.7,
             "h": 3798.9,
             "l": 3778.6,
-            "c": 3789.7
+            "c": 3789.4
           },
           {
             "t": 1796626800,
-            "o": 3793.1,
+            "o": 3789.7,
             "h": 3798.1,
             "l": 3788.6,
             "c": 3793.1
@@ -1794,35 +1820,35 @@
           },
           {
             "t": 1796644800,
-            "o": 3786.1,
+            "o": 3786.7,
             "h": 3791.7,
             "l": 3779.6,
             "c": 3785.0
           },
           {
             "t": 1796648400,
-            "o": 3786.2,
+            "o": 3786.1,
             "h": 3794.3,
             "l": 3774.5,
             "c": 3781.8
           },
           {
             "t": 1796652000,
-            "o": 3782.6,
+            "o": 3782.3,
             "h": 3813.9,
             "l": 3775.8,
-            "c": 3808.3
+            "c": 3808.2
           },
           {
             "t": 1796655600,
-            "o": 3808.2,
+            "o": 3808.8,
             "h": 3812.5,
             "l": 3781.4,
-            "c": 3781.8
+            "c": 3781.7
           },
           {
             "t": 1796659200,
-            "o": 3782.0,
+            "o": 3781.7,
             "h": 3787.9,
             "l": 3778.2,
             "c": 3781.8
@@ -1836,7 +1862,7 @@
           },
           {
             "t": 1796666400,
-            "o": 3774.9,
+            "o": 3775.0,
             "h": 3793.0,
             "l": 3774.5,
             "c": 3782.7
@@ -1857,14 +1883,14 @@
           },
           {
             "t": 1796677200,
-            "o": 3806.0,
+            "o": 3805.6,
             "h": 3806.3,
             "l": 3800.8,
             "c": 3805.7
           },
           {
             "t": 1796684400,
-            "o": 3804.9,
+            "o": 3806.2,
             "h": 3820.9,
             "l": 3799.1,
             "c": 3802.9
@@ -1906,7 +1932,7 @@
           },
           {
             "t": 1796706000,
-            "o": 3800.3,
+            "o": 3800.1,
             "h": 3811.0,
             "l": 3794.1,
             "c": 3803.0
@@ -1920,7 +1946,7 @@
           },
           {
             "t": 1796713200,
-            "o": 3810.7,
+            "o": 3810.5,
             "h": 3815.8,
             "l": 3798.1,
             "c": 3806.5
@@ -1948,7 +1974,7 @@
           },
           {
             "t": 1796727600,
-            "o": 3806.2,
+            "o": 3806.5,
             "h": 3812.4,
             "l": 3803.8,
             "c": 3807.9
@@ -1962,37 +1988,30 @@
           },
           {
             "t": 1796734800,
-            "o": 3797.6,
+            "o": 3797.0,
             "h": 3802.1,
             "l": 3781.5,
             "c": 3793.6
           },
           {
             "t": 1796738400,
-            "o": 3793.1,
-            "h": 3810.8,
+            "o": 3793.6,
+            "h": 3826.3,
             "l": 3790.8,
-            "c": 3807.4
+            "c": 3803.2
           }
         ],
         "15m": [
           {
-            "t": 1796696100,
-            "o": 3808.4,
-            "h": 3811.9,
-            "l": 3802.9,
-            "c": 3805.6
-          },
-          {
             "t": 1796697000,
-            "o": 3805.5,
+            "o": 3805.2,
             "h": 3815.0,
             "l": 3801.7,
             "c": 3801.8
           },
           {
             "t": 1796697900,
-            "o": 3802.3,
+            "o": 3803.1,
             "h": 3807.1,
             "l": 3796.0,
             "c": 3805.4
@@ -2009,11 +2028,11 @@
             "o": 3806.3,
             "h": 3812.0,
             "l": 3806.2,
-            "c": 3811.9
+            "c": 3812.0
           },
           {
             "t": 1796700600,
-            "o": 3811.7,
+            "o": 3811.4,
             "h": 3814.0,
             "l": 3807.7,
             "c": 3808.9
@@ -2048,14 +2067,14 @@
           },
           {
             "t": 1796705100,
-            "o": 3798.0,
+            "o": 3798.1,
             "h": 3799.6,
             "l": 3791.4,
             "c": 3799.6
           },
           {
             "t": 1796706000,
-            "o": 3800.3,
+            "o": 3800.1,
             "h": 3808.5,
             "l": 3797.6,
             "c": 3801.6
@@ -2069,7 +2088,7 @@
           },
           {
             "t": 1796707800,
-            "o": 3797.0,
+            "o": 3796.9,
             "h": 3804.2,
             "l": 3796.0,
             "c": 3803.8
@@ -2090,7 +2109,7 @@
           },
           {
             "t": 1796710500,
-            "o": 3808.5,
+            "o": 3808.3,
             "h": 3812.1,
             "l": 3806.8,
             "c": 3811.5
@@ -2111,7 +2130,7 @@
           },
           {
             "t": 1796713200,
-            "o": 3810.7,
+            "o": 3810.5,
             "h": 3815.8,
             "l": 3809.6,
             "c": 3811.5
@@ -2125,7 +2144,7 @@
           },
           {
             "t": 1796715000,
-            "o": 3808.0,
+            "o": 3808.1,
             "h": 3809.4,
             "l": 3800.5,
             "c": 3800.5
@@ -2146,14 +2165,14 @@
           },
           {
             "t": 1796717700,
-            "o": 3805.6,
+            "o": 3805.8,
             "h": 3808.6,
             "l": 3801.0,
             "c": 3805.4
           },
           {
             "t": 1796718600,
-            "o": 3805.4,
+            "o": 3805.6,
             "h": 3809.3,
             "l": 3804.2,
             "c": 3805.0
@@ -2174,7 +2193,7 @@
           },
           {
             "t": 1796721300,
-            "o": 3797.4,
+            "o": 3797.8,
             "h": 3807.8,
             "l": 3797.4,
             "c": 3807.4
@@ -2216,14 +2235,14 @@
           },
           {
             "t": 1796726700,
-            "o": 3802.8,
+            "o": 3803.3,
             "h": 3806.5,
             "l": 3800.3,
             "c": 3806.2
           },
           {
             "t": 1796727600,
-            "o": 3806.2,
+            "o": 3806.5,
             "h": 3812.4,
             "l": 3804.3,
             "c": 3810.0
@@ -2237,7 +2256,7 @@
           },
           {
             "t": 1796729400,
-            "o": 3809.0,
+            "o": 3808.9,
             "h": 3809.6,
             "l": 3803.8,
             "c": 3807.2
@@ -2279,7 +2298,7 @@
           },
           {
             "t": 1796734800,
-            "o": 3797.6,
+            "o": 3797.0,
             "h": 3802.1,
             "l": 3793.1,
             "c": 3794.5
@@ -2293,7 +2312,7 @@
           },
           {
             "t": 1796736600,
-            "o": 3783.7,
+            "o": 3784.4,
             "h": 3792.4,
             "l": 3781.5,
             "c": 3790.4
@@ -2307,7 +2326,7 @@
           },
           {
             "t": 1796738400,
-            "o": 3793.1,
+            "o": 3793.6,
             "h": 3800.3,
             "l": 3790.8,
             "c": 3798.1
@@ -2321,10 +2340,17 @@
           },
           {
             "t": 1796740200,
-            "o": 3808.4,
-            "h": 3810.8,
-            "l": 3806.8,
-            "c": 3807.4
+            "o": 3808.6,
+            "h": 3826.3,
+            "l": 3803.0,
+            "c": 3803.7
+          },
+          {
+            "t": 1796741100,
+            "o": 3803.8,
+            "h": 3805.4,
+            "l": 3802.4,
+            "c": 3803.2
           }
         ]
       }
@@ -2336,15 +2362,15 @@
       "quote": "USD",
       "decimals": 2,
       "pip": 1.0,
-      "price": 50567.69,
-      "chg_day": 0.29,
-      "win_prob": 88,
-      "has_valid_ob": true,
+      "price": 50623.55,
+      "chg_day": 0.4,
+      "win_prob": 45,
+      "has_valid_ob": false,
       "entry_touched": false,
-      "zone_kind": "FVG",
-      "entry_mode": "SWING_PRINCIPAL",
-      "near_entry": true,
-      "is_safe_entry": true,
+      "zone_kind": "NONE",
+      "entry_mode": "ESPERAR",
+      "near_entry": false,
+      "is_safe_entry": false,
       "caution_reasons": [],
       "economy_short": "US30 NEUTRAL / USD FUERTE",
       "macro_dir": "BAJA",
@@ -2357,7 +2383,7 @@
         "h1": "NEUTRAL"
       },
       "volatility": {
-        "atr_units": 818.8,
+        "atr_units": 821.7,
         "range20_units": 4752.4
       },
       "liquidity": {
@@ -2365,24 +2391,24 @@
         "ssl": 48913.74,
         "eq50": 50171.54
       },
-      "ob_high": 50465.32,
-      "ob_low": 50437.4,
-      "created_at": 1796740841,
-      "macro_reason": "US30 NEUTRAL / USD FUERTE | Zona: FVG limpio | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:NEUTRAL | EQ-50% (4H): 50171.54. Estado: SWING PRINCIPAL (1D+4H).",
+      "ob_high": 50629.55,
+      "ob_low": 50617.55,
+      "created_at": 1796741756,
+      "macro_reason": "US30 NEUTRAL / USD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:NEUTRAL | EQ-50% (4H): 50171.54. ESPERAR: Sin retroceso fresco con freno en zona valida.",
       "confluence": {
-        "score": 88,
+        "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "SWING PRINCIPAL (1D+4H)",
-        "verdict_sub": "FVG limpio · RETROCESO VENTA FVG (4H)"
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
+        "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "RETROCESO VENTA FVG (4H)",
-        "entry": 50451.36,
-        "sl": 50978.24,
-        "be": 49924.48,
-        "tp1": 49397.6,
-        "tp2": 48607.28
+        "signal_tag": "SIN ZONA SWING - ESPERAR",
+        "entry": 50623.55,
+        "sl": 51322.01,
+        "be": 49925.09,
+        "tp1": 49226.63,
+        "tp2": 48178.94
       },
       "intraday_setup": {
         "has_valid": true,
@@ -2401,8 +2427,8 @@
         "ob_low": 50585.7
       },
       "swing_potential": {
-        "active": true,
-        "plan": "1) Entrada Swing a favor de tendencia en 50451.36 con SL estructural en 50978.24. 2) Al tocar 49924.48 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 49397.6) y buscar Swing TP (1:3.5 en 48607.28)."
+        "active": false,
+        "plan": "1) Entrada Swing tras freno en 50623.55 con SL estructural en 51322.01. 2) Al tocar 49925.09 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 49226.63) y buscar Swing TP (1:3.5 en 48178.94)."
       },
       "news_warning": {
         "active": false,
@@ -2724,7 +2750,7 @@
             "o": 50808.52,
             "h": 50905.92,
             "l": 50322.21,
-            "c": 50567.69
+            "c": 50622.91
           }
         ],
         "1d": [
@@ -3039,9 +3065,9 @@
           {
             "t": 1796688000,
             "o": 50448.94,
-            "h": 50606.04,
+            "h": 50646.79,
             "l": 50448.94,
-            "c": 50567.69
+            "c": 50622.91
           }
         ],
         "4h": [
@@ -3356,9 +3382,9 @@
           {
             "t": 1796731200,
             "o": 50448.94,
-            "h": 50606.04,
+            "h": 50646.79,
             "l": 50448.94,
-            "c": 50567.69
+            "c": 50623.55
           }
         ],
         "1h": [
@@ -3673,19 +3699,12 @@
           {
             "t": 1796740200,
             "o": 50448.94,
-            "h": 50606.04,
+            "h": 50646.79,
             "l": 50448.94,
-            "c": 50567.69
+            "c": 50623.55
           }
         ],
         "15m": [
-          {
-            "t": 1796397300,
-            "o": 51170.46,
-            "h": 51249.87,
-            "l": 51107.04,
-            "c": 51142.44
-          },
           {
             "t": 1796398200,
             "o": 51141.93,
@@ -4027,7 +4046,14 @@
             "o": 50448.94,
             "h": 50606.04,
             "l": 50448.94,
-            "c": 50567.69
+            "c": 50538.82
+          },
+          {
+            "t": 1796741100,
+            "o": 50540.9,
+            "h": 50646.79,
+            "l": 50532.3,
+            "c": 50622.91
           }
         ]
       }
@@ -4039,15 +4065,15 @@
       "quote": "USD",
       "decimals": 2,
       "pip": 1.0,
-      "price": 23972.93,
-      "chg_day": 0.62,
-      "win_prob": 88,
-      "has_valid_ob": true,
+      "price": 24049.12,
+      "chg_day": 0.94,
+      "win_prob": 45,
+      "has_valid_ob": false,
       "entry_touched": false,
-      "zone_kind": "OB",
-      "entry_mode": "SWING_PRINCIPAL",
+      "zone_kind": "NONE",
+      "entry_mode": "ESPERAR",
       "near_entry": false,
-      "is_safe_entry": true,
+      "is_safe_entry": false,
       "caution_reasons": [],
       "economy_short": "USTEC NEUTRAL / USD FUERTE",
       "macro_dir": "BAJA",
@@ -4060,7 +4086,7 @@
         "h1": "NEUTRAL"
       },
       "volatility": {
-        "atr_units": 682.3,
+        "atr_units": 688.1,
         "range20_units": 3136.8
       },
       "liquidity": {
@@ -4068,44 +4094,44 @@
         "ssl": 22635.23,
         "eq50": 23749.99
       },
-      "ob_high": 23968.64,
-      "ob_low": 23751.09,
-      "created_at": 1796740841,
-      "macro_reason": "USTEC NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:NEUTRAL | EQ-50% (4H): 23749.99. Estado: SWING PRINCIPAL (1D+4H).",
+      "ob_high": 24055.12,
+      "ob_low": 24043.12,
+      "created_at": 1796741756,
+      "macro_reason": "USTEC NEUTRAL / USD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:NEUTRAL | EQ-50% (4H): 23749.99. ESPERAR: Sin retroceso fresco con freno en zona valida.",
       "confluence": {
-        "score": 88,
+        "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "SWING PRINCIPAL (1D+4H)",
-        "verdict_sub": "OB estructural · RETROCESO VENTA OB (1H)"
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
+        "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "RETROCESO VENTA OB (1H)",
-        "entry": 23859.86,
-        "sl": 24033.69,
-        "be": 23686.03,
-        "tp1": 23512.2,
-        "tp2": 23251.46
+        "signal_tag": "SIN ZONA SWING - ESPERAR",
+        "entry": 24049.12,
+        "sl": 24634.02,
+        "be": 23464.22,
+        "tp1": 22879.32,
+        "tp2": 22001.97
       },
       "intraday_setup": {
         "has_valid": true,
         "is_reentry": true,
-        "zone_kind": "OB",
-        "tf": "1H",
-        "win_prob": 86,
+        "zone_kind": "FVG",
+        "tf": "15M",
+        "win_prob": 83,
         "direction": "SELL",
-        "signal_tag": "REENTRADA SCALP VENTA OB (1H)",
-        "entry": 23859.86,
-        "sl": 24007.29,
-        "be": 23712.43,
-        "tp1": 23638.72,
-        "tp2": 23491.28,
-        "ob_high": 23968.64,
-        "ob_low": 23751.09
+        "signal_tag": "REENTRADA SCALP VENTA FVG (15M) · FRENO",
+        "entry": 24038.85,
+        "sl": 24260.56,
+        "be": 23817.14,
+        "tp1": 23706.28,
+        "tp2": 23484.57,
+        "ob_high": 24122.69,
+        "ob_low": 23955.01
       },
       "swing_potential": {
-        "active": true,
-        "plan": "1) Entrada Swing a favor de tendencia en 23859.86 con SL estructural en 24033.69. 2) Al tocar 23686.03 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 23512.2) y buscar Swing TP (1:3.5 en 23251.46)."
+        "active": false,
+        "plan": "1) Entrada Swing tras freno en 24049.12 con SL estructural en 24634.02. 2) Al tocar 23464.22 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 22879.32) y buscar Swing TP (1:3.5 en 22001.97)."
       },
       "news_warning": {
         "active": false,
@@ -4425,9 +4451,9 @@
           {
             "t": 1796601600,
             "o": 23920.16,
-            "h": 24005.14,
+            "h": 24086.85,
             "l": 23720.29,
-            "c": 23972.93
+            "c": 24049.12
           }
         ],
         "1d": [
@@ -4742,9 +4768,9 @@
           {
             "t": 1796688000,
             "o": 23899.27,
-            "h": 24005.14,
+            "h": 24086.85,
             "l": 23861.96,
-            "c": 23972.93
+            "c": 24049.12
           }
         ],
         "4h": [
@@ -5059,9 +5085,9 @@
           {
             "t": 1796731200,
             "o": 23884.72,
-            "h": 24001.04,
+            "h": 24085.38,
             "l": 23862.22,
-            "c": 23972.93
+            "c": 24049.12
           }
         ],
         "1h": [
@@ -5376,19 +5402,12 @@
           {
             "t": 1796740200,
             "o": 23884.72,
-            "h": 24001.04,
+            "h": 24085.38,
             "l": 23862.22,
-            "c": 23972.93
+            "c": 24049.12
           }
         ],
         "15m": [
-          {
-            "t": 1796397300,
-            "o": 24179.26,
-            "h": 24247.02,
-            "l": 24130.84,
-            "c": 24164.12
-          },
           {
             "t": 1796398200,
             "o": 24158.31,
@@ -5728,9 +5747,16 @@
           {
             "t": 1796740200,
             "o": 23884.72,
-            "h": 24001.04,
+            "h": 24023.99,
             "l": 23862.22,
-            "c": 23972.93
+            "c": 24014.5
+          },
+          {
+            "t": 1796741100,
+            "o": 24017.15,
+            "h": 24085.38,
+            "l": 24000.79,
+            "c": 24049.12
           }
         ]
       }
@@ -5742,25 +5768,25 @@
       "quote": "USD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.0866,
-      "chg_day": 0.41,
-      "win_prob": 45,
-      "has_valid_ob": false,
+      "price": 1.08542,
+      "chg_day": 0.3,
+      "win_prob": 88,
+      "has_valid_ob": true,
       "entry_touched": false,
-      "zone_kind": "NONE",
-      "entry_mode": "ESPERAR",
-      "near_entry": false,
-      "is_safe_entry": false,
+      "zone_kind": "FVG",
+      "entry_mode": "SWING_PRINCIPAL",
+      "near_entry": true,
+      "is_safe_entry": true,
       "caution_reasons": [],
-      "economy_short": "EUR FUERTE / USD FUERTE",
-      "macro_dir": "NEUTRAL",
+      "economy_short": "EUR NEUTRAL / USD FUERTE",
+      "macro_dir": "BAJA",
       "chart_bias": "BAJA",
       "structure_event": "BEARISH BOS",
       "tf_bias": {
         "weekly": "BAJA",
-        "daily": "NEUTRAL",
+        "daily": "BAJA",
         "h4": "NEUTRAL",
-        "h1": "SUBE"
+        "h1": "BAJA"
       },
       "volatility": {
         "atr_units": 66.4,
@@ -5771,44 +5797,44 @@
         "ssl": 1.07956,
         "eq50": 1.08385
       },
-      "ob_high": 1.0872,
-      "ob_low": 1.086,
-      "created_at": 1796740841,
-      "macro_reason": "EUR FUERTE / USD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:NEUTRAL, 4H:NEUTRAL, 1H:SUBE | EQ-50% (4H): 1.08385. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 1.08648,
+      "ob_low": 1.08589,
+      "created_at": 1796741756,
+      "macro_reason": "EUR NEUTRAL / USD FUERTE | Zona: FVG limpio | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:BAJA | EQ-50% (4H): 1.08385. Estado: SWING PRINCIPAL · FRENO.",
       "confluence": {
-        "score": 45,
-        "alignment": "NEUTRAL",
-        "verdict_title": "ESPERAR · FILTRO SWING",
-        "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
+        "score": 88,
+        "alignment": "ALIGNED",
+        "verdict_title": "SWING PRINCIPAL · FRENO",
+        "verdict_sub": "FVG limpio · REENTRADA 1S/4H VENTA FVG (1H) · FRENO"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 1.0866,
-        "sl": 1.09224,
-        "be": 1.08096,
-        "tp1": 1.07532,
-        "tp2": 1.06686
+        "signal_tag": "REENTRADA 1S/4H VENTA FVG (1H) · FRENO",
+        "entry": 1.08619,
+        "sl": 1.0884,
+        "be": 1.08398,
+        "tp1": 1.08177,
+        "tp2": 1.07845
       },
       "intraday_setup": {
-        "has_valid": false,
+        "has_valid": true,
         "is_reentry": true,
-        "zone_kind": "NONE",
-        "tf": "15M",
-        "win_prob": 45,
+        "zone_kind": "FVG",
+        "tf": "1H",
+        "win_prob": 83,
         "direction": "SELL",
-        "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 1.0866,
-        "sl": 1.09224,
-        "be": 1.08096,
-        "tp1": 1.07532,
-        "tp2": 1.06686,
-        "ob_high": 1.087,
-        "ob_low": 1.0862
+        "signal_tag": "REENTRADA SCALP VENTA FVG (1H) · FRENO",
+        "entry": 1.08619,
+        "sl": 1.0883,
+        "be": 1.08408,
+        "tp1": 1.08302,
+        "tp2": 1.08091,
+        "ob_high": 1.08648,
+        "ob_low": 1.08589
       },
       "swing_potential": {
-        "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.0866 con SL estructural en 1.09224. 2) Al tocar 1.08096 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.07532) y buscar Swing TP (1:3.5 en 1.06686)."
+        "active": true,
+        "plan": "1) Entrada Swing tras freno en 1.08619 con SL estructural en 1.0884. 2) Al tocar 1.08398 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.08177) y buscar Swing TP (1:3.5 en 1.07845)."
       },
       "news_warning": {
         "active": false,
@@ -6130,7 +6156,7 @@
             "o": 1.08205,
             "h": 1.0879,
             "l": 1.08167,
-            "c": 1.0866
+            "c": 1.08542
           }
         ],
         "1d": [
@@ -6447,7 +6473,7 @@
             "o": 1.08707,
             "h": 1.0879,
             "l": 1.08389,
-            "c": 1.0866
+            "c": 1.08542
           }
         ],
         "4h": [
@@ -6764,7 +6790,7 @@
             "o": 1.08448,
             "h": 1.08696,
             "l": 1.08389,
-            "c": 1.0866
+            "c": 1.08542
           }
         ],
         "1h": [
@@ -7081,17 +7107,10 @@
             "o": 1.0853,
             "h": 1.08696,
             "l": 1.0853,
-            "c": 1.0866
+            "c": 1.08542
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.0866,
-            "h": 1.08684,
-            "l": 1.08648,
-            "c": 1.0866
-          },
           {
             "t": 1796697000,
             "o": 1.0866,
@@ -7432,8 +7451,15 @@
             "t": 1796740200,
             "o": 1.08684,
             "h": 1.08696,
-            "l": 1.08648,
-            "c": 1.0866
+            "l": 1.08601,
+            "c": 1.08601
+          },
+          {
+            "t": 1796741100,
+            "o": 1.08578,
+            "h": 1.08601,
+            "l": 1.08542,
+            "c": 1.08542
           }
         ]
       }
@@ -7445,27 +7471,25 @@
       "quote": "USD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.29987,
-      "chg_day": 0.1,
-      "win_prob": 89,
+      "price": 1.29921,
+      "chg_day": 0.05,
+      "win_prob": 92,
       "has_valid_ob": true,
-      "entry_touched": true,
+      "entry_touched": false,
       "zone_kind": "OB",
-      "entry_mode": "REENTRADA_SWING_PRECAUCION",
+      "entry_mode": "SWING_PRINCIPAL",
       "near_entry": true,
-      "is_safe_entry": false,
-      "caution_reasons": [
-        "Retroceso 4H (SUBE)"
-      ],
-      "economy_short": "GBP NEUTRAL / USD FUERTE",
+      "is_safe_entry": true,
+      "caution_reasons": [],
+      "economy_short": "GBP DEBIL / USD FUERTE",
       "macro_dir": "BAJA",
       "chart_bias": "BAJA",
       "structure_event": "BEARISH BOS",
       "tf_bias": {
         "weekly": "BAJA",
         "daily": "BAJA",
-        "h4": "SUBE",
-        "h1": "NEUTRAL"
+        "h4": "NEUTRAL",
+        "h1": "BAJA"
       },
       "volatility": {
         "atr_units": 70.6,
@@ -7476,24 +7500,24 @@
         "ssl": 1.29192,
         "eq50": 1.29774
       },
-      "ob_high": 1.3021,
-      "ob_low": 1.29946,
-      "created_at": 1796690020,
-      "macro_reason": "GBP NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:NEUTRAL | EQ-50% (4H): 1.29774. Estado: EN CURSO · ACTIVA.",
+      "ob_high": 1.30135,
+      "ob_low": 1.29916,
+      "created_at": 1796741756,
+      "macro_reason": "GBP DEBIL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:BAJA | EQ-50% (4H): 1.29774. Estado: SWING PRINCIPAL · FRENO.",
       "confluence": {
-        "score": 89,
+        "score": 92,
         "alignment": "ALIGNED",
-        "verdict_title": "EN CURSO · ACTIVA",
-        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (4H)"
+        "verdict_title": "SWING PRINCIPAL · FRENO",
+        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (4H) · FRENO"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "REENTRADA 1S/4H VENTA OB (4H)",
-        "entry": 1.30078,
-        "sl": 1.30264,
-        "be": 1.29892,
-        "tp1": 1.29706,
-        "tp2": 1.29427
+        "signal_tag": "REENTRADA 1S/4H VENTA OB (4H) · FRENO",
+        "entry": 1.30026,
+        "sl": 1.30187,
+        "be": 1.29865,
+        "tp1": 1.29704,
+        "tp2": 1.29462
       },
       "intraday_setup": {
         "has_valid": true,
@@ -7513,7 +7537,7 @@
       },
       "swing_potential": {
         "active": true,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.30078 con SL estructural en 1.30264. 2) Al tocar 1.29892 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.29706) y buscar Swing TP (1:3.5 en 1.29427)."
+        "plan": "1) Entrada Swing tras freno en 1.30026 con SL estructural en 1.30187. 2) Al tocar 1.29865 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.29704) y buscar Swing TP (1:3.5 en 1.29462)."
       },
       "news_warning": {
         "active": false,
@@ -7835,7 +7859,7 @@
             "o": 1.29845,
             "h": 1.30195,
             "l": 1.29769,
-            "c": 1.29987
+            "c": 1.29921
           }
         ],
         "1d": [
@@ -8152,7 +8176,7 @@
             "o": 1.29948,
             "h": 1.30105,
             "l": 1.29801,
-            "c": 1.29987
+            "c": 1.29921
           }
         ],
         "4h": [
@@ -8469,7 +8493,7 @@
             "o": 1.29889,
             "h": 1.30029,
             "l": 1.29804,
-            "c": 1.29987
+            "c": 1.29921
           }
         ],
         "1h": [
@@ -8785,18 +8809,11 @@
             "t": 1796738400,
             "o": 1.29922,
             "h": 1.30029,
-            "l": 1.29922,
-            "c": 1.29987
+            "l": 1.29914,
+            "c": 1.29921
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.29847,
-            "h": 1.29875,
-            "l": 1.2984,
-            "c": 1.2986
-          },
           {
             "t": 1796697000,
             "o": 1.29862,
@@ -9137,8 +9154,15 @@
             "t": 1796740200,
             "o": 1.29993,
             "h": 1.30029,
-            "l": 1.29963,
-            "c": 1.29987
+            "l": 1.29955,
+            "c": 1.29955
+          },
+          {
+            "t": 1796741100,
+            "o": 1.29944,
+            "h": 1.29956,
+            "l": 1.29914,
+            "c": 1.29921
           }
         ]
       }
@@ -9150,8 +9174,8 @@
       "quote": "USD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 0.65746,
-      "chg_day": -0.18,
+      "price": 0.65768,
+      "chg_day": -0.14,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -9168,7 +9192,7 @@
         "weekly": "BAJA",
         "daily": "BAJA",
         "h4": "BAJA",
-        "h1": "BAJA"
+        "h1": "NEUTRAL"
       },
       "volatility": {
         "atr_units": 55.4,
@@ -9179,24 +9203,24 @@
         "ssl": 0.65539,
         "eq50": 0.66025
       },
-      "ob_high": 0.65806,
-      "ob_low": 0.65686,
-      "created_at": 1796740841,
-      "macro_reason": "AUD DEBIL / USD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:BAJA | EQ-50% (4H): 0.66025. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 0.65828,
+      "ob_low": 0.65708,
+      "created_at": 1796741756,
+      "macro_reason": "AUD DEBIL / USD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:BAJA, 1H:NEUTRAL | EQ-50% (4H): 0.66025. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "SELL",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 0.65746,
-        "sl": 0.66217,
-        "be": 0.65275,
-        "tp1": 0.64804,
-        "tp2": 0.64098
+        "entry": 0.65768,
+        "sl": 0.66239,
+        "be": 0.65297,
+        "tp1": 0.64826,
+        "tp2": 0.6412
       },
       "intraday_setup": {
         "has_valid": false,
@@ -9206,17 +9230,17 @@
         "win_prob": 45,
         "direction": "SELL",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 0.65746,
-        "sl": 0.66217,
-        "be": 0.65275,
-        "tp1": 0.64804,
-        "tp2": 0.64098,
-        "ob_high": 0.65786,
-        "ob_low": 0.65706
+        "entry": 0.65768,
+        "sl": 0.66239,
+        "be": 0.65297,
+        "tp1": 0.64826,
+        "tp2": 0.6412,
+        "ob_high": 0.65808,
+        "ob_low": 0.65728
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 0.65746 con SL estructural en 0.66217. 2) Al tocar 0.65275 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.64804) y buscar Swing TP (1:3.5 en 0.64098)."
+        "plan": "1) Entrada Swing tras freno en 0.65768 con SL estructural en 0.66239. 2) Al tocar 0.65297 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.64826) y buscar Swing TP (1:3.5 en 0.6412)."
       },
       "news_warning": {
         "active": true,
@@ -9542,7 +9566,7 @@
             "o": 0.65875,
             "h": 0.66061,
             "l": 0.65539,
-            "c": 0.65746
+            "c": 0.65768
           }
         ],
         "1d": [
@@ -9859,7 +9883,7 @@
             "o": 0.65833,
             "h": 0.65859,
             "l": 0.65539,
-            "c": 0.65746
+            "c": 0.65768
           }
         ],
         "4h": [
@@ -10176,7 +10200,7 @@
             "o": 0.65755,
             "h": 0.65811,
             "l": 0.65699,
-            "c": 0.65746
+            "c": 0.65768
           }
         ],
         "1h": [
@@ -10493,17 +10517,10 @@
             "o": 0.65729,
             "h": 0.65781,
             "l": 0.65699,
-            "c": 0.65746
+            "c": 0.65768
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 0.656,
-            "h": 0.65625,
-            "l": 0.65595,
-            "c": 0.65625
-          },
           {
             "t": 1796697000,
             "o": 0.65647,
@@ -10844,8 +10861,15 @@
             "t": 1796740200,
             "o": 0.65751,
             "h": 0.65781,
-            "l": 0.65746,
-            "c": 0.65746
+            "l": 0.65733,
+            "c": 0.65733
+          },
+          {
+            "t": 1796741100,
+            "o": 0.65742,
+            "h": 0.65768,
+            "l": 0.65742,
+            "c": 0.65768
           }
         ]
       }
@@ -10857,18 +10881,16 @@
       "quote": "USD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 0.54089,
-      "chg_day": 0.57,
-      "win_prob": 89,
+      "price": 0.54069,
+      "chg_day": 0.53,
+      "win_prob": 92,
       "has_valid_ob": true,
-      "entry_touched": true,
+      "entry_touched": false,
       "zone_kind": "OB",
-      "entry_mode": "REENTRADA_SWING_PRECAUCION",
+      "entry_mode": "SWING_PRINCIPAL",
       "near_entry": true,
-      "is_safe_entry": false,
-      "caution_reasons": [
-        "Retroceso 4H (SUBE)"
-      ],
+      "is_safe_entry": true,
+      "caution_reasons": [],
       "economy_short": "NZD NEUTRAL / USD FUERTE",
       "macro_dir": "BAJA",
       "chart_bias": "BAJA",
@@ -10876,7 +10898,7 @@
       "tf_bias": {
         "weekly": "BAJA",
         "daily": "BAJA",
-        "h4": "SUBE",
+        "h4": "NEUTRAL",
         "h1": "SUBE"
       },
       "volatility": {
@@ -10888,24 +10910,24 @@
         "ssl": 0.53637,
         "eq50": 0.54005
       },
-      "ob_high": 0.5413,
-      "ob_low": 0.53949,
-      "created_at": 1796690020,
-      "macro_reason": "NZD NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 0.54005. Estado: EN CURSO · ACTIVA.",
+      "ob_high": 0.54098,
+      "ob_low": 0.54045,
+      "created_at": 1796741756,
+      "macro_reason": "NZD NEUTRAL / USD FUERTE | Zona: OB estructural | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:SUBE | EQ-50% (4H): 0.54005. Estado: SWING PRINCIPAL · FRENO.",
       "confluence": {
-        "score": 89,
+        "score": 92,
         "alignment": "ALIGNED",
-        "verdict_title": "EN CURSO · ACTIVA",
-        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (4H)"
+        "verdict_title": "SWING PRINCIPAL · FRENO",
+        "verdict_sub": "OB estructural · REENTRADA 1S/4H VENTA OB (1H) · FRENO"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "REENTRADA 1S/4H VENTA OB (4H)",
-        "entry": 0.5404,
-        "sl": 0.54165,
-        "be": 0.53915,
-        "tp1": 0.5379,
-        "tp2": 0.53603
+        "signal_tag": "REENTRADA 1S/4H VENTA OB (1H) · FRENO",
+        "entry": 0.54072,
+        "sl": 0.54133,
+        "be": 0.54011,
+        "tp1": 0.5395,
+        "tp2": 0.53858
       },
       "intraday_setup": {
         "has_valid": true,
@@ -10925,7 +10947,7 @@
       },
       "swing_potential": {
         "active": true,
-        "plan": "1) Entrada Swing a favor de tendencia en 0.5404 con SL estructural en 0.54165. 2) Al tocar 0.53915 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.5379) y buscar Swing TP (1:3.5 en 0.53603)."
+        "plan": "1) Entrada Swing tras freno en 0.54072 con SL estructural en 0.54133. 2) Al tocar 0.54011 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.5395) y buscar Swing TP (1:3.5 en 0.53858)."
       },
       "news_warning": {
         "active": false,
@@ -11247,7 +11269,7 @@
             "o": 0.53806,
             "h": 0.5413,
             "l": 0.53706,
-            "c": 0.54089
+            "c": 0.54069
           }
         ],
         "1d": [
@@ -11564,7 +11586,7 @@
             "o": 0.53961,
             "h": 0.5413,
             "l": 0.53917,
-            "c": 0.54089
+            "c": 0.54069
           }
         ],
         "4h": [
@@ -11881,7 +11903,7 @@
             "o": 0.53952,
             "h": 0.54107,
             "l": 0.53917,
-            "c": 0.54089
+            "c": 0.54069
           }
         ],
         "1h": [
@@ -12198,17 +12220,10 @@
             "o": 0.54045,
             "h": 0.54107,
             "l": 0.54028,
-            "c": 0.54089
+            "c": 0.54069
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 0.53961,
-            "h": 0.53987,
-            "l": 0.53961,
-            "c": 0.53987
-          },
           {
             "t": 1796697000,
             "o": 0.53987,
@@ -12549,8 +12564,15 @@
             "t": 1796740200,
             "o": 0.54104,
             "h": 0.54107,
-            "l": 0.54089,
-            "c": 0.54089
+            "l": 0.54075,
+            "c": 0.54075
+          },
+          {
+            "t": 1796741100,
+            "o": 0.5408,
+            "h": 0.5408,
+            "l": 0.54057,
+            "c": 0.54069
           }
         ]
       }
@@ -12562,13 +12584,13 @@
       "quote": "JPY",
       "decimals": 3,
       "pip": 0.01,
-      "price": 160.629,
-      "chg_day": -0.07,
-      "win_prob": 80,
+      "price": 160.723,
+      "chg_day": -0.01,
+      "win_prob": 88,
       "has_valid_ob": true,
-      "entry_touched": true,
+      "entry_touched": false,
       "zone_kind": "FVG",
-      "entry_mode": "REENTRADA_1S_4H",
+      "entry_mode": "SWING_PRINCIPAL",
       "near_entry": true,
       "is_safe_entry": true,
       "caution_reasons": [],
@@ -12578,7 +12600,7 @@
       "structure_event": "BULLISH BOS",
       "tf_bias": {
         "weekly": "SUBE",
-        "daily": "NEUTRAL",
+        "daily": "SUBE",
         "h4": "SUBE",
         "h1": "SUBE"
       },
@@ -12591,44 +12613,44 @@
         "ssl": 160.142,
         "eq50": 160.81
       },
-      "ob_high": 160.676,
-      "ob_low": 160.271,
-      "created_at": 1796690020,
-      "macro_reason": "USD FUERTE / JPY DEBIL | Zona: FVG limpio | 1S:SUBE, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 160.81. Estado: REENTRADA 4H/1H · CON PRECAUCIÓN.",
+      "ob_high": 160.746,
+      "ob_low": 160.736,
+      "created_at": 1796741756,
+      "macro_reason": "USD FUERTE / JPY DEBIL | Zona: FVG limpio | 1S:SUBE, 1D:SUBE, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 160.81. Estado: SWING PRINCIPAL · FRENO.",
       "confluence": {
-        "score": 80,
+        "score": 88,
         "alignment": "ALIGNED",
-        "verdict_title": "REENTRADA 4H/1H · CON PRECAUCIÓN",
-        "verdict_sub": "FVG limpio · REENTRADA 1S/4H COMPRA FVG (4H)"
+        "verdict_title": "SWING PRINCIPAL · FRENO",
+        "verdict_sub": "FVG limpio · RETROCESO COMPRA FVG (4H) · FRENO"
       },
       "setup": {
         "direction": "BUY",
-        "signal_tag": "REENTRADA 1S/4H COMPRA FVG (4H)",
-        "entry": 160.473,
-        "sl": 159.702,
-        "be": 161.244,
-        "tp1": 162.015,
-        "tp2": 163.172
+        "signal_tag": "RETROCESO COMPRA FVG (4H) · FRENO",
+        "entry": 160.741,
+        "sl": 160.12,
+        "be": 161.362,
+        "tp1": 161.983,
+        "tp2": 162.915
       },
       "intraday_setup": {
-        "has_valid": true,
+        "has_valid": false,
         "is_reentry": true,
-        "zone_kind": "OB_FVG",
+        "zone_kind": "NONE",
         "tf": "15M",
-        "win_prob": 90,
+        "win_prob": 45,
         "direction": "BUY",
-        "signal_tag": "REENTRADA SCALP COMPRA OB + FVG (15M)",
-        "entry": 160.636,
-        "sl": 160.57,
-        "be": 160.702,
-        "tp1": 160.735,
-        "tp2": 160.801,
-        "ob_high": 160.667,
-        "ob_low": 160.604
+        "signal_tag": "SIN ZONA INTRADAY 15M/1H",
+        "entry": 160.723,
+        "sl": 160.12,
+        "be": 161.362,
+        "tp1": 161.983,
+        "tp2": 162.915,
+        "ob_high": 160.763,
+        "ob_low": 160.683
       },
       "swing_potential": {
-        "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 160.473 con SL estructural en 159.702. 2) Al tocar 161.244 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 162.015) y buscar Swing TP (1:3.5 en 163.172)."
+        "active": true,
+        "plan": "1) Entrada Swing tras freno en 160.741 con SL estructural en 160.12. 2) Al tocar 161.362 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 161.983) y buscar Swing TP (1:3.5 en 162.915)."
       },
       "news_warning": {
         "active": false,
@@ -12950,7 +12972,7 @@
             "o": 160.775,
             "h": 160.975,
             "l": 160.142,
-            "c": 160.629
+            "c": 160.732
           }
         ],
         "1d": [
@@ -13265,9 +13287,9 @@
           {
             "t": 1796688000,
             "o": 160.322,
-            "h": 160.715,
+            "h": 160.749,
             "l": 160.142,
-            "c": 160.623
+            "c": 160.723
           }
         ],
         "4h": [
@@ -13582,9 +13604,9 @@
           {
             "t": 1796731200,
             "o": 160.654,
-            "h": 160.715,
+            "h": 160.749,
             "l": 160.583,
-            "c": 160.629
+            "c": 160.723
           }
         ],
         "1h": [
@@ -13899,19 +13921,12 @@
           {
             "t": 1796738400,
             "o": 160.646,
-            "h": 160.715,
+            "h": 160.749,
             "l": 160.583,
-            "c": 160.629
+            "c": 160.723
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 160.321,
-            "h": 160.427,
-            "l": 160.315,
-            "c": 160.412
-          },
           {
             "t": 1796697000,
             "o": 160.412,
@@ -14159,7 +14174,7 @@
           },
           {
             "t": 1796728500,
-            "o": 160.545,
+            "o": 160.55,
             "h": 160.584,
             "l": 160.539,
             "c": 160.578
@@ -14251,9 +14266,16 @@
           {
             "t": 1796740200,
             "o": 160.621,
-            "h": 160.65,
+            "h": 160.676,
             "l": 160.583,
-            "c": 160.623
+            "c": 160.656
+          },
+          {
+            "t": 1796741100,
+            "o": 160.652,
+            "h": 160.749,
+            "l": 160.642,
+            "c": 160.732
           }
         ]
       }
@@ -14265,8 +14287,8 @@
       "quote": "CAD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.42724,
-      "chg_day": 0.3,
+      "price": 1.42671,
+      "chg_day": 0.26,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -14280,7 +14302,7 @@
       "chart_bias": "SUBE",
       "structure_event": "BULLISH BOS",
       "tf_bias": {
-        "weekly": "SUBE",
+        "weekly": "NEUTRAL",
         "daily": "NEUTRAL",
         "h4": "SUBE",
         "h1": "SUBE"
@@ -14294,24 +14316,24 @@
         "ssl": 1.4171,
         "eq50": 1.42294
       },
-      "ob_high": 1.42784,
-      "ob_low": 1.42664,
-      "created_at": 1796740841,
-      "macro_reason": "USD FUERTE / CAD FUERTE | Zona: Sin zona | 1S:SUBE, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 1.42294. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 1.42731,
+      "ob_low": 1.42611,
+      "created_at": 1796741756,
+      "macro_reason": "USD FUERTE / CAD FUERTE | Zona: Sin zona | 1S:NEUTRAL, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 1.42294. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
         "alignment": "NEUTRAL",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "BUY",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 1.42724,
-        "sl": 1.4214,
-        "be": 1.43308,
-        "tp1": 1.43892,
-        "tp2": 1.44768
+        "entry": 1.42671,
+        "sl": 1.42087,
+        "be": 1.43255,
+        "tp1": 1.43839,
+        "tp2": 1.44715
       },
       "intraday_setup": {
         "has_valid": false,
@@ -14321,17 +14343,17 @@
         "win_prob": 45,
         "direction": "BUY",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 1.42724,
-        "sl": 1.4214,
-        "be": 1.43308,
-        "tp1": 1.43892,
-        "tp2": 1.44768,
-        "ob_high": 1.42764,
-        "ob_low": 1.42684
+        "entry": 1.42671,
+        "sl": 1.42087,
+        "be": 1.43255,
+        "tp1": 1.43839,
+        "tp2": 1.44715,
+        "ob_high": 1.42711,
+        "ob_low": 1.42631
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.42724 con SL estructural en 1.4214. 2) Al tocar 1.43308 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.43892) y buscar Swing TP (1:3.5 en 1.44768)."
+        "plan": "1) Entrada Swing tras freno en 1.42671 con SL estructural en 1.42087. 2) Al tocar 1.43255 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.43839) y buscar Swing TP (1:3.5 en 1.44715)."
       },
       "news_warning": {
         "active": false,
@@ -14651,9 +14673,9 @@
           {
             "t": 1796601600,
             "o": 1.42284,
-            "h": 1.42771,
+            "h": 1.42769,
             "l": 1.41988,
-            "c": 1.42719
+            "c": 1.42671
           }
         ],
         "1d": [
@@ -14968,9 +14990,9 @@
           {
             "t": 1796688000,
             "o": 1.42522,
-            "h": 1.42771,
+            "h": 1.42769,
             "l": 1.4236,
-            "c": 1.42719
+            "c": 1.42671
           }
         ],
         "4h": [
@@ -15287,7 +15309,7 @@
             "o": 1.42649,
             "h": 1.42771,
             "l": 1.4251,
-            "c": 1.42724
+            "c": 1.42671
           }
         ],
         "1h": [
@@ -15408,7 +15430,7 @@
             "o": 1.42172,
             "h": 1.42202,
             "l": 1.4205,
-            "c": 1.42137
+            "c": 1.4214
           },
           {
             "t": 1796641200,
@@ -15450,7 +15472,7 @@
             "o": 1.42397,
             "h": 1.42547,
             "l": 1.4232,
-            "c": 1.42453
+            "c": 1.4245
           },
           {
             "t": 1796662800,
@@ -15604,17 +15626,10 @@
             "o": 1.42633,
             "h": 1.42761,
             "l": 1.4256,
-            "c": 1.42724
+            "c": 1.42671
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.42704,
-            "h": 1.42712,
-            "l": 1.4264,
-            "c": 1.42696
-          },
           {
             "t": 1796697000,
             "o": 1.42696,
@@ -15820,7 +15835,7 @@
           },
           {
             "t": 1796723100,
-            "o": 1.4263,
+            "o": 1.42633,
             "h": 1.42635,
             "l": 1.4253,
             "c": 1.42599
@@ -15834,7 +15849,7 @@
           },
           {
             "t": 1796724900,
-            "o": 1.42571,
+            "o": 1.42574,
             "h": 1.4258,
             "l": 1.4245,
             "c": 1.42513
@@ -15954,9 +15969,16 @@
           {
             "t": 1796740200,
             "o": 1.42693,
-            "h": 1.42739,
+            "h": 1.42752,
             "l": 1.4261,
-            "c": 1.42724
+            "c": 1.42736
+          },
+          {
+            "t": 1796741100,
+            "o": 1.42734,
+            "h": 1.42746,
+            "l": 1.4259,
+            "c": 1.42668
           }
         ]
       }
@@ -15968,8 +15990,8 @@
       "quote": "CHF",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 0.85478,
-      "chg_day": 0.14,
+      "price": 0.85612,
+      "chg_day": 0.3,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -15989,32 +16011,32 @@
         "h1": "SUBE"
       },
       "volatility": {
-        "atr_units": 70.1,
-        "range20_units": 312.2
+        "atr_units": 70.2,
+        "range20_units": 313.1
       },
       "liquidity": {
-        "bsl": 0.85618,
+        "bsl": 0.85627,
         "ssl": 0.84446,
-        "eq50": 0.85032
+        "eq50": 0.85037
       },
-      "ob_high": 0.85538,
-      "ob_low": 0.85418,
-      "created_at": 1796740841,
-      "macro_reason": "USD FUERTE / CHF DEBIL | Zona: Sin zona | 1S:SUBE, 1D:SUBE, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 0.85032. ESPERAR: Sin retroceso fresco en zona EQ-50% valida.",
+      "ob_high": 0.85672,
+      "ob_low": 0.85552,
+      "created_at": 1796741756,
+      "macro_reason": "USD FUERTE / CHF DEBIL | Zona: Sin zona | 1S:SUBE, 1D:SUBE, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 0.85037. ESPERAR: Sin retroceso fresco con freno en zona valida.",
       "confluence": {
         "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "BUY",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 0.85478,
-        "sl": 0.84882,
-        "be": 0.86074,
-        "tp1": 0.8667,
-        "tp2": 0.87564
+        "entry": 0.85612,
+        "sl": 0.85015,
+        "be": 0.86209,
+        "tp1": 0.86806,
+        "tp2": 0.87702
       },
       "intraday_setup": {
         "has_valid": true,
@@ -16034,7 +16056,7 @@
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 0.85478 con SL estructural en 0.84882. 2) Al tocar 0.86074 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.8667) y buscar Swing TP (1:3.5 en 0.87564)."
+        "plan": "1) Entrada Swing tras freno en 0.85612 con SL estructural en 0.85015. 2) Al tocar 0.86209 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.86806) y buscar Swing TP (1:3.5 en 0.87702)."
       },
       "news_warning": {
         "active": false,
@@ -16354,9 +16376,9 @@
           {
             "t": 1796601600,
             "o": 0.85364,
-            "h": 0.85618,
+            "h": 0.85627,
             "l": 0.85037,
-            "c": 0.85478
+            "c": 0.85608
           }
         ],
         "1d": [
@@ -16671,9 +16693,9 @@
           {
             "t": 1796688000,
             "o": 0.85225,
-            "h": 0.85618,
+            "h": 0.85627,
             "l": 0.85137,
-            "c": 0.85478
+            "c": 0.85611
           }
         ],
         "4h": [
@@ -16962,7 +16984,7 @@
             "o": 0.85261,
             "h": 0.853,
             "l": 0.85111,
-            "c": 0.85239
+            "c": 0.8524
           },
           {
             "t": 1796688000,
@@ -16988,9 +17010,9 @@
           {
             "t": 1796731200,
             "o": 0.85553,
-            "h": 0.85618,
+            "h": 0.85627,
             "l": 0.85424,
-            "c": 0.85478
+            "c": 0.85612
           }
         ],
         "1h": [
@@ -17111,7 +17133,7 @@
             "o": 0.85206,
             "h": 0.85224,
             "l": 0.85108,
-            "c": 0.85141
+            "c": 0.85135
           },
           {
             "t": 1796641200,
@@ -17202,7 +17224,7 @@
             "o": 0.8519,
             "h": 0.85284,
             "l": 0.85137,
-            "c": 0.85239
+            "c": 0.8524
           },
           {
             "t": 1796688000,
@@ -17305,19 +17327,12 @@
           {
             "t": 1796738400,
             "o": 0.85492,
-            "h": 0.85532,
+            "h": 0.85627,
             "l": 0.85424,
-            "c": 0.85478
+            "c": 0.85612
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 0.85321,
-            "h": 0.85327,
-            "l": 0.85282,
-            "c": 0.85316
-          },
           {
             "t": 1796697000,
             "o": 0.85316,
@@ -17649,7 +17664,7 @@
           },
           {
             "t": 1796739300,
-            "o": 0.85514,
+            "o": 0.85517,
             "h": 0.85519,
             "l": 0.8544,
             "c": 0.85464
@@ -17657,9 +17672,16 @@
           {
             "t": 1796740200,
             "o": 0.85463,
-            "h": 0.85532,
+            "h": 0.85573,
             "l": 0.85424,
-            "c": 0.85482
+            "c": 0.85571
+          },
+          {
+            "t": 1796741100,
+            "o": 0.85569,
+            "h": 0.85627,
+            "l": 0.85547,
+            "c": 0.85608
           }
         ]
       }
@@ -17671,8 +17693,8 @@
       "quote": "JPY",
       "decimals": 3,
       "pip": 0.01,
-      "price": 174.478,
-      "chg_day": 0.31,
+      "price": 174.445,
+      "chg_day": 0.29,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -17681,13 +17703,13 @@
       "near_entry": false,
       "is_safe_entry": false,
       "caution_reasons": [],
-      "economy_short": "EUR FUERTE / JPY DEBIL",
+      "economy_short": "EUR NEUTRAL / JPY DEBIL",
       "macro_dir": "SUBE",
       "chart_bias": "SUBE",
       "structure_event": "BULLISH BOS",
       "tf_bias": {
         "weekly": "BAJA",
-        "daily": "NEUTRAL",
+        "daily": "BAJA",
         "h4": "SUBE",
         "h1": "SUBE"
       },
@@ -17700,44 +17722,44 @@
         "ssl": 173.43,
         "eq50": 174.452
       },
-      "ob_high": 174.538,
-      "ob_low": 174.418,
-      "created_at": 1796740841,
-      "macro_reason": "EUR FUERTE / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 174.452. ESPERAR: Sin retroceso fresco en zona EQ-50% valida.",
+      "ob_high": 174.505,
+      "ob_low": 174.385,
+      "created_at": 1796741756,
+      "macro_reason": "EUR NEUTRAL / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 174.452. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "BUY",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 174.478,
-        "sl": 173.574,
-        "be": 175.382,
-        "tp1": 176.286,
-        "tp2": 177.642
+        "entry": 174.445,
+        "sl": 173.541,
+        "be": 175.349,
+        "tp1": 176.253,
+        "tp2": 177.609
       },
       "intraday_setup": {
-        "has_valid": true,
+        "has_valid": false,
         "is_reentry": true,
-        "zone_kind": "FVG",
+        "zone_kind": "NONE",
         "tf": "15M",
-        "win_prob": 83,
+        "win_prob": 45,
         "direction": "BUY",
-        "signal_tag": "REENTRADA SCALP COMPRA FVG (15M)",
-        "entry": 174.388,
-        "sl": 174.187,
-        "be": 174.589,
-        "tp1": 174.69,
-        "tp2": 174.89,
-        "ob_high": 174.445,
-        "ob_low": 174.331
+        "signal_tag": "SIN ZONA INTRADAY 15M/1H",
+        "entry": 174.445,
+        "sl": 173.541,
+        "be": 175.349,
+        "tp1": 176.253,
+        "tp2": 177.609,
+        "ob_high": 174.485,
+        "ob_low": 174.405
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 174.478 con SL estructural en 173.574. 2) Al tocar 175.382 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 176.286) y buscar Swing TP (1:3.5 en 177.642)."
+        "plan": "1) Entrada Swing tras freno en 174.445 con SL estructural en 173.541. 2) Al tocar 175.349 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 176.253) y buscar Swing TP (1:3.5 en 177.609)."
       },
       "news_warning": {
         "active": false,
@@ -18059,7 +18081,7 @@
             "o": 173.961,
             "h": 174.569,
             "l": 173.928,
-            "c": 174.476
+            "c": 174.445
           }
         ],
         "1d": [
@@ -18376,7 +18398,7 @@
             "o": 174.146,
             "h": 174.569,
             "l": 174.09,
-            "c": 174.478
+            "c": 174.445
           }
         ],
         "4h": [
@@ -18651,11 +18673,11 @@
             "o": 174.301,
             "h": 174.395,
             "l": 173.999,
-            "c": 174.225
+            "c": 174.223
           },
           {
             "t": 1796659200,
-            "o": 174.222,
+            "o": 174.224,
             "h": 174.39,
             "l": 174.149,
             "c": 174.29
@@ -18693,7 +18715,7 @@
             "o": 174.188,
             "h": 174.537,
             "l": 174.09,
-            "c": 174.478
+            "c": 174.445
           }
         ],
         "1h": [
@@ -18835,7 +18857,7 @@
             "o": 174.266,
             "h": 174.387,
             "l": 174.221,
-            "c": 174.361
+            "c": 174.357
           },
           {
             "t": 1796652000,
@@ -18849,11 +18871,11 @@
             "o": 174.113,
             "h": 174.39,
             "l": 174.049,
-            "c": 174.225
+            "c": 174.223
           },
           {
             "t": 1796659200,
-            "o": 174.222,
+            "o": 174.224,
             "h": 174.338,
             "l": 174.149,
             "c": 174.261
@@ -19010,17 +19032,10 @@
             "o": 174.294,
             "h": 174.537,
             "l": 174.271,
-            "c": 174.478
+            "c": 174.445
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 174.143,
-            "h": 174.269,
-            "l": 174.143,
-            "c": 174.263
-          },
           {
             "t": 1796697000,
             "o": 174.263,
@@ -19338,7 +19353,7 @@
           },
           {
             "t": 1796737500,
-            "o": 174.313,
+            "o": 174.311,
             "h": 174.331,
             "l": 174.247,
             "c": 174.29
@@ -19348,7 +19363,7 @@
             "o": 174.294,
             "h": 174.458,
             "l": 174.271,
-            "c": 174.454
+            "c": 174.453
           },
           {
             "t": 1796739300,
@@ -19361,8 +19376,15 @@
             "t": 1796740200,
             "o": 174.511,
             "h": 174.537,
-            "l": 174.469,
-            "c": 174.478
+            "l": 174.394,
+            "c": 174.401
+          },
+          {
+            "t": 1796741100,
+            "o": 174.398,
+            "h": 174.466,
+            "l": 174.386,
+            "c": 174.445
           }
         ]
       }
@@ -19374,8 +19396,8 @@
       "quote": "JPY",
       "decimals": 3,
       "pip": 0.01,
-      "price": 208.789,
-      "chg_day": 0.04,
+      "price": 208.826,
+      "chg_day": 0.06,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -19384,15 +19406,15 @@
       "near_entry": false,
       "is_safe_entry": false,
       "caution_reasons": [],
-      "economy_short": "GBP NEUTRAL / JPY DEBIL",
-      "macro_dir": "SUBE",
-      "chart_bias": "SUBE",
-      "structure_event": "BULLISH BOS",
+      "economy_short": "GBP DEBIL / JPY DEBIL",
+      "macro_dir": "NEUTRAL",
+      "chart_bias": "BAJA",
+      "structure_event": "BEARISH BOS",
       "tf_bias": {
         "weekly": "BAJA",
         "daily": "BAJA",
         "h4": "SUBE",
-        "h1": "NEUTRAL"
+        "h1": "SUBE"
       },
       "volatility": {
         "atr_units": 132.5,
@@ -19403,24 +19425,24 @@
         "ssl": 207.842,
         "eq50": 209.131
       },
-      "ob_high": 208.849,
-      "ob_low": 208.729,
-      "created_at": 1796740841,
-      "macro_reason": "GBP NEUTRAL / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:NEUTRAL | EQ-50% (4H): 209.131. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 208.886,
+      "ob_low": 208.766,
+      "created_at": 1796741756,
+      "macro_reason": "GBP DEBIL / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 209.131. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
-        "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "alignment": "NEUTRAL",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
-        "direction": "BUY",
+        "direction": "SELL",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 208.789,
-        "sl": 207.663,
-        "be": 209.915,
-        "tp1": 211.041,
-        "tp2": 212.73
+        "entry": 208.826,
+        "sl": 209.952,
+        "be": 207.7,
+        "tp1": 206.574,
+        "tp2": 204.885
       },
       "intraday_setup": {
         "has_valid": false,
@@ -19428,19 +19450,19 @@
         "zone_kind": "NONE",
         "tf": "15M",
         "win_prob": 45,
-        "direction": "BUY",
+        "direction": "SELL",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 208.789,
-        "sl": 207.663,
-        "be": 209.915,
-        "tp1": 211.041,
-        "tp2": 212.73,
-        "ob_high": 208.829,
-        "ob_low": 208.749
+        "entry": 208.826,
+        "sl": 209.952,
+        "be": 207.7,
+        "tp1": 206.574,
+        "tp2": 204.885,
+        "ob_high": 208.866,
+        "ob_low": 208.786
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 208.789 con SL estructural en 207.663. 2) Al tocar 209.915 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 211.041) y buscar Swing TP (1:3.5 en 212.73)."
+        "plan": "1) Entrada Swing tras freno en 208.826 con SL estructural en 209.952. 2) Al tocar 207.7 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 206.574) y buscar Swing TP (1:3.5 en 204.885)."
       },
       "news_warning": {
         "active": false,
@@ -19762,7 +19784,7 @@
             "o": 208.742,
             "h": 209.007,
             "l": 208.1,
-            "c": 208.789
+            "c": 208.837
           }
         ],
         "1d": [
@@ -20079,7 +20101,7 @@
             "o": 208.12,
             "h": 208.885,
             "l": 208.1,
-            "c": 208.789
+            "c": 208.837
           }
         ],
         "4h": [
@@ -20099,7 +20121,7 @@
           },
           {
             "t": 1795780800,
-            "o": 209.267,
+            "o": 209.27,
             "h": 209.43,
             "l": 208.975,
             "c": 209.086
@@ -20144,7 +20166,7 @@
             "o": 208.488,
             "h": 208.58,
             "l": 207.678,
-            "c": 208.131
+            "c": 208.135
           },
           {
             "t": 1796054400,
@@ -20176,7 +20198,7 @@
           },
           {
             "t": 1796112000,
-            "o": 208.803,
+            "o": 208.802,
             "h": 209.148,
             "l": 208.745,
             "c": 208.874
@@ -20211,7 +20233,7 @@
           },
           {
             "t": 1796184000,
-            "o": 209.18,
+            "o": 209.185,
             "h": 209.406,
             "l": 208.895,
             "c": 209.401
@@ -20396,7 +20418,7 @@
             "o": 208.694,
             "h": 208.868,
             "l": 208.518,
-            "c": 208.789
+            "c": 208.826
           }
         ],
         "1h": [
@@ -20563,7 +20585,7 @@
           },
           {
             "t": 1796662800,
-            "o": 208.422,
+            "o": 208.417,
             "h": 208.47,
             "l": 208.237,
             "c": 208.239
@@ -20587,7 +20609,7 @@
             "o": 208.35,
             "h": 208.469,
             "l": 208.34,
-            "c": 208.432
+            "c": 208.436
           },
           {
             "t": 1796677200,
@@ -20615,7 +20637,7 @@
             "o": 208.386,
             "h": 208.398,
             "l": 208.157,
-            "c": 208.284
+            "c": 208.279
           },
           {
             "t": 1796691600,
@@ -20713,17 +20735,10 @@
             "o": 208.691,
             "h": 208.868,
             "l": 208.676,
-            "c": 208.789
+            "c": 208.826
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 208.144,
-            "h": 208.321,
-            "l": 208.139,
-            "c": 208.306
-          },
           {
             "t": 1796697000,
             "o": 208.302,
@@ -20754,7 +20769,7 @@
           },
           {
             "t": 1796700600,
-            "o": 208.336,
+            "o": 208.338,
             "h": 208.383,
             "l": 208.295,
             "c": 208.345
@@ -20862,7 +20877,7 @@
             "o": 208.423,
             "h": 208.477,
             "l": 208.406,
-            "c": 208.431
+            "c": 208.432
           },
           {
             "t": 1796715000,
@@ -21030,7 +21045,7 @@
             "o": 208.647,
             "h": 208.699,
             "l": 208.613,
-            "c": 208.619
+            "c": 208.613
           },
           {
             "t": 1796736600,
@@ -21064,8 +21079,15 @@
             "t": 1796740200,
             "o": 208.784,
             "h": 208.868,
-            "l": 208.748,
-            "c": 208.789
+            "l": 208.743,
+            "c": 208.751
+          },
+          {
+            "t": 1796741100,
+            "o": 208.75,
+            "h": 208.837,
+            "l": 208.73,
+            "c": 208.826
           }
         ]
       }
@@ -21077,8 +21099,8 @@
       "quote": "JPY",
       "decimals": 3,
       "pip": 0.01,
-      "price": 105.57,
-      "chg_day": -0.27,
+      "price": 105.675,
+      "chg_day": -0.17,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -21095,7 +21117,7 @@
         "weekly": "BAJA",
         "daily": "BAJA",
         "h4": "NEUTRAL",
-        "h1": "NEUTRAL"
+        "h1": "SUBE"
       },
       "volatility": {
         "atr_units": 110.4,
@@ -21106,24 +21128,24 @@
         "ssl": 105.044,
         "eq50": 106.106
       },
-      "ob_high": 105.63,
-      "ob_low": 105.51,
-      "created_at": 1796740841,
-      "macro_reason": "AUD DEBIL / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:NEUTRAL | EQ-50% (4H): 106.106. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 105.735,
+      "ob_low": 105.615,
+      "created_at": 1796741756,
+      "macro_reason": "AUD DEBIL / JPY DEBIL | Zona: Sin zona | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:SUBE | EQ-50% (4H): 106.106. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
         "alignment": "NEUTRAL",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "SELL",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 105.57,
-        "sl": 106.509,
-        "be": 104.631,
-        "tp1": 103.692,
-        "tp2": 102.283
+        "entry": 105.675,
+        "sl": 106.614,
+        "be": 104.736,
+        "tp1": 103.797,
+        "tp2": 102.388
       },
       "intraday_setup": {
         "has_valid": false,
@@ -21133,17 +21155,17 @@
         "win_prob": 45,
         "direction": "SELL",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 105.57,
-        "sl": 106.509,
-        "be": 104.631,
-        "tp1": 103.692,
-        "tp2": 102.283,
-        "ob_high": 105.61,
-        "ob_low": 105.53
+        "entry": 105.675,
+        "sl": 106.614,
+        "be": 104.736,
+        "tp1": 103.797,
+        "tp2": 102.388,
+        "ob_high": 105.715,
+        "ob_low": 105.635
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 105.57 con SL estructural en 106.509. 2) Al tocar 104.631 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 103.692) y buscar Swing TP (1:3.5 en 102.283)."
+        "plan": "1) Entrada Swing tras freno en 105.675 con SL estructural en 106.614. 2) Al tocar 104.736 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 103.797) y buscar Swing TP (1:3.5 en 102.388)."
       },
       "news_warning": {
         "active": true,
@@ -21469,7 +21491,7 @@
             "o": 105.904,
             "h": 106.032,
             "l": 105.044,
-            "c": 105.57
+            "c": 105.675
           }
         ],
         "1d": [
@@ -21786,7 +21808,7 @@
             "o": 105.478,
             "h": 105.7,
             "l": 105.044,
-            "c": 105.57
+            "c": 105.675
           }
         ],
         "4h": [
@@ -21862,7 +21884,7 @@
           },
           {
             "t": 1796068800,
-            "o": 105.438,
+            "o": 105.437,
             "h": 105.64,
             "l": 105.336,
             "c": 105.55
@@ -22072,7 +22094,7 @@
           },
           {
             "t": 1796673600,
-            "o": 105.569,
+            "o": 105.563,
             "h": 105.659,
             "l": 105.403,
             "c": 105.479
@@ -22103,7 +22125,7 @@
             "o": 105.607,
             "h": 105.7,
             "l": 105.509,
-            "c": 105.57
+            "c": 105.675
           }
         ],
         "1h": [
@@ -22270,7 +22292,7 @@
           },
           {
             "t": 1796662800,
-            "o": 105.661,
+            "o": 105.66,
             "h": 105.691,
             "l": 105.516,
             "c": 105.523
@@ -22291,7 +22313,7 @@
           },
           {
             "t": 1796673600,
-            "o": 105.569,
+            "o": 105.563,
             "h": 105.659,
             "l": 105.542,
             "c": 105.558
@@ -22418,19 +22440,12 @@
           {
             "t": 1796738400,
             "o": 105.543,
-            "h": 105.645,
+            "h": 105.683,
             "l": 105.509,
-            "c": 105.57
+            "c": 105.675
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 105.126,
-            "h": 105.276,
-            "l": 105.11,
-            "c": 105.269
-          },
           {
             "t": 1796697000,
             "o": 105.267,
@@ -22517,10 +22532,10 @@
           },
           {
             "t": 1796707800,
-            "o": 105.395,
+            "o": 105.391,
             "h": 105.543,
             "l": 105.382,
-            "c": 105.502
+            "c": 105.505
           },
           {
             "t": 1796708700,
@@ -22741,14 +22756,14 @@
           },
           {
             "t": 1796736600,
-            "o": 105.598,
+            "o": 105.593,
             "h": 105.626,
             "l": 105.578,
             "c": 105.604
           },
           {
             "t": 1796737500,
-            "o": 105.607,
+            "o": 105.604,
             "h": 105.62,
             "l": 105.539,
             "c": 105.539
@@ -22771,8 +22786,15 @@
             "t": 1796740200,
             "o": 105.565,
             "h": 105.645,
-            "l": 105.556,
-            "c": 105.57
+            "l": 105.549,
+            "c": 105.568
+          },
+          {
+            "t": 1796741100,
+            "o": 105.567,
+            "h": 105.683,
+            "l": 105.555,
+            "c": 105.675
           }
         ]
       }
@@ -22784,11 +22806,11 @@
       "quote": "GBP",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 0.83563,
-      "chg_day": 0.27,
+      "price": 0.8353,
+      "chg_day": 0.23,
       "win_prob": 77,
       "has_valid_ob": true,
-      "entry_touched": true,
+      "entry_touched": false,
       "zone_kind": "FVG",
       "entry_mode": "REENTRADA_1S_4H",
       "near_entry": true,
@@ -22796,7 +22818,7 @@
       "caution_reasons": [
         "Semanal (1S) lateral"
       ],
-      "economy_short": "EUR FUERTE / GBP NEUTRAL",
+      "economy_short": "EUR NEUTRAL / GBP DEBIL",
       "macro_dir": "SUBE",
       "chart_bias": "SUBE",
       "structure_event": "BULLISH BOS",
@@ -22804,7 +22826,7 @@
         "weekly": "NEUTRAL",
         "daily": "NEUTRAL",
         "h4": "NEUTRAL",
-        "h1": "SUBE"
+        "h1": "NEUTRAL"
       },
       "volatility": {
         "atr_units": 29.1,
@@ -22817,17 +22839,17 @@
       },
       "ob_high": 0.83483,
       "ob_low": 0.83405,
-      "created_at": 1796723841,
-      "macro_reason": "EUR FUERTE / GBP NEUTRAL | Zona: FVG limpio | 1S:NEUTRAL, 1D:NEUTRAL, 4H:NEUTRAL, 1H:SUBE | EQ-50% (4H): 0.8346. Estado: REENTRADA 4H/1H · CON PRECAUCIÓN.",
+      "created_at": 1796741756,
+      "macro_reason": "EUR NEUTRAL / GBP DEBIL | Zona: FVG limpio | 1S:NEUTRAL, 1D:NEUTRAL, 4H:NEUTRAL, 1H:NEUTRAL | EQ-50% (4H): 0.8346. Estado: REENTRADA 4H/1H · FRENO.",
       "confluence": {
         "score": 77,
         "alignment": "ALIGNED",
-        "verdict_title": "REENTRADA 4H/1H · CON PRECAUCIÓN",
-        "verdict_sub": "FVG limpio · REENTRADA 1S/4H COMPRA FVG (1H)"
+        "verdict_title": "REENTRADA 4H/1H · FRENO",
+        "verdict_sub": "FVG limpio · REENTRADA 1S/4H COMPRA FVG (1H) · FRENO"
       },
       "setup": {
         "direction": "BUY",
-        "signal_tag": "REENTRADA 1S/4H COMPRA FVG (1H)",
+        "signal_tag": "REENTRADA 1S/4H COMPRA FVG (1H) · FRENO",
         "entry": 0.83444,
         "sl": 0.83286,
         "be": 0.83602,
@@ -22852,7 +22874,7 @@
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 0.83444 con SL estructural en 0.83286. 2) Al tocar 0.83602 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.8376) y buscar Swing TP (1:3.5 en 0.83997)."
+        "plan": "1) Entrada Swing tras freno en 0.83444 con SL estructural en 0.83286. 2) Al tocar 0.83602 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.8376) y buscar Swing TP (1:3.5 en 0.83997)."
       },
       "news_warning": {
         "active": false,
@@ -23174,7 +23196,7 @@
             "o": 0.8333,
             "h": 0.8369,
             "l": 0.8332,
-            "c": 0.83563
+            "c": 0.83529
           }
         ],
         "1d": [
@@ -23491,7 +23513,7 @@
             "o": 0.83605,
             "h": 0.8369,
             "l": 0.83436,
-            "c": 0.83563
+            "c": 0.83528
           }
         ],
         "4h": [
@@ -23808,7 +23830,7 @@
             "o": 0.83465,
             "h": 0.83587,
             "l": 0.83456,
-            "c": 0.83563
+            "c": 0.8353
           }
         ],
         "1h": [
@@ -24125,17 +24147,10 @@
             "o": 0.83512,
             "h": 0.83587,
             "l": 0.83503,
-            "c": 0.83563
+            "c": 0.8353
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 0.8366,
-            "h": 0.8367,
-            "l": 0.83651,
-            "c": 0.83652
-          },
           {
             "t": 1796697000,
             "o": 0.83653,
@@ -24453,7 +24468,7 @@
           },
           {
             "t": 1796737500,
-            "o": 0.83518,
+            "o": 0.83516,
             "h": 0.83521,
             "l": 0.83495,
             "c": 0.83512
@@ -24467,7 +24482,7 @@
           },
           {
             "t": 1796739300,
-            "o": 0.83542,
+            "o": 0.83543,
             "h": 0.83585,
             "l": 0.83532,
             "c": 0.83581
@@ -24476,8 +24491,15 @@
             "t": 1796740200,
             "o": 0.83581,
             "h": 0.83587,
-            "l": 0.83554,
-            "c": 0.83561
+            "l": 0.83539,
+            "c": 0.83542
+          },
+          {
+            "t": 1796741100,
+            "o": 0.83543,
+            "h": 0.83561,
+            "l": 0.8352,
+            "c": 0.8353
           }
         ]
       }
@@ -24489,24 +24511,24 @@
       "quote": "CAD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.55019,
-      "chg_day": 0.68,
-      "win_prob": 45,
-      "has_valid_ob": false,
+      "price": 1.54836,
+      "chg_day": 0.56,
+      "win_prob": 96,
+      "has_valid_ob": true,
       "entry_touched": false,
-      "zone_kind": "NONE",
-      "entry_mode": "ESPERAR",
-      "near_entry": false,
-      "is_safe_entry": false,
+      "zone_kind": "OB_FVG",
+      "entry_mode": "SWING_PRINCIPAL",
+      "near_entry": true,
+      "is_safe_entry": true,
       "caution_reasons": [],
-      "economy_short": "EUR FUERTE / CAD FUERTE",
-      "macro_dir": "NEUTRAL",
-      "chart_bias": "SUBE",
-      "structure_event": "BULLISH BOS",
+      "economy_short": "EUR NEUTRAL / CAD FUERTE",
+      "macro_dir": "BAJA",
+      "chart_bias": "BAJA",
+      "structure_event": "BEARISH BOS",
       "tf_bias": {
         "weekly": "BAJA",
-        "daily": "NEUTRAL",
-        "h4": "SUBE",
+        "daily": "BAJA",
+        "h4": "NEUTRAL",
         "h1": "SUBE"
       },
       "volatility": {
@@ -24518,44 +24540,44 @@
         "ssl": 1.53689,
         "eq50": 1.54406
       },
-      "ob_high": 1.55079,
-      "ob_low": 1.54959,
-      "created_at": 1796740841,
-      "macro_reason": "EUR FUERTE / CAD FUERTE | Zona: Sin zona | 1S:BAJA, 1D:NEUTRAL, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 1.54406. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 1.5503,
+      "ob_low": 1.54853,
+      "created_at": 1796741756,
+      "macro_reason": "EUR NEUTRAL / CAD FUERTE | Zona: OB + FVG | 1S:BAJA, 1D:BAJA, 4H:NEUTRAL, 1H:SUBE | EQ-50% (4H): 1.54406. Estado: SWING PRINCIPAL · FRENO.",
       "confluence": {
-        "score": 45,
-        "alignment": "NEUTRAL",
-        "verdict_title": "ESPERAR · FILTRO SWING",
-        "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
+        "score": 96,
+        "alignment": "ALIGNED",
+        "verdict_title": "SWING PRINCIPAL · FRENO",
+        "verdict_sub": "OB + FVG · REENTRADA 1S/4H VENTA OB + FVG (4H) · FRENO"
       },
       "setup": {
-        "direction": "BUY",
-        "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 1.55019,
-        "sl": 1.54278,
-        "be": 1.5576,
-        "tp1": 1.56501,
-        "tp2": 1.57612
+        "direction": "SELL",
+        "signal_tag": "REENTRADA 1S/4H VENTA OB + FVG (4H) · FRENO",
+        "entry": 1.54941,
+        "sl": 1.55101,
+        "be": 1.54781,
+        "tp1": 1.54621,
+        "tp2": 1.54381
       },
       "intraday_setup": {
-        "has_valid": false,
+        "has_valid": true,
         "is_reentry": true,
-        "zone_kind": "NONE",
-        "tf": "15M",
-        "win_prob": 45,
-        "direction": "BUY",
-        "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 1.55019,
-        "sl": 1.54278,
-        "be": 1.5576,
-        "tp1": 1.56501,
-        "tp2": 1.57612,
-        "ob_high": 1.55059,
-        "ob_low": 1.54979
+        "zone_kind": "FVG",
+        "tf": "1H",
+        "win_prob": 83,
+        "direction": "SELL",
+        "signal_tag": "REENTRADA SCALP VENTA FVG (1H) · FRENO",
+        "entry": 1.54868,
+        "sl": 1.55109,
+        "be": 1.54627,
+        "tp1": 1.54507,
+        "tp2": 1.54265,
+        "ob_high": 1.54921,
+        "ob_low": 1.54815
       },
       "swing_potential": {
-        "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.55019 con SL estructural en 1.54278. 2) Al tocar 1.5576 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.56501) y buscar Swing TP (1:3.5 en 1.57612)."
+        "active": true,
+        "plan": "1) Entrada Swing tras freno en 1.54941 con SL estructural en 1.55101. 2) Al tocar 1.54781 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.54621) y buscar Swing TP (1:3.5 en 1.54381)."
       },
       "news_warning": {
         "active": false,
@@ -24877,7 +24899,7 @@
             "o": 1.53943,
             "h": 1.55051,
             "l": 1.53933,
-            "c": 1.55019
+            "c": 1.54829
           }
         ],
         "1d": [
@@ -25194,7 +25216,7 @@
             "o": 1.54855,
             "h": 1.55051,
             "l": 1.5456,
-            "c": 1.55019
+            "c": 1.54829
           }
         ],
         "4h": [
@@ -25284,7 +25306,7 @@
           },
           {
             "t": 1796097600,
-            "o": 1.5536,
+            "o": 1.55326,
             "h": 1.55534,
             "l": 1.55227,
             "c": 1.5553
@@ -25340,7 +25362,7 @@
           },
           {
             "t": 1796212800,
-            "o": 1.54823,
+            "o": 1.54818,
             "h": 1.54871,
             "l": 1.54296,
             "c": 1.5443
@@ -25511,7 +25533,7 @@
             "o": 1.54654,
             "h": 1.55051,
             "l": 1.5456,
-            "c": 1.55019
+            "c": 1.54836
           }
         ],
         "1h": [
@@ -25608,7 +25630,7 @@
           },
           {
             "t": 1796626800,
-            "o": 1.54044,
+            "o": 1.54042,
             "h": 1.54084,
             "l": 1.5398,
             "c": 1.54026
@@ -25625,7 +25647,7 @@
             "o": 1.54128,
             "h": 1.54283,
             "l": 1.54094,
-            "c": 1.54245
+            "c": 1.54246
           },
           {
             "t": 1796637600,
@@ -25713,10 +25735,10 @@
           },
           {
             "t": 1796680800,
-            "o": 1.54884,
+            "o": 1.54894,
             "h": 1.55019,
             "l": 1.54695,
-            "c": 1.54858
+            "c": 1.54868
           },
           {
             "t": 1796684400,
@@ -25748,7 +25770,7 @@
           },
           {
             "t": 1796698800,
-            "o": 1.5499,
+            "o": 1.54991,
             "h": 1.54999,
             "l": 1.5491,
             "c": 1.5497
@@ -25758,7 +25780,7 @@
             "o": 1.54974,
             "h": 1.5502,
             "l": 1.54923,
-            "c": 1.54957
+            "c": 1.54962
           },
           {
             "t": 1796706000,
@@ -25776,7 +25798,7 @@
           },
           {
             "t": 1796713200,
-            "o": 1.54983,
+            "o": 1.54986,
             "h": 1.55013,
             "l": 1.54741,
             "c": 1.54763
@@ -25800,7 +25822,7 @@
             "o": 1.54664,
             "h": 1.54745,
             "l": 1.54625,
-            "c": 1.54684
+            "c": 1.54692
           },
           {
             "t": 1796727600,
@@ -25818,7 +25840,7 @@
           },
           {
             "t": 1796734800,
-            "o": 1.54693,
+            "o": 1.54699,
             "h": 1.54775,
             "l": 1.5456,
             "c": 1.54743
@@ -25828,17 +25850,10 @@
             "o": 1.54742,
             "h": 1.55051,
             "l": 1.5471,
-            "c": 1.55019
+            "c": 1.54836
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.54998,
-            "h": 1.5503,
-            "l": 1.54957,
-            "c": 1.55013
-          },
           {
             "t": 1796697000,
             "o": 1.55009,
@@ -25855,7 +25870,7 @@
           },
           {
             "t": 1796698800,
-            "o": 1.5499,
+            "o": 1.54991,
             "h": 1.54999,
             "l": 1.54943,
             "c": 1.54987
@@ -25907,7 +25922,7 @@
             "o": 1.5497,
             "h": 1.5498,
             "l": 1.54924,
-            "c": 1.54957
+            "c": 1.54962
           },
           {
             "t": 1796706000,
@@ -25967,7 +25982,7 @@
           },
           {
             "t": 1796713200,
-            "o": 1.54983,
+            "o": 1.54986,
             "h": 1.55013,
             "l": 1.54928,
             "c": 1.54955
@@ -26044,7 +26059,7 @@
           },
           {
             "t": 1796723100,
-            "o": 1.54736,
+            "o": 1.54731,
             "h": 1.5474,
             "l": 1.54632,
             "c": 1.54668
@@ -26075,7 +26090,7 @@
             "o": 1.54683,
             "h": 1.54705,
             "l": 1.54625,
-            "c": 1.54684
+            "c": 1.54692
           },
           {
             "t": 1796727600,
@@ -26135,7 +26150,7 @@
           },
           {
             "t": 1796734800,
-            "o": 1.54693,
+            "o": 1.54699,
             "h": 1.54723,
             "l": 1.54614,
             "c": 1.54658
@@ -26156,7 +26171,7 @@
           },
           {
             "t": 1796737500,
-            "o": 1.54749,
+            "o": 1.54753,
             "h": 1.54775,
             "l": 1.54679,
             "c": 1.54743
@@ -26170,7 +26185,7 @@
           },
           {
             "t": 1796739300,
-            "o": 1.54961,
+            "o": 1.54957,
             "h": 1.55051,
             "l": 1.54936,
             "c": 1.55023
@@ -26179,8 +26194,15 @@
             "t": 1796740200,
             "o": 1.55023,
             "h": 1.55047,
-            "l": 1.54962,
-            "c": 1.55019
+            "l": 1.54898,
+            "c": 1.5494
+          },
+          {
+            "t": 1796741100,
+            "o": 1.54938,
+            "h": 1.54948,
+            "l": 1.54742,
+            "c": 1.54829
           }
         ]
       }
@@ -26192,8 +26214,8 @@
       "quote": "CAD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.85507,
-      "chg_day": 0.42,
+      "price": 1.85351,
+      "chg_day": 0.33,
       "win_prob": 85,
       "has_valid_ob": true,
       "entry_touched": false,
@@ -26204,7 +26226,7 @@
       "caution_reasons": [
         "Retroceso 4H (SUBE)"
       ],
-      "economy_short": "GBP NEUTRAL / CAD FUERTE",
+      "economy_short": "GBP DEBIL / CAD FUERTE",
       "macro_dir": "BAJA",
       "chart_bias": "BAJA",
       "structure_event": "BEARISH BOS",
@@ -26212,7 +26234,7 @@
         "weekly": "BAJA",
         "daily": "BAJA",
         "h4": "SUBE",
-        "h1": "SUBE"
+        "h1": "NEUTRAL"
       },
       "volatility": {
         "atr_units": 98.3,
@@ -26225,17 +26247,17 @@
       },
       "ob_high": 1.85524,
       "ob_low": 1.853,
-      "created_at": 1796740841,
-      "macro_reason": "GBP NEUTRAL / CAD FUERTE | Zona: FVG limpio | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 1.85101. Estado: SWING PRINCIPAL · CON PRECAUCIÓN.",
+      "created_at": 1796741756,
+      "macro_reason": "GBP DEBIL / CAD FUERTE | Zona: FVG limpio | 1S:BAJA, 1D:BAJA, 4H:SUBE, 1H:NEUTRAL | EQ-50% (4H): 1.85101. Estado: SWING PRINCIPAL · PRECAUCIÓN.",
       "confluence": {
         "score": 85,
         "alignment": "ALIGNED",
-        "verdict_title": "SWING PRINCIPAL · CON PRECAUCIÓN",
-        "verdict_sub": "FVG limpio · REENTRADA 1S/4H VENTA FVG (4H)"
+        "verdict_title": "SWING PRINCIPAL · PRECAUCIÓN",
+        "verdict_sub": "FVG limpio · REENTRADA 1S/4H VENTA FVG (4H) · FRENO"
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "REENTRADA 1S/4H VENTA FVG (4H)",
+        "signal_tag": "REENTRADA 1S/4H VENTA FVG (4H) · FRENO",
         "entry": 1.85412,
         "sl": 1.85823,
         "be": 1.85001,
@@ -26250,17 +26272,17 @@
         "win_prob": 45,
         "direction": "SELL",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 1.85507,
+        "entry": 1.85351,
         "sl": 1.85823,
         "be": 1.85001,
         "tp1": 1.8459,
         "tp2": 1.83973,
-        "ob_high": 1.85547,
-        "ob_low": 1.85467
+        "ob_high": 1.85391,
+        "ob_low": 1.85311
       },
       "swing_potential": {
         "active": true,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.85412 con SL estructural en 1.85823. 2) Al tocar 1.85001 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.8459) y buscar Swing TP (1:3.5 en 1.83973)."
+        "plan": "1) Entrada Swing tras freno en 1.85412 con SL estructural en 1.85823. 2) Al tocar 1.85001 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.8459) y buscar Swing TP (1:3.5 en 1.83973)."
       },
       "news_warning": {
         "active": false,
@@ -26582,7 +26604,7 @@
             "o": 1.8472,
             "h": 1.85544,
             "l": 1.8455,
-            "c": 1.85497
+            "c": 1.85351
           }
         ],
         "1d": [
@@ -26899,7 +26921,7 @@
             "o": 1.85174,
             "h": 1.85544,
             "l": 1.84988,
-            "c": 1.85507
+            "c": 1.85351
           }
         ],
         "4h": [
@@ -26992,7 +27014,7 @@
             "o": 1.8617,
             "h": 1.8631,
             "l": 1.86021,
-            "c": 1.86301
+            "c": 1.8629
           },
           {
             "t": 1796112000,
@@ -27052,7 +27074,7 @@
           },
           {
             "t": 1796227200,
-            "o": 1.85291,
+            "o": 1.85286,
             "h": 1.853,
             "l": 1.8504,
             "c": 1.85197
@@ -27087,7 +27109,7 @@
           },
           {
             "t": 1796299200,
-            "o": 1.85236,
+            "o": 1.85225,
             "h": 1.85266,
             "l": 1.84968,
             "c": 1.85056
@@ -27216,7 +27238,7 @@
             "o": 1.85286,
             "h": 1.85544,
             "l": 1.85138,
-            "c": 1.85507
+            "c": 1.85351
           }
         ],
         "1h": [
@@ -27369,7 +27391,7 @@
           },
           {
             "t": 1796655600,
-            "o": 1.84749,
+            "o": 1.84759,
             "h": 1.85026,
             "l": 1.84666,
             "c": 1.85025
@@ -27386,7 +27408,7 @@
             "o": 1.85132,
             "h": 1.85281,
             "l": 1.85119,
-            "c": 1.8521
+            "c": 1.85215
           },
           {
             "t": 1796666400,
@@ -27505,7 +27527,7 @@
             "o": 1.85201,
             "h": 1.85392,
             "l": 1.85198,
-            "c": 1.85357
+            "c": 1.85368
           },
           {
             "t": 1796727600,
@@ -27533,17 +27555,10 @@
             "o": 1.8528,
             "h": 1.85544,
             "l": 1.85251,
-            "c": 1.85507
+            "c": 1.85351
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.85254,
-            "h": 1.85304,
-            "l": 1.85231,
-            "c": 1.85282
-          },
           {
             "t": 1796697000,
             "o": 1.85282,
@@ -27780,7 +27795,7 @@
             "o": 1.85313,
             "h": 1.85392,
             "l": 1.85279,
-            "c": 1.85357
+            "c": 1.85368
           },
           {
             "t": 1796727600,
@@ -27885,7 +27900,14 @@
             "o": 1.85467,
             "h": 1.85544,
             "l": 1.85428,
-            "c": 1.85507
+            "c": 1.8546
+          },
+          {
+            "t": 1796741100,
+            "o": 1.85454,
+            "h": 1.85472,
+            "l": 1.85287,
+            "c": 1.85351
           }
         ]
       }
@@ -27897,8 +27919,8 @@
       "quote": "NZD",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 1.21542,
-      "chg_day": -0.75,
+      "price": 1.21651,
+      "chg_day": -0.66,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -27926,24 +27948,24 @@
         "ssl": 1.21231,
         "eq50": 1.2209
       },
-      "ob_high": 1.21602,
-      "ob_low": 1.21482,
-      "created_at": 1796740841,
-      "macro_reason": "AUD DEBIL / NZD NEUTRAL | Zona: Sin zona | 1S:NEUTRAL, 1D:BAJA, 4H:BAJA, 1H:BAJA | EQ-50% (4H): 1.2209. ESPERAR: Bloqueado por noticia roja o choque con fuerza de divisas.",
+      "ob_high": 1.21711,
+      "ob_low": 1.21591,
+      "created_at": 1796741756,
+      "macro_reason": "AUD DEBIL / NZD NEUTRAL | Zona: Sin zona | 1S:NEUTRAL, 1D:BAJA, 4H:BAJA, 1H:BAJA | EQ-50% (4H): 1.2209. ESPERAR: Sin freno/rechazo en el gráfico o bloqueado por fuerza/noticia.",
       "confluence": {
         "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "SELL",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 1.21542,
-        "sl": 1.22326,
-        "be": 1.20758,
-        "tp1": 1.19974,
-        "tp2": 1.18798
+        "entry": 1.21651,
+        "sl": 1.22435,
+        "be": 1.20867,
+        "tp1": 1.20083,
+        "tp2": 1.18907
       },
       "intraday_setup": {
         "has_valid": false,
@@ -27953,17 +27975,17 @@
         "win_prob": 45,
         "direction": "SELL",
         "signal_tag": "SIN ZONA INTRADAY 15M/1H",
-        "entry": 1.21542,
-        "sl": 1.22326,
-        "be": 1.20758,
-        "tp1": 1.19974,
-        "tp2": 1.18798,
-        "ob_high": 1.21582,
-        "ob_low": 1.21502
+        "entry": 1.21651,
+        "sl": 1.22435,
+        "be": 1.20867,
+        "tp1": 1.20083,
+        "tp2": 1.18907,
+        "ob_high": 1.21691,
+        "ob_low": 1.21611
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 1.21542 con SL estructural en 1.22326. 2) Al tocar 1.20758 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.19974) y buscar Swing TP (1:3.5 en 1.18798)."
+        "plan": "1) Entrada Swing tras freno en 1.21651 con SL estructural en 1.22435. 2) Al tocar 1.20867 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 1.20083) y buscar Swing TP (1:3.5 en 1.18907)."
       },
       "news_warning": {
         "active": true,
@@ -28289,7 +28311,7 @@
             "o": 1.22434,
             "h": 1.22484,
             "l": 1.21231,
-            "c": 1.21542
+            "c": 1.21651
           }
         ],
         "1d": [
@@ -28606,7 +28628,7 @@
             "o": 1.21903,
             "h": 1.21975,
             "l": 1.21231,
-            "c": 1.21542
+            "c": 1.21651
           }
         ],
         "4h": [
@@ -28725,7 +28747,7 @@
           {
             "t": 1796155200,
             "o": 1.22262,
-            "h": 1.2232,
+            "h": 1.22322,
             "l": 1.22024,
             "c": 1.22308
           },
@@ -28888,7 +28910,7 @@
             "o": 1.22018,
             "h": 1.22095,
             "l": 1.21906,
-            "c": 1.21955
+            "c": 1.21953
           },
           {
             "t": 1796673600,
@@ -28923,7 +28945,7 @@
             "o": 1.21855,
             "h": 1.21889,
             "l": 1.21467,
-            "c": 1.21542
+            "c": 1.21651
           }
         ],
         "1h": [
@@ -29107,7 +29129,7 @@
             "o": 1.22001,
             "h": 1.22036,
             "l": 1.21906,
-            "c": 1.21955
+            "c": 1.21953
           },
           {
             "t": 1796673600,
@@ -29125,14 +29147,14 @@
           },
           {
             "t": 1796680800,
-            "o": 1.21809,
+            "o": 1.21859,
             "h": 1.21988,
             "l": 1.21712,
             "c": 1.21927
           },
           {
             "t": 1796684400,
-            "o": 1.21938,
+            "o": 1.21927,
             "h": 1.21975,
             "l": 1.21789,
             "c": 1.21843
@@ -29238,19 +29260,12 @@
           {
             "t": 1796738400,
             "o": 1.21593,
-            "h": 1.21632,
+            "h": 1.21661,
             "l": 1.21467,
-            "c": 1.21542
+            "c": 1.21651
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 1.21548,
-            "h": 1.21576,
-            "l": 1.21478,
-            "c": 1.21572
-          },
           {
             "t": 1796697000,
             "o": 1.21566,
@@ -29410,7 +29425,7 @@
             "o": 1.21736,
             "h": 1.21745,
             "l": 1.21638,
-            "c": 1.217
+            "c": 1.21701
           },
           {
             "t": 1796717700,
@@ -29592,7 +29607,14 @@
             "o": 1.21508,
             "h": 1.21578,
             "l": 1.21467,
-            "c": 1.21542
+            "c": 1.21538
+          },
+          {
+            "t": 1796741100,
+            "o": 1.21538,
+            "h": 1.21661,
+            "l": 1.215,
+            "c": 1.21651
           }
         ]
       }
@@ -29604,8 +29626,8 @@
       "quote": "CHF",
       "decimals": 5,
       "pip": 0.0001,
-      "price": 0.5989,
-      "chg_day": -0.16,
+      "price": 0.60003,
+      "chg_day": 0.03,
       "win_prob": 45,
       "has_valid_ob": false,
       "entry_touched": false,
@@ -29622,35 +29644,35 @@
         "weekly": "SUBE",
         "daily": "SUBE",
         "h4": "SUBE",
-        "h1": "BAJA"
+        "h1": "SUBE"
       },
       "volatility": {
-        "atr_units": 42.6,
-        "range20_units": 192.4
+        "atr_units": 42.7,
+        "range20_units": 194.0
       },
       "liquidity": {
-        "bsl": 0.60014,
+        "bsl": 0.6003,
         "ssl": 0.59196,
-        "eq50": 0.59605
+        "eq50": 0.59613
       },
-      "ob_high": 0.5995,
-      "ob_low": 0.5983,
-      "created_at": 1796740841,
-      "macro_reason": "CAD FUERTE / CHF DEBIL | Zona: Sin zona | 1S:SUBE, 1D:SUBE, 4H:SUBE, 1H:BAJA | EQ-50% (4H): 0.59605. ESPERAR: Sin retroceso fresco en zona EQ-50% valida.",
+      "ob_high": 0.60063,
+      "ob_low": 0.59943,
+      "created_at": 1796741756,
+      "macro_reason": "CAD FUERTE / CHF DEBIL | Zona: Sin zona | 1S:SUBE, 1D:SUBE, 4H:SUBE, 1H:SUBE | EQ-50% (4H): 0.59613. ESPERAR: Sin retroceso fresco con freno en zona valida.",
       "confluence": {
         "score": 45,
         "alignment": "ALIGNED",
-        "verdict_title": "ESPERAR · FILTRO SWING",
+        "verdict_title": "ESPERAR · SIN FRENO / FILTRO",
         "verdict_sub": "Sin zona · SIN ZONA SWING - ESPERAR"
       },
       "setup": {
         "direction": "BUY",
         "signal_tag": "SIN ZONA SWING - ESPERAR",
-        "entry": 0.5989,
-        "sl": 0.59528,
-        "be": 0.60252,
-        "tp1": 0.60614,
-        "tp2": 0.61157
+        "entry": 0.60003,
+        "sl": 0.5964,
+        "be": 0.60366,
+        "tp1": 0.60729,
+        "tp2": 0.61273
       },
       "intraday_setup": {
         "has_valid": true,
@@ -29670,7 +29692,7 @@
       },
       "swing_potential": {
         "active": false,
-        "plan": "1) Entrada Swing a favor de tendencia en 0.5989 con SL estructural en 0.59528. 2) Al tocar 0.60252 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.60614) y buscar Swing TP (1:3.5 en 0.61157)."
+        "plan": "1) Entrada Swing tras freno en 0.60003 con SL estructural en 0.5964. 2) Al tocar 0.60366 (+1R), mover SL a Break Even. 3) Asegurar parciales en TP1 (1:2.0 en 0.60729) y buscar Swing TP (1:3.5 en 0.61273)."
       },
       "news_warning": {
         "active": false,
@@ -29990,9 +30012,9 @@
           {
             "t": 1796601600,
             "o": 0.59993,
-            "h": 0.60014,
+            "h": 0.6003,
             "l": 0.59704,
-            "c": 0.5989
+            "c": 0.6
           }
         ],
         "1d": [
@@ -30307,9 +30329,9 @@
           {
             "t": 1796688000,
             "o": 0.59745,
-            "h": 0.60014,
+            "h": 0.6003,
             "l": 0.59704,
-            "c": 0.5989
+            "c": 0.6
           }
         ],
         "4h": [
@@ -30624,9 +30646,9 @@
           {
             "t": 1796731200,
             "o": 0.59973,
-            "h": 0.60014,
+            "h": 0.6003,
             "l": 0.59794,
-            "c": 0.5989
+            "c": 0.60003
           }
         ],
         "1h": [
@@ -30779,7 +30801,7 @@
           },
           {
             "t": 1796655600,
-            "o": 0.59853,
+            "o": 0.59849,
             "h": 0.5991,
             "l": 0.59779,
             "c": 0.59821
@@ -30873,7 +30895,7 @@
             "o": 0.59806,
             "h": 0.5985,
             "l": 0.59723,
-            "c": 0.59842
+            "c": 0.59841
           },
           {
             "t": 1796706000,
@@ -30941,19 +30963,12 @@
           {
             "t": 1796738400,
             "o": 0.59936,
-            "h": 0.59943,
+            "h": 0.6003,
             "l": 0.59794,
-            "c": 0.5989
+            "c": 0.60003
           }
         ],
         "15m": [
-          {
-            "t": 1796696100,
-            "o": 0.59784,
-            "h": 0.59798,
-            "l": 0.59704,
-            "c": 0.59784
-          },
           {
             "t": 1796697000,
             "o": 0.59784,
@@ -30991,7 +31006,7 @@
           },
           {
             "t": 1796701500,
-            "o": 0.5981,
+            "o": 0.59809,
             "h": 0.59813,
             "l": 0.59728,
             "c": 0.59812
@@ -31022,7 +31037,7 @@
             "o": 0.59819,
             "h": 0.5985,
             "l": 0.59746,
-            "c": 0.59842
+            "c": 0.59841
           },
           {
             "t": 1796706000,
@@ -31159,7 +31174,7 @@
           },
           {
             "t": 1796723100,
-            "o": 0.59964,
+            "o": 0.59962,
             "h": 0.60007,
             "l": 0.59897,
             "c": 0.60006
@@ -31293,9 +31308,16 @@
           {
             "t": 1796740200,
             "o": 0.59892,
-            "h": 0.59928,
+            "h": 0.59951,
             "l": 0.59812,
-            "c": 0.5989
+            "c": 0.5995
+          },
+          {
+            "t": 1796741100,
+            "o": 0.59949,
+            "h": 0.6003,
+            "l": 0.59882,
+            "c": 0.60003
           }
         ]
       }
