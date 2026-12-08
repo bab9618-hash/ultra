@@ -17,11 +17,11 @@ BOLIVIA_TZ = timezone(timedelta(hours=-4))
 NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
 
 ASSETS = [
-    # Metales e Indices (3)
+    # Metales e Indices CFD (3) -> US30 en YM=F y USTEC en NQ=F
     {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
-    {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
-    {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
-    # Majors USD (7)
+    {"symbol": "US30", "yf": "YM=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
+    {"symbol": "USTEC", "yf": "NQ=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
+    # Majors USD CFD (7)
     {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
     {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
     {"symbol": "AUDUSD", "yf": "AUDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "USD"},
@@ -29,7 +29,7 @@ ASSETS = [
     {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
     {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
     {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
-    # Cruces Institucionales (8)
+    # Cruces Institucionales Forex CFD (8)
     {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
     {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
     {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
@@ -151,7 +151,6 @@ def has_price_stall(df, direction, entry, pip):
     prev_body = abs(prev_c - prev_o)
 
     if direction == "BUY":
-        # En compra: el precio está bajando hacia la zona; buscamos frenado bajista o mecha inferior de rechazo
         lower_wick = min(last_o, last_c) - last_l
         prev_lower_wick = min(prev_o, prev_c) - prev_l
         slowed_down = (last_c >= prev_c) or (last_body < avg_prior_body * 0.85 and prev_body < avg_prior_body * 0.95)
@@ -160,7 +159,6 @@ def has_price_stall(df, direction, entry, pip):
         return (slowed_down or has_rejection) and near_or_at_zone
 
     if direction == "SELL":
-        # En venta: el precio está subiendo hacia la zona; buscamos frenado alcista o mecha superior de rechazo
         upper_wick = last_h - max(last_o, last_c)
         prev_upper_wick = prev_h - max(prev_o, prev_c)
         slowed_up = (last_c <= prev_c) or (last_body < avg_prior_body * 0.85 and prev_body < avg_prior_body * 0.95)
@@ -1264,8 +1262,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.5 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Entradas filtradas por freno/rechazo en el gráfico, asimetría de divisas y rachas desde apertura NY (lunes hora Bolivia).",
+            "headline": f"Radar Swing & Ultrón Day v16.7 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "US30 (YM=F) y USTEC (NQ=F) alineados a futuros CFD, pares Forex CFD (=X) y filtros de freno/asimetría activos.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1277,7 +1275,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.5 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.7 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
