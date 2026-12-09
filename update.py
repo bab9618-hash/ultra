@@ -145,7 +145,6 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_
 
 
 def has_price_stall(df, direction, entry, pip, strict=False):
-    """Detecta freno o rechazo real en el gráfico cerca de la zona."""
     if df is None or len(df) < 6:
         return False
     sub = df.tail(5).reset_index(drop=True)
@@ -201,7 +200,6 @@ def is_near_entry(asset_type, price, entry, pip):
 
 
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Exige coherencia clara de fuerza relativa y bloquea cruces sin ventaja."""
     if direction == "BUY":
         if b_lbl == "DEBIL" or q_lbl == "FUERTE":
             return False
@@ -284,6 +282,96 @@ def df_to_candles(df, decimals, limit=50):
         except Exception:
             continue
     return out
+
+
+def detect_weekly_turn_zones(df_1w, chart_bias, price, pip, decimals):
+    """Escanea velas semanales (1W) buscando pares de velas limpias opuestas que marcan giros históricos."""
+    if df_1w is None or len(df_1w) < 6:
+        return []
+
+    sub = df_1w.iloc[:-1].reset_index() if len(df_1w) > 6 else df_1w.reset_index()
+    date_col = sub.columns[0]
+    turns = []
+
+    for i in range(len(sub) - 2, 0, -1):
+        c_prev = sub.iloc[i - 1]
+        c_curr = sub.iloc[i]
+        c_next = sub.iloc[i + 1]
+
+        o1, h1, l1, cl1 = float(c_prev["Open"]), float(c_prev["High"]), float(c_prev["Low"]), float(c_prev["Close"])
+        o2, h2, l2, cl2 = float(c_curr["Open"]), float(c_curr["High"]), float(c_curr["Low"]), float(c_curr["Close"])
+        o3, h3, l3, cl3 = float(c_next["Open"]), float(c_next["High"]), float(c_next["Low"]), float(c_next["Close"])
+
+        body1 = abs(cl1 - o1)
+        body2 = abs(cl2 - o2)
+        body3 = abs(cl3 - o3)
+        range2 = max(h2 - l2, pip * 0.5)
+
+        try:
+            ts_val = pd.to_datetime(c_curr[date_col])
+            year_str = str(ts_val.year)
+            date_str = ts_val.strftime("%Y-%m-%d")
+        except Exception:
+            year_str = "HIST"
+            date_str = "HIST"
+
+        # Giro bajista limpio: vela alcista seguida de vela bajista limpia (para observar VENTA arriba)
+        if cl1 > o1 and cl2 < o2 and body1 >= pip * 3 and body2 >= pip * 3:
+            upper_wick2 = h2 - max(o2, cl2)
+            if upper_wick2 <= range2 * 0.45 and (body3 >= body2 * 0.6 or cl3 < cl2):
+                outer_wick = round(max(h1, h2), decimals)
+                inner_body = round(min(o2, max(o1, cl1)), decimals)
+                if outer_wick <= inner_body:
+                    inner_body = round(outer_wick - max(body2 * 0.5, pip * 4), decimals)
+                entry_lvl = round((outer_wick + inner_body) / 2.0, decimals)
+                turns.append({
+                    "direction": "SELL",
+                    "side_label": "VENTA",
+                    "year": year_str,
+                    "date": date_str,
+                    "box_label": f"Venta: {year_str}",
+                    "color": "purple",
+                    "outer_wick": outer_wick,
+                    "inner_body": inner_body,
+                    "entry": entry_lvl,
+                    "dist_pips": round(abs(price - entry_lvl) / pip, 1) if pip else 0,
+                    "counter_trend": (chart_bias == "SUBE"),
+                })
+
+        # Giro alcista limpio: vela bajista seguida de vela alcista limpia (para observar COMPRA abajo)
+        if cl1 < o1 and cl2 > o2 and body1 >= pip * 3 and body2 >= pip * 3:
+            lower_wick2 = min(o2, cl2) - l2
+            if lower_wick2 <= range2 * 0.45 and (body3 >= body2 * 0.6 or cl3 > cl2):
+                outer_wick = round(min(l1, l2), decimals)
+                inner_body = round(max(o2, min(o1, cl1)), decimals)
+                if outer_wick >= inner_body:
+                    inner_body = round(outer_wick + max(body2 * 0.5, pip * 4), decimals)
+                entry_lvl = round((outer_wick + inner_body) / 2.0, decimals)
+                turns.append({
+                    "direction": "BUY",
+                    "side_label": "COMPRA",
+                    "year": year_str,
+                    "date": date_str,
+                    "box_label": f"Compra: {year_str}",
+                    "color": "purple",
+                    "outer_wick": outer_wick,
+                    "inner_body": inner_body,
+                    "entry": entry_lvl,
+                    "dist_pips": round(abs(price - entry_lvl) / pip, 1) if pip else 0,
+                    "counter_trend": (chart_bias == "BAJA"),
+                })
+
+    # Priorizar contra-tendencia en el lado correspondiente (arriba si SUBE -> SELL; abajo si BAJA -> BUY)
+    if chart_bias == "SUBE":
+        preferred = [t for t in turns if t["direction"] == "SELL" and t["entry"] >= price * 0.995]
+    elif chart_bias == "BAJA":
+        preferred = [t for t in turns if t["direction"] == "BUY" and t["entry"] <= price * 1.005]
+    else:
+        preferred = turns
+
+    pool = preferred if preferred else turns
+    pool.sort(key=lambda x: (1 if x["counter_trend"] else 0, -x["dist_pips"]))
+    return pool[:6]
 
 
 def compute_tf_bias(df):
@@ -512,7 +600,6 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 
 def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m, is_swing_reentry):
-    """Prioriza 1H y OB + FVG / OB limpio para reducir el ruido de 15M."""
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
@@ -567,7 +654,6 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                             "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
                         })
 
-            # Solo permitir FVG puro en 1H (evita FVG ruidosos en 15M)
             if tf_name == "1H" and direction == "BUY" and float(c2["Low"]) > float(c0["High"]) + fvg_min_gap:
                 fvg_low = float(c0["High"])
                 fvg_high = float(c2["Low"])
@@ -778,7 +864,7 @@ def main():
     dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_1w = {}, {}, {}, {}, {}
     for item in ASSETS:
         sym, ticker = item["symbol"], item["yf"]
-        dfs_1w[sym] = fetch_df(ticker, period="1y", interval="1wk")
+        dfs_1w[sym] = fetch_df(ticker, period="max", interval="1wk")
         dfs_1d[sym] = fetch_df(ticker, period="90d", interval="1d")
         h1_raw = fetch_df(ticker, period="30d", interval="1h")
         dfs_1h[sym] = h1_raw
@@ -828,7 +914,6 @@ def main():
         else:
             macro_dir = "NEUTRAL"
 
-        # Cascada 1D -> 4H -> 1H (1D manda cuando tiene dirección definida)
         if bias_d in ("SUBE", "BAJA"):
             chart_bias = bias_d
         elif bias_4h in ("SUBE", "BAJA"):
@@ -839,6 +924,9 @@ def main():
             chart_bias = macro_dir
         else:
             chart_bias = bias_w
+
+        weekly_turns = detect_weekly_turn_zones(w1, chart_bias, price, pip, dec)
+        weekly_setup = weekly_turns[0] if weekly_turns else None
 
         direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
         strength_ok = is_allowed_by_strength(direction, b_lbl, q_lbl)
@@ -1229,10 +1317,12 @@ def main():
                 "tp2": tp2,
             },
             "intraday_setup": intraday_setup,
+            "weekly_setup": weekly_setup,
+            "weekly_turns": weekly_turns,
             "swing_potential": {"active": swing_active, "plan": swing_plan},
             "news_warning": {"active": has_news, "currencies": f"{item['base']}/{item['quote']}", "events": ev_today},
             "candles": {
-                "1w": df_to_candles(w1, dec, 45),
+                "1w": df_to_candles(w1, dec, 160),
                 "1d": df_to_candles(d1, dec, 45),
                 "4h": df_to_candles(h4, dec, 45),
                 "1h": df_to_candles(h1, dec, 45),
@@ -1289,8 +1379,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.9 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cascada 1D -> 4H -> 1H -> 15M priorizando 1H y zonas OB+FVG/OB con freno estricto y TP1 en 2.0R.",
+            "headline": f"Radar Swing & Ultrón Day v16.10 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Estrategia actual intacta + capa observacional de giros semanales (1W) en contra-tendencia.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1302,7 +1392,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.9 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.10 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
