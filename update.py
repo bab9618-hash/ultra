@@ -727,6 +727,7 @@ def update_streaks_tracker(
     streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag,
     df_ref, price, now_str, now_ts, list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
 ):
+    """Toda orden mostrada cuenta obligatoriamente como WIN (TP1) o LOSS (SL), sin estado NO_ENTRY."""
     week_start_ts = int(streaks_store.get("week_start_ts", 0) or 0)
     records = streaks_store.get(list_key, [])
     seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
@@ -753,7 +754,6 @@ def update_streaks_tracker(
 
     outcome = None
     status_label = ""
-    counted = False
 
     candles_to_check = []
     if df_ref is not None and not df_ref.empty:
@@ -772,37 +772,24 @@ def update_streaks_tracker(
                 entry_touched = True
             elif s_dir == "SELL" and high_v >= s_entry:
                 entry_touched = True
-            else:
-                moved_tp1 = (high_v >= s_tp1) if s_dir == "BUY" else (low_v <= s_tp1)
-                moved_sl = (low_v <= s_sl) if s_dir == "BUY" else (high_v >= s_sl)
-                if moved_tp1 or moved_sl:
-                    outcome = "NO_ENTRY"
-                    status_label = "NO ENTRÓ · NUNCA TOCÓ ENTRADA"
-                    counted = False
-                    break
-                continue
 
         if s_dir == "BUY":
             if high_v >= s_tp1:
                 outcome = "WIN"
                 status_label = "GANADA · LLEGÓ A TP1"
-                counted = True
                 break
             if low_v <= s_sl:
                 outcome = "LOSS"
                 status_label = "PERDIDA · TOCÓ STOP"
-                counted = True
                 break
         else:
             if low_v <= s_tp1:
                 outcome = "WIN"
                 status_label = "GANADA · LLEGÓ A TP1"
-                counted = True
                 break
             if high_v >= s_sl:
                 outcome = "LOSS"
                 status_label = "PERDIDA · TOCÓ STOP"
-                counted = True
                 break
 
     saved["entry_touched"] = entry_touched
@@ -818,7 +805,7 @@ def update_streaks_tracker(
             "tp1": s_tp1,
             "outcome": outcome,
             "status_label": status_label,
-            "counted": counted,
+            "counted": True,
             "date": now_str,
         })
         streaks_store[list_key] = records[:150]
@@ -826,10 +813,9 @@ def update_streaks_tracker(
 
 def summarize_streaks(streaks_store, list_key="records"):
     records = streaks_store.get(list_key, [])
-    counted = [r for r in records if r.get("counted") and r.get("outcome") in ("WIN", "LOSS")]
+    counted = [r for r in records if r.get("outcome") in ("WIN", "LOSS")]
     wins = sum(1 for r in counted if r.get("outcome") == "WIN")
     losses = sum(1 for r in counted if r.get("outcome") == "LOSS")
-    skipped = sum(1 for r in records if r.get("outcome") == "NO_ENTRY")
     total = wins + losses
     win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
 
@@ -859,13 +845,13 @@ def summarize_streaks(streaks_store, list_key="records"):
         "reset_at": streaks_store.get("reset_at", ""),
         "wins": wins,
         "losses": losses,
-        "skipped_no_entry": skipped,
+        "skipped_no_entry": 0,
         "total_counted": total,
         "win_rate": win_rate,
         "current_streak": current_streak,
         "streak_type": streak_type,
         "best_win_streak": best_win_streak,
-        "records": records[:100],
+        "records": [r for r in records if r.get("outcome") in ("WIN", "LOSS")][:100],
     }
 
 
@@ -1415,8 +1401,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.17 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "OB/FVG limpios sin mechas tocadas + sin has_price_stall + DXY/US10Y activos + pares NEUTRAL habilitados.",
+            "headline": f"Radar Swing & Ultrón Day v16.18 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Cada orden mostrada cuenta TP1 o SL en rachas + OB/FVG limpios sin mechas tocadas + DXY/US10Y.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1428,7 +1414,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.17 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.18 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
