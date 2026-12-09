@@ -1401,8 +1401,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.18 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Cada orden mostrada cuenta TP1 o SL en rachas + OB/FVG limpios sin mechas tocadas + DXY/US10Y.",
+            "headline": f"Radar Swing & Ultrón Day v16.17 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "OB/FVG limpios sin mechas tocadas + sin has_price_stall + DXY/US10Y activos + pares NEUTRAL habilitados + conteo obligatorio TP1/SL.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1414,7 +1414,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.18 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.17 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
