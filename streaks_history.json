@@ -4,6 +4,19 @@
   "reset_at": "2026-12-08 23:31 UTC",
   "records": [
     {
+      "setup_id": "GBPAUD_BUY_1.97482_1796837426",
+      "symbol": "GBPAUD",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA 1D/4H COMPRA OB (1H)",
+      "entry": 1.97482,
+      "sl": 1.97324,
+      "tp1": 1.97798,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-09 19:53 UTC"
+    },
+    {
       "setup_id": "GBPAUD_BUY_1.9731_1796787104",
       "symbol": "GBPAUD",
       "direction": "BUY",
@@ -31,6 +44,58 @@
     }
   ],
   "day_records": [
+    {
+      "setup_id": "DAY_GBPAUD_BUY_1.97548_1796831920",
+      "symbol": "GBPAUD",
+      "direction": "BUY",
+      "signal_tag": "INTRADAY COMPRA OB (15M) · FRENO",
+      "entry": 1.97548,
+      "sl": 1.97376,
+      "tp1": 1.97892,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-09 19:53 UTC"
+    },
+    {
+      "setup_id": "DAY_EURAUD_BUY_1.64794_1796837426",
+      "symbol": "EURAUD",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA SCALP COMPRA OB (1H)",
+      "entry": 1.64794,
+      "sl": 1.64612,
+      "tp1": 1.65158,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-09 19:53 UTC"
+    },
+    {
+      "setup_id": "DAY_GBPJPY_BUY_210.178_1796837426",
+      "symbol": "GBPJPY",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
+      "entry": 210.178,
+      "sl": 210.022,
+      "tp1": 210.49,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "date": "2026-12-09 19:53 UTC"
+    },
+    {
+      "setup_id": "DAY_EURJPY_BUY_175.237_1796812836",
+      "symbol": "EURJPY",
+      "direction": "BUY",
+      "signal_tag": "INTRADAY COMPRA FVG (15M) · FRENO",
+      "entry": 175.237,
+      "sl": 175.058,
+      "tp1": 175.595,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "date": "2026-12-09 19:53 UTC"
+    },
     {
       "setup_id": "DAY_GBPAUD_BUY_1.979_1796818616",
       "symbol": "GBPAUD",
@@ -253,82 +318,5 @@
       "date": "2026-12-09 00:44 UTC"
     }
   ],
-  "active_day_map": {
-    "EURJPY": {
-      "setup_id": "DAY_EURJPY_BUY_175.237_1796812836",
-      "has_valid": true,
-      "is_reentry": false,
-      "zone_kind": "FVG",
-      "tf": "15M",
-      "win_prob": 81,
-      "direction": "BUY",
-      "signal_tag": "INTRADAY COMPRA FVG (15M) · FRENO",
-      "entry": 175.237,
-      "sl": 175.058,
-      "be": 175.416,
-      "tp1": 175.595,
-      "tp2": 175.774,
-      "ob_high": 175.27,
-      "ob_low": 175.204,
-      "created_at": 1796812836,
-      "entry_touched": true
-    },
-    "GBPAUD": {
-      "setup_id": "DAY_GBPAUD_BUY_1.97548_1796831920",
-      "has_valid": true,
-      "is_reentry": false,
-      "zone_kind": "OB",
-      "tf": "15M",
-      "win_prob": 84,
-      "direction": "BUY",
-      "signal_tag": "INTRADAY COMPRA OB (15M) · FRENO",
-      "entry": 1.97548,
-      "sl": 1.97376,
-      "be": 1.9772,
-      "tp1": 1.97892,
-      "tp2": 1.98064,
-      "ob_high": 1.97601,
-      "ob_low": 1.97495,
-      "created_at": 1796831920,
-      "entry_touched": true
-    },
-    "GBPJPY": {
-      "setup_id": "DAY_GBPJPY_BUY_210.178_1796837426",
-      "has_valid": true,
-      "is_reentry": true,
-      "zone_kind": "OB",
-      "tf": "15M",
-      "win_prob": 88,
-      "direction": "BUY",
-      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
-      "entry": 210.178,
-      "sl": 210.022,
-      "be": 210.334,
-      "tp1": 210.49,
-      "tp2": 210.646,
-      "ob_high": 210.227,
-      "ob_low": 210.128,
-      "created_at": 1796837426,
-      "entry_touched": true
-    },
-    "EURAUD": {
-      "setup_id": "DAY_EURAUD_BUY_1.64794_1796837426",
-      "has_valid": true,
-      "is_reentry": true,
-      "zone_kind": "OB",
-      "tf": "1H",
-      "win_prob": 88,
-      "direction": "BUY",
-      "signal_tag": "REENTRADA SCALP COMPRA OB (1H)",
-      "entry": 1.64794,
-      "sl": 1.64612,
-      "be": 1.64976,
-      "tp1": 1.65158,
-      "tp2": 1.6534,
-      "ob_high": 1.64855,
-      "ob_low": 1.64732,
-      "created_at": 1796837426,
-      "entry_touched": true
-    }
-  }
+  "active_day_map": {}
 }
