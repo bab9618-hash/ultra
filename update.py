@@ -15,6 +15,7 @@ NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
 
 BOLIVIA_TZ = timezone(timedelta(hours=-4))
 NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
+POST_TP1_COOLDOWN_SEC = 4 * 3600  # 4 horas de enfriamiento tras ganar TP1
 
 ASSETS = [
     # Metales e Indices CFD (3) -> US30 en YM=F y USTEC en NQ=F
@@ -99,6 +100,38 @@ def has_min_stop_margin(asset_type, entry, sl, pip):
     if entry is None or sl is None:
         return False
     return abs(float(entry) - float(sl)) > 0
+
+
+def has_min_swing_stop(asset_type, entry, sl, pip):
+    """Margen mínimo de Stop en Swing para evitar barridos por spread/mechas NY."""
+    if entry is None or sl is None:
+        return False
+    dist = abs(float(entry) - float(sl))
+    if asset_type == "forex":
+        return (dist / max(pip, 1e-9)) >= 18.0
+    if asset_type == "metal":
+        return (dist / max(pip, 1e-9)) >= 70.0
+    return (dist / max(float(entry), 1e-9)) >= 0.0035
+
+
+def is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records", cooldown_sec=POST_TP1_COOLDOWN_SEC):
+    """Bloquea nuevas entradas en el mismo activo durante 4H después de haber ganado TP1."""
+    records = streaks_store.get(list_key, [])
+    for r in records:
+        if r.get("symbol") != sym:
+            continue
+        if r.get("outcome") == "WIN":
+            closed_ts = int(r.get("closed_at", 0) or 0)
+            if closed_ts <= 0 and r.get("date"):
+                try:
+                    dt = datetime.strptime(str(r["date"]), "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+                    closed_ts = int(dt.timestamp())
+                except Exception:
+                    closed_ts = 0
+            if closed_ts > 0 and (now_ts - closed_ts) < cooldown_sec:
+                return True
+        break
+    return False
 
 
 def is_within_40_pips_cap(asset_type, price, entry, pip):
@@ -521,7 +554,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice)
-                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                    if intact and has_min_swing_stop(asset_type, entry, sl, pip) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -540,7 +573,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice)
-                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                    if intact and has_min_swing_stop(asset_type, entry, sl, pip) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -556,7 +589,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice)
-                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                if intact and has_min_swing_stop(asset_type, entry, sl, pip) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -570,7 +603,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice)
-                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                if intact and has_min_swing_stop(asset_type, entry, sl, pip) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -779,6 +812,7 @@ def update_streaks_tracker(
             "outcome": outcome,
             "status_label": status_label,
             "counted": True,
+            "closed_at": now_ts,
             "date": now_str,
         })
         streaks_store[list_key] = records[:150]
@@ -786,15 +820,25 @@ def update_streaks_tracker(
 
 def summarize_streaks(streaks_store, list_key="records"):
     records = streaks_store.get(list_key, [])
-    counted = [r for r in records if r.get("outcome") in ("WIN", "LOSS")]
-    wins = sum(1 for r in counted if r.get("outcome") == "WIN")
-    losses = sum(1 for r in counted if r.get("outcome") == "LOSS")
+    deduped = []
+    seen = set()
+    for r in records:
+        if r.get("outcome") not in ("WIN", "LOSS"):
+            continue
+        sid = r.get("setup_id") or f"{r.get('symbol')}_{r.get('entry')}_{r.get('date')}"
+        if sid in seen:
+            continue
+        seen.add(sid)
+        deduped.append(r)
+
+    wins = sum(1 for r in deduped if r.get("outcome") == "WIN")
+    losses = sum(1 for r in deduped if r.get("outcome") == "LOSS")
     total = wins + losses
     win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
 
     current_streak = 0
     streak_type = "NONE"
-    for r in counted:
+    for r in deduped:
         out = r.get("outcome")
         if current_streak == 0:
             streak_type = out
@@ -806,7 +850,7 @@ def summarize_streaks(streaks_store, list_key="records"):
 
     best_win_streak = 0
     cur_w = 0
-    for r in reversed(counted):
+    for r in reversed(deduped):
         if r.get("outcome") == "WIN":
             cur_w += 1
             best_win_streak = max(best_win_streak, cur_w)
@@ -824,7 +868,7 @@ def summarize_streaks(streaks_store, list_key="records"):
         "current_streak": current_streak,
         "streak_type": streak_type,
         "best_win_streak": best_win_streak,
-        "records": [r for r in records if r.get("outcome") in ("WIN", "LOSS")][:100],
+        "records": deduped[:100],
     }
 
 
@@ -951,21 +995,11 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
-        # Regla Oráculo: permite retrocesos de 4H cuando 1D y Macro están alineados (aligned_d1_macro or not opposes_4h)
-        # y permite operar cuando 1D es NEUTRAL pero 4H/1H tienen tendencia clara.
         opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
         opposes_4h = (bias_4h != "NEUTRAL" and bias_4h != chart_bias)
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
         aligned_d1_macro = (bias_d == chart_bias and macro_dir == chart_bias)
         is_pullback_ltf = (bias_4h != chart_bias) or (bias_1h != chart_bias)
-        quality_ok = (
-            strength_ok
-            and (not has_news)
-            and (not opposes_d1)
-            and (not opposes_macro)
-            and (aligned_d1_macro or not opposes_4h)
-            and (chart_bias in ("SUBE", "BAJA"))
-        )
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -975,6 +1009,17 @@ def main():
                 saved.get("signal_tag", ""), h1, price, now_str, now_ts,
                 list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
             )
+
+        swing_cooldown = is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records")
+        quality_ok = (
+            strength_ok
+            and (not has_news)
+            and (not swing_cooldown)
+            and (not opposes_d1)
+            and (not opposes_macro)
+            and (aligned_d1_macro or not opposes_4h)
+            and (chart_bias in ("SUBE", "BAJA"))
+        )
 
         closed_ids = {r.get("setup_id") for r in streaks_store.get("records", []) if r.get("setup_id")}
         use_saved = False
@@ -1002,7 +1047,7 @@ def main():
                 and in_play
                 and within_40_cap
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
-                and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
+                and has_min_swing_stop(item["type"], s_entry, s_sl, pip)
             ):
                 use_saved = True
 
@@ -1025,7 +1070,7 @@ def main():
             active_store[sym] = saved
         else:
             zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"], atr_1h, is_pullback_ltf) if quality_ok else {"valid": False}
-            if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
+            if zone["valid"] and has_min_swing_stop(item["type"], zone["entry"], zone["sl"], pip):
                 entry = zone["entry"]
                 sl = zone["sl"]
                 risk = abs(entry - sl)
@@ -1059,7 +1104,7 @@ def main():
                 tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
                 ob_high = round(price + pip * 6, dec)
                 ob_low = round(price - pip * 6, dec)
-                signal_tag = "SIN ZONA SWING - ESPERAR"
+                signal_tag = "ENFRIAMIENTO 4H POST-TP1" if swing_cooldown else "SIN ZONA SWING - ESPERAR"
                 zone_kind = "NONE"
                 has_valid_ob = False
                 has_fvg = False
@@ -1095,14 +1140,6 @@ def main():
         swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        intraday_ok = (
-            strength_ok
-            and (not has_news)
-            and (not opposes_d1)
-            and (not opposes_macro)
-            and (aligned_d1_macro or not opposes_4h)
-            and (chart_bias in ("SUBE", "BAJA"))
-        )
         is_swing_reentry = bool(has_valid_ob or (bias_d == chart_bias and bias_1h == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
         day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
@@ -1115,6 +1152,17 @@ def main():
                 saved_day.get("signal_tag", ""), day_ref_df, price, now_str, now_ts,
                 list_key="day_records", active_flag_key="has_valid", candle_seconds=day_candle_sec
             )
+
+        day_cooldown = is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="day_records")
+        intraday_ok = (
+            strength_ok
+            and (not has_news)
+            and (not day_cooldown)
+            and (not opposes_d1)
+            and (not opposes_macro)
+            and (aligned_d1_macro or not opposes_4h)
+            and (chart_bias in ("SUBE", "BAJA"))
+        )
 
         closed_day_ids = {r.get("setup_id") for r in streaks_store.get("day_records", []) if r.get("setup_id")}
         use_saved_day = False
@@ -1219,7 +1267,7 @@ def main():
                     "tf": "1H",
                     "win_prob": 45,
                     "direction": direction,
-                    "signal_tag": "SIN ZONA INTRADAY 1H/15M",
+                    "signal_tag": "ENFRIAMIENTO 4H POST-TP1" if day_cooldown else "SIN ZONA INTRADAY 1H/15M",
                     "entry": price,
                     "sl": sl,
                     "be": be_trigger,
@@ -1232,7 +1280,7 @@ def main():
 
         if not has_valid_ob:
             entry_mode = "ESPERAR"
-            verdict_title = "ESPERAR · SIN ZONA / FILTRO"
+            verdict_title = "ESPERAR · ENFRIAMIENTO 4H" if swing_cooldown else "ESPERAR · SIN ZONA / FILTRO"
         elif swing_active and use_saved:
             entry_mode = "REENTRADA_SWING_PRECAUCION"
             verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL · ZONA"
@@ -1263,8 +1311,9 @@ def main():
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
-            "Bloqueado por fuerza relativa, noticia o flujo contrario." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
-            "Sin estructura de bloque intacto dentro del margen permitido."
+            "En enfriamiento de 4H tras ganar TP1." if swing_cooldown else
+            ("Bloqueado por fuerza relativa, noticia o flujo contrario." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
+            "Sin estructura de bloque intacto con margen mínimo de Stop.")
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
@@ -1392,8 +1441,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.17-Oráculo · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Reglas Oráculo restauradas (retrocesos 4H, 1D NEUTRAL, bloques intactos con mechas, EQ-50% como prioridad/precaución) + conteo obligatorio TP1/SL.",
+            "headline": f"Radar Swing & Ultrón Day v16.18-Oráculo · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Reglas Oráculo + margen mínimo de Stop en Swing (18 pips Forex / 70 pts Oro) + enfriamiento 4H post-TP1 + conteo obligatorio WIN/LOSS.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1405,7 +1454,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.17-Oraculo ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.18-Oraculo ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
