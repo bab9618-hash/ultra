@@ -145,27 +145,14 @@ def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_
     return False
 
 
-def _is_fvg_unmitigated(direction, fvg_low, fvg_high, after_slice, pip):
-    """Verifica que ninguna mecha posterior haya invadido el FVG."""
-    tol = pip * 0.2
+def _is_block_intact(direction, ob_low, ob_high, sl, after_slice):
+    """Regla Oráculo: acepta OB + FVG o OB aunque una mecha haya rellenado parcialmente el vacío mientras el bloque siga intacto."""
     if after_slice is None or after_slice.empty:
         return True
     if direction == "BUY":
-        return all(float(r["Low"]) > (fvg_high - tol) for _, r in after_slice.iterrows())
+        return all(float(r["Low"]) > sl and float(r["Close"]) >= ob_low for _, r in after_slice.iterrows())
     if direction == "SELL":
-        return all(float(r["High"]) < (fvg_low + tol) for _, r in after_slice.iterrows())
-    return False
-
-
-def _is_ob_untouched_by_wicks(direction, ob_low, ob_high, after_slice, pip):
-    """Garantiza que ninguna mecha posterior haya tocado ni perforado el Order Block (bloque 100% limpio)."""
-    tol = pip * 0.2
-    if after_slice is None or after_slice.empty:
-        return True
-    if direction == "BUY":
-        return all(float(r["Low"]) > (ob_high + tol) for _, r in after_slice.iterrows())
-    if direction == "SELL":
-        return all(float(r["High"]) < (ob_low - tol) for _, r in after_slice.iterrows())
+        return all(float(r["High"]) < sl and float(r["Close"]) <= ob_high for _, r in after_slice.iterrows())
     return False
 
 
@@ -511,8 +498,6 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
     vol_pad = max(pip * 4.0, atr_1h * 0.50)
     fvg_min_gap = pip * 2.5 if asset_type == "forex" else (pip * 6.0 if asset_type == "metal" else max(price * 0.0012, pip * 1.5))
     reentry_prefix = "REENTRADA 1D/4H" if is_pullback_4h else "ESTRUCTURA"
-    eq_buy_cap = eq50 * 1.004
-    eq_sell_floor = eq50 * 0.996
 
     for tf_name, df, tf_weight in [("1H", df_1h, 1.40), ("4H", df_4h, 1.30)]:
         if df is None or len(df) < 18:
@@ -535,10 +520,8 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
-                    not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    ob_clean = _is_ob_untouched_by_wicks("BUY", ob_low, ob_high, after_slice, pip)
-                    fvg_ok = (not has_fvg) or _is_fvg_unmitigated("BUY", fvg_low, fvg_high, after_slice, pip)
-                    if not_broken and ob_clean and fvg_ok and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                    intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice)
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -556,10 +539,8 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
-                    not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    ob_clean = _is_ob_untouched_by_wicks("SELL", ob_low, ob_high, after_slice, pip)
-                    fvg_ok = (not has_fvg) or _is_fvg_unmitigated("SELL", fvg_low, fvg_high, after_slice, pip)
-                    if not_broken and ob_clean and fvg_ok and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                    intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice)
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -574,9 +555,8 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
-                not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                fvg_ok = _is_fvg_unmitigated("BUY", fvg_low, fvg_high, after_slice, pip)
-                if not_broken and fvg_ok and entry <= eq_buy_cap and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice)
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -589,9 +569,8 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
-                not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                fvg_ok = _is_fvg_unmitigated("SELL", fvg_low, fvg_high, after_slice, pip)
-                if not_broken and fvg_ok and entry >= eq_sell_floor and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
+                intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice)
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 95.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -646,10 +625,8 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
-                    not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                    ob_clean = _is_ob_untouched_by_wicks("BUY", ob_low, ob_high, after_slice, pip)
-                    fvg_ok = (not has_fvg) or _is_fvg_unmitigated("BUY", fvg_low, fvg_high, after_slice, pip)
-                    if not_broken and ob_clean and fvg_ok and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                    intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice)
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
                         candidates.append({
@@ -666,10 +643,8 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                     has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
-                    not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                    ob_clean = _is_ob_untouched_by_wicks("SELL", ob_low, ob_high, after_slice, pip)
-                    fvg_ok = (not has_fvg) or _is_fvg_unmitigated("SELL", fvg_low, fvg_high, after_slice, pip)
-                    if not_broken and ob_clean and fvg_ok and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                    intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice)
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
                         kind = "OB_FVG" if has_fvg else "OB"
                         tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
                         candidates.append({
@@ -683,9 +658,8 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                 fvg_high = float(c2["Low"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
-                not_broken = all(float(r["Low"]) > sl for _, r in after_slice.iterrows())
-                fvg_ok = _is_fvg_unmitigated("BUY", fvg_low, fvg_high, after_slice, pip)
-                if not_broken and fvg_ok and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice)
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -698,9 +672,8 @@ def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, a
                 fvg_low = float(c2["High"])
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
-                not_broken = all(float(r["High"]) < sl for _, r in after_slice.iterrows())
-                fvg_ok = _is_fvg_unmitigated("SELL", fvg_low, fvg_high, after_slice, pip)
-                if not_broken and fvg_ok and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
+                intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice)
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 55.0):
                     candidates.append({
                         "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
                         "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
@@ -978,10 +951,21 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
+        # Regla Oráculo: permite retrocesos de 4H cuando 1D y Macro están alineados (aligned_d1_macro or not opposes_4h)
+        # y permite operar cuando 1D es NEUTRAL pero 4H/1H tienen tendencia clara.
         opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
+        opposes_4h = (bias_4h != "NEUTRAL" and bias_4h != chart_bias)
         opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
+        aligned_d1_macro = (bias_d == chart_bias and macro_dir == chart_bias)
         is_pullback_ltf = (bias_4h != chart_bias) or (bias_1h != chart_bias)
-        quality_ok = strength_ok and (not has_news) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        quality_ok = (
+            strength_ok
+            and (not has_news)
+            and (not opposes_d1)
+            and (not opposes_macro)
+            and (aligned_d1_macro or not opposes_4h)
+            and (chart_bias in ("SUBE", "BAJA"))
+        )
 
         saved = active_store.get(sym)
         if saved and saved.get("has_valid_ob"):
@@ -1111,7 +1095,14 @@ def main():
         swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
         near_entry = has_valid_ob and is_near_entry(item["type"], price, entry, pip)
 
-        intraday_ok = strength_ok and (not has_news) and (not opposes_d1) and (not opposes_macro) and (chart_bias in ("SUBE", "BAJA"))
+        intraday_ok = (
+            strength_ok
+            and (not has_news)
+            and (not opposes_d1)
+            and (not opposes_macro)
+            and (aligned_d1_macro or not opposes_4h)
+            and (chart_bias in ("SUBE", "BAJA"))
+        )
         is_swing_reentry = bool(has_valid_ob or (bias_d == chart_bias and bias_1h == chart_bias))
         day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
         day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
@@ -1250,7 +1241,7 @@ def main():
             verdict_title = "SWING PRINCIPAL · ZONA" if not caution_reasons else "SWING PRINCIPAL · PRECAUCIÓN"
         elif is_pullback_ltf:
             entry_mode = "REENTRADA_1D_4H"
-            verdict_title = "REENTRADA 4H/1H · ZONA"
+            verdict_title = "REENTRADA 4H/1H · ZONA" if not caution_reasons else "REENTRADA 4H/1H · PRECAUCIÓN"
         else:
             entry_mode = "SWING_SECUNDARIO"
             verdict_title = "SWING · ZONA" if not caution_reasons else "SWING · PRECAUCIÓN"
@@ -1273,7 +1264,7 @@ def main():
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
             "Bloqueado por fuerza relativa, noticia o flujo contrario." if (has_news or not strength_ok or opposes_d1 or opposes_macro) else
-            "Sin estructura de zona limpia sin tocar dentro del margen permitido."
+            "Sin estructura de bloque intacto dentro del margen permitido."
         )
         macro_reason = (
             f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
@@ -1401,8 +1392,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.17 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "OB/FVG limpios sin mechas tocadas + sin has_price_stall + DXY/US10Y activos + pares NEUTRAL habilitados + conteo obligatorio TP1/SL.",
+            "headline": f"Radar Swing & Ultrón Day v16.17-Oráculo · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Reglas Oráculo restauradas (retrocesos 4H, 1D NEUTRAL, bloques intactos con mechas, EQ-50% como prioridad/precaución) + conteo obligatorio TP1/SL.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1414,7 +1405,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.17 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.17-Oraculo ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
