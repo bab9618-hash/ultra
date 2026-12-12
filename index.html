@@ -65,27 +65,27 @@
 </head>
 <body class="flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-100">
 
-  <!-- AMBIENT CONSTELLATION CANVAS -->
-  <canvas id="constellation-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-55"></canvas>
+  <!-- AMBIENT CONSTELLATION CANVAS (VISIBLE SOBRE EL FONDO Y EN EL INICIO) -->
+  <canvas id="constellation-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
 
-  <!-- PANTALLA DE BIENVENIDA (MINIMALISTA · SIN REFERENCIAS LOCALES) -->
-  <div id="boot-screen" onclick="enterLaticce(false)" class="fixed inset-0 z-50 bg-[#030712]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
-    <div class="max-w-md w-full space-y-6">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 text-[10px] font-mono-code tracking-[0.2em] text-sky-300 uppercase">
+  <!-- PANTALLA DE BIENVENIDA CON REDES NEURONALES VISIBLES -->
+  <div id="boot-screen" onclick="enterLaticce(false)" class="fixed inset-0 z-30 bg-[#030712]/50 backdrop-blur-[1px] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
+    <div class="relative z-20 max-w-md w-full space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-[#030712]/80 text-[10px] font-mono-code tracking-[0.2em] text-sky-300 uppercase shadow-[0_0_20px_rgba(56,189,248,0.18)]">
         <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
         SISTEMA NEURONAL INSTITUCIONAL · UTC-4
       </div>
 
-      <h1 class="font-hud text-4xl sm:text-5xl font-black tracking-[0.26em] text-white drop-shadow-[0_0_24px_rgba(56,189,248,0.28)] pl-2">
+      <h1 class="font-hud text-4xl sm:text-5xl font-black tracking-[0.26em] text-white drop-shadow-[0_0_28px_rgba(56,189,248,0.4)] pl-2">
         LATICCE
       </h1>
 
-      <p class="text-xs sm:text-sm text-slate-400 font-normal tracking-wide">
+      <p class="text-xs sm:text-sm text-slate-300 font-normal tracking-wide drop-shadow">
         Sincronizando 7 agentes · Flujo institucional · Horario UTC-4
       </p>
 
       <div class="pt-2">
-        <button id="boot-enter-btn" type="button" onclick="event.stopPropagation(); enterLaticce(false)" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-hud font-extrabold text-xs tracking-[0.16em] shadow-[0_0_28px_rgba(56,189,248,0.35)] transition-all">
+        <button id="boot-enter-btn" type="button" onclick="event.stopPropagation(); enterLaticce(false)" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-hud font-extrabold text-xs tracking-[0.16em] shadow-[0_0_30px_rgba(56,189,248,0.45)] transition-all">
           ENTRAR A CABINA →
         </button>
       </div>
@@ -139,7 +139,7 @@
   </header>
 
   <!-- VISTA 1: CABINA NEURONAL -->
-  <main id="cockpit-view" class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-4 flex flex-col items-center justify-center gap-5">
+  <main id="cockpit-view" class="relative z-20 flex-1 max-w-4xl w-full mx-auto px-4 py-4 flex flex-col items-center justify-center gap-5">
     <div class="text-center space-y-1">
       <div id="agent-state-label" class="text-[10px] font-mono-code tracking-[0.28em] text-slate-400 uppercase">E N &nbsp; E S P E R A</div>
       <div id="agent-role-label" class="font-hud text-xs sm:text-sm font-bold tracking-[0.16em] text-sky-300">JARVIS · ASISTENTE DE MANDO</div>
@@ -172,7 +172,7 @@
   </main>
 
   <!-- VISTA 2: PANEL DE MANDO COMPLETO -->
-  <section id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-3 space-y-4">
+  <section id="panel-view" class="hidden relative z-20 flex-1 max-w-6xl w-full mx-auto px-4 py-3 space-y-4">
 
     <!-- NAVEGACIÓN DE PESTAÑAS MINIMALISTA -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
@@ -499,7 +499,7 @@
     const GH_JOURNAL_PATH = 'karen_journal.json';
     const GH_COURSE_PATH = 'friday_progress.json';
 
-    /* FONDO DE CONSTELACIONES */
+    /* FONDO DE REDES NEURONALES EN MOVIMIENTO */
     (function initConstellations() {
       const canvas = document.getElementById('constellation-canvas');
       if (!canvas) return;
@@ -510,13 +510,13 @@
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
       });
-      const count = Math.min(48, Math.floor((w * h) / 28000));
+      const count = Math.min(75, Math.floor((w * h) / 16000));
       const nodes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        r: Math.random() * 1.4 + 0.8
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 1.1
       }));
       function step() {
         ctx.clearRect(0, 0, w, h);
@@ -527,17 +527,17 @@
           if (n.y < 0 || n.y > h) n.vy *= -1;
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.88)';
           ctx.fill();
           for (let j = i + 1; j < nodes.length; j++) {
             const m = nodes[j];
             const dist = Math.hypot(n.x - m.x, n.y - m.y);
-            if (dist < 135) {
+            if (dist < 170) {
               ctx.beginPath();
               ctx.moveTo(n.x, n.y);
               ctx.lineTo(m.x, m.y);
-              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 135) * 0.16})`;
-              ctx.lineWidth = 0.8;
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 170) * 0.40})`;
+              ctx.lineWidth = 1.05;
               ctx.stroke();
             }
           }
@@ -1973,7 +1973,7 @@
       if (list) list.innerHTML = trades.map((t, i) => `<div class="glass-sub rounded-xl p-2.5 flex justify-between items-center"><span><strong class="text-white">${t.pair} · ${t.dir}</strong> [${t.res}] - ${t.note} <span class="text-slate-500 font-mono-code">(${t.date || ''})</span></span><button onclick="deleteTrade(${i})" class="text-red-400 hover:text-red-300 font-bold px-2">✕</button></div>`).join('') || '<div class="text-slate-500 text-center py-3">Sin registros aún.</div>';
     }
     function deleteTrade(i) { trades.splice(i, 1); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderTrades(); saveCloudJournal(); }
-    function configureCloudToken() { const tk = prompt('GitHub Personal Access Token (sincroniza Diario Karen y Progreso F.R.I.D.A.Y. entre celular y PC):', ghToken); if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); loadCloudJournal(); loadCloudCourse().then(() => saveCloudCourse()); } }
+    function configureCloudToken() { const tk = prompt('GitHub Personal Access Token (sincroniza Diario Karen y Progreso F.R.I.D.A.Y. entre celular y PC):', ghToken); if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); loadCloudJournal(); loadCloudCourse().then(() => saveCloudCourse()); loadMarketData(false); } }
     async function loadCloudJournal() { renderTrades(); if (!ghToken) return; try { const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}?ref=${activeBranch}&t=${Date.now()}`, { headers: { Authorization: `token ${ghToken}` } }); if (res.ok) { const j = await res.json(); const parsed = JSON.parse(decodeURIComponent(escape(atob(String(j.content || '').replace(/\s+/g, ''))))); if (Array.isArray(parsed)) { trades = parsed; localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderTrades(); } } } catch (e) {} }
     async function saveCloudJournal() { if (!ghToken) return; try { let sha; const g = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}?ref=${activeBranch}`, { headers: { Authorization: `token ${ghToken}` } }); if (g.ok) sha = (await g.json()).sha; const content = btoa(unescape(encodeURIComponent(JSON.stringify(trades, null, 2)))); await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}`, { method: 'PUT', headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Actualizar diario Karen', content, branch: activeBranch, sha }) }); } catch (e) {} }
 
@@ -2014,40 +2014,42 @@
 
     async function loadMarketData(isAuto = false) {
       const lu = document.getElementById('last-updated');
-      try {
-        let j = null;
-        const sources = [
-          { url: `./market_data.json?t=${Date.now()}`, br: activeBranch },
-          { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/principal/market_data.json?t=${Date.now()}`, br: 'principal' },
-          { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/market_data.json?t=${Date.now()}`, br: 'main' }
-        ];
-        for (const src of sources) {
-          try {
-            const r = await fetch(src.url, { cache: 'no-store' });
-            if (r.ok) {
-              const parsed = await r.json();
-              if (parsed && Array.isArray(parsed.assets) && parsed.assets.length) {
-                j = parsed;
-                activeBranch = src.br;
-                break;
-              }
-            }
-          } catch (e) {}
-        }
-        if (!j) {
-          if (lu) lu.textContent = 'Sin respuesta de market_data.json · Pulsa ↻';
-          return;
-        }
-        data = j;
-        if (lu) lu.textContent = `Actualizado: ${formatUtc4Time(j.last_updated) || j.last_updated || '--'} · ${j.assets.length} activos`;
-        const jPair = document.getElementById('j-pair');
-        if (jPair && jPair.options.length <= 1) jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
-        updateTicker();
-        if (!isAuto) selectAgent(currentAgent, false);
-        renderPanelAll();
-      } catch (e) {
-        if (lu) lu.textContent = 'Error cargando datos · Pulsa ↻';
+      let lastErr = '404';
+      const sources = [
+        { url: `market_data.json?v=${Date.now()}`, br: activeBranch, auth: false },
+        { url: `./market_data.json?v=${Date.now()}`, br: activeBranch, auth: false },
+        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/principal/market_data.json?v=${Date.now()}`, br: 'principal', auth: false },
+        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/market_data.json?v=${Date.now()}`, br: 'main', auth: false }
+      ];
+      if (ghToken) {
+        sources.unshift({
+          url: `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/market_data.json?ref=${activeBranch}&v=${Date.now()}`,
+          br: activeBranch,
+          auth: true
+        });
       }
+      for (const src of sources) {
+        try {
+          const opts = src.auth
+            ? { headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github.v3.raw' } }
+            : { cache: 'no-store' };
+          const r = await fetch(src.url, opts);
+          if (!r.ok) { lastErr = `HTTP ${r.status}`; continue; }
+          const parsed = await r.json();
+          if (parsed && Array.isArray(parsed.assets) && parsed.assets.length) {
+            data = parsed;
+            activeBranch = src.br;
+            if (lu) lu.textContent = `Actualizado: ${formatUtc4Time(parsed.last_updated) || parsed.last_updated || '--'} · ${parsed.assets.length} activos`;
+            const jPair = document.getElementById('j-pair');
+            if (jPair && jPair.options.length <= 1) jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+            updateTicker();
+            if (!isAuto) selectAgent(currentAgent, false);
+            renderPanelAll();
+            return;
+          }
+        } catch (e) { lastErr = e.message || 'Red'; }
+      }
+      if (lu) lu.textContent = `Sin respuesta de market_data.json (${lastErr}) · Pulsa ↻`;
     }
 
     document.getElementById('journal-form').addEventListener('submit', e => {
