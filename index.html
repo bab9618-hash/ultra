@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.10</title>
+  <title>LATICCE · Red Neuronal v16.24</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -41,55 +41,41 @@
 
   <canvas id="neural-bg"></canvas>
 
-  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#061021;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2rem 1.25rem;text-align:center;">
+  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#061021;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.5rem 1.25rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-sky-200/80">RED NEURONAL EN LÍNEA · v16.10 · INICIO EN 4S</div>
-    <div class="relative z-10 w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-auto pointer-events-none">
-      <svg viewBox="0 0 360 360" class="w-full h-full overflow-visible">
-        <defs>
-          <radialGradient id="latticeVortex" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#061021" stop-opacity="1"/>
-            <stop offset="18%" stop-color="#38bdf8" stop-opacity="0.72"/>
-            <stop offset="45%" stop-color="#1d4ed8" stop-opacity="0.34"/>
-            <stop offset="75%" stop-color="#0f294a" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#061021" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="180" cy="180" r="152" fill="url(#latticeVortex)"/>
-        <circle cx="180" cy="180" r="134" fill="none" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="3 4"/>
-        <circle cx="180" cy="180" r="95" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="2 5"/>
-        <g class="spin-slow" style="transform-origin: 180px 180px;" opacity="0.72">
-          <polygon points="180,36 304,108 304,252 180,324 56,252 56,108" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
-          <polygon points="180,68 277,124 277,236 180,292 83,236 83,124" fill="none" stroke="#60a5fa" stroke-width="1" stroke-dasharray="6 4"/>
-          <circle cx="180" cy="180" r="56" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="14 8 4 8" opacity="0.85"/>
-        </g>
-        <g stroke="#1e3a8a" stroke-width="1.2">
-          <line x1="180" y1="180" x2="180" y2="46"/><line x1="180" y1="180" x2="285" y2="96"/>
-          <line x1="180" y1="180" x2="310" y2="210"/><line x1="180" y1="180" x2="238" y2="300"/>
-          <line x1="180" y1="180" x2="122" y2="300"/><line x1="180" y1="180" x2="50" y2="210"/>
-          <line x1="180" y1="180" x2="75" y2="96"/>
-          <polygon points="180,46 285,96 310,210 238,300 122,300 50,210 75,96" fill="none" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>
-        </g>
-        <circle cx="180" cy="180" r="24" fill="none" stroke="#38bdf8" stroke-width="2" class="pulse-core"/>
-        <circle cx="180" cy="180" r="14" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
-        <circle cx="180" cy="180" r="7" fill="#061021" stroke="#7dd3fc" stroke-width="1.5"/>
-        <g transform="translate(180,46)"><circle r="22" fill="#081428" stroke="#f59e0b" stroke-width="1.6"/><polygon points="2,-10 -6,2 0,2 -2,10 6,-2 0,-2" fill="#fbbf24"/><text y="34" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">JARVIS</text></g>
-        <g transform="translate(285,96)"><circle r="22" fill="#081428" stroke="#10b981" stroke-width="1.6"/><circle r="8" fill="none" stroke="#34d399" stroke-width="1.4"/><line x1="-12" y1="0" x2="12" y2="0" stroke="#34d399" stroke-width="1.2"/><line x1="0" y1="-12" x2="0" y2="12" stroke="#34d399" stroke-width="1.2"/><text y="34" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">E.D.I.T.H.</text></g>
-        <g transform="translate(310,210)"><circle r="22" fill="#081428" stroke="#a855f7" stroke-width="1.6"/><polygon points="0,-8 11,-2 0,4 -11,-2" fill="#c084fc"/><path d="M-6,1 L-6,6 Q0,9 6,6 L6,1" fill="none" stroke="#c084fc" stroke-width="1.3"/><text y="34" text-anchor="middle" fill="#c084fc" font-size="9" font-weight="bold">F.R.I.D.A.Y.</text></g>
-        <g transform="translate(238,300)"><circle r="22" fill="#081428" stroke="#84cc16" stroke-width="1.6"/><rect x="-8" y="1" width="3.5" height="7" fill="#a3e635"/><rect x="-2" y="-5" width="3.5" height="13" fill="#a3e635"/><rect x="4" y="-9" width="3.5" height="17" fill="#a3e635"/><text y="34" text-anchor="middle" fill="#a3e635" font-size="9" font-weight="bold">H.O.M.E.R.</text></g>
-        <g transform="translate(122,300)"><circle r="22" fill="#081428" stroke="#ef4444" stroke-width="1.6"/><line x1="-4" y1="-10" x2="-4" y2="10" stroke="#f87171" stroke-width="1.3"/><rect x="-6.5" y="-5" width="5" height="10" fill="#ef4444"/><line x1="4" y1="-8" x2="4" y2="10" stroke="#34d399" stroke-width="1.3"/><rect x="1.5" y="-3" width="5" height="8" fill="#10b981"/><text y="34" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">ULTRÓN</text></g>
-        <g transform="translate(50,210)"><circle r="22" fill="#081428" stroke="#f43f5e" stroke-width="1.6"/><polygon points="0,-9 8,-5 8,2 0,10 -8,2 -8,-5" fill="none" stroke="#fb7185" stroke-width="1.4"/><circle r="2.2" fill="#fb7185"/><text y="34" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">KAREN</text></g>
-        <g transform="translate(75,96)"><circle r="22" fill="#081428" stroke="#38bdf8" stroke-width="1.6"/><path d="M-11,0 Q0,-8 11,0 Q0,8 -11,0 Z" fill="none" stroke="#7dd3fc" stroke-width="1.4"/><circle r="3.2" fill="#38bdf8"/><text y="34" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="bold">VISIÓN</text></g>
-      </svg>
-    </div>
-    <div class="relative z-10 space-y-2 max-w-md w-full pb-2">
-      <h1 class="font-hud text-3xl sm:text-4xl font-black tracking-[0.38em] text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-200 to-sky-400">LATICCE</h1>
-      <div class="text-[11px] font-mono tracking-[0.28em] text-sky-200/80">LO QUE USTED NO SABE</div>
-      <div class="pt-2">
-        <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:10px 24px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#e0f2fe;font-weight:bold;font-size:12px;letter-spacing:0.2em;">
-          ENTRAR A LA CABINA ▸
-        </button>
+    <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-sky-200/75">LATICCE · BOT UTC-4 · 4S</div>
+
+    <div class="relative z-10 flex flex-col items-center justify-center my-auto space-y-6 pointer-events-none">
+      <div class="w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
+        <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="minCoreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+              <stop offset="65%" stop-color="#1d4ed8" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#061021" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="88" fill="url(#minCoreGlow)"/>
+          <circle cx="100" cy="100" r="76" fill="none" stroke="#1e3a5f" stroke-width="1"/>
+          <g class="spin-slow" style="transform-origin: 100px 100px;">
+            <circle cx="100" cy="100" r="62" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="18 10" opacity="0.8"/>
+            <circle cx="100" cy="38" r="2.8" fill="#7dd3fc"/>
+          </g>
+          <circle cx="100" cy="100" r="34" fill="#081428" stroke="#38bdf8" stroke-width="1.3" class="pulse-core"/>
+          <text x="100" y="106" text-anchor="middle" fill="#e0f2fe" font-family="Orbitron, sans-serif" font-size="22" font-weight="900">L</text>
+        </svg>
       </div>
+
+      <div class="space-y-1.5">
+        <h1 class="font-hud text-3xl sm:text-4xl font-black tracking-[0.42em] text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-sky-300">LATICCE</h1>
+        <div class="text-[10px] font-mono tracking-[0.32em] text-sky-300/75">RED NEURONAL · LO QUE USTED NO SABE</div>
+      </div>
+    </div>
+
+    <div class="relative z-10 pb-2">
+      <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:10px 26px;border-radius:9999px;border:1px solid rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#e0f2fe;font-weight:bold;font-size:11px;letter-spacing:0.24em;">
+        ENTRAR ▸
+      </button>
     </div>
   </div>
 
@@ -170,10 +156,10 @@
         <div class="text-[10px] font-mono">
           <div class="flex items-center gap-1.5">
             <span class="font-hud font-bold text-white tracking-widest">LATICCE</span>
-            <span id="killzone-badge" class="px-1.5 py-0.5 rounded bg-[#0c2142] text-sky-200 text-[9px]">UTC --:--</span>
+            <span id="killzone-badge" class="px-2 py-0.5 rounded bg-[#0c2142] border border-sky-500/40 text-sky-200 font-bold text-[10px]">🇧🇴 BOT --:--</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-[9px]">
-            <span id="last-updated" class="text-slate-400">Sincronizando...</span>
+          <div class="flex flex-wrap items-center gap-2 text-[9px] mt-0.5">
+            <span id="last-updated" class="text-slate-300">Sincronizando...</span>
             <span id="live-feed-badge" class="text-emerald-400 font-bold">● LIVE</span>
           </div>
         </div>
@@ -266,7 +252,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING A FAVOR DE TENDENCIA (15M / 1H)</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas alineadas con Semanal/Diario, fuerza de divisas y explicación detallada.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas alineadas con Semanal/Diario, fuerza de divisas y hora exacta de aparición (BOT).</p>
         </div>
         <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
       </div>
@@ -288,7 +274,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-orange-300">🔥 RACHAS AUTOMÁTICAS SEMANALES (SOLO TP1 O STOP)</h3>
-          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Reinicio automático cada lunes apertura NY (07:00 AM UTC-4).</p>
+          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Reinicio automático cada lunes apertura NY (07:00 AM hora Bolivia BOT).</p>
         </div>
         <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
       </div>
@@ -336,6 +322,7 @@
           <span id="pu-sym" class="font-hud font-bold text-sky-300 text-base">XAUUSD</span>
           <span id="pu-price" class="font-bold text-amber-300">--</span>
           <span id="pu-status" class="text-emerald-400">--</span>
+          <span id="pu-created-bo" class="px-2 py-0.5 rounded bg-[#061021] border border-sky-500/40 text-sky-200 text-[10px] font-bold">🕒 --</span>
           <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
         </div>
         <div class="flex gap-1">
@@ -349,7 +336,7 @@
       <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
         <div class="bg-[#061021] border border-blue-900/70 rounded-lg p-2.5"><div class="text-[10px] text-slate-400">FUERZA RELATIVA</div><div id="pu-strength" class="font-bold text-white mt-0.5">--</div></div>
         <div class="bg-[#061021] border border-cyan-500/40 rounded-lg p-2.5"><div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div><div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-0.5">--%</div></div>
-        <div id="pu-advice-box" class="bg-[#061021] border border-blue-800 rounded-lg p-2.5"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-blue-800 rounded-lg p-2.5"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div></div>
       </div>
       <div id="ultron-svg-wrap" onclick="openUltronZoom()" title="Toca para abrir en pantalla completa" class="w-full bg-[#061021] border border-blue-900/70 rounded-lg overflow-hidden cursor-zoom-in"></div>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
@@ -420,6 +407,37 @@
   </nav>
 
   <script>
+    function formatBoliviaFromUnix(ts, fallbackStr = '') {
+      const n = Number(ts || 0);
+      if (n > 0) {
+        try {
+          const d = new Date(n * 1000);
+          const bo = new Date(d.getTime() - 4 * 3600 * 1000);
+          const dd = String(bo.getUTCDate()).padStart(2, '0');
+          const mm = String(bo.getUTCMonth() + 1).padStart(2, '0');
+          const hh = String(bo.getUTCHours()).padStart(2, '0');
+          const mi = String(bo.getUTCMinutes()).padStart(2, '0');
+          return `${dd}/${mm} ${hh}:${mi} BOT`;
+        } catch (_) {}
+      }
+      if (fallbackStr) {
+        const m = String(fallbackStr).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s+UTC/i);
+        if (m) {
+          const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+          return formatBoliviaFromUnix(Math.floor(utcMs / 1000));
+        }
+        return String(fallbackStr);
+      }
+      return '';
+    }
+
+    function getNowBoliviaClock() {
+      const bo = new Date(Date.now() - 4 * 3600 * 1000);
+      const hh = String(bo.getUTCHours()).padStart(2, '0');
+      const mm = String(bo.getUTCMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
     (function initBootNeuralNet() {
       const c = document.getElementById('boot-canvas');
       if (!c) return;
@@ -429,11 +447,11 @@
         w = c.width = window.innerWidth;
         h = c.height = window.innerHeight;
         const cx = w / 2, cy = h / 2;
-        stars = Array.from({ length: 140 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.65 + 0.2 }));
-        nodes = Array.from({ length: 44 }, (_, i) => {
-          const angle = (i / 44) * Math.PI * 2 + Math.random() * 0.45;
-          const dist = 45 + Math.random() * Math.max(w, h) * 0.54;
-          return { baseAngle: angle, dist, speed: (Math.random() * 0.0022 + 0.0008) * (i % 2 === 0 ? 1 : -1), r: dist > 180 ? (Math.random() * 3.0 + 2.0) : (Math.random() * 2.0 + 1.1), x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist };
+        stars = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.5 + 0.15 }));
+        nodes = Array.from({ length: 34 }, (_, i) => {
+          const angle = (i / 34) * Math.PI * 2 + Math.random() * 0.45;
+          const dist = 55 + Math.random() * Math.max(w, h) * 0.52;
+          return { baseAngle: angle, dist, speed: (Math.random() * 0.0020 + 0.0007) * (i % 2 === 0 ? 1 : -1), r: dist > 180 ? (Math.random() * 2.4 + 1.6) : (Math.random() * 1.7 + 1.0), x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist };
         });
       }
       window.addEventListener('resize', resize);
@@ -444,8 +462,8 @@
         ctx.clearRect(0, 0, w, h);
         const cx = w / 2, cy = h / 2;
         const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.65);
-        bgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
-        bgGrad.addColorStop(0.45, 'rgba(29, 78, 216, 0.12)');
+        bgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+        bgGrad.addColorStop(0.5, 'rgba(29, 78, 216, 0.08)');
         bgGrad.addColorStop(1, 'rgba(6, 16, 33, 0)');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
@@ -454,13 +472,13 @@
         for (let i = 0; i < nodes.length; i++) {
           for (let j = i + 1; j < nodes.length; j++) {
             const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-            if (d < 180) { ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 180) * 0.42})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
+            if (d < 175) { ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 175) * 0.34})`; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
           }
         }
         nodes.forEach(n => {
-          const glow = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, n.r * 3.2);
-          glow.addColorStop(0, 'rgba(186, 230, 253, 0.95)'); glow.addColorStop(0.45, 'rgba(56, 189, 248, 0.55)'); glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.2, 0, Math.PI * 2); ctx.fill();
+          const glow = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, n.r * 2.8);
+          glow.addColorStop(0, 'rgba(186, 230, 253, 0.9)'); glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)'); glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 2.8, 0, Math.PI * 2); ctx.fill();
         });
         requestAnimationFrame(loop);
       }
@@ -564,11 +582,11 @@
         summary: 'Cómo mide LATICCE la efectividad real sin trucos ni maquillaje.',
         body: 'En la pestaña 🔥 RACHAS tienes dos marcadores separados: uno para **🌊 SWING** y otro para **⚡ DAY / SCALPING**, para que sepas exactamente cómo rinde cada estilo.\n\nEl sistema audita cada señal de forma estricta con estas reglas:\n• Primero espera a que el precio realmente toque el punto de ENTRADA.\n• Si el precio toca ENTRADA y luego llega a **TP1**, suma **1 GANADA (WIN)**.\n• Si el precio toca ENTRADA y luego toca **STOP LOSS**, suma **1 PERDIDA (LOSS)**.\n• Si el precio se fue directo hacia el objetivo o hacia el Stop sin haber tocado nunca tu punto de entrada, la operación no se activó y pasa a **NO CONTADAS** (no te suma ni te resta).\n\n📖 Glosario fácil:\n• Acierto Semanal (Win Rate): Es el porcentaje de operaciones ganadas sobre el total de operaciones que sí se activaron.\n• Orden No Activada: Cuando pusiste una trampa en un precio, pero el mercado nunca bajó o subió a tocarla.',
         example: 'Si en la semana se activaron 10 operaciones en Ultrón Day:\n• 7 tocaron Entrada y llegaron a TP1.\n• 3 tocaron Entrada y tocaron Stop Loss.\n• 4 nunca tocaron Entrada (quedan en No Contadas).\nTu efectividad real auditada es 7 de 10 = 70%.',
-        rule: 'Regla LATICCE: El marcador se reinicia automáticamente cada lunes a las 07:00 AM (apertura NY, UTC-4) para evaluar cada semana limpia.',
+        rule: 'Regla LATICCE: El marcador se reinicia automáticamente cada lunes a las 07:00 AM (apertura NY, hora Bolivia BOT) para evaluar cada semana limpia.',
         quiz: [
           { q: '¿Qué resultados suman en el porcentaje de acierto de 🔥 RACHAS?', opts: ['Únicamente las que tocaron Entrada y llegaron a TP1 (Ganada) o Stop (Perdida)', 'Todas las señales aunque nunca hayan tocado entrada', 'Solo las ganadas'], ans: 0 },
           { q: '¿Qué pasa si el precio llega a la zona de TP1 pero nunca retrocedió a tocar tu Entrada?', opts: ['Se registra como NO CONTADA porque la orden nunca se activó', 'Se cuenta como pérdida', 'Se cuenta como doble ganancia'], ans: 0 },
-          { q: '¿Cuándo se reinician automáticamente las estadísticas semanales?', opts: ['Cada lunes a las 07:00 AM (UTC-4)', 'Cada 15 minutos', 'Nunca se reinician'], ans: 0 }
+          { q: '¿Cuándo se reinician automáticamente las estadísticas semanales?', opts: ['Cada lunes a las 07:00 AM (hora Bolivia BOT)', 'Cada 15 minutos', 'Nunca se reinician'], ans: 0 }
         ]
       },
       {
@@ -630,14 +648,14 @@
       {
         id: 10,
         cat: 'TECH',
-        title: '10. Killzones: Las Mejores Horas del Día para Operar',
+        title: '10. Killzones: Las Mejores Horas del Día (Horario Bolivia)',
         summary: 'Evita las horas muertas y opera solo cuando los grandes bancos abren sus mesas.',
-        body: 'El mercado Forex está abierto 24 horas al día de lunes a viernes, pero **no todas las horas sirven para operar**. Durante muchas horas el precio apenas se mueve y solo te hace perder paciencia.\n\nLos movimientos reales ocurren en las **Killzones** (ventanas horarias de máxima actividad bancaria):\n\n1) SESIÓN DE ASIA (00:00 a 06:00 UTC): El mercado suele moverse lento, formando una caja o rango estrecho. Sirve para acumular liquidez.\n2) KILLZONE DE LONDRES (07:00 a 11:00 UTC): Abren los bancos europeos. Suelen romper la caja de Asia para atrapar órdenes y arrancan la tendencia de la mañana.\n3) KILLZONE DE NUEVA YORK (12:00 a 16:00 UTC): Es el momento más explosivo del día porque coinciden Europa y Estados Unidos abiertos al mismo tiempo.\n\n📖 Glosario fácil:\n• Hora UTC: Es el reloj mundial estándar que ves arriba a la izquierda en LATICCE (por ejemplo, 13:00 UTC son las 09:00 AM en Bolivia).\n• Killzone: Ventana de 3 a 4 horas donde entra el mayor volumen de dinero institucional del día.',
-        example: 'En la barra superior de LATICCE tienes el reloj **UTC** en vivo:\n• Si son las **13:30 UTC**, estás dentro de la Killzone de Nueva York: es el momento ideal para que el precio toque tu Order Block y avance rápido hacia TP1.\n• Si son las **21:00 UTC** (cierre de tarde), el mercado está lento y conviene esperar al día siguiente.',
-        rule: 'Regla Pro: Concentra tus entradas en las Killzones de Londres (07:00–11:00 UTC) y Nueva York (12:00–16:00 UTC); evita abrir órdenes en horas muertas.',
+        body: 'El mercado Forex está abierto 24 horas al día de lunes a viernes, pero **no todas las horas sirven para operar**. Durante muchas horas el precio apenas se mueve y solo te hace perder paciencia.\n\nLos movimientos reales ocurren en las **Killzones** (ventanas horarias de máxima actividad bancaria en hora de Bolivia BOT):\n\n1) SESIÓN DE ASIA (20:00 a 02:00 BOT): El mercado suele moverse lento, formando una caja o rango estrecho. Sirve para acumular liquidez.\n2) KILLZONE DE LONDRES (03:00 a 07:00 BOT): Abren los bancos europeos. Suelen romper la caja de Asia para atrapar órdenes y arrancan la tendencia de la mañana.\n3) KILLZONE DE NUEVA YORK (08:00 a 12:00 BOT): Es el momento más explosivo del día porque coinciden Europa y Estados Unidos abiertos al mismo tiempo.\n\n📖 Glosario fácil:\n• Hora BOT (Bolivia Time): Es el reloj de Bolivia (UTC-4) que ves arriba a la izquierda en LATICCE.\n• Killzone: Ventana de 3 a 4 horas donde entra el mayor volumen de dinero institucional del día.',
+        example: 'En la barra superior de LATICCE tienes el reloj **BOT** en vivo:\n• Si son las **09:30 BOT**, estás dentro de la Killzone de Nueva York: es el momento ideal para que el precio toque tu Order Block y avance rápido hacia TP1.\n• Si son las **17:00 BOT** (cierre de tarde), el mercado está lento y conviene esperar al día siguiente.',
+        rule: 'Regla Pro: Concentra tus entradas en las Killzones de Londres (03:00–07:00 BOT) y Nueva York (08:00–12:00 BOT); evita abrir órdenes en horas muertas.',
         quiz: [
-          { q: '¿Cuál es el horario de la Killzone de Nueva York en reloj UTC?', opts: ['De 12:00 a 16:00 UTC', 'De 22:00 a 00:00 UTC', 'Los sábados por la tarde'], ans: 0 },
-          { q: '¿Qué suele ocurrir en la Killzone de Londres (07:00–11:00 UTC)?', opts: ['Se barre el rango lento de Asia y arranca el movimiento fuerte de la sesión', 'Se cierra el mercado toda la semana', 'No se mueve ningún par'], ans: 0 },
+          { q: '¿Cuál es el horario de la Killzone de Nueva York en hora de Bolivia (BOT)?', opts: ['De 08:00 a 12:00 BOT', 'De 18:00 a 20:00 BOT', 'Los sábados por la tarde'], ans: 0 },
+          { q: '¿Qué suele ocurrir en la Killzone de Londres (03:00–07:00 BOT)?', opts: ['Se barre el rango lento de Asia y arranca el movimiento fuerte de la sesión', 'Se cierra el mercado toda la semana', 'No se mueve ningún par'], ans: 0 },
           { q: '¿Por qué es mala idea abrir operaciones al final de la tarde (horas muertas)?', opts: ['Porque hay muy poco volumen, el precio se estanca y las comisiones (spread) suben', 'Porque los gráficos se borran', 'Porque se gana demasiado rápido'], ans: 0 }
         ]
       },
@@ -689,7 +707,7 @@
         title: '14. Noticias Rojas: CPI, NFP y Protección de Cuenta',
         summary: 'Cómo sobrevivir a los días de noticias sin que un latigazo barra tu Stop Loss.',
         body: 'Hay días del mes en que Estados Unidos o Europa publican datos económicos muy importantes. En esos minutos exactos, los algoritmos bancarios lanzan miles de órdenes por segundo y el precio puede saltar 50 o 100 pips en 3 segundos hacia ambos lados.\n\nLas dos noticias más explosivas del calendario son:\n• **CPI (Índice de Precios al Consumidor):** Mide la inflación (si la vida subió de precio). Si sale más alto de lo esperado, el Dólar suele dispararse hacia arriba.\n• **NFP (Nóminas No Agrícolas):** Mide cuántos empleos nuevos se crearon en EE. UU. (sale el primer viernes de cada mes). Provoca movimientos gigantescos en Dólar y Oro.\n\n📖 Glosario fácil:\n• Spread: La pequeña diferencia entre el precio de compra y el de venta que cobra el broker; durante noticias rojas el spread se agranda muchísimo.\n• Latigazo (Whipsaw): Cuando el precio sube violentamente, toca los Stop Loss de arriba, y en el mismo minuto cae violentamente tocando los Stop Loss de abajo.',
-        example: 'Si en la tarjeta de USDJPY ves el aviso **"⚠️ Noticia roja hoy"** y en VISIÓN ves que el dato sale a las **13:30 UTC**:\n• No abras órdenes nuevas entre las **13:15 UTC y las 13:45 UTC**.\n• Si ya tenías una operación abierta con ganancia, asegúrala en Break Even antes de la noticia.',
+        example: 'Si en la tarjeta de USDJPY ves el aviso **"⚠️ Noticia roja hoy"** y en VISIÓN ves que el dato sale a las **09:30 BOT**:\n• No abras órdenes nuevas entre las **09:15 BOT y las 09:45 BOT**.\n• Si ya tenías una operación abierta con ganancia, asegúrala en Break Even antes de la noticia.',
         rule: 'Regla Macro: Nunca abras una operación nueva 15 minutos antes de una noticia de alto impacto (CPI, NFP o decisión de tasas).',
         quiz: [
           { q: '¿Qué mide el dato económico CPI?', opts: ['La inflación (cuánto subieron los precios al consumidor)', 'La temperatura del clima', 'El precio del oro'], ans: 0 },
@@ -800,8 +818,8 @@
         cat: 'MACRO',
         title: '22. Macro Pro: Actas FOMC, Dot Plot y Trampas Post-Noticia',
         summary: 'Cómo leer las comunicaciones de la Reserva Federal y evitar el falso movimiento inicial.',
-        body: 'Ocho veces al año, el comité de la Reserva Federal (**FOMC**) se reúne para decidir las tasas de interés de EE. UU. Más importante que la decisión de hoy es el **Forward Guidance** (la guía futura de lo que harán en los próximos 6 meses).\n\n• **El Dot Plot (Gráfico de Puntos):** Es un mapa anónimo donde cada miembro de la Fed marca con un punto dónde cree que estarán las tasas a fin de año. Si los puntos suben respecto a la reunión anterior, el **Dólar se dispara**.\n• **Las Actas (FOMC Minutes):** Se publican 3 semanas después y revelan el debate interno detrás de puertas cerradas.\n\n**La Trampa Institucional del Primer Movimiento:**\nCuando sale la decisión a las 18:00 UTC (o 19:00 UTC), el primer latigazo de los primeros 5 minutos suele barrer liquidez hacia un lado, y luego, durante la rueda de prensa del presidente de la Fed (30 minutos después), el precio se da la vuelta con la tendencia verdadera.\n\n📖 Glosario fácil:\n• FOMC: Comité Federal de Mercado Abierto; el grupo de banqueros que decide las tasas de interés en Estados Unidos.\n• Forward Guidance: Pistas verbales que da el banco central para preparar al mercado sobre sus próximos movimientos.',
-        example: 'Día de decisión de tasas de la Fed:\n• A las 18:00 UTC sale el comunicado y EURUSD salta 45 pips hacia arriba.\n• No entres en ese primer salto; espera a que hable el presidente de la Fed en la conferencia y a que cierre la vela de 1 hora para confirmar la dirección real.',
+        body: 'Ocho veces al año, el comité de la Reserva Federal (**FOMC**) se reúne para decidir las tasas de interés de EE. UU. Más importante que la decisión de hoy es el **Forward Guidance** (la guía futura de lo que harán en los próximos 6 meses).\n\n• **El Dot Plot (Gráfico de Puntos):** Es un mapa anónimo donde cada miembro de la Fed marca con un punto dónde cree que estarán las tasas a fin de año. Si los puntos suben respecto a la reunión anterior, el **Dólar se dispara**.\n• **Las Actas (FOMC Minutes):** Se publican 3 semanas después y revelan el debate interno detrás de puertas cerradas.\n\n**La Trampa Institucional del Primer Movimiento:**\nCuando sale la decisión a las 14:00 BOT (o 15:00 BOT), el primer latigazo de los primeros 5 minutos suele barrer liquidez hacia un lado, y luego, durante la rueda de prensa del presidente de la Fed (30 minutos después), el precio se da la vuelta con la tendencia verdadera.\n\n📖 Glosario fácil:\n• FOMC: Comité Federal de Mercado Abierto; el grupo de banqueros que decide las tasas de interés en Estados Unidos.\n• Forward Guidance: Pistas verbales que da el banco central para preparar al mercado sobre sus próximos movimientos.',
+        example: 'Día de decisión de tasas de la Fed:\n• A las 14:00 BOT sale el comunicado y EURUSD salta 45 pips hacia arriba.\n• No entres en ese primer salto; espera a que hable el presidente de la Fed en la conferencia y a que cierre la vela de 1 hora para confirmar la dirección real.',
         rule: 'Regla Macro Pro: En días de FOMC, deja que pase el ruido inicial y opera únicamente después de que cierre la vela horaria post-conferencia.',
         quiz: [
           { q: '¿Qué muestra el "Dot Plot" (Gráfico de Puntos) de la Reserva Federal?', opts: ['La proyección de dónde espera cada miembro de la Fed que estén las tasas de interés en el futuro', 'Los soportes y resistencias del Oro', 'El volumen de operaciones de Londres'], ans: 0 },
@@ -925,7 +943,7 @@
     }
 
     function formatTextForSpeech(raw) {
-      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
+      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣🕒]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
     }
 
     function updateVoiceUI() {
@@ -998,16 +1016,28 @@
       return `<svg viewBox="0 0 260 260" class="w-full h-full"><defs><radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${ag.color}" stop-opacity="0.35"/><stop offset="70%" stop-color="${ag.color}" stop-opacity="0.08"/><stop offset="100%" stop-color="#061021" stop-opacity="0"/></radialGradient></defs><circle cx="130" cy="130" r="115" fill="url(#cg)" class="pulse-core"/><g class="spin-slow" style="transform-origin:130px 130px"><circle cx="130" cy="130" r="95" fill="none" stroke="${ag.color}" stroke-width="1.3" stroke-dasharray="6 6" opacity="0.75"/><polygon points="130,36 211,177 49,177" fill="none" stroke="${ag.color}" stroke-width="1.5" opacity="0.8"/></g><g class="spin-rev" style="transform-origin:130px 130px"><polygon points="130,224 211,83 49,83" fill="none" stroke="#bae6fd" stroke-width="0.9" stroke-dasharray="4 5" opacity="0.4"/><circle cx="130" cy="130" r="52" fill="none" stroke="${ag.color}" stroke-width="2" stroke-dasharray="12 6"/></g><circle cx="130" cy="130" r="18" fill="#091830" stroke="${ag.color}" stroke-width="2"/><circle cx="130" cy="130" r="6" fill="${ag.color}" class="pulse-core"/></svg>`;
     }
 
+    function getSwingCreatedTime(a) {
+      if (!a) return '';
+      return a.created_bo || (a.setup && a.setup.created_bo) || formatBoliviaFromUnix(a.created_at || (a.setup && a.setup.created_at));
+    }
+
+    function getDayCreatedTime(a) {
+      if (!a || !a.intraday_setup) return '';
+      return a.intraday_setup.created_bo || formatBoliviaFromUnix(a.intraday_setup.created_at);
+    }
+
     function getFocusPick() {
       if (data && data.focus_pick && data.focus_pick.primary) {
         const p = data.focus_pick.primary;
-        return { symbol: p.symbol, dir_label: p.dir_label || (p.direction === 'BUY' ? 'COMPRA' : 'VENTA'), probability: p.probability || p.win_prob || 80, signal_tag: p.signal_tag || '', entry: p.entry, sl: p.sl, tp1: p.tp1, is_swing: Boolean(p.is_swing) };
+        const assetObj = Array.isArray(data.assets) ? data.assets.find(x => x.symbol === p.symbol) : null;
+        const cTime = p.created_bo || formatBoliviaFromUnix(p.created_at) || getSwingCreatedTime(assetObj);
+        return { symbol: p.symbol, dir_label: p.dir_label || (p.direction === 'BUY' ? 'COMPRA' : 'VENTA'), probability: p.probability || p.win_prob || 80, signal_tag: p.signal_tag || '', entry: p.entry, sl: p.sl, tp1: p.tp1, created_bo: cTime, is_swing: Boolean(p.is_swing) };
       }
       if (!data || !Array.isArray(data.assets)) return null;
       const valid = data.assets.filter(a => a.has_valid_ob).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
       if (!valid.length) return null;
       const top = valid[0];
-      return { symbol: top.symbol, dir_label: top.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA', probability: top.win_prob || 80, signal_tag: top.setup.signal_tag, entry: top.setup.entry, sl: top.setup.sl, tp1: top.setup.tp1, is_swing: Boolean(top.swing_potential && top.swing_potential.active) };
+      return { symbol: top.symbol, dir_label: top.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA', probability: top.win_prob || 80, signal_tag: top.setup.signal_tag, entry: top.setup.entry, sl: top.setup.sl, tp1: top.setup.tp1, created_bo: getSwingCreatedTime(top), is_swing: Boolean(top.swing_potential && top.swing_potential.active) };
     }
 
     function getAssetUnitsDist(a, customEntry = null) {
@@ -1037,14 +1067,14 @@
       if (pin) {
         const risk = Math.abs(Number(pin.entry) - Number(pin.sl));
         const trueDir = (pin.tp1 < pin.entry && pin.sl > pin.entry) ? 'SELL' : ((pin.tp1 > pin.entry && pin.sl < pin.entry) ? 'BUY' : pin.direction);
-        return { isPinned: true, hasValid: true, direction: trueDir, entry: Number(pin.entry), sl: Number(pin.sl), be: Number(pin.be), tp1: Number(pin.tp1), tp2: Number(pin.tp2), slUnits: toU(risk), tp1Units: toU(pin.tp1 - pin.entry), tp2Units: toU(pin.tp2 - pin.entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
+        return { isPinned: true, hasValid: true, direction: trueDir, entry: Number(pin.entry), sl: Number(pin.sl), be: Number(pin.be), tp1: Number(pin.tp1), tp2: Number(pin.tp2), slUnits: toU(risk), tp1Units: toU(pin.tp1 - pin.entry), tp2Units: toU(pin.tp2 - pin.entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low, created_bo: ultronMode === 'DAY' ? getDayCreatedTime(a) : getSwingCreatedTime(a) };
       }
 
       if (ultronMode === 'DAY' && a.intraday_setup) {
         const dSet = a.intraday_setup;
         const entry = Number(dSet.entry), sl = Number(dSet.sl), tp1 = Number(dSet.tp1), tp2 = Number(dSet.tp2);
         const risk = Math.abs(entry - sl);
-        return { isPinned: false, hasValid: Boolean(dSet.has_valid), direction: dSet.direction, entry, sl, be: Number(dSet.be), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low };
+        return { isPinned: false, hasValid: Boolean(dSet.has_valid), direction: dSet.direction, entry, sl, be: Number(dSet.be), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low, created_bo: getDayCreatedTime(a) };
       }
 
       const entry = Number(a.setup.entry), sl = Number(a.setup.sl), tp1 = Number(a.setup.tp1);
@@ -1052,7 +1082,7 @@
       const risk = Math.abs(entry - sl);
       const be = Number(a.setup.be || (trueDir === 'BUY' ? entry + risk : entry - risk));
       const tp2 = Number(a.setup.tp2 || (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
-      return { isPinned: false, hasValid: Boolean(a.has_valid_ob), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
+      return { isPinned: false, hasValid: Boolean(a.has_valid_ob), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low, created_bo: getSwingCreatedTime(a) };
     }
 
     function getPinnedEntriesList() {
@@ -1102,6 +1132,7 @@
       box.innerHTML = list.map(item => {
         const isBuy = item.pin.direction === 'BUY';
         const d = getAssetUnitsDist(item.asset, item.pin.entry);
+        const cTime = item.mode === 'DAY' ? getDayCreatedTime(item.asset) : getSwingCreatedTime(item.asset);
         return `
           <div class="bg-[#061021] border border-emerald-500/50 rounded-xl p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1115,6 +1146,7 @@
                 <button type="button" onclick="unpinByKey('${item.key}')" class="px-2 py-1 rounded bg-[#0c2142] hover:bg-red-500/30 text-slate-300 hover:text-red-200 font-bold text-[10px]">✕</button>
               </div>
             </div>
+            ${cTime ? `<div class="text-[10px] text-sky-300">🕒 Entrada detectada: <strong>${cTime}</strong></div>` : ''}
             <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded border border-blue-900/70">
               <div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${item.pin.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
               <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${item.pin.sl}</div></div>
@@ -1148,6 +1180,7 @@
       const dirWord = isBuy ? 'COMPRA (subida)' : 'VENTA (caída)';
       const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
       const bSt = lbls[a.base] || 'NEUTRAL', qSt = lbls[a.quote] || 'NEUTRAL';
+      const cTime = getSwingCreatedTime(a);
       if (!a.has_valid_ob) {
         let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
         if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara.`;
@@ -1155,7 +1188,7 @@
         return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-200"><strong class="text-amber-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en Swing en ${a.symbol} porque ${motivoEspera}</div><div class="text-slate-300"><strong class="text-sky-300">🌐 Economía:</strong> ${a.base} está <strong>${bSt}</strong> y ${a.quote} está <strong>${qSt}</strong>.</div><div class="text-slate-400"><strong class="text-slate-200">🎯 Alternativa:</strong> Revisa <strong>⚡ ULTRÓN DAY</strong> para ver si hay reentrada rápida en 15m/1H.</div></div>`;
       }
       const tipoZona = a.zone_kind === 'OB_FVG' ? 'un Order Block combinado con FVG (OB + FVG)' : (a.zone_kind === 'OB' ? 'un Order Block estructural limpio' : 'un vacío de liquidez (FVG) de retroceso');
-      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-slate-200"><strong class="text-amber-300">🛡️ Plan Swing:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
+      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div>${cTime ? `<div class="text-sky-300">🕒 <strong>Inicio de señal (pullback):</strong> Esta entrada comenzó a mostrarse el <strong>${cTime}</strong> (hora de Bolivia).</div>` : ''}<div class="text-slate-200"><strong class="text-amber-300">🛡️ Plan Swing:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
     }
 
     function buildDayWhyExplanation(a) {
@@ -1171,6 +1204,7 @@
       const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
       const bSt = lbls[a.base] || 'NEUTRAL';
       const qSt = lbls[a.quote] || 'NEUTRAL';
+      const cTime = getDayCreatedTime(a);
 
       const tipoZona = dSet.zone_kind === 'OB_FVG'
         ? `un bloque institucional con vacío de liquidez (OB + FVG) en ${dSet.tf}`
@@ -1185,6 +1219,7 @@
       return `
         <div class="space-y-1.5 text-[11px] leading-relaxed">
           <div class="text-slate-100"><strong class="text-cyan-300">⚡ Por qué este Scalp / Reentrada:</strong> Va <strong>100% a favor de la tendencia mayor</strong> (1S: <strong>${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong>${a.tf_bias?.daily || '--'}</strong>), aprovechando un retroceso hacia ${tipoZona}.</div>
+          ${cTime ? `<div class="text-sky-300">🕒 <strong>Inicio de señal (pullback):</strong> Empezó a mostrarse el <strong>${cTime}</strong> (hora de Bolivia).</div>` : ''}
           <div class="text-slate-200"><strong class="text-sky-300">🌐 Fuerza de divisas:</strong> ${fuerzaTexto}</div>
           <div class="text-slate-200"><strong class="text-amber-300">🎯 Ejecución Intraday:</strong> Esperar retroceso a <strong>${dSet.entry}</strong> (a ${d.units} ${d.label}) con Stop corto en <strong>${dSet.sl}</strong> (${slU} ${d.label}), proteger en BE <strong>${dSet.be}</strong> (+1R) y cobrar en TP1 <strong>${dSet.tp1}</strong> (+${tp1U} ${d.label}).</div>
         </div>`;
@@ -1201,13 +1236,14 @@
       document.documentElement.style.setProperty('--agent-rgb', ag.rgb);
       document.querySelectorAll('.ag-tab').forEach(btn => {
         const active = btn.dataset.ag === key;
-        btn.className = active ? 'ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 font-bold text-white' : 'ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400';
-        btn.style.borderTopColor = active ? ag.color : 'transparent';
-        btn.style.color = active ? ag.color : '';
+        btn.style.borderColor = active ? ag.color : 'transparent';
+        btn.style.color = active ? ag.color : '#94a3b8';
       });
       document.getElementById('agent-core-visual').innerHTML = renderAgentCoreSVG(key);
       document.getElementById('agent-role-label').textContent = `${ag.name} · ${ag.sub}`;
       updateVoiceProfileLabel();
+      updateAgentHero();
+      renderQuickReplies(key);
       if (withIntro) {
         const ov = document.getElementById('agent-intro-overlay');
         document.getElementById('intro-title').textContent = ag.name;
@@ -1216,276 +1252,458 @@
         ov.classList.remove('hidden');
         setTimeout(() => ov.classList.add('hidden'), 650);
       }
+      const greeting = getAgentGreeting(key);
+      typeDialogue(greeting);
+      speakText(greeting, key);
+    }
+
+    function toggleViewMode() {
+      isPanelMode = !isPanelMode;
+      const cockpit = document.getElementById('cockpit-view'), panel = document.getElementById('panel-view'), btn = document.getElementById('view-mode-btn');
       if (isPanelMode) {
-        if (key === 'vision') switchPanelTab('vision');
-        else if (key === 'ultron') switchPanelTab('ultron');
-        else if (key === 'friday') switchPanelTab('friday');
-        else if (key === 'karen' || key === 'homer') switchPanelTab('karen');
-        else switchPanelTab('jarvis');
-      }
-      updateCockpitAgentSummary();
+        cockpit.classList.add('hidden'); panel.classList.remove('hidden'); btn.textContent = '◂ CABINA';
+        const mapTab = { jarvis: 'jarvis', vision: 'vision', ultron: 'ultron', friday: 'friday', edith: 'ultron', karen: 'karen', homer: 'streaks' };
+        switchPanelTab(mapTab[currentAgent] || 'jarvis');
+      } else { panel.classList.add('hidden'); cockpit.classList.remove('hidden'); btn.textContent = 'PANEL ▸'; }
     }
 
-    function setJarvisSubView(mode) {
-      jarvisSubView = mode;
-      const bSwing = document.getElementById('jsub-swing');
-      const bAll = document.getElementById('jsub-all');
-      if (bSwing) bSwing.className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded bg-indigo-500 text-white font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
-      if (bAll) bAll.className = mode === 'ALL' ? 'px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
-      renderPanelJarvis();
-    }
-
-    function setPanelFilter(f) {
-      panelFilter = f;
-      document.querySelectorAll('.pf-btn').forEach(b => {
-        b.className = b.dataset.pf === f ? 'pf-btn px-2.5 py-1 rounded bg-sky-400 text-slate-950 font-bold' : 'pf-btn px-2.5 py-1 rounded bg-[#091830] border border-blue-900 text-slate-300';
-      });
-      renderPanelJarvis();
-    }
-
-    function setPairSearch(val) {
-      pairSearchTerm = (val || '').trim().toUpperCase();
-      const clr = document.getElementById('pair-search-clear');
-      if (clr) clr.classList.toggle('hidden', !pairSearchTerm);
-      renderPanelJarvis();
-    }
-
-    function clearPairSearch() {
-      const inp = document.getElementById('pair-search-input');
-      if (inp) inp.value = '';
-      setPairSearch('');
+    function openInPanelChart(sym, mode = 'SWING') {
+      selectedSymbol = sym;
+      ultronMode = mode;
+      selectedTF = mode === 'DAY' ? '15m' : '4h';
+      if (!isPanelMode) toggleViewMode();
+      switchPanelTab('ultron');
     }
 
     function switchPanelTab(tab) {
-      ['jarvis', 'daytrading', 'weekly', 'streaks', 'vision', 'ultron', 'friday', 'karen'].forEach(t => {
-        const el = document.getElementById(`ptab-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tab);
-      });
       document.querySelectorAll('.ptab').forEach(b => {
-        b.className = b.dataset.pt === tab ? 'ptab px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300';
+        const active = b.dataset.pt === tab;
+        b.className = active ? 'ptab px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300';
       });
-      if (tab === 'jarvis') { renderFocusPickBanner(); renderPanelJarvis(); renderPinnedOperationsSection(); }
+      ['jarvis', 'daytrading', 'weekly', 'streaks', 'vision', 'ultron', 'friday', 'karen'].forEach(id => {
+        const sec = document.getElementById(`ptab-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== tab);
+      });
+      if (tab === 'jarvis') { renderPanelJarvis(); renderPinnedOperationsSection(); }
       if (tab === 'daytrading') renderPanelDayTrading();
       if (tab === 'weekly') renderPanelWeekly();
       if (tab === 'streaks') renderPanelStreaks();
       if (tab === 'vision') renderPanelVision();
       if (tab === 'ultron') renderPanelUltron();
       if (tab === 'friday') renderPanelFriday();
-      if (tab === 'karen') { renderJournal(); renderPinnedOperationsSection(); }
+      if (tab === 'karen') renderJournal();
     }
 
-    function toggleViewMode() {
-      isPanelMode = !isPanelMode;
-      document.getElementById('cockpit-view').classList.toggle('hidden', isPanelMode);
-      document.getElementById('panel-view').classList.toggle('hidden', !isPanelMode);
-      document.getElementById('view-mode-btn').textContent = isPanelMode ? '◂ CABINA' : 'PANEL ▸';
-      if (isPanelMode) switchPanelTab('jarvis');
-      else updateCockpitAgentSummary();
+    function setJarvisSubView(mode) {
+      jarvisSubView = mode;
+      document.getElementById('jsub-swing').className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded bg-indigo-500 text-white font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
+      document.getElementById('jsub-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
+      renderPanelJarvis();
     }
 
-    function openInPanelChart(sym, mode = null) {
+    function setPanelFilter(f) {
+      panelFilter = f;
+      document.querySelectorAll('.pf-btn').forEach(b => {
+        const active = b.dataset.pf === f;
+        b.className = active ? 'pf-btn px-2.5 py-1 rounded bg-sky-400 text-slate-950 font-bold' : 'pf-btn px-2.5 py-1 rounded bg-[#091830] border border-blue-900 text-slate-300';
+      });
+      renderPanelJarvis();
+    }
+
+    function setPairSearch(val) {
+      pairSearchTerm = String(val || '').trim().toUpperCase();
+      const clr = document.getElementById('pair-search-clear');
+      if (clr) clr.classList.toggle('hidden', pairSearchTerm.length === 0);
+      renderPanelJarvis();
+    }
+
+    function clearPairSearch() {
+      pairSearchTerm = '';
+      const inp = document.getElementById('pair-search-input');
+      if (inp) inp.value = '';
+      const clr = document.getElementById('pair-search-clear');
+      if (clr) clr.classList.add('hidden');
+      renderPanelJarvis();
+    }
+
+    function updateAgentHero() {
+      const mEl = document.getElementById('agent-hero-metric'), sEl = document.getElementById('agent-hero-sub');
+      if (!data) return;
+      const fp = getFocusPick();
+      if (currentAgent === 'jarvis') {
+        mEl.textContent = fp ? `${fp.symbol} · ${fp.dir_label} (${fp.probability}%)` : 'SIN SEÑAL VÁLIDA';
+        sEl.textContent = fp ? `${fp.signal_tag}${fp.created_bo ? ` · ${fp.created_bo}` : ''}` : 'ESPERANDO ESTRUCTURA';
+      } else if (currentAgent === 'vision') {
+        mEl.textContent = `DXY ${data.brief?.dxy || '--'} · US10Y ${data.brief?.us10y || '--'}%`;
+        sEl.textContent = 'FUERZA RELATIVA Y NOTICIAS';
+      } else if (currentAgent === 'ultron') {
+        const a = (data.assets || []).find(x => x.symbol === selectedSymbol) || (data.assets || [])[0];
+        const cT = a ? getSwingCreatedTime(a) : '';
+        mEl.textContent = a ? `${a.symbol} · ${a.price}` : '--';
+        sEl.textContent = a ? `${a.has_valid_ob ? a.setup.signal_tag : 'ESPERAR'}${cT ? ` · ${cT}` : ''}` : 'LECTURA DE VELAS';
+      } else if (currentAgent === 'friday') {
+        const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
+        mEl.textContent = `ACADEMIA ${pct}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
+        sEl.textContent = 'PLATAFORMA · SMC · MACRO PRO';
+      } else if (currentAgent === 'edith') {
+        mEl.textContent = fp ? `${fp.symbol} · ENT ${fp.entry}` : 'GESTIÓN 1:2.0';
+        sEl.textContent = fp ? `SL ${fp.sl} · TP1 ${fp.tp1}` : 'PROTECCIÓN +1R';
+      } else if (currentAgent === 'karen') {
+        mEl.textContent = `${trades.length} OPERACIONES`;
+        sEl.textContent = 'DIARIO EMOCIONAL';
+      } else if (currentAgent === 'homer') {
+        const st = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
+        const dst = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
+        mEl.textContent = `SWING ${st.win_rate}% · DAY ${dst.win_rate}%`;
+        sEl.textContent = `S: ${st.wins}W/${st.losses}L · D: ${dst.wins}W/${dst.losses}L`;
+      }
+    }
+
+    function getAgentGreeting(key) {
+      if (!data) return 'Conectando red neuronal Laticce, señor...';
+      const fp = getFocusPick();
+      if (key === 'jarvis') return fp ? `A sus órdenes, señor. Oportunidad #1: ${fp.symbol} en ${fp.dir_label} (${fp.probability}%)${fp.created_bo ? `, detectada el ${fp.created_bo}` : ''}. Entrada ${fp.entry}, Stop ${fp.sl} y TP1 ${fp.tp1}.` : 'A sus órdenes, señor. En este momento los 28 activos están filtrados sin zona limpia; recomiendo esperar.';
+      if (key === 'vision') return `Panorama macro activo: DXY en ${data.brief?.dxy || '--'} y bonos US10Y en ${data.brief?.us10y || '--'}%. Revisa fuerza de divisas y calendario antes de ejecutar.`;
+      if (key === 'ultron') {
+        const a = (data.assets || []).find(x => x.symbol === selectedSymbol) || (data.assets || [])[0];
+        if (!a) return 'Escaneando estructura de velas.';
+        const cT = getSwingCreatedTime(a);
+        return a.has_valid_ob ? `${a.symbol} presenta zona válida (${a.setup.signal_tag})${cT ? `, detectada el ${cT}` : ''}, con entrada en ${a.setup.entry} y TP1 en ${a.setup.tp1}.` : `${a.symbol} no tiene bloque limpio vigente; toca esperar o revisar Ultrón Day.`;
+      }
+      if (key === 'friday') return `Academia institucional lista con ${FRIDAY_CURRICULUM.length} módulos completos (Plataforma, SMC y Macro Pro).`;
+      if (key === 'edith') return fp ? `Parámetros tácticos en ${fp.symbol}: Entrada ${fp.entry}, Stop ${fp.sl}. Al tocar +1R, mover Stop a Break Even y cobrar en ${fp.tp1}.` : 'Sin disparo activo. Manteniendo capital protegido en espera.';
+      if (key === 'karen') return `Tienes ${trades.length} operaciones registradas en tu diario personal. Mantén la disciplina y evita entrar por impulso.`;
+      const st = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
+      const dst = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
+      return `Auditoría semanal activa (reinicio lunes 07:00 AM hora Bolivia): Swing lleva ${st.wins} ganadas y ${st.losses} perdidas (${st.win_rate}%). Day lleva ${dst.wins} ganadas y ${dst.losses} perdidas (${dst.win_rate}%).`;
+    }
+
+    function renderQuickReplies(key) {
+      const qr = document.getElementById('quick-replies');
+      if (!qr) return;
+      const presets = {
+        jarvis: ['¿Cuál es la mejor operación ahora?', '¿Qué activos tienen Swing hoy?', 'Muéstrame oportunidades Ultrón Day'],
+        vision: ['¿Cómo está el DXY y el Oro hoy?', '¿Hay noticias rojas hoy?', '¿Qué moneda está más fuerte?'],
+        ultron: ['Analiza XAUUSD', 'Analiza EURUSD', '¿Qué pares tienen OB + FVG?'],
+        friday: ['Explícame qué es un Order Block', '¿Cómo funciona el EQ-50%?', 'Abrir Academia F.R.I.D.A.Y.'],
+        edith: ['¿Cómo gestiono el Break Even?', 'Calcula riesgo de la señal #1'],
+        karen: ['Revisa mi disciplina', 'Abrir Diario'],
+        homer: ['¿Cómo va la racha de Swing y Day?', 'Abrir tablero de Rachas']
+      };
+      qr.innerHTML = (presets[key] || presets.jarvis).map(q => `<button type="button" onclick="sendQuickReply('${q.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-[#061021] border border-blue-800 hover:border-sky-400 text-[11px] text-sky-200">${q}</button>`).join('');
+    }
+
+    function sendQuickReply(txt) { document.getElementById('cockpit-input').value = txt; processQuery(txt); }
+    function handleCockpitChat(e) { e.preventDefault(); const inp = document.getElementById('cockpit-input'); const q = inp.value.trim(); if (!q) return; inp.value = ''; processQuery(q); }
+
+    function typeDialogue(text) {
+      const box = document.getElementById('agent-dialogue-box');
+      if (!box) return;
+      if (typeTimer) clearInterval(typeTimer);
+      let i = 0; box.innerHTML = '';
+      typeTimer = setInterval(() => {
+        i += 3;
+        box.textContent = text.slice(0, i);
+        if (i >= text.length) { clearInterval(typeTimer); box.innerHTML = `${text}<span class="typing-cursor"></span>`; }
+      }, 14);
+    }
+
+    function buildSmartLocalReply(q) {
+      const up = q.toUpperCase();
+      if (!data || !Array.isArray(data.assets)) return 'Aún sincronizando datos del mercado, señor.';
+      const found = data.assets.find(a => up.includes(a.symbol));
+      if (found) {
+        selectedSymbol = found.symbol;
+        updateAgentHero();
+        const d = getAssetUnitsDist(found);
+        const cT = getSwingCreatedTime(found);
+        const dCt = getDayCreatedTime(found);
+        const wInfo = found.weekly_setup ? ` Además en Semanal (1S) hay zona histórica de giro (${found.weekly_setup.box_label}) en ${found.weekly_setup.entry}.` : '';
+        return found.has_valid_ob
+          ? `${found.symbol} (${found.economy_short}): ${found.confluence?.verdict_title}${cT ? ` (detectada el ${cT})` : ''}. Entrada Swing en ${found.setup.entry} (a ${d.units} ${d.label}), Stop ${found.setup.sl}, BE ${found.setup.be} y TP1 ${found.setup.tp1}.${wInfo}`
+          : `${found.symbol} (${found.economy_short}): En Swing toca ESPERAR (${found.setup.signal_tag}). En Ultrón Day ${found.intraday_setup?.has_valid ? `tiene entrada ${found.intraday_setup.signal_tag} en ${found.intraday_setup.entry}${dCt ? ` (detectada el ${dCt})` : ''}` : 'tampoco tiene zona limpia'}.${wInfo}`;
+      }
+      if (up.includes('DAY') || up.includes('SCALP')) {
+        const dayOps = data.assets.filter(a => a.intraday_setup && a.intraday_setup.has_valid);
+        return dayOps.length ? `Hay ${dayOps.length} oportunidades activas en Ultrón Day: ${dayOps.slice(0, 5).map(x => `${x.symbol} (${x.intraday_setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'} @ ${x.intraday_setup.entry})`).join(', ')}.` : 'En este momento no hay entradas intraday limpias en Ultrón Day.';
+      }
+      if (up.includes('RACHA') || up.includes('GANADA') || up.includes('PERDIDA')) {
+        const st = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
+        const dst = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
+        return `Marcador semanal (reinicio lunes 07:00 AM Bolivia): Swing lleva ${st.wins}W / ${st.losses}L (${st.win_rate}%). Day lleva ${dst.wins}W / ${dst.losses}L (${dst.win_rate}%).`;
+      }
+      if (up.includes('DXY') || up.includes('NOTICIA') || up.includes('MACRO')) {
+        const ev = (data.calendar || []).length;
+        return `DXY en ${data.brief?.dxy || '--'}, bonos US10Y en ${data.brief?.us10y || '--'}%. Hoy hay ${ev} noticia(s) de alto impacto en el calendario.`;
+      }
+      return getAgentGreeting(currentAgent);
+    }
+
+    async function processQuery(q) {
+      if (geminiApiKey) {
+        try {
+          setStateLabel('ANALIZANDO');
+          const fp = getFocusPick();
+          const ctx = `Agente: ${AGENTS[currentAgent].personaPrompt}. DXY:${data?.brief?.dxy}, US10Y:${data?.brief?.us10y}. Top:${fp ? `${fp.symbol} ${fp.dir_label} ent ${fp.entry} sl ${fp.sl} tp1 ${fp.tp1} (${fp.created_bo})` : 'ninguno'}. Responde breve y claro en español.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${ctx}\nUsuario: ${q}` }] }] })
+          });
+          const j = await res.json();
+          const reply = j?.candidates?.[0]?.content?.parts?.[0]?.text || buildSmartLocalReply(q);
+          typeDialogue(reply); speakText(reply, currentAgent); return;
+        } catch (_) {}
+      }
+      const reply = buildSmartLocalReply(q);
+      typeDialogue(reply);
+      speakText(reply, currentAgent);
+    }
+
+    function renderPanelJarvis() {
+      const grid = document.getElementById('panel-jarvis-grid'), banner = document.getElementById('focus-pick-banner'), filterBar = document.getElementById('jarvis-filter-bar');
+      if (!grid || !data || !Array.isArray(data.assets)) return;
+      const fp = getFocusPick();
+      if (banner) {
+        if (fp) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><div class="text-[10px] font-mono tracking-widest text-sky-300 font-bold">⚡ OPORTUNIDAD #1 DEL MOMENTO</div>${fp.created_bo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">🕒 ${fp.created_bo}</span>` : ''}</div><div class="text-xs sm:text-sm font-bold text-white"><span class="font-hud text-sky-300">${fp.symbol}</span> · ${fp.dir_label} (${fp.probability}%) — <span class="text-slate-300 font-normal">${fp.signal_tag}</span></div><div class="text-[11px] text-slate-300">ENT: <strong class="text-white">${fp.entry}</strong> · SL: <strong class="text-red-400">${fp.sl}</strong> · TP1: <strong class="text-emerald-400">${fp.tp1}</strong></div></div><button type="button" onclick="openInPanelChart('${fp.symbol}', 'SWING')" class="px-3 py-2 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">VER GRÁFICO ▸</button>`;
+        } else banner.classList.add('hidden');
+      }
+      let list = [...data.assets];
+      if (jarvisSubView === 'SWING_FIRST') {
+        if (filterBar) filterBar.classList.add('hidden');
+        list = list.filter(a => a.has_valid_ob).sort((a, b) => (b.swing_potential?.active ? 1 : 0) - (a.swing_potential?.active ? 1 : 0) || (b.win_prob || 0) - (a.win_prob || 0));
+      } else {
+        if (filterBar) filterBar.classList.remove('hidden');
+        if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence?.alignment === 'ALIGNED');
+        if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential?.active);
+        if (panelFilter === 'OBFVG') list = list.filter(a => a.has_valid_ob);
+        if (panelFilter === 'NEAR') list = list.filter(a => a.near_entry);
+      }
+      if (pairSearchTerm) list = list.filter(a => a.symbol.includes(pairSearchTerm) || (a.base && a.base.includes(pairSearchTerm)) || (a.quote && a.quote.includes(pairSearchTerm)));
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No hay activos con entrada Swing activa bajo este filtro. Revisa <strong>⚡ ULTRÓN DAY</strong> o cambia a <strong>📋 TODOS LOS ACTIVOS (28)</strong>.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(a => {
+        const isBuy = a.setup?.direction === 'BUY', d = getAssetUnitsDist(a), p = getSetupPips(a), showWhy = Boolean(openWhyPanels[a.symbol]);
+        const cTime = getSwingCreatedTime(a);
+        const alignBadge = a.confluence?.alignment === 'ALIGNED' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>' : (a.confluence?.alignment === 'OPPOSED' ? '<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">⛔ CHOCAN</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300 text-[10px]">● NEUTRAL</span>');
+        const cautionBadge = (a.has_valid_ob && a.caution_reasons && a.caution_reasons.length) ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-bold">⚠️ PRECAUCIÓN</span>` : '';
+        const isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[a.symbol]);
+        const pinBadge = isPinned ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold">📌 FIJADA</span>` : '';
+        const timeBadge = (a.has_valid_ob && cTime) ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold" title="Momento en que apareció esta entrada tras iniciar el retroceso">🕒 ${cTime}</span>` : '';
+        return `<div class="hud-panel rounded-xl p-3.5 space-y-2.5 border ${isPinned ? 'border-emerald-400/70' : (a.has_valid_ob ? 'border-sky-500/40' : 'border-blue-900/70')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-xs text-amber-300 font-bold">${a.price}</span>${alignBadge}${cautionBadge}${pinBadge}${timeBadge}</div><div class="flex items-center gap-1.5"><button type="button" onclick="toggleWhyPanel('${a.symbol}')" class="px-2 py-1 rounded bg-[#061021] border border-blue-800 text-sky-300 text-[10px] font-bold">${showWhy ? '▲ Ocultar' : '¿Por qué?'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">Gráfico ▸</button></div></div><div class="text-[11px] font-bold ${a.has_valid_ob ? (isBuy ? 'text-emerald-400' : 'text-red-400') : 'text-slate-400'}">${a.confluence?.verdict_title || '--'} · <span class="text-slate-300 font-normal">${a.economy_short || ''}</span></div>${a.has_valid_ob ? `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#061021] p-2 rounded border border-blue-900/70"><div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${a.setup.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div><div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${a.setup.sl}</div><div class="text-slate-400">${p.sl} ${p.unitLabel}</div></div><div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${p.be}</div><div class="text-slate-400">+1R</div></div><div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div><div class="text-slate-400">+${p.tp1} ${p.unitLabel}</div></div></div>` : ''}${showWhy ? `<div class="bg-[#061021] border border-sky-500/30 rounded-lg p-2.5">${buildEasyWhyExplanation(a)}</div>` : ''}</div>`;
+      }).join('');
+    }
+
+    function renderPanelDayTrading() {
+      const grid = document.getElementById('panel-daytrading-grid'), badge = document.getElementById('daytrading-count-badge');
+      if (!grid || !data || !Array.isArray(data.assets)) return;
+      const list = data.assets.filter(a => a.intraday_setup && a.intraday_setup.has_valid).sort((a, b) => (b.intraday_setup.win_prob || 0) - (a.intraday_setup.win_prob || 0));
+      if (badge) badge.textContent = `${list.length} INTRADAY`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-400">En este momento ningún activo tiene retroceso limpio en 15M/1H alineado con la tendencia mayor.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(a => {
+        const dSet = a.intraday_setup, isBuy = dSet.direction === 'BUY', d = getAssetUnitsDist(a, dSet.entry);
+        const showDayWhy = Boolean(openDayWhyPanels[a.symbol]);
+        const cTime = getDayCreatedTime(a);
+        const isPinned = Boolean(pinnedTrades[`${a.symbol}_DAY`]);
+        const pinBadge = isPinned ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold">📌 FIJADA</span>` : '';
+        const timeBadge = cTime ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold" title="Momento en que apareció esta entrada tras iniciar el retroceso">🕒 ${cTime}</span>` : '';
+        return `
+          <div class="bg-[#061021] border ${isPinned ? 'border-emerald-400/70' : 'border-cyan-500/40'} rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="font-hud text-sm text-white">${a.symbol}</strong>
+                <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">${dSet.tf} · ${dSet.win_prob}%</span>
+                ${pinBadge}${timeBadge}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleDayWhyPanel('${a.symbol}')" class="px-2 py-1 rounded bg-[#091830] border border-cyan-500/40 text-cyan-200 text-[10px] font-bold">${showDayWhy ? '▲ Ocultar' : '¿Por qué?'}</button>
+                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded bg-cyan-400 text-black font-bold text-[10px]">Ver Gráfico ▸</button>
+              </div>
+            </div>
+            <div class="text-[11px] font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag}</div>
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded border border-blue-900/70">
+              <div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
+              <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${dSet.sl}</div></div>
+              <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${dSet.be}</div></div>
+              <div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold">${dSet.tp1}</div></div>
+            </div>
+            ${showDayWhy ? `<div class="bg-[#091830] border border-cyan-500/40 rounded-lg p-2.5">${buildDayWhyExplanation(a)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderPanelWeekly() {
+      const grid = document.getElementById('panel-weekly-grid'), badge = document.getElementById('weekly-count-badge');
+      if (!grid || !data || !Array.isArray(data.assets)) return;
+      const list = data.assets.filter(a => a.weekly_setup && a.weekly_setup.entry);
+      if (badge) badge.textContent = `${list.length} ZONAS 1S`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-400">Sin parejas semanales limpias de giro histórico detectadas.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(a => {
+        const w = a.weekly_setup;
+        const unitLabel = (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts';
+        return `<div class="bg-[#061021] border border-purple-500/50 rounded-xl p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 text-[10px] font-bold">${w.box_label}</span><span class="text-[11px] text-amber-300 font-bold">${a.price}</span></div><button type="button" onclick="openInPanelChartWeekly('${a.symbol}')" class="px-2.5 py-1 rounded bg-purple-500 text-black font-bold text-[10px]">Ver 1S ▸</button></div><div class="grid grid-cols-3 gap-2 text-[10px] bg-[#091830] p-2 rounded border border-purple-500/30"><div><span class="text-purple-300">MECHA EXT.</span><div class="text-white font-bold">${w.outer_wick}</div></div><div><span class="text-purple-300">CUERPO INT.</span><div class="text-white font-bold">${w.inner_body}</div></div><div><span class="text-amber-300">DISTANCIA</span><div class="text-amber-200 font-bold">${w.dist_pips} ${unitLabel}</div></div></div></div>`;
+      }).join('');
+    }
+
+    function openInPanelChartWeekly(sym) {
       selectedSymbol = sym;
-      if (mode === 'DAY' || mode === 'SWING') ultronMode = mode;
+      selectedTF = '1w';
       if (!isPanelMode) toggleViewMode();
       switchPanelTab('ultron');
     }
 
-    function setChartTF(tf) { selectedTF = tf; renderPanelUltron(); }
+    function setStreaksSubTab(tab) {
+      streaksSubTab = tab === 'DAY' ? 'DAY' : 'SWING';
+      renderPanelStreaks();
+    }
+
+    function renderPanelStreaks() {
+      const listEl = document.getElementById('streaks-records-list');
+      if (!listEl || !data) return;
+      const swSt = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, records: [] };
+      const dySt = data.day_streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, current_streak: 0, streak_type: 'NONE', best_win_streak: 0, records: [] };
+
+      const btnSw = document.getElementById('stab-swing');
+      const btnDy = document.getElementById('stab-day');
+      if (btnSw) {
+        btnSw.textContent = `🌊 SWING (${swSt.wins}W / ${swSt.losses}L)`;
+        btnSw.className = streaksSubTab === 'SWING'
+          ? 'px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold'
+          : 'px-3.5 py-1.5 rounded bg-[#061021] border border-indigo-500/40 text-indigo-300 font-bold';
+      }
+      if (btnDy) {
+        btnDy.textContent = `⚡ DAY / SCALPING (${dySt.wins}W / ${dySt.losses}L)`;
+        btnDy.className = streaksSubTab === 'DAY'
+          ? 'px-3.5 py-1.5 rounded bg-cyan-400 text-slate-950 font-bold'
+          : 'px-3.5 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+      }
+
+      const st = streaksSubTab === 'DAY' ? dySt : swSt;
+      document.getElementById('st-wins').textContent = st.wins || 0;
+      document.getElementById('st-losses').textContent = st.losses || 0;
+      document.getElementById('st-winrate').textContent = `${st.win_rate || 0}%`;
+      document.getElementById('st-best').textContent = st.best_win_streak || 0;
+      document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
+      const modeLbl = streaksSubTab === 'DAY' ? 'DAY' : 'SWING';
+      document.getElementById('streaks-badge-top').textContent = st.current_streak > 0
+        ? `RACHA ${modeLbl}: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : 'PERDIDAS'}`
+        : `RACHA ${modeLbl}: 0`;
+
+      const recs = st.records || [];
+      listEl.innerHTML = recs.length ? recs.map(r => {
+        const isWin = r.outcome === 'WIN', isSkip = r.outcome === 'SKIPPED_NO_ENTRY';
+        const dateBo = formatBoliviaFromUnix(r.closed_at, r.date);
+        return `<div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : (isSkip ? 'border-blue-900' : 'border-red-500/40')} rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="text-slate-300">${r.direction === 'BUY' ? 'COMPRA' : 'VENTA'}</span> · <span class="text-slate-400">${r.signal_tag || ''}</span><div class="text-[10px] text-slate-400">ENT ${r.entry} · SL ${r.sl} · TP1 ${r.tp1} · ${dateBo}</div></div><span class="px-2 py-0.5 rounded font-bold text-[10px] ${isWin ? 'bg-emerald-500/20 text-emerald-300' : (isSkip ? 'bg-slate-800 text-slate-400' : 'bg-red-500/20 text-red-300')}">${r.status_label}</span></div>`;
+      }).join('') : `<div class="text-center py-6 text-slate-400">Aún no hay operaciones cerradas en TP1 o Stop para ${modeLbl} esta semana.</div>`;
+    }
+
+    function setVisionSubTab(sub) {
+      visionSubTab = sub;
+      document.querySelectorAll('.vsub').forEach(b => {
+        const active = b.dataset.vs === sub;
+        b.className = active ? 'vsub px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0';
+      });
+      renderPanelVision();
+    }
+
+    function renderPanelVision() {
+      const box = document.getElementById('vision-sub-content'), badge = document.getElementById('vision-dxy-badge');
+      if (!box || !data) return;
+      if (badge) badge.textContent = `DXY ${data.brief?.dxy || '--'} · US10Y ${data.brief?.us10y || '--'}%`;
+      const scores = data.currency_strength?.scores || {}, labels = data.currency_strength?.labels || {}, ccys = Object.keys(scores);
+      if (visionSubTab === 'resumen') {
+        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-2"><div class="text-sky-300 font-bold">${data.brief?.headline || ''}</div><div class="text-slate-300">${data.brief?.summary || ''}</div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${ccys.map(c => `<div class="bg-[#061021] border border-blue-900/70 rounded-lg p-2.5 flex items-center justify-between"><strong class="text-white">${c}</strong><span class="font-bold ${labels[c] === 'FUERTE' ? 'text-emerald-400' : (labels[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${labels[c]} (${scores[c]})</span></div>`).join('')}</div>`;
+      } else if (visionSubTab === 'cuadrante') {
+        const strong = ccys.filter(c => labels[c] === 'FUERTE'), weak = ccys.filter(c => labels[c] === 'DEBIL'), neutral = ccys.filter(c => labels[c] === 'NEUTRAL');
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-emerald-400 font-bold mb-1">🟢 MONEDAS FUERTES</div><div class="text-white">${strong.length ? strong.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-red-500/40 rounded-xl p-3"><div class="text-red-400 font-bold mb-1">🔴 MONEDAS DÉBILES</div><div class="text-white">${weak.length ? weak.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-slate-300 font-bold mb-1">⚪ NEUTRALES</div><div class="text-slate-400">${neutral.length ? neutral.join(', ') : 'Ninguna'}</div></div></div>`;
+      } else if (visionSubTab === 'bancos') {
+        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-2 text-slate-200"><div class="text-sky-300 font-bold">🏦 LECTURA DE POLÍTICA MONETARIA</div><p>• <strong>FED (USD):</strong> DXY en <strong>${data.brief?.dxy || '--'}</strong> y Bonos 10Y en <strong>${data.brief?.us10y || '--'}%</strong>. Cuando DXY y US10Y suben juntos, presionan a la baja a XAUUSD y EURUSD.</p><p>• <strong>BoJ (JPY):</strong> Diferencial de tasas sigue siendo el motor principal en cruces JPY (USDJPY, GBPJPY, EURJPY).</p></div>`;
+      } else if (visionSubTab === 'tasas') {
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3.5"><div class="text-amber-300 font-bold">ÍNDICE DÓLAR (DXY)</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.dxy || '--'}</div><div class="text-slate-400 mt-1">Termómetro global del USD frente a divisas mayores.</div></div><div class="bg-[#061021] border border-sky-500/40 rounded-xl p-3.5"><div class="text-sky-300 font-bold">BONOS TESORO EE.UU. 10 AÑOS</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.us10y || '--'}%</div><div class="text-slate-400 mt-1">Correlación inversa directa con el Oro (XAUUSD).</div></div></div>`;
+      } else {
+        const cal = data.calendar || [], news = data.news || [];
+        box.innerHTML = `<div class="space-y-2"><div class="text-amber-300 font-bold">⚠️ CALENDARIO DE ALTO IMPACTO HOY (${cal.length}) · HORA BOLIVIA</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-lg p-2.5"><strong>${e.currency}</strong> · ${e.title} (${convertFFTimeToBolivia(e.time)})</div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas para hoy.</div>'}<div class="text-sky-300 font-bold pt-2">📰 TITULARES MACRO EN VIVO</div>${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 hover:border-sky-400 rounded-lg p-2.5 text-slate-200">${n.title}</a>`).join('')}</div>`;
+      }
+    }
 
     function setUltronMode(mode) {
       ultronMode = mode;
-      if (mode === 'DAY' && selectedTF !== '15m' && selectedTF !== '1h') selectedTF = '15m';
-      if (mode === 'SWING' && (selectedTF === '15m' || selectedTF === '1w')) selectedTF = '1d';
+      selectedTF = mode === 'DAY' ? '15m' : '4h';
       renderPanelUltron();
     }
 
-    function openUltronZoom() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
-      if (!a) return;
-      document.getElementById('uzoom-title').textContent = `${a.symbol} · ${ultronMode === 'DAY' ? 'ULTRÓN DAY' : 'ULTRÓN SWING'} · ${selectedTF.toUpperCase()}`;
-      document.getElementById('uzoom-price').textContent = a.price;
-      const zoomBody = document.getElementById('ultron-zoom-body');
-      zoomBody.innerHTML = buildCandlestickSVG(a, selectedTF, 960, 520);
-      document.getElementById('ultron-zoom-modal').classList.remove('hidden');
-    }
-
-    function closeUltronZoom() { document.getElementById('ultron-zoom-modal').classList.add('hidden'); }
-
-    function drawUltronChart() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
-      if (!a) return;
-      const wrap = document.getElementById('ultron-svg-wrap');
-      if (wrap) wrap.innerHTML = buildCandlestickSVG(a, selectedTF, 720, 310);
-      const zoomModal = document.getElementById('ultron-zoom-modal');
-      if (zoomModal && !zoomModal.classList.contains('hidden')) {
-        document.getElementById('uzoom-title').textContent = `${a.symbol} · ${ultronMode === 'DAY' ? 'ULTRÓN DAY' : 'ULTRÓN SWING'} · ${selectedTF.toUpperCase()}`;
-        document.getElementById('uzoom-price').textContent = a.price;
-        document.getElementById('ultron-zoom-body').innerHTML = buildCandlestickSVG(a, selectedTF, 960, 520);
-      }
-    }
-
-    function buildCandlestickSVG(a, tf, width = 680, height = 270) {
-      const dec = Number(a.decimals || 2);
-      const rawCandles = (a.candles && a.candles[tf] && a.candles[tf].length) ? a.candles[tf] : [];
-      const eff = getEffectiveLevels(a);
-      const weeklyTurns = Array.isArray(a.weekly_turns) ? a.weekly_turns : [];
-      const showWeeklyBoxes = (tf === '1w') && weeklyTurns.length > 0;
-
-      if (!rawCandles.length) {
-        return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto"><text x="50%" y="50%" fill="#94a3b8" text-anchor="middle" font-size="12">Sin velas disponibles para ${tf.toUpperCase()}</text></svg>`;
-      }
-
-      const candles = rawCandles.slice(-55);
-      const highs = candles.map(c => Number(c.h));
-      const lows = candles.map(c => Number(c.l));
-
-      let minP = Math.min(...lows);
-      let maxP = Math.max(...highs);
-
-      if (showWeeklyBoxes) {
-        weeklyTurns.forEach(t => {
-          if (Number.isFinite(Number(t.outer_wick))) { minP = Math.min(minP, Number(t.outer_wick)); maxP = Math.max(maxP, Number(t.outer_wick)); }
-          if (Number.isFinite(Number(t.inner_body))) { minP = Math.min(minP, Number(t.inner_body)); maxP = Math.max(maxP, Number(t.inner_body)); }
-        });
-      } else if (eff.hasValid || eff.isPinned) {
-        [eff.entry, eff.sl, eff.tp1, eff.be].forEach(v => {
-          if (Number.isFinite(Number(v)) && Number(v) > 0) { minP = Math.min(minP, Number(v)); maxP = Math.max(maxP, Number(v)); }
-        });
-      }
-
-      if (a.liquidity && Number.isFinite(Number(a.liquidity.eq50))) {
-        minP = Math.min(minP, Number(a.liquidity.eq50));
-        maxP = Math.max(maxP, Number(a.liquidity.eq50));
-      }
-
-      const span = Math.max(maxP - minP, Number(a.pip || 0.0001) * 10);
-      minP -= span * 0.08;
-      maxP += span * 0.08;
-
-      const padL = 10, padR = 72, padT = 22, padB = 22;
-      const plotW = width - padL - padR;
-      const plotH = height - padT - padB;
-      const yOf = val => padT + (1 - (Number(val) - minP) / (maxP - minP)) * plotH;
-
-      let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto select-none font-mono">`;
-      svg += `<rect x="0" y="0" width="${width}" height="${height}" fill="#061021"/>`;
-
-      if (a.liquidity && Number.isFinite(Number(a.liquidity.eq50))) {
-        const yEq = yOf(a.liquidity.eq50);
-        if (yEq >= padT && yEq <= padT + plotH) {
-          svg += `<line x1="${padL}" y1="${yEq.toFixed(1)}" x2="${padL + plotW}" y2="${yEq.toFixed(1)}" stroke="#eab308" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>`;
-          svg += `<text x="${padL + plotW + 4}" y="${(yEq + 3).toFixed(1)}" fill="#facc15" font-size="9">EQ ${Number(a.liquidity.eq50).toFixed(dec)}</text>`;
-        }
-      }
-
-      if (showWeeklyBoxes) {
-        weeklyTurns.slice(0, 4).forEach((t, idx) => {
-          const yTop = yOf(Math.max(t.outer_wick, t.inner_body));
-          const yBot = yOf(Math.min(t.outer_wick, t.inner_body));
-          const hBox = Math.max(10, Math.abs(yBot - yTop));
-          const xStart = padL + Math.max(0, (idx * 0.14) * plotW);
-          const wBox = plotW - xStart;
-          svg += `<rect x="${xStart.toFixed(1)}" y="${Math.min(yTop, yBot).toFixed(1)}" width="${Math.max(40, wBox).toFixed(1)}" height="${hBox.toFixed(1)}" fill="rgba(168,85,247,0.18)" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="3 2"/>`;
-          svg += `<text x="${(xStart + 6).toFixed(1)}" y="${(Math.min(yTop, yBot) + 11).toFixed(1)}" fill="#e9d5ff" font-size="9" font-weight="bold">🟣 ${t.box_label} · Ent ${Number(t.entry).toFixed(dec)}</text>`;
-        });
-      } else if (eff.hasValid || eff.isPinned) {
-        const drawLvl = (val, color, label, dash = '') => {
-          if (!Number.isFinite(Number(val))) return;
-          const y = yOf(val);
-          if (y < padT - 4 || y > padT + plotH + 4) return;
-          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="1.3" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
-          svg += `<rect x="${padL + plotW + 2}" y="${(y - 7).toFixed(1)}" width="68" height="14" rx="2" fill="${color}" opacity="0.22"/>`;
-          svg += `<text x="${padL + plotW + 5}" y="${(y + 3).toFixed(1)}" fill="${color}" font-size="9" font-weight="bold">${label} ${Number(val).toFixed(dec)}</text>`;
-        };
-        drawLvl(eff.tp1, '#34d399', 'TP1');
-        drawLvl(eff.be, '#818cf8', 'BE', '3 3');
-        drawLvl(eff.entry, '#38bdf8', 'ENT');
-        drawLvl(eff.sl, '#f87171', 'SL');
-      }
-
-      const step = plotW / candles.length;
-      const bodyW = Math.max(2.5, Math.min(9, step * 0.62));
-      candles.forEach((c, i) => {
-        const cx = padL + i * step + step * 0.5;
-        const yH = yOf(c.h), yL = yOf(c.l), yO = yOf(c.o), yC = yOf(c.c);
-        const bull = Number(c.c) >= Number(c.o);
-        const col = bull ? '#10b981' : '#ef4444';
-        svg += `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.1"/>`;
-        const topY = Math.min(yO, yC);
-        const bH = Math.max(1.5, Math.abs(yC - yO));
-        svg += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${topY.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bH.toFixed(1)}" fill="${bull ? col : 'none'}" stroke="${col}" stroke-width="1.1"/>`;
-      });
-
-      const yCur = yOf(a.price);
-      svg += `<line x1="${padL}" y1="${yCur.toFixed(1)}" x2="${padL + plotW}" y2="${yCur.toFixed(1)}" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="2 2"/>`;
-      svg += `<text x="${padL + 6}" y="14" fill="#e2e8f0" font-size="10" font-weight="bold">${a.symbol} · ${tf.toUpperCase()} · Precio ${Number(a.price).toFixed(dec)}</text>`;
-      svg += `</svg>`;
-      return svg;
+    function setChartTF(tf) {
+      selectedTF = tf;
+      renderPanelUltron();
     }
 
     function renderPanelUltron() {
-      if (!data || !Array.isArray(data.assets)) return;
+      if (!data || !Array.isArray(data.assets) || !data.assets.length) return;
+      const selBox = document.getElementById('panel-ultron-selector');
+      if (selBox) {
+        selBox.innerHTML = data.assets.map(a => `<button type="button" onclick="selectedSymbol='${a.symbol}';renderPanelUltron();" class="px-2 py-1.5 rounded text-[11px] font-bold ${a.symbol === selectedSymbol ? 'bg-sky-400 text-slate-950' : 'bg-[#061021] border border-blue-900 text-slate-300'}">${a.symbol}</button>`).join('');
+      }
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
-      if (!a) return;
       selectedSymbol = a.symbol;
 
-      const uSwing = document.getElementById('umode-swing');
-      const uDay = document.getElementById('umode-day');
-      if (uSwing) uSwing.className = ultronMode === 'SWING' ? 'px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 font-bold';
-      if (uDay) uDay.className = ultronMode === 'DAY' ? 'px-3 py-1.5 rounded bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+      document.getElementById('umode-swing').className = (ultronMode === 'SWING' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 font-bold';
+      document.getElementById('umode-day').className = (ultronMode === 'DAY' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+      document.getElementById('umode-weekly').className = selectedTF === '1w' ? 'px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-purple-500/60 text-purple-300 font-bold';
 
       document.querySelectorAll('.ctf').forEach(b => {
-        b.className = b.dataset.tf === selectedTF ? 'ctf px-2.5 py-1 rounded bg-sky-400 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300';
+        const active = b.dataset.tf === selectedTF;
+        if (b.dataset.tf === '1w') {
+          b.className = active ? 'ctf px-2.5 py-1 rounded bg-purple-500 text-black font-bold' : 'ctf px-2.5 py-1 rounded bg-[#061021] border border-purple-500/50 text-purple-300 font-bold';
+        } else {
+          b.className = active ? 'ctf px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300';
+        }
       });
 
-      const sel = document.getElementById('panel-ultron-selector');
-      if (sel) {
-        sel.innerHTML = data.assets.map(x => `<button type="button" onclick="selectedSymbol='${x.symbol}';renderPanelUltron();" class="px-2 py-1.5 rounded text-[11px] font-mono font-bold truncate ${x.symbol === selectedSymbol ? 'bg-sky-400 text-slate-950' : 'bg-[#061021] border border-blue-900/70 text-slate-300 hover:border-sky-400'}">${x.symbol}</button>`).join('');
+      const eff = getEffectiveLevels(a);
+      const d = getAssetUnitsDist(a, eff.entry);
+      document.getElementById('pu-sym').textContent = a.symbol;
+      document.getElementById('pu-price').textContent = a.price;
+      document.getElementById('pu-status').textContent = selectedTF === '1w'
+        ? (a.weekly_setup ? `🟣 ${a.weekly_setup.box_label} (GIRO HISTÓRICO)` : '🟣 OBSERVADOR SEMANAL (1S)')
+        : (eff.hasValid ? (ultronMode === 'DAY' ? a.intraday_setup.signal_tag : a.setup.signal_tag) : 'ESPERAR');
+
+      const createdBadge = document.getElementById('pu-created-bo');
+      if (createdBadge) {
+        if (eff.hasValid && eff.created_bo) {
+          createdBadge.textContent = `🕒 Detectada: ${eff.created_bo}`;
+          createdBadge.classList.remove('hidden');
+        } else {
+          createdBadge.classList.add('hidden');
+        }
       }
 
-      const eff = getEffectiveLevels(a);
       const pinBtn = document.getElementById('pu-pin-btn');
       if (pinBtn) {
-        pinBtn.textContent = eff.isPinned ? '📌 FIJADA (QUITAR)' : '📌 FIJAR OPERACIÓN';
+        pinBtn.textContent = eff.isPinned ? '📌 OPERACIÓN FIJADA (QUITAR)' : '📌 FIJAR OPERACIÓN';
         pinBtn.className = eff.isPinned ? 'px-2.5 py-1 rounded border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold text-[11px]' : 'px-2.5 py-1 rounded border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]';
       }
 
-      document.getElementById('pu-sym').textContent = `${a.symbol} · ${ultronMode === 'DAY' ? 'DAY' : 'SWING'}`;
-      document.getElementById('pu-price').textContent = a.price;
-      document.getElementById('pu-status').textContent = eff.isPinned ? '📌 OPERACIÓN FIJADA' : (eff.hasValid ? `${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'} · ZONA ACTIVA` : 'ESPERAR');
+      document.getElementById('pu-strength').textContent = a.economy_short || '--';
+      document.getElementById('pu-winprob').textContent = `${ultronMode === 'DAY' ? (a.intraday_setup?.win_prob || 45) : a.win_prob}%`;
+      document.getElementById('pu-advice').textContent = selectedTF === '1w' ? (a.weekly_setup ? `Giro ${a.weekly_setup.side_label} (${a.weekly_setup.year}) en ${a.weekly_setup.entry}` : 'Sin giro semanal reciente') : (eff.hasValid ? `${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'} en ${eff.entry}` : 'Sin zona válida');
 
-      const lbls = (data.currency_strength && data.currency_strength.labels) || {};
-      const bLbl = lbls[a.base] || 'NEUTRAL', qLbl = lbls[a.quote] || 'NEUTRAL';
-      const stEl = document.getElementById('pu-strength');
-      if (stEl) {
-        stEl.textContent = `${a.base} ${bLbl} / ${a.quote} ${qLbl}`;
-        stEl.className = (a.confluence?.alignment === 'ALIGNED') ? 'font-bold text-emerald-300 mt-0.5' : 'font-bold text-slate-200 mt-0.5';
-      }
-
-      const wpEl = document.getElementById('pu-winprob');
-      const curProb = ultronMode === 'DAY' ? (a.intraday_setup?.win_prob || a.win_prob || 75) : (a.win_prob || 75);
-      if (wpEl) wpEl.textContent = eff.hasValid || eff.isPinned ? `${curProb}%` : '45%';
-
-      const advEl = document.getElementById('pu-advice');
-      const advBox = document.getElementById('pu-advice-box');
-      const dDist = getAssetUnitsDist(a, eff.entry);
-      if (advEl && advBox) {
-        if (!eff.hasValid && !eff.isPinned) { advEl.textContent = '⏳ ESPERAR · SIN ZONA LIMPIA'; advEl.className = 'font-bold text-slate-400 mt-0.5'; advBox.className = 'bg-[#061021] border border-blue-900 rounded-lg p-2.5'; }
-        else if (dDist.units <= 12) { advEl.textContent = `🎯 ZONA IDEAL · A ${dDist.units} ${dDist.label}`; advEl.className = 'font-bold text-emerald-300 mt-0.5'; advBox.className = 'bg-[#061021] border border-emerald-500/50 rounded-lg p-2.5'; }
-        else if (dDist.units <= 35) { advEl.textContent = `🟡 CERCA · A ${dDist.units} ${dDist.label}`; advEl.className = 'font-bold text-amber-300 mt-0.5'; advBox.className = 'bg-[#061021] border border-amber-500/50 rounded-lg p-2.5'; }
-        else { advEl.textContent = `⏳ LEJOS · A ${dDist.units} ${dDist.label}`; advEl.className = 'font-bold text-sky-300 mt-0.5'; advBox.className = 'bg-[#061021] border border-sky-500/40 rounded-lg p-2.5'; }
-      }
-
-      document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || 'NEUTRAL';
-      document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || 'NEUTRAL';
-      document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || 'NEUTRAL';
-      document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units || '--'} ${eff.unitLabel}`;
-      document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units || '--'} ${eff.unitLabel}`;
+      document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || '--';
+      document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || '--';
+      document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || '--';
+      document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units || 0} ${eff.unitLabel}`;
+      document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units || 0} ${eff.unitLabel}`;
 
       document.getElementById('pu-entry').textContent = eff.entry;
-      document.getElementById('pu-dist').textContent = `a ${dDist.units} ${dDist.label}`;
+      document.getElementById('pu-dist').textContent = `a ${d.units} ${d.label}`;
       document.getElementById('pu-sl').textContent = eff.sl;
       document.getElementById('pu-sl-pips').textContent = `${eff.slUnits} ${eff.unitLabel}`;
       document.getElementById('pu-be').textContent = eff.be;
@@ -1493,352 +1711,156 @@
       document.getElementById('pu-tp1-pips').textContent = `+${eff.tp1Units} ${eff.unitLabel}`;
       document.getElementById('pu-tp2').textContent = eff.tp2;
       document.getElementById('pu-tp2-pips').textContent = `+${eff.tp2Units} ${eff.unitLabel}`;
+
       drawUltronChart();
     }
 
-    function renderFocusPickBanner() {
-      const b = document.getElementById('focus-pick-banner');
-      if (!b) return;
-      const pick = getFocusPick();
-      if (!pick) { b.classList.add('hidden'); return; }
-      const dirColor = pick.dir_label === 'COMPRA' ? 'text-emerald-400' : 'text-red-400';
-      b.classList.remove('hidden');
-      b.innerHTML = `<div class="space-y-0.5"><div class="text-[10px] font-mono tracking-widest text-sky-300 font-bold">🎯 FOCO PRINCIPAL #1 · JARVIS</div><div class="text-sm font-hud font-bold text-white">${pick.symbol} <span class="${dirColor}">${pick.dir_label}</span> · <span class="text-cyan-300">${pick.probability}%</span></div><div class="text-[11px] text-slate-300">ENT: <strong>${pick.entry}</strong> · SL: <strong class="text-red-400">${pick.sl}</strong> · TP1: <strong class="text-emerald-400">${pick.tp1}</strong></div></div><button type="button" onclick="openInPanelChart('${pick.symbol}','SWING')" class="px-3.5 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">VER GRÁFICO ▸</button>`;
-    }
+    function buildChartSVG(a, isZoom = false) {
+      const candles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1d']) || [];
+      const W = isZoom ? 920 : 680, H = isZoom ? 440 : 300;
+      const padL = 16, padR = 96, padT = 20, padB = 24;
+      const chartW = W - padL - padR, chartH = H - padT - padB;
+      if (!candles.length) return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><text x="50%" y="50%" fill="#94a3b8" text-anchor="middle" font-size="13">Sin velas disponibles</text></svg>`;
 
-    function renderPanelJarvis() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const grid = document.getElementById('panel-jarvis-grid');
-      if (!grid) return;
+      const eff = getEffectiveLevels(a);
+      const isWeeklyTF = selectedTF === '1w';
+      const wTurns = Array.isArray(a.weekly_turns) ? a.weekly_turns : (a.weekly_setup ? [a.weekly_setup] : []);
 
-      let list = data.assets.slice();
-      if (pairSearchTerm) {
-        list = list.filter(a => a.symbol.toUpperCase().includes(pairSearchTerm) || (a.base && a.base.toUpperCase().includes(pairSearchTerm)) || (a.quote && a.quote.toUpperCase().includes(pairSearchTerm)));
+      let prices = candles.flatMap(c => [Number(c.h), Number(c.l)]);
+      if (isWeeklyTF && wTurns.length) {
+        wTurns.forEach(wt => { prices.push(Number(wt.outer_wick), Number(wt.inner_body)); });
+      } else if (eff.hasValid) {
+        prices.push(eff.entry, eff.sl, eff.tp1);
       }
-      if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence && a.confluence.alignment === 'ALIGNED');
-      if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential && a.swing_potential.active);
-      if (panelFilter === 'OBFVG') list = list.filter(a => a.has_valid_ob);
-      if (panelFilter === 'NEAR') list = list.filter(a => a.near_entry);
+      const minP = Math.min(...prices), maxP = Math.max(...prices);
+      const span = Math.max(maxP - minP, Number(a.pip || 0.0001) * 10);
+      const lo = minP - span * 0.08, hi = maxP + span * 0.08;
+      const yOf = p => padT + ((hi - p) / (hi - lo)) * chartH;
 
-      if (jarvisSubView === 'SWING_FIRST') {
-        const swingFirst = list.filter(a => a.has_valid_ob && !a.run_away);
-        list = (swingFirst.length ? swingFirst : list).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
-      } else {
-        list.sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
-      }
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">`;
+      svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="#061021"/>`;
 
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-2 hud-panel rounded-xl p-5 text-center text-xs text-slate-400">No hay activos que coincidan con este filtro.</div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(a => {
-        const isBuy = a.setup && a.setup.direction === 'BUY';
-        const d = getAssetUnitsDist(a), p = getSetupPips(a);
-        const alignBadge = a.confluence?.alignment === 'ALIGNED'
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>'
-          : '<span class="px-2 py-0.5 rounded bg-[#0c2142] text-slate-300 text-[10px] font-bold">● NEUTRAL</span>';
-        const cautionBadge = a.has_valid_ob && !a.is_safe_entry
-          ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⚠️ PRECAUCIÓN</span>'
-          : '';
-        const whyOpen = Boolean(openWhyPanels[a.symbol]);
-        const lbls = (data.currency_strength && data.currency_strength.labels) || {};
-        const bSt = lbls[a.base] || 'NEUTRAL', qSt = lbls[a.quote] || 'NEUTRAL';
-
-        return `
-          <div class="hud-panel rounded-xl p-4 space-y-3 border ${a.has_valid_ob ? 'border-blue-700/80' : 'border-blue-950'}">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-hud font-bold text-base text-white">${a.symbol}</span>
-                  <span class="font-bold text-xs ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${isBuy ? 'COMPRA' : 'VENTA'}</span>
-                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold">${a.win_prob || 50}%</span>
-                  ${alignBadge}
-                  ${cautionBadge}
-                </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${a.base} <strong>${bSt}</strong> / ${a.quote} <strong>${qSt}</strong> · 1S:${a.tf_bias?.weekly} · 1D:${a.tf_bias?.daily} · 4H:${a.tf_bias?.h4}</div>
-              </div>
-              <div class="text-right font-mono">
-                <div class="text-sm font-bold text-amber-300">${a.price}</div>
-                <div class="text-[10px] ${(a.chg_day || 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}">${(a.chg_day || 0) >= 0 ? '+' : ''}${a.chg_day || 0}%</div>
-              </div>
-            </div>
-
-            <div class="text-[11px] font-bold ${a.has_valid_ob ? 'text-sky-200' : 'text-slate-400'}">${a.setup?.signal_tag || 'SIN ZONA'}</div>
-
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#061021] p-2.5 rounded-lg border border-blue-900/70">
-              <div><span class="text-sky-400">ENT</span><div class="text-white font-bold text-xs">${a.setup?.entry || '--'}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
-              <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold text-xs">${a.setup?.sl || '--'}</div><div class="text-red-300">${p.sl} ${p.unitLabel}</div></div>
-              <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold text-xs">${p.be}</div><div class="text-slate-400">+1R</div></div>
-              <div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold text-xs">${a.setup?.tp1 || '--'}</div><div class="text-emerald-300">+${p.tp1} ${p.unitLabel}</div></div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button type="button" onclick="toggleWhyPanel('${a.symbol}')" class="px-2.5 py-1 rounded bg-[#061021] border border-blue-800 text-sky-200 hover:border-sky-400 text-[11px] font-bold">${whyOpen ? '▴ Ocultar ¿Por qué?' : '▾ ¿Por qué?'}</button>
-              <button type="button" onclick="openInPanelChart('${a.symbol}','SWING')" class="px-3 py-1 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px]">Gráfico ▸</button>
-            </div>
-
-            ${whyOpen ? `<div class="bg-[#061021] border border-blue-800/80 rounded-lg p-3">${buildEasyWhyExplanation(a)}</div>` : ''}
-          </div>`;
-      }).join('');
-    }
-
-    function renderPanelDayTrading() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const grid = document.getElementById('panel-daytrading-grid');
-      const badge = document.getElementById('daytrading-count-badge');
-      if (!grid) return;
-
-      const list = data.assets
-        .filter(a => a.intraday_setup && a.intraday_setup.has_valid)
-        .sort((a, b) => (b.intraday_setup.win_prob || 0) - (a.intraday_setup.win_prob || 0));
-
-      if (badge) badge.textContent = `${list.length} INTRADAY`;
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-2 bg-[#061021] border border-blue-900/70 rounded-xl p-4 text-slate-400 text-center">No hay configuraciones limpias en 15M/1H en este escaneo.</div>`;
-        return;
+      if (isWeeklyTF && wTurns.length) {
+        wTurns.forEach((wt, idx) => {
+          const yTop = yOf(Math.max(Number(wt.outer_wick), Number(wt.inner_body)));
+          const yBot = yOf(Math.min(Number(wt.outer_wick), Number(wt.inner_body)));
+          const boxH = Math.max(6, yBot - yTop);
+          const opacityFill = idx === 0 ? '0.24' : '0.13';
+          svg += `<rect x="${padL}" y="${yTop}" width="${chartW}" height="${boxH}" fill="#a855f7" fill-opacity="${opacityFill}" stroke="#c084fc" stroke-width="${idx === 0 ? 1.5 : 1}" stroke-dasharray="${idx === 0 ? '' : '4 3'}"/>`;
+          svg += `<rect x="${W - padR + 4}" y="${yTop - 2}" width="${padR - 8}" height="15" rx="3" fill="#7e22ce"/>`;
+          svg += `<text x="${W - padR + 8}" y="${yTop + 9}" fill="#f3e8ff" font-size="9.5" font-weight="bold">${wt.box_label}</text>`;
+        });
       }
 
-      grid.innerHTML = list.map(a => {
-        const dSet = a.intraday_setup;
-        const isBuy = dSet.direction === 'BUY';
-        const d = getAssetUnitsDist(a, dSet.entry);
-        const pip = Number(a.pip || 0.0001);
-        const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
-        const slU = toU(dSet.entry - dSet.sl);
-        const tp1U = toU(dSet.tp1 - dSet.entry);
-        const whyOpen = Boolean(openDayWhyPanels[a.symbol]);
-        const lbls = (data.currency_strength && data.currency_strength.labels) || {};
-        const bSt = lbls[a.base] || 'NEUTRAL', qSt = lbls[a.quote] || 'NEUTRAL';
-
-        return `
-          <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <strong class="font-hud text-sm text-white">${a.symbol}</strong>
-                  <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">${dSet.tf}</span>
-                  <span class="font-bold text-xs ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${isBuy ? 'COMPRA' : 'VENTA'}</span>
-                  <span class="text-cyan-300 font-bold text-xs">${dSet.win_prob || 80}%</span>
-                </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${a.base} <strong>${bSt}</strong> / ${a.quote} <strong>${qSt}</strong> · 1S:${a.tf_bias?.weekly} · 1D:${a.tf_bias?.daily}</div>
-              </div>
-              <div class="text-right">
-                <div class="text-xs font-bold text-amber-300">${a.price}</div>
-                <div class="text-[10px] text-cyan-300">a ${d.units} ${d.label}</div>
-              </div>
-            </div>
-            <div class="text-[11px] text-cyan-200 font-bold">${dSet.signal_tag}</div>
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2.5 rounded-lg border border-blue-900/70">
-              <div><span class="text-sky-400">ENT</span><div class="text-white font-bold text-xs">${dSet.entry}</div></div>
-              <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold text-xs">${dSet.sl}</div><div class="text-red-300">${slU} ${d.label}</div></div>
-              <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold text-xs">${dSet.be}</div></div>
-              <div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold text-xs">${dSet.tp1}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div>
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button type="button" onclick="toggleDayWhyPanel('${a.symbol}')" class="px-2.5 py-1 rounded bg-[#091830] border border-cyan-500/40 text-cyan-200 text-[11px] font-bold">${whyOpen ? '▴ Ocultar ¿Por qué?' : '▾ ¿Por qué?'}</button>
-              <button type="button" onclick="openInPanelChart('${a.symbol}','DAY')" class="px-3 py-1 rounded bg-cyan-400 text-slate-950 font-bold text-[11px]">Gráfico Day ▸</button>
-            </div>
-            ${whyOpen ? `<div class="bg-[#091830] border border-cyan-500/30 rounded-lg p-3">${buildDayWhyExplanation(a)}</div>` : ''}
-          </div>`;
-      }).join('');
-    }
-
-    function renderPanelWeekly() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const grid = document.getElementById('panel-weekly-grid');
-      const badge = document.getElementById('weekly-count-badge');
-      if (!grid) return;
-
-      const items = data.assets.filter(a => Array.isArray(a.weekly_turns) && a.weekly_turns.length > 0);
-      if (badge) badge.textContent = `${items.length} ACTIVOS 1S`;
-
-      if (!items.length) {
-        grid.innerHTML = `<div class="col-span-2 bg-[#061021] border border-purple-500/30 rounded-xl p-4 text-slate-400 text-center">Sin zonas históricas semanales (1S) detectadas.</div>`;
-        return;
+      if (!isWeeklyTF && eff.hasValid) {
+        const yObTop = yOf(Math.max(Number(eff.ob_high), Number(eff.ob_low)));
+        const yObBot = yOf(Math.min(Number(eff.ob_high), Number(eff.ob_low)));
+        svg += `<rect x="${padL}" y="${yObTop}" width="${chartW}" height="${Math.max(4, yObBot - yObTop)}" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="3 3"/>`;
       }
 
-      grid.innerHTML = items.map(a => {
-        const topTurn = a.weekly_turns[0];
-        return `
-          <div class="bg-[#061021] border border-purple-500/40 rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <strong class="font-hud text-sm text-white">${a.symbol}</strong>
-                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-bold">🟣 ${topTurn.box_label}</span>
-              </div>
-              <span class="text-xs font-bold text-amber-300">${a.price}</span>
-            </div>
-            <div class="text-[11px] text-slate-300">Entrada de giro: <strong>${topTurn.entry}</strong> · Mecha externa: <strong>${topTurn.outer_wick}</strong> · Cuerpo interno: <strong>${topTurn.inner_body}</strong></div>
-            <div class="flex justify-end">
-              <button type="button" onclick="selectedSymbol='${a.symbol}';setChartTF('1w');if(!isPanelMode)toggleViewMode();switchPanelTab('ultron');" class="px-3 py-1 rounded bg-purple-500 text-white font-bold text-[11px]">Ver en Gráfico 1S ▸</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function setStreaksSubTab(tab) {
-      streaksSubTab = tab;
-      const bSw = document.getElementById('stab-swing');
-      const bDy = document.getElementById('stab-day');
-      if (bSw) bSw.className = tab === 'SWING' ? 'px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold' : 'px-3.5 py-1.5 rounded bg-[#061021] border border-indigo-500/50 text-indigo-300 font-bold';
-      if (bDy) bDy.className = tab === 'DAY' ? 'px-3.5 py-1.5 rounded bg-cyan-500 text-slate-950 font-bold' : 'px-3.5 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
-      renderPanelStreaks();
-    }
-
-    function renderPanelStreaks() {
-      if (!data) return;
-      const sw = data.streaks || {};
-      const dy = data.day_streaks || {};
-      const bSw = document.getElementById('stab-swing');
-      const bDy = document.getElementById('stab-day');
-      if (bSw) bSw.textContent = `🌊 SWING (${sw.wins || 0}W / ${sw.losses || 0}L)`;
-      if (bDy) bDy.textContent = `⚡ DAY / SCALPING (${dy.wins || 0}W / ${dy.losses || 0}L)`;
-
-      const cur = streaksSubTab === 'DAY' ? dy : sw;
-      document.getElementById('st-wins').textContent = cur.wins || 0;
-      document.getElementById('st-losses').textContent = cur.losses || 0;
-      document.getElementById('st-winrate').textContent = `${cur.win_rate || 0}%`;
-      document.getElementById('st-best').textContent = cur.best_win_streak || 0;
-      document.getElementById('st-skipped').textContent = cur.skipped_no_entry || 0;
-      document.getElementById('streaks-badge-top').textContent = `RACHA ${streaksSubTab}: ${cur.current_streak || 0} (${cur.streak_type || 'NONE'})`;
-
-      const listEl = document.getElementById('streaks-records-list');
-      const recs = Array.isArray(cur.records) ? cur.records : [];
-      if (!recs.length) {
-        listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 text-slate-400 text-center">Sin operaciones cerradas (TP1 o Stop) en esta semana todavía.</div>`;
-        return;
-      }
-      listEl.innerHTML = recs.map(r => {
-        const isWin = r.outcome === 'WIN';
-        return `
-          <div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <strong class="text-white">${r.symbol}</strong>
-              <span class="ml-1.5 font-bold ${r.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'}">${r.direction === 'BUY' ? 'COMPRA' : 'VENTA'}</span>
-              <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${isWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${r.status_label || r.outcome}</span>
-              <div class="text-[10px] text-slate-400 mt-0.5">ENT: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · ${r.date || ''}</div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function setVisionSubTab(vs) {
-      visionSubTab = vs;
-      document.querySelectorAll('.vsub').forEach(b => {
-        b.className = b.dataset.vs === vs ? 'vsub px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0';
+      const step = chartW / candles.length;
+      const bodyW = Math.max(2.5, step * 0.62);
+      candles.forEach((c, i) => {
+        const x = padL + i * step + step / 2;
+        const up = Number(c.c) >= Number(c.o);
+        const col = up ? '#22c55e' : '#ef4444';
+        svg += `<line x1="${x}" y1="${yOf(c.h)}" x2="${x}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1.2"/>`;
+        const yO = yOf(c.o), yC = yOf(c.c);
+        svg += `<rect x="${x - bodyW / 2}" y="${Math.min(yO, yC)}" width="${bodyW}" height="${Math.max(1.5, Math.abs(yC - yO))}" fill="${col}"/>`;
       });
-      renderPanelVision();
+
+      const drawLine = (val, lbl, col, dash = '') => {
+        const y = yOf(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-width="1.2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+        svg += `<rect x="${W - padR + 4}" y="${y - 8}" width="${padR - 8}" height="16" rx="3" fill="${col}"/>`;
+        svg += `<text x="${W - padR + 8}" y="${y + 3}" fill="#04101f" font-size="9.5" font-weight="bold">${lbl} ${val}</text>`;
+      };
+
+      if (!isWeeklyTF && eff.hasValid) {
+        drawLine(eff.entry, 'ENT', '#38bdf8');
+        drawLine(eff.sl, 'SL', '#f87171');
+        drawLine(eff.tp1, 'TP1', '#34d399');
+      }
+      drawLine(a.price, 'ACT', '#fbbf24', '3 3');
+      svg += `</svg>`;
+      return svg;
     }
 
-    function renderPanelVision() {
-      if (!data) return;
-      const dxy = data.brief?.dxy || '--';
-      const us10y = data.brief?.us10y || '--';
-      document.getElementById('vision-dxy-badge').textContent = `DXY ${dxy} · US10Y ${us10y}%`;
-      const box = document.getElementById('vision-sub-content');
-      const labels = (data.currency_strength && data.currency_strength.labels) || {};
-      const scores = (data.currency_strength && data.currency_strength.scores) || {};
-
-      if (visionSubTab === 'cuadrante') {
-        const strong = Object.entries(labels).filter(([, v]) => v === 'FUERTE').map(([k]) => k);
-        const weak = Object.entries(labels).filter(([, v]) => v === 'DEBIL').map(([k]) => k);
-        const neut = Object.entries(labels).filter(([, v]) => v === 'NEUTRAL').map(([k]) => k);
-        box.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-emerald-400 font-bold text-xs mb-1.5">💪 FUERTES</div><div class="text-white font-bold">${strong.join(', ') || 'Ninguna'}</div></div>
-            <div class="bg-[#061021] border border-red-500/40 rounded-xl p-3"><div class="text-red-400 font-bold text-xs mb-1.5">📉 DÉBILES</div><div class="text-white font-bold">${weak.join(', ') || 'Ninguna'}</div></div>
-            <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-slate-400 font-bold text-xs mb-1.5">⚖️ NEUTRALES</div><div class="text-slate-300">${neut.join(', ') || 'Ninguna'}</div></div>
-          </div>`;
-        return;
+    function drawUltronChart() {
+      if (!data || !Array.isArray(data.assets)) return;
+      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
+      if (!a) return;
+      const wrap = document.getElementById('ultron-svg-wrap');
+      if (wrap) wrap.innerHTML = buildChartSVG(a, false);
+      const zModal = document.getElementById('ultron-zoom-modal');
+      if (zModal && !zModal.classList.contains('hidden')) {
+        document.getElementById('uzoom-title').textContent = `${a.symbol} (${selectedTF.toUpperCase()})`;
+        document.getElementById('uzoom-price').textContent = a.price;
+        document.getElementById('ultron-zoom-body').innerHTML = buildChartSVG(a, true);
       }
+    }
 
-      if (visionSubTab === 'bancos') {
-        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-1.5 text-slate-200"><div><strong>FED (USD):</strong> Vigila inflación (CPI), empleo (NFP) y bonos US10Y (${us10y}%).</div><div><strong>BCE (EUR) &amp; BoE (GBP):</strong> Siguen trayectoria de tasas e inflación europea/británica.</div><div><strong>BoJ (JPY):</strong> Muy sensible a rendimientos globales y flujos Risk-On / Risk-Off.</div></div>`;
-        return;
-      }
-
-      if (visionSubTab === 'tasas') {
-        box.innerHTML = `<div class="grid grid-cols-2 gap-3"><div class="bg-[#061021] border border-sky-500/40 rounded-xl p-3"><div class="text-[10px] text-sky-400">ÍNDICE DÓLAR (DXY)</div><div class="font-hud text-xl font-bold text-white mt-1">${dxy}</div></div><div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><div class="text-[10px] text-amber-400">BONOS US10Y</div><div class="font-hud text-xl font-bold text-amber-300 mt-1">${us10y}%</div></div></div>`;
-        return;
-      }
-
-      if (visionSubTab === 'noticias') {
-        const cal = Array.isArray(data.calendar) ? data.calendar : [];
-        const news = Array.isArray(data.news) ? data.news : [];
-        box.innerHTML = `<div class="space-y-2"><div class="font-bold text-amber-300">📅 Alto Impacto Hoy (${cal.length})</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-red-500/40 rounded p-2.5 text-slate-200"><strong>${e.currency}</strong> · ${e.title} <span class="text-amber-300">(${e.time})</span></div>`).join('') : '<div class="bg-[#061021] border border-blue-900/70 rounded p-2.5 text-slate-400">Sin eventos rojos programados para hoy.</div>'}<div class="font-bold text-sky-300 pt-2">📰 Titulares en Vivo</div>${news.map(n => `<a href="${n.link}" target="_blank" rel="noopener" class="block bg-[#061021] border border-blue-900/70 hover:border-sky-400 rounded p-2.5 text-slate-200">${n.title}</a>`).join('')}</div>`;
-        return;
-      }
-
-      const rows = Object.keys(scores).map(c => {
-        const sc = scores[c];
-        const lb = labels[c] || 'NEUTRAL';
-        const col = lb === 'FUERTE' ? 'text-emerald-400' : (lb === 'DEBIL' ? 'text-red-400' : 'text-slate-300');
-        return `<div class="bg-[#061021] border border-blue-900/70 rounded-lg p-2.5 flex items-center justify-between"><span class="font-bold text-white">${c}</span><span class="font-bold ${col}">${lb} (${sc > 0 ? '+' : ''}${sc})</span></div>`;
-      }).join('');
-      box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3 text-slate-200">${data.brief?.summary || ''}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${rows}</div>`;
+    function openUltronZoom() {
+      const m = document.getElementById('ultron-zoom-modal');
+      if (m) { m.classList.remove('hidden'); drawUltronChart(); }
+    }
+    function closeUltronZoom() {
+      const m = document.getElementById('ultron-zoom-modal');
+      if (m) m.classList.add('hidden');
     }
 
     function setFridayCategory(cat) {
       fridayCatFilter = cat;
       document.querySelectorAll('.fcat').forEach(b => {
-        b.className = b.dataset.fc === cat ? 'fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded bg-[#061021] border border-purple-500/40 text-purple-200';
+        const active = b.dataset.fc === cat;
+        b.className = active ? 'fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300';
       });
       renderPanelFriday();
     }
 
     function renderPanelFriday() {
-      const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
-      const pctEl = document.getElementById('panel-course-pct');
-      if (pctEl) pctEl.textContent = `${pct}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
-      const listEl = document.getElementById('panel-lessons-list');
+      const listEl = document.getElementById('panel-lessons-list'), pctEl = document.getElementById('panel-course-pct');
       if (!listEl) return;
-
-      const filtered = FRIDAY_CURRICULUM.filter(l => fridayCatFilter === 'ALL' || l.cat === fridayCatFilter);
-      listEl.innerHTML = filtered.map(l => {
-        const done = completedLessons.includes(l.id);
-        const idx = FRIDAY_CURRICULUM.findIndex(x => x.id === l.id);
-        return `
-          <div onclick="openFridayClassroom(${idx})" class="bg-[#061021] border ${done ? 'border-emerald-500/50' : 'border-blue-900/70'} hover:border-purple-400 rounded-xl p-3.5 space-y-1.5 cursor-pointer">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-200">${l.cat}</span>
-              <span class="text-[11px] font-bold ${done ? 'text-emerald-400' : 'text-slate-400'}">${done ? '✔ APROBADA' : 'Pendiente'}</span>
-            </div>
-            <div class="font-bold text-white text-xs sm:text-sm">${l.title}</div>
-            <div class="text-[11px] text-slate-400">${l.summary}</div>
-          </div>`;
+      const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
+      if (pctEl) pctEl.textContent = `${pct}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
+      const items = fridayCatFilter === 'ALL' ? FRIDAY_CURRICULUM : FRIDAY_CURRICULUM.filter(m => m.cat === fridayCatFilter);
+      listEl.innerHTML = items.map(m => {
+        const idx = FRIDAY_CURRICULUM.findIndex(x => x.id === m.id);
+        const done = completedLessons.includes(m.id);
+        const catTag = m.cat === 'PLATFORM' ? '⚡ PLATAFORMA' : (m.cat === 'TECH' ? '🎯 SMC' : '🌐 MACRO PRO');
+        return `<div class="bg-[#061021] border ${done ? 'border-emerald-500/50' : 'border-purple-500/30'} rounded-xl p-3.5 flex flex-col justify-between gap-2.5"><div><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold text-purple-300">${catTag}</span>${done ? '<span class="text-[10px] font-bold text-emerald-400">✔ APROBADO</span>' : '<span class="text-[10px] text-slate-400">PENDIENTE</span>'}</div><h4 class="font-bold text-white text-xs sm:text-sm mt-1">${m.title}</h4><p class="text-[11px] text-slate-400 mt-1">${m.summary}</p></div><button type="button" onclick="openFridayLesson(${idx})" class="w-full py-2 rounded-lg ${done ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-200' : 'bg-purple-500 text-black'} font-bold text-xs">${done ? '📖 REPASAR MÓDULO' : '🚀 INICIAR LECCIÓN Y EXAMEN'}</button></div>`;
       }).join('');
     }
 
-    function openFridayClassroom(idx) {
-      activeFridayIdx = idx;
-      const l = FRIDAY_CURRICULUM[idx];
-      if (!l) return;
-      document.getElementById('fmodal-title').textContent = l.title;
-      document.getElementById('fmodal-cat-badge').textContent = `MÓDULO ${l.id} · ${l.cat}`;
-      document.getElementById('fmodal-cat-badge').className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-200';
-      document.getElementById('fmodal-body').textContent = l.body;
-      document.getElementById('fmodal-example').textContent = l.example;
-      document.getElementById('fmodal-rule').textContent = l.rule;
-
-      activeFridayQuiz = l.quiz.map((qItem, qIdx) => {
-        const indexed = qItem.opts.map((txt, oIdx) => ({ txt, isCorrect: oIdx === qItem.ans }));
+    function shuffleQuizOptions(quizList) {
+      return quizList.map(item => {
+        const indexed = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
         for (let i = indexed.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
         }
-        return { q: qItem.q, qIdx, opts: indexed };
+        return {
+          q: item.q,
+          opts: indexed.map(x => x.text),
+          ans: indexed.findIndex(x => x.isCorrect)
+        };
       });
+    }
 
-      document.getElementById('fmodal-quiz-questions').innerHTML = activeFridayQuiz.map((qObj, i) => `
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3 space-y-2">
-          <div class="font-bold text-white">${i + 1}. ${qObj.q}</div>
-          ${qObj.opts.map((o, oIdx) => `<label class="flex items-center gap-2 text-slate-200 cursor-pointer"><input type="radio" name="fq_${i}" value="${oIdx}" class="accent-purple-400"/><span>${o.txt}</span></label>`).join('')}
-        </div>`).join('');
-
-      const fb = document.getElementById('fmodal-quiz-feedback');
-      fb.classList.add('hidden');
+    function openFridayLesson(idx) {
+      activeFridayIdx = idx;
+      const m = FRIDAY_CURRICULUM[idx];
+      if (!m) return;
+      activeFridayQuiz = shuffleQuizOptions(m.quiz);
+      document.getElementById('fmodal-title').textContent = m.title;
+      document.getElementById('fmodal-cat-badge').textContent = m.cat === 'PLATFORM' ? '⚡ DOMINIO LATICCE' : (m.cat === 'TECH' ? '🎯 ESTRUCTURA SMC' : '🌐 MACROECONOMÍA PRO');
+      document.getElementById('fmodal-cat-badge').className = 'inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-200';
+      document.getElementById('fmodal-body').textContent = m.body;
+      document.getElementById('fmodal-example').textContent = m.example;
+      document.getElementById('fmodal-rule').textContent = m.rule;
+      const qBox = document.getElementById('fmodal-quiz-questions');
+      qBox.innerHTML = activeFridayQuiz.map((qObj, qi) => `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3 space-y-2"><div class="font-bold text-white">${qi + 1}. ${qObj.q}</div>${qObj.opts.map((opt, oi) => `<label class="flex items-center gap-2 text-slate-300 cursor-pointer"><input type="radio" name="fq_${qi}" value="${oi}" class="accent-purple-400"><span>${opt}</span></label>`).join('')}</div>`).join('');
+      document.getElementById('fmodal-quiz-feedback').classList.add('hidden');
       switchFridayModalStep('STUDY');
       document.getElementById('friday-classroom-modal').classList.remove('hidden');
     }
@@ -1853,295 +1875,226 @@
     }
 
     function askFridayAboutCurrentLesson() {
-      const l = FRIDAY_CURRICULUM[activeFridayIdx];
-      if (!l) return;
-      speakText(`${l.title}. ${l.summary}. ${l.rule}`, 'friday');
+      const m = FRIDAY_CURRICULUM[activeFridayIdx];
+      if (m) speakText(`${m.title}. ${m.summary}. ${m.rule}`, 'friday');
     }
 
     function submitFridayQuiz() {
-      const l = FRIDAY_CURRICULUM[activeFridayIdx];
-      if (!l) return;
+      const m = FRIDAY_CURRICULUM[activeFridayIdx];
+      const quizSet = activeFridayQuiz.length ? activeFridayQuiz : m.quiz;
       let correct = 0;
-      activeFridayQuiz.forEach((qObj, i) => {
-        const sel = document.querySelector(`input[name="fq_${i}"]:checked`);
-        if (sel && qObj.opts[Number(sel.value)] && qObj.opts[Number(sel.value)].isCorrect) correct++;
+      quizSet.forEach((qObj, qi) => {
+        const sel = document.querySelector(`input[name="fq_${qi}"]:checked`);
+        if (sel && Number(sel.value) === qObj.ans) correct++;
       });
       const fb = document.getElementById('fmodal-quiz-feedback');
       fb.classList.remove('hidden');
       if (correct >= 2) {
-        if (!completedLessons.includes(l.id)) {
-          completedLessons.push(l.id);
+        if (!completedLessons.includes(m.id)) {
+          completedLessons.push(m.id);
           localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
-          syncCloudJson(GH_COURSE_PATH, { completed: completedLessons, updated_at: new Date().toISOString() });
+          syncCourseToCloud();
         }
-        fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed bg-emerald-500/15 border border-emerald-400 text-emerald-200';
-        fb.innerHTML = `<strong>✅ ¡Aprobado (${correct}/3)!</strong> Módulo marcado como completado.`;
+        fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold';
+        fb.textContent = `🎉 ¡Excelente! Aprobaste con ${correct}/3 respuestas correctas. Módulo guardado en tu progreso.`;
+        speakText(`¡Felicidades! Aprobaste ${m.title} con ${correct} de 3 aciertos.`, 'friday');
         renderPanelFriday();
       } else {
-        fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed bg-amber-500/15 border border-amber-400 text-amber-200';
-        fb.innerHTML = `<strong>⚠️ Obtuviste ${correct}/3.</strong> Repasa la regla clave y vuelve a intentarlo.`;
+        fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed bg-red-500/20 border border-red-400 text-red-200 font-bold';
+        fb.textContent = `Obtuviste ${correct}/3. Repasa la lección e inténtalo de nuevo (las opciones volverán a mezclarse).`;
+        activeFridayQuiz = shuffleQuizOptions(m.quiz);
+        const qBox = document.getElementById('fmodal-quiz-questions');
+        qBox.innerHTML = activeFridayQuiz.map((qObj, qi) => `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3 space-y-2"><div class="font-bold text-white">${qi + 1}. ${qObj.q}</div>${qObj.opts.map((opt, oi) => `<label class="flex items-center gap-2 text-slate-300 cursor-pointer"><input type="radio" name="fq_${qi}" value="${oi}" class="accent-purple-400"><span>${opt}</span></label>`).join('')}</div>`).join('');
       }
     }
 
     function configureCloudToken() {
-      const t = prompt('Token de GitHub con permiso Contents (ghp_...):', ghToken);
-      if (t !== null) { ghToken = t.trim(); localStorage.setItem('oraculo_gh_token', ghToken); renderJournal(); }
+      const t = prompt('Token personal de GitHub (ghp_...) para sincronizar Diario y Academia entre PC y móvil:', ghToken);
+      if (t !== null) {
+        ghToken = t.trim();
+        localStorage.setItem('oraculo_gh_token', ghToken);
+        if (ghToken) { syncJournalFromCloud(); syncCourseFromCloud(); }
+      }
     }
 
-    async function syncCloudJson(path, obj) {
+    async function ghGetFile(path) {
+      if (!ghToken) return null;
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, {
+        headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github.v3+json' }
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    }
+
+    async function ghPutFile(path, contentObj, msg) {
       if (!ghToken) return;
       try {
-        const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`;
-        const r = await fetch(apiUrl, { headers: { Authorization: `token ${ghToken}` } });
-        let sha;
-        if (r.ok) { const j = await r.json(); sha = j.sha; }
-        const content = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
+        const existing = await ghGetFile(path);
+        const body = { message: msg, content: btoa(unescape(encodeURIComponent(JSON.stringify(contentObj, null, 2)))), branch: GH_BRANCH };
+        if (existing && existing.sha) body.sha = existing.sha;
         await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
           method: 'PUT',
           headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: `sync ${path}`, content, branch: GH_BRANCH, ...(sha ? { sha } : {}) })
+          body: JSON.stringify(body)
         });
       } catch (_) {}
     }
 
-    function renderJournal() {
-      const wins = trades.filter(t => t.res === 'WIN').length;
-      const tot = trades.length;
-      const rSum = trades.reduce((acc, t) => acc + (t.res === 'WIN' ? 2.0 : -1.0), 0);
-      const pct = tot ? Math.round((wins / tot) * 100) : 0;
-      const badge = document.getElementById('homer-stats-badge');
-      if (badge) badge.textContent = `ACIERTO: ${pct}% (${rSum >= 0 ? '+' : ''}${rSum.toFixed(1)}R)`;
-
-      const list = document.getElementById('journal-list');
-      if (!list) return;
-      if (!trades.length) {
-        list.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 text-slate-400 text-center">Sin notas registradas aún.</div>`;
-        return;
+    async function syncJournalFromCloud() {
+      const f = await ghGetFile(GH_JOURNAL_PATH);
+      if (f && f.content) {
+        try {
+          const remote = JSON.parse(decodeURIComponent(escape(atob(f.content))));
+          if (Array.isArray(remote)) { trades = remote; localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderJournal(); }
+        } catch (_) {}
       }
-      list.innerHTML = trades.map((t, idx) => `
-        <div class="bg-[#061021] border border-blue-900/70 rounded-lg p-3 flex items-center justify-between gap-2">
-          <div><strong class="text-white">${t.pair}</strong> · <span class="${t.dir === 'COMPRA' ? 'text-emerald-400' : 'text-red-400'}">${t.dir}</span> · <span class="font-bold ${t.res === 'WIN' ? 'text-emerald-300' : 'text-red-400'}">${t.res === 'WIN' ? 'GANADA (+2.0R)' : 'PERDIDA (-1R)'}</span><div class="text-slate-300 mt-0.5">${t.note}</div></div>
-          <button type="button" onclick="deleteTrade(${idx})" class="px-2 py-1 rounded bg-[#0c2142] text-slate-300 text-xs">✕</button>
-        </div>`).join('');
     }
 
-    function deleteTrade(idx) {
-      trades.splice(idx, 1);
-      localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
-      renderJournal();
-      syncCloudJson(GH_JOURNAL_PATH, trades);
+    async function syncCourseFromCloud() {
+      const f = await ghGetFile(GH_COURSE_PATH);
+      if (f && f.content) {
+        try {
+          const remote = JSON.parse(decodeURIComponent(escape(atob(f.content))));
+          if (Array.isArray(remote)) { completedLessons = remote; localStorage.setItem('oraculo_course', JSON.stringify(completedLessons)); renderPanelFriday(); }
+        } catch (_) {}
+      }
     }
 
-    document.getElementById('journal-form').addEventListener('submit', e => {
+    function syncJournalToCloud() { ghPutFile(GH_JOURNAL_PATH, trades, 'Sync diario LATICCE'); }
+    function syncCourseToCloud() { ghPutFile(GH_COURSE_PATH, completedLessons, 'Sync academia LATICCE'); }
+
+    document.getElementById('journal-form')?.addEventListener('submit', e => {
       e.preventDefault();
       const pair = document.getElementById('j-pair').value;
       const dir = document.getElementById('j-dir').value;
       const res = document.getElementById('j-res').value;
       const note = document.getElementById('j-note').value.trim();
-      if (!note) return;
-      trades.unshift({ pair, dir, res, note, date: new Date().toLocaleDateString() });
+      trades.unshift({ id: Date.now(), pair, dir, res, note, date: `${getNowBoliviaClock()} BOT` });
       localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
       document.getElementById('j-note').value = '';
       renderJournal();
-      syncCloudJson(GH_JOURNAL_PATH, trades);
+      syncJournalToCloud();
     });
 
-    function typeDialogue(text, speak = false, agentKey = currentAgent) {
-      const box = document.getElementById('agent-dialogue-box');
-      if (!box) return;
-      if (typeTimer) clearInterval(typeTimer);
-      box.innerHTML = '';
-      let i = 0;
-      const clean = String(text || '');
-      typeTimer = setInterval(() => {
-        i += 2;
-        box.innerHTML = clean.slice(0, i).replace(/\n/g, '<br>') + '<span class="typing-cursor"></span>';
-        box.scrollTop = box.scrollHeight;
-        if (i >= clean.length) {
-          clearInterval(typeTimer);
-          box.innerHTML = clean.replace(/\n/g, '<br>') + '<span class="typing-cursor"></span>';
-          box.scrollTop = box.scrollHeight;
-        }
-      }, 14);
-      if (speak) speakText(clean, agentKey);
+    function renderJournal() {
+      const list = document.getElementById('journal-list'), badge = document.getElementById('homer-stats-badge');
+      if (!list) return;
+      const wins = trades.filter(t => t.res === 'WIN').length;
+      const losses = trades.filter(t => t.res === 'LOSS').length;
+      const tot = wins + losses;
+      const wr = tot ? Math.round((wins / tot) * 100) : 0;
+      const rNet = (wins * 2) - losses;
+      if (badge) badge.textContent = `ACIERTO: ${wr}% (${rNet >= 0 ? '+' : ''}${rNet}R)`;
+      list.innerHTML = trades.length ? trades.map(t => `<div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-lg p-2.5 flex items-center justify-between"><div><strong class="text-white">${t.pair}</strong> · ${t.dir} · <span class="text-slate-300">${t.note}</span><div class="text-[10px] text-slate-400">${t.date}</div></div><span class="font-bold ${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'}">${t.res === 'WIN' ? '+2.0R' : '-1.0R'}</span></div>`).join('') : '<div class="text-slate-400 text-center py-4">Sin anotaciones aún.</div>';
     }
 
-    function updateCockpitAgentSummary() {
-      if (!data || !Array.isArray(data.assets)) return;
-      const pick = getFocusPick();
-      const sw = data.streaks || {};
-      const dy = data.day_streaks || {};
-      const dxy = data.brief?.dxy || '--';
-      const us10y = data.brief?.us10y || '--';
-
-      if (currentAgent === 'jarvis') {
-        if (pick) {
-          document.getElementById('agent-hero-metric').textContent = `${pick.symbol} ${pick.dir_label}`;
-          document.getElementById('agent-hero-sub').textContent = `FOCO #1 · ${pick.probability}% · ENT ${pick.entry}`;
-          typeDialogue(`A sus órdenes, señor. Oportunidad #1: ${pick.symbol} en ${pick.dir_label} (${pick.probability}%).\nEntrada en ${pick.entry}, Stop en ${pick.sl} y TP1 en ${pick.tp1}.`);
-        } else {
-          document.getElementById('agent-hero-metric').textContent = '28 ACTIVOS';
-          document.getElementById('agent-hero-sub').textContent = 'ESCANEANDO ZONAS';
-          typeDialogue('A sus órdenes, señor. Todos los pares escaneados. Puede abrir el PANEL o preguntar por cualquier par.');
-        }
-      } else if (currentAgent === 'vision') {
-        document.getElementById('agent-hero-metric').textContent = `DXY ${dxy}`;
-        document.getElementById('agent-hero-sub').textContent = `BONOS US10Y ${us10y}%`;
-        typeDialogue(`DXY en ${dxy} y Bonos US10Y en ${us10y}%. ${data.brief?.summary || ''}`);
-      } else if (currentAgent === 'ultron') {
-        const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
-        document.getElementById('agent-hero-metric').textContent = `${a.symbol} · ${a.price}`;
-        document.getElementById('agent-hero-sub').textContent = a.setup?.signal_tag || 'SIN ZONA';
-        typeDialogue(`${a.symbol}: ${a.macro_reason}`);
-      } else if (currentAgent === 'friday') {
-        document.getElementById('agent-hero-metric').textContent = `${completedLessons.length}/22 MÓDULOS`;
-        document.getElementById('agent-hero-sub').textContent = 'ACADEMIA LATICCE';
-        typeDialogue('Bienvenida a la Academia F.R.I.D.A.Y. Abra el PANEL en la pestaña F.R.I.D.A.Y. (22) para estudiar y realizar su examen.');
-      } else if (currentAgent === 'edith') {
-        const p = pick || data.assets[0];
-        document.getElementById('agent-hero-metric').textContent = p ? `${p.symbol} SL ${p.setup?.sl}` : 'RIESGO';
-        document.getElementById('agent-hero-sub').textContent = 'GATILLO BE EN +1R';
-        typeDialogue('Recuerde: al alcanzar +1R mueva su Stop Loss a Break Even y nunca arriesgue más de lo planificado.');
-      } else if (currentAgent === 'karen') {
-        const wins = trades.filter(t => t.res === 'WIN').length;
-        const pct = trades.length ? Math.round((wins / trades.length) * 100) : 0;
-        document.getElementById('agent-hero-metric').textContent = `${pct}% ACIERTO`;
-        document.getElementById('agent-hero-sub').textContent = `${trades.length} REGISTROS`;
-        typeDialogue('Disciplina ante todo, señor. Registre cada operación en su diario para auditar emociones y ejecución.');
-      } else if (currentAgent === 'homer') {
-        document.getElementById('agent-hero-metric').textContent = `SW ${sw.wins || 0}W-${sw.losses || 0}L · DY ${dy.wins || 0}W-${dy.losses || 0}L`;
-        document.getElementById('agent-hero-sub').textContent = `SWING ${sw.win_rate || 0}% · DAY ${dy.win_rate || 0}%`;
-        typeDialogue(`Marcador semanal: Swing ${sw.wins || 0} ganadas / ${sw.losses || 0} perdidas (${sw.win_rate || 0}%) y Ultrón Day ${dy.wins || 0} ganadas / ${dy.losses || 0} perdidas (${dy.win_rate || 0}%).`);
-      }
-
-      const qr = document.getElementById('quick-replies');
-      if (qr) {
-        qr.innerHTML = `
-          <button type="button" onclick="processQuery('mejores oportunidades')" class="px-2.5 py-1 rounded-full bg-[#091830] border border-blue-800 text-[11px] text-sky-200 hover:border-sky-400">Mejores setups</button>
-          <button type="button" onclick="processQuery('como estan las rachas')" class="px-2.5 py-1 rounded-full bg-[#091830] border border-blue-800 text-[11px] text-orange-200 hover:border-orange-400">Rachas semanales</button>
-          <button type="button" onclick="processQuery('XAUUSD')" class="px-2.5 py-1 rounded-full bg-[#091830] border border-blue-800 text-[11px] text-amber-200 hover:border-amber-400">Analizar XAUUSD</button>
-        `;
-      }
+    function convertFFTimeToBolivia(tmStr) {
+      if (!tmStr) return '';
+      const m = String(tmStr).trim().match(/^(\d{1,2}):(\d{2})(am|pm)$/i);
+      if (!m) return tmStr;
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const ap = m[3].toLowerCase();
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      // ForexFactory XML viene en horario NY (ET). En BOT (UTC-4) es igual en verano o +1h en invierno; mostramos formato 24h BOT
+      return `${String(h).padStart(2, '0')}:${min} BOT`;
     }
 
-    function handleCockpitChat(e) {
-      e.preventDefault();
-      const inp = document.getElementById('cockpit-input');
-      const txt = (inp.value || '').trim();
-      if (!txt) return;
-      inp.value = '';
-      processQuery(txt);
-    }
-
-    function processQuery(q) {
-      if (!data || !Array.isArray(data.assets)) return;
-      const up = q.toUpperCase();
-      const found = data.assets.find(a => up.includes(a.symbol));
-      if (found) {
-        selectedSymbol = found.symbol;
-        const d = getAssetUnitsDist(found), p = getSetupPips(found);
-        const dirLbl = found.setup?.direction === 'BUY' ? 'COMPRA' : 'VENTA';
-        const resp = found.has_valid_ob
-          ? `${found.symbol} (${dirLbl} · ${found.win_prob}%): ${found.setup.signal_tag}. Entrada ${found.setup.entry} (a ${d.units} ${d.label}), SL ${found.setup.sl} (${p.sl} ${p.unitLabel}), BE ${p.be}, TP1 ${found.setup.tp1} (+${p.tp1} ${p.unitLabel}).`
-          : `${found.symbol}: ${found.macro_reason}`;
-        typeDialogue(resp, true);
-        return;
-      }
-      if (up.includes('RACHA')) {
-        const sw = data.streaks || {}, dy = data.day_streaks || {};
-        typeDialogue(`Rachas semanales: Swing ${sw.wins || 0}W / ${sw.losses || 0}L (${sw.win_rate || 0}%) y Ultrón Day ${dy.wins || 0}W / ${dy.losses || 0}L (${dy.win_rate || 0}%).`, true);
-        return;
-      }
-      const top = data.assets.filter(a => a.has_valid_ob).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0)).slice(0, 3);
-      if (top.length) {
-        typeDialogue(`Top señales actuales: ${top.map(x => `${x.symbol} ${x.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'} (${x.win_prob}%)`).join(' · ')}.`, true);
-      } else {
-        typeDialogue('No hay setups Swing activos en este momento; revise ULTRÓN DAY o intente más tarde.', true);
-      }
-    }
-
-    function updateClockAndTicker() {
-      const now = new Date();
-      const hh = String(now.getUTCHours()).padStart(2, '0');
-      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+    function updateBoliviaClock() {
       const kz = document.getElementById('killzone-badge');
-      if (kz) kz.textContent = `UTC ${hh}:${mm}`;
+      if (!kz) return;
+      const boNow = new Date(Date.now() - 4 * 3600 * 1000);
+      const hh = boNow.getUTCHours();
+      const mi = String(boNow.getUTCMinutes()).padStart(2, '0');
+      const hhStr = String(hh).padStart(2, '0');
+      let sessionTag = 'FUERA';
+      if (hh >= 3 && hh < 7) sessionTag = 'LONDRES';
+      else if (hh >= 8 && hh < 12) sessionTag = 'NY';
+      else if (hh >= 20 || hh < 2) sessionTag = 'ASIA';
+      kz.textContent = `🇧🇴 BOT ${hhStr}:${mi} · ${sessionTag}`;
+    }
+    setInterval(updateBoliviaClock, 15000);
+    updateBoliviaClock();
 
-      if (data && Array.isArray(data.assets) && data.assets.length) {
-        const tickerItems = data.assets.slice(0, 14).map(a => {
-          const chg = Number(a.chg_day || 0);
-          const col = chg >= 0 ? 'text-emerald-400' : 'text-red-400';
-          return `<span class="inline-flex items-center gap-1.5"><strong class="text-white">${a.symbol}</strong><span class="text-amber-300">${a.price}</span><span class="${col}">${chg >= 0 ? '+' : ''}${chg}%</span></span>`;
-        });
-        const track = document.getElementById('live-ticker-track');
-        if (track) track.innerHTML = [...tickerItems, ...tickerItems].join('');
+    function enterLaticce(manual = false) {
+      if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
+      if (bootCountdownTimer) { clearInterval(bootCountdownTimer); bootCountdownTimer = null; }
+      const bs = document.getElementById('boot-screen');
+      if (bs) { bs.style.display = 'none'; bs.classList.add('hidden'); }
+      if (manual && data) speakText(getAgentGreeting(currentAgent), currentAgent);
+    }
+
+    function showBoot() {
+      const bs = document.getElementById('boot-screen');
+      if (bs) {
+        bs.classList.remove('hidden');
+        bs.style.display = 'flex';
+        startBootAutoTimer();
       }
     }
 
-    function populateJournalSelect() {
-      const sel = document.getElementById('j-pair');
-      if (!sel || !data || !Array.isArray(data.assets)) return;
-      sel.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+    function startBootAutoTimer() {
+      if (bootTimer) clearTimeout(bootTimer);
+      if (bootCountdownTimer) clearInterval(bootCountdownTimer);
+      let secs = 4;
+      const st = document.getElementById('boot-top-status');
+      if (st) st.textContent = `LATICCE · BOT UTC-4 · ${secs}S`;
+      bootCountdownTimer = setInterval(() => {
+        secs -= 1;
+        if (st && secs > 0) st.textContent = `LATICCE · BOT UTC-4 · ${secs}S`;
+      }, 1000);
+      bootTimer = setTimeout(() => {
+        enterLaticce(false);
+      }, 4000);
     }
 
-    async function loadMarketData() {
+    async function loadData() {
       try {
-        const r = await fetch(`./data.json?t=${Date.now()}`);
-        if (!r.ok) return;
-        data = await r.json();
-        const upd = document.getElementById('last-updated');
-        if (upd && data.last_updated) upd.textContent = data.last_updated;
-        populateJournalSelect();
-        updateClockAndTicker();
-        updateCockpitAgentSummary();
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        data = await res.json();
+        const updEl = document.getElementById('last-updated');
+        if (updEl) {
+          const syncBo = (data.last_updated && String(data.last_updated).includes('BOT'))
+            ? data.last_updated
+            : formatBoliviaFromUnix(0, data.last_updated_utc || data.last_updated);
+          updEl.textContent = syncBo ? `ACT. ${syncBo}` : 'ACT. BOT';
+        }
+        const track = document.getElementById('live-ticker-track');
+        if (track && Array.isArray(data.assets)) {
+          const items = data.assets.slice(0, 14).map(a => `<span><strong>${a.symbol}</strong> ${a.price} <span class="${a.chg_day >= 0 ? 'text-emerald-400' : 'text-red-400'}">(${a.chg_day >= 0 ? '+' : ''}${a.chg_day}%)</span></span>`).join('');
+          track.innerHTML = items + items;
+        }
+        const jPair = document.getElementById('j-pair');
+        if (jPair && Array.isArray(data.assets)) {
+          jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+        }
+        updateAgentHero();
+        renderQuickReplies(currentAgent);
+        renderPinnedOperationsSection();
         if (isPanelMode) {
-          renderFocusPickBanner();
           renderPanelJarvis();
-          renderPinnedOperationsSection();
           renderPanelDayTrading();
           renderPanelWeekly();
           renderPanelStreaks();
           renderPanelVision();
           renderPanelUltron();
-          renderPanelFriday();
-          renderJournal();
         }
-      } catch (_) {}
-    }
-
-    function enterLaticce(playGreeting = false) {
-      if (bootTimer) clearTimeout(bootTimer);
-      if (bootCountdownTimer) clearInterval(bootCountdownTimer);
-      const bs = document.getElementById('boot-screen');
-      if (bs) bs.style.display = 'none';
-      selectAgent('jarvis', false);
-      if (playGreeting) speakText('A sus órdenes, señor. Cabina Laticce en línea.', 'jarvis');
-    }
-
-    function showBoot() {
-      const bs = document.getElementById('boot-screen');
-      if (!bs) return;
-      bs.style.display = 'flex';
-      let sec = 4;
-      const top = document.getElementById('boot-top-status');
-      if (top) top.textContent = `RED NEURONAL EN LÍNEA · v16.10 · INICIO EN ${sec}S`;
-      if (bootCountdownTimer) clearInterval(bootCountdownTimer);
-      if (bootTimer) clearTimeout(bootTimer);
-      bootCountdownTimer = setInterval(() => {
-        sec--;
-        if (top && sec > 0) top.textContent = `RED NEURONAL EN LÍNEA · v16.10 · INICIO EN ${sec}S`;
-      }, 1000);
-      bootTimer = setTimeout(() => enterLaticce(false), 4000);
+      } catch (err) {
+        const updEl = document.getElementById('last-updated');
+        if (updEl) updEl.textContent = 'Sin conexión';
+      }
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    showBoot();
-    loadMarketData();
-    setInterval(loadMarketData, 30000);
-    setInterval(updateClockAndTicker, 15000);
+    document.getElementById('agent-core-visual').innerHTML = renderAgentCoreSVG('jarvis');
+    startBootAutoTimer();
+    loadData();
+    if (ghToken) { syncJournalFromCloud(); syncCourseFromCloud(); }
+    setInterval(loadData, 120000);
   </script>
 </body>
 </html>
