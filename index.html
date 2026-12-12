@@ -2,490 +2,443 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#030712" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LATICCE · Cabina Neuronal Institucional</title>
+  <meta name="theme-color" content="#030712" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23030712'/%3E%3Cpolygon points='32,8 56,50 8,50' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='35' r='8' fill='none' stroke='%230ea5e9' stroke-width='2'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root { --agent-color: #38bdf8; --agent-rgb: 56, 189, 248; }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
+      font-family: 'Inter', system-ui, sans-serif;
       background-color: #030712;
-      color: #e2e8f0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+      color: #f1f5f9;
       min-height: 100vh;
+      overflow-x: hidden;
     }
     .font-hud { font-family: 'Orbitron', sans-serif; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-    /* Minimalist Glass Surfaces */
+    #constellation-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .app-layer { position: relative; z-index: 10; }
+
     .glass-card {
-      background: rgba(10, 17, 32, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 8px 32px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .glass-sub {
-      background: rgba(6, 11, 22, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
-    .agent-glow {
-      box-shadow: 0 0 36px rgba(var(--agent-rgb), 0.14);
-      border-color: rgba(var(--agent-rgb), 0.35);
+    .glass-nav {
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border-top: 1px solid rgba(56, 189, 248, 0.20);
     }
 
-    /* Animations */
-    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes pulseCore { 0%, 100% { transform: scale(0.97); opacity: 0.85; } 50% { transform: scale(1.03); opacity: 1; } }
-    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     @keyframes tickerMove { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    @keyframes kzPulse { 0%, 100% { box-shadow: 0 0 0 rgba(56,189,248,0); } 50% { box-shadow: 0 0 12px rgba(56,189,248,0.35); } }
-
+    .ticker-track { display: flex; width: max-content; animation: tickerMove 42s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+    @keyframes pulseCore { 0%, 100% { opacity: 0.72; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes kzPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); } 50% { box-shadow: 0 0 14px 2px rgba(56, 189, 248, 0.18); } }
     .spin-slow { animation: spinSlow 24s linear infinite; }
-    .spin-rev { animation: spinRev 18s linear infinite; }
-    .pulse-core { animation: pulseCore 3.5s ease-in-out infinite; }
+    .spin-rev { animation: spinRev 16s linear infinite; }
+    .pulse-core { animation: pulseCore 3.2s ease-in-out infinite; }
+    .typing-cursor { display: inline-block; width: 7px; height: 14px; background: var(--agent-color); margin-left: 3px; vertical-align: middle; animation: blinkCursor 0.9s infinite; }
     .kz-lit { animation: kzPulse 2.4s ease-in-out infinite; }
-    .typing-cursor { display: inline-block; width: 6px; height: 13px; background: var(--agent-color); margin-left: 4px; vertical-align: middle; animation: blinkCursor 0.9s infinite; }
-
-    .ticker-wrap { overflow: hidden; white-space: nowrap; mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent); }
-    .ticker-track { display: inline-flex; gap: 2rem; animation: tickerMove 42s linear infinite; }
-    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #030712; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
   </style>
 </head>
-<body class="flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-100">
+<body class="selection:bg-sky-500 selection:text-slate-950">
+  <canvas id="constellation-canvas"></canvas>
 
-  <!-- REDES NEURONALES VISIBLES ENCIMA DEL FONDO NEGRO (NO BLOQUEA CLICS) -->
-  <canvas id="constellation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-
-  <!-- PANTALLA DE BIENVENIDA 100% OPACA (SIN TRANSPARENCIA) -->
-  <div id="boot-screen" onclick="enterLaticce(false)" class="fixed inset-0 z-40 bg-[#030712] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
-    <div class="relative z-10 max-w-md w-full space-y-6">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-slate-950/90 text-[10px] font-mono-code tracking-[0.2em] text-sky-300 uppercase shadow-[0_0_20px_rgba(56,189,248,0.18)]">
-        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
-        SISTEMA NEURONAL INSTITUCIONAL · UTC-4
-      </div>
-
-      <h1 class="font-hud text-4xl sm:text-5xl font-black tracking-[0.26em] text-white drop-shadow-[0_0_28px_rgba(56,189,248,0.4)] pl-2">
-        LATICCE
-      </h1>
-
-      <p class="text-xs sm:text-sm text-slate-300 font-normal tracking-wide">
-        Sincronizando 7 agentes · Flujo institucional · Horario UTC-4
-      </p>
-
-      <div class="pt-2">
-        <button id="boot-enter-btn" type="button" onclick="event.stopPropagation(); enterLaticce(false)" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-hud font-extrabold text-xs tracking-[0.16em] shadow-[0_0_30px_rgba(56,189,248,0.45)] transition-all">
-          ENTRAR A CABINA →
-        </button>
-      </div>
+  <!-- PANTALLA DE ARRANQUE -->
+  <div id="boot-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center" style="background: rgba(3, 7, 18, 0.94); backdrop-filter: blur(18px);">
+    <div class="relative w-44 h-44 flex items-center justify-center mb-6">
+      <svg viewBox="0 0 200 200" class="w-full h-full">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 6" opacity="0.55" class="spin-slow" style="transform-origin:100px 100px" />
+        <polygon points="100,18 172,143 28,143" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.85" />
+        <circle cx="100" cy="104" r="34" fill="none" stroke="#0ea5e9" stroke-width="1.2" opacity="0.65" />
+        <circle cx="100" cy="104" r="8" fill="#38bdf8" class="pulse-core" />
+      </svg>
     </div>
+    <div class="font-hud text-2xl sm:text-3xl font-black tracking-[0.26em] text-white">LATICCE</div>
+    <p class="text-xs sm:text-sm text-sky-300/80 mt-2 max-w-md">Cabina Neuronal de Análisis Institucional · Swing First · Horario UTC-4</p>
+    <button id="boot-enter-btn" type="button" onclick="enterLaticce(false)" class="mt-7 px-7 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-hud font-bold text-xs tracking-widest transition cursor-pointer shadow-lg shadow-sky-500/25">ENTRAR A CABINA (4S) →</button>
   </div>
 
   <!-- TRANSICIÓN DE AGENTE -->
-  <div id="agent-intro-overlay" class="fixed inset-0 z-30 pointer-events-none hidden flex items-center justify-center bg-[#030712]/90">
-    <div class="text-center space-y-1.5">
-      <div id="intro-title" class="font-hud text-3xl sm:text-4xl font-black tracking-[0.24em] text-white">JARVIS</div>
-      <div id="intro-sub" class="text-[11px] font-mono-code tracking-[0.22em] text-sky-300 uppercase">ASISTENTE DE MANDO</div>
+  <div id="agent-intro-overlay" class="hidden fixed inset-0 z-40 pointer-events-none flex items-center justify-center" style="background: rgba(3, 7, 18, 0.78); backdrop-filter: blur(12px);">
+    <div class="text-center space-y-2">
+      <div id="intro-title" class="font-hud text-3xl sm:text-4xl font-black tracking-[0.22em]" style="color: var(--agent-color)">JARVIS</div>
+      <div id="intro-sub" class="text-xs font-mono-code tracking-widest text-slate-300 uppercase">ASISTENTE DE MANDO</div>
     </div>
   </div>
 
-  <!-- TICKER SUPERIOR -->
-  <div class="relative z-30 border-b border-slate-800/70 bg-[#030712]/90 backdrop-blur-md py-1.5 px-4 text-[11px] font-mono-code">
-    <div class="ticker-wrap max-w-6xl mx-auto">
-      <div id="live-ticker-track" class="ticker-track text-slate-400">
-        <span>CARGANDO FLUJO DE MERCADO...</span>
+  <!-- MODAL AMPLIADO DEL GRÁFICO ULTRÓN -->
+  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex flex-col p-3 sm:p-5">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/50 text-sky-300 font-hud font-bold text-xs">🎯 GRÁFICO ULTRÓN AMPLIADO</span>
+        <strong id="uzoom-title" class="font-hud text-sm text-white">XAUUSD</strong>
+        <span id="uzoom-price" class="font-mono-code text-xs font-bold text-sky-300">--</span>
+      </div>
+      <div class="flex items-center gap-1.5 font-mono-code text-xs">
+        <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300 font-bold" data-tf="1w">1S</button>
+        <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1d">1D</button>
+        <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold" data-tf="4h">4H</button>
+        <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1h">1H</button>
+        <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="15m">15M</button>
+        <button type="button" onclick="closeUltronZoom()" class="ml-2 px-3 py-1 rounded-lg bg-red-500/20 border border-red-400/50 text-red-200 font-bold hover:bg-red-500/35">✕ CERRAR</button>
+      </div>
+    </div>
+    <div id="ultron-zoom-body" class="flex-1 min-h-0 mt-3 rounded-2xl border border-slate-800/80 bg-[#03060d] overflow-auto flex items-center justify-center p-2"></div>
+  </div>
+
+  <!-- MODAL AULA INTERACTIVA F.R.I.D.A.Y. -->
+  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-card border-sky-400/40 rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-3">
+        <div>
+          <span id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">MÓDULO</span>
+          <h3 id="fmodal-title" class="font-hud text-base sm:text-lg font-bold text-white mt-1">Título de la lección</h3>
+        </div>
+        <button type="button" onclick="closeFridayClassroom()" class="px-2.5 py-1 rounded-lg glass-sub text-slate-300 hover:text-white text-xs font-bold">✕ CERRAR</button>
+      </div>
+      <div class="flex gap-2 text-xs font-mono-code">
+        <button type="button" id="ftab-study" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">1. LECCIÓN PRÁCTICA</button>
+        <button type="button" id="ftab-quiz" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg glass-sub text-sky-200 font-bold">2. EXAMEN (3 PREGUNTAS)</button>
+        <button type="button" onclick="askFridayAboutCurrentLesson()" class="ml-auto px-3 py-1.5 rounded-lg glass-sub text-sky-300 font-bold">🔊 ESCUCHAR</button>
+      </div>
+      <div id="fstep-study" class="space-y-3 text-xs sm:text-sm leading-relaxed">
+        <div id="fmodal-body" class="text-slate-200 whitespace-pre-line"></div>
+        <div class="glass-sub border-sky-400/30 rounded-xl p-3.5 space-y-1">
+          <div class="text-[11px] font-mono-code font-bold text-sky-300">💡 EJEMPLO REAL EN EL MERCADO</div>
+          <div id="fmodal-example" class="text-xs text-slate-200 whitespace-pre-line"></div>
+        </div>
+        <div class="glass-sub border-emerald-500/35 rounded-xl p-3">
+          <div id="fmodal-rule" class="text-xs font-bold text-emerald-300"></div>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="switchFridayModalStep('QUIZ')" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-mono-code font-bold text-xs">IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
+        </div>
+      </div>
+      <div id="fstep-quiz" class="hidden space-y-4 text-xs">
+        <div id="fmodal-quiz-questions" class="space-y-3"></div>
+        <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="switchFridayModalStep('STUDY')" class="px-3 py-2 rounded-xl glass-sub text-slate-300 font-bold">◂ Volver a leer</button>
+          <button type="button" onclick="submitFridayQuiz()" class="px-5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono-code font-bold">CALIFICAR EXAMEN</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- BARRA DE CABECERA -->
-  <header class="relative z-30 max-w-6xl w-full mx-auto px-4 pt-3.5 pb-2 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <button type="button" onclick="showBoot()" title="Pantalla de inicio" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center font-hud font-black text-sky-400 text-sm hover:border-sky-400/50 transition cursor-pointer">
-        L
-      </button>
+  <!-- CINTA DE COTIZACIONES -->
+  <div class="app-layer w-full glass-nav border-t-0 border-b border-sky-500/15 overflow-hidden py-1.5">
+    <div id="live-ticker-track" class="ticker-track text-[11px] font-mono-code text-slate-300 gap-6 px-4">
+      <span>Cargando flujo institucional de mercado...</span>
+    </div>
+  </div>
+
+  <!-- CABECERA SUPERIOR -->
+  <header class="app-layer max-w-6xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="showBoot()" class="w-8 h-8 rounded-lg glass-card flex items-center justify-center font-hud font-bold text-sky-400 text-xs hover:border-sky-300 transition cursor-pointer" title="Pantalla de inicio">L</button>
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-hud font-bold text-sm tracking-[0.18em] text-white">LATICCE</span>
-          <span id="killzone-badge" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-800 text-sky-300 font-mono-code text-[10px]">UTC-4 --:--</span>
-          <span id="killzone-window-pill" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-800 text-slate-400 text-[10px] font-medium">SESIÓN</span>
+          <span class="font-hud font-bold tracking-wider text-sm text-white">LATICCE</span>
+          <span id="killzone-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded-md glass-sub text-sky-300">UTC-4 --:--</span>
+          <span id="killzone-window-pill" class="text-[10px] font-mono-code px-2 py-0.5 rounded-md glass-sub text-slate-300">KILLZONE</span>
         </div>
-        <div class="flex items-center gap-2 text-[10px] font-mono-code text-slate-400 mt-0.5">
-          <span id="last-updated">Sincronizando...</span>
-          <span class="text-slate-600">·</span>
-          <span id="live-feed-badge" class="text-emerald-400">● LIVE --:--:-- UTC-4</span>
+        <div class="flex flex-wrap items-center gap-2 mt-0.5">
+          <div id="last-updated" class="text-[11px] text-slate-400">Sincronizando data.json...</div>
+          <button id="reload-market-btn" type="button" onclick="forceReloadMarketData()" title="Actualizar data.json ahora" class="px-1.5 py-0.5 rounded glass-sub hover:border-sky-400/50 text-sky-300 text-[11px] font-bold leading-none transition cursor-pointer">↻</button>
+          <span id="live-feed-badge" class="text-[10px] font-mono-code text-sky-400/90">● LIVE</span>
         </div>
       </div>
     </div>
-
-    <div class="flex items-center gap-1.5 font-mono-code text-[10px]">
-      <button id="ai-brain-btn" type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1.5 rounded-lg glass-card text-sky-300 hover:border-sky-400/50 transition cursor-pointer">🧠 IA</button>
-      <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white transition cursor-pointer">🎙️ TIMBRE</button>
-      <button id="voice-toggle-btn" type="button" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 transition cursor-pointer">VOZ ON</button>
-      <button id="view-mode-btn" type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 hover:bg-sky-500/25 text-sky-200 font-semibold transition cursor-pointer">PANEL ▸</button>
-      <button id="reload-market-btn" type="button" onclick="forceReloadMarketData()" title="Actualizar datos" class="w-8 h-8 rounded-lg glass-card flex items-center justify-center text-slate-300 hover:text-sky-300 hover:border-sky-400/50 active:scale-95 transition cursor-pointer">↻</button>
+    <div class="flex items-center gap-1.5 text-xs font-mono-code">
+      <button id="ai-brain-btn" type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1.5 rounded-lg glass-card text-sky-300 text-[10px] cursor-pointer">🧠 IA</button>
+      <button id="voice-toggle-btn" type="button" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-400 text-[10px] cursor-pointer">VOZ OFF</button>
+      <button id="view-mode-btn" type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px] transition cursor-pointer">PANEL ▸</button>
+      <button type="button" onclick="showBoot()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white text-[11px] cursor-pointer">↻</button>
     </div>
   </header>
 
   <!-- VISTA 1: CABINA NEURONAL -->
-  <main id="cockpit-view" class="relative z-20 flex-1 max-w-4xl w-full mx-auto px-4 py-4 flex flex-col items-center justify-center gap-5">
-    <div class="text-center space-y-1">
-      <div id="agent-state-label" class="text-[10px] font-mono-code tracking-[0.28em] text-slate-400 uppercase">E N &nbsp; E S P E R A</div>
-      <div id="agent-role-label" class="font-hud text-xs sm:text-sm font-bold tracking-[0.16em] text-sky-300">JARVIS · ASISTENTE DE MANDO</div>
-      <div id="agent-voice-profile" class="text-[10px] font-mono-code text-slate-500">PERFIL VOCAL: MAYORDOMO CULTO</div>
-    </div>
-
-    <!-- NÚCLEO HOLOGRÁFICO -->
-    <div class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center">
+  <main id="cockpit-view" class="app-layer max-w-4xl mx-auto px-4 pt-2 pb-24 flex flex-col items-center">
+    <div id="agent-state-label" class="text-[10px] font-mono-code tracking-[0.28em] text-slate-400 uppercase mb-1">E N &nbsp; E S P E R A</div>
+    <div onclick="startVoiceRecognition()" title="Pulsa para hablar" class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center cursor-pointer select-none my-1">
       <div id="agent-core-visual" class="w-full h-full"></div>
-      <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-        <div id="agent-hero-metric" class="font-hud text-sm sm:text-base font-black text-white tracking-wide">ESCANEANDO</div>
-        <div id="agent-hero-sub" class="text-[9px] font-mono-code tracking-[0.18em] text-sky-300 mt-1 uppercase">SWING FIRST</div>
+      <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center">
+        <div id="agent-hero-metric" class="font-hud text-base sm:text-lg font-black text-white drop-shadow">ESCANEANDO</div>
+        <div id="agent-hero-sub" class="text-[10px] font-mono-code tracking-widest text-sky-300/90 mt-0.5 uppercase">SWING FIRST</div>
       </div>
     </div>
-
-    <!-- CAJA DE DIÁLOGO -->
-    <div class="w-full glass-card agent-glow rounded-2xl p-4 sm:p-5 space-y-3 transition-all">
-      <div id="agent-dialogue-box" class="text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[56px] max-h-40 overflow-y-auto pr-1">
-        Iniciando red neuronal institucional...
+    <div class="text-center mb-3">
+      <div id="agent-role-label" class="font-hud text-xs tracking-[0.2em] uppercase" style="color: var(--agent-color)">JARVIS · ASISTENTE DE MANDO</div>
+      <div class="flex items-center justify-center gap-2 mt-1">
+        <span id="agent-voice-profile" class="text-[10px] font-mono-code tracking-wider text-slate-400 uppercase">PERFIL VOCAL: MAYORDOMO CULTO</span>
+        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-0.5 rounded glass-sub hover:border-sky-400/50 text-[10px] font-mono-code text-sky-300 cursor-pointer">TIMBRE ↻</button>
       </div>
-
-      <div id="quick-replies" class="flex flex-wrap gap-1.5 pt-1"></div>
-
-      <form onsubmit="handleCockpitChat(event)" class="flex items-center gap-2 pt-1">
-        <button type="button" onclick="startVoiceRecognition()" title="Hablar" class="w-9 h-9 rounded-xl glass-sub hover:border-sky-400/50 flex items-center justify-center text-sky-300 shrink-0 transition cursor-pointer">🎤</button>
-        <input id="cockpit-input" type="text" placeholder="Pregunta a JARVIS sobre pares, entradas Swing/Day o macro..." class="flex-1 bg-slate-950/70 border border-slate-800 focus:border-sky-400/60 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition cursor-pointer">ENVIAR</button>
-      </form>
     </div>
+    <div class="w-full glass-card rounded-2xl p-4 sm:p-5 mb-3">
+      <div id="agent-dialogue-box" class="text-sm sm:text-[15px] leading-relaxed text-slate-100 min-h-[68px] max-h-48 overflow-y-auto pr-1"></div>
+      <div id="quick-replies" class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-800/70"></div>
+    </div>
+    <form onsubmit="handleCockpitChat(event)" class="w-full glass-card rounded-xl p-1.5 flex items-center gap-2">
+      <button type="button" onclick="startVoiceRecognition()" class="px-2.5 py-2 text-sky-400 hover:text-sky-300 text-sm cursor-pointer">🎙</button>
+      <input id="cockpit-input" type="text" autocomplete="off" placeholder="Pregunta a JARVIS sobre pares, entradas Swing/Day o macro..." class="flex-1 bg-transparent px-2 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none" />
+      <button type="submit" class="px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-hud font-bold text-xs tracking-wider transition cursor-pointer">ENVIAR</button>
+    </form>
   </main>
 
-  <!-- VISTA 2: PANEL DE MANDO COMPLETO -->
-  <section id="panel-view" class="hidden relative z-20 flex-1 max-w-6xl w-full mx-auto px-4 py-3 space-y-4">
-
-    <!-- NAVEGACIÓN DE PESTAÑAS -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-code">
-        <button type="button" data-pt="jarvis" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">⚡ JARVIS</button>
-        <button type="button" data-pt="daytrading" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">⚡ ULTRÓN DAY</button>
-        <button type="button" data-pt="weekly" onclick="switchPanelTab('weekly')" class="ptab px-3 py-1.5 rounded-lg glass-card text-indigo-300">🟣 SEMANAL (1S)</button>
-        <button type="button" data-pt="streaks" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">🔥 RACHAS</button>
-        <button type="button" data-pt="vision" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">👁️ VISIÓN</button>
-        <button type="button" data-pt="ultron" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" data-pt="friday" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">🎓 F.R.I.D.A.Y.</button>
-        <button type="button" data-pt="karen" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300">📓 DIARIO KAREN</button>
+  <!-- VISTA 2: PANEL COMPLETO -->
+  <section id="panel-view" class="hidden app-layer max-w-6xl mx-auto px-4 pt-2 pb-24 space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-mono-code">
+        <button onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold" data-pt="jarvis">⚡ JARVIS</button>
+        <button onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded-lg glass-card text-cyan-300 font-semibold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
+        <button onclick="switchPanelTab('weekly')" class="ptab px-3 py-1.5 rounded-lg glass-card text-indigo-300 font-semibold" data-pt="weekly">🟣 SEMANAL (1S)</button>
+        <button onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300" data-pt="streaks">🔥 RACHAS</button>
+        <button onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300" data-pt="vision">👁️ VISIÓN</button>
+        <button onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
+        <button onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300" data-pt="friday">🎓 F.R.I.D.A.Y.</button>
+        <button onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded-lg glass-card text-slate-300" data-pt="karen">📓 DIARIO KAREN</button>
       </div>
-      <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white text-[11px] font-mono-code">◂ CABINA</button>
+      <button id="jump-pinned-btn" type="button" onclick="jumpToPinnedOperations()" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 text-emerald-300 font-mono-code font-bold text-[11px] cursor-pointer">📌 FIJADAS (0)</button>
     </div>
 
-    <!-- TAB 1: JARVIS -->
-    <div id="ptab-jarvis" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-code">
-          <button id="jsub-swing" type="button" onclick="setJarvisSubView('SWING_FIRST')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-          <button id="jsub-all" type="button" onclick="setJarvisSubView('ALL')" class="px-3 py-1.5 rounded-lg glass-card text-slate-300 font-semibold">📋 TODOS LOS ACTIVOS</button>
+    <div id="ptab-jarvis" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 glass-card rounded-2xl p-2.5 text-xs font-mono-code">
+        <div class="flex items-center gap-1.5">
+          <button id="jsub-swing" onclick="setJarvisSubView('SWING_FIRST')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
+          <button id="jsub-all" onclick="setJarvisSubView('ALL')" class="px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-semibold">🌐 TODOS LOS ACTIVOS</button>
         </div>
-        <button id="jump-pinned-btn" type="button" onclick="jumpToPinnedOperations()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono-code font-semibold text-[11px]">
-          📌 FIJADAS (0)
-        </button>
+        <span class="text-[11px] text-slate-400 px-2">Horario institucional: <strong class="text-sky-300">UTC-4</strong></span>
       </div>
-
-      <!-- FILTROS + BUSCADOR -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex flex-wrap gap-1.5 text-[10px] font-mono-code">
-          <button type="button" data-pf="ALL" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">TODOS</button>
-          <button type="button" data-pf="ALIGNED" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300">✔ VAN JUNTOS</button>
-          <button type="button" data-pf="SWING" onclick="setPanelFilter('SWING')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300">🌊 POTENCIAL SWING</button>
-          <button type="button" data-pf="OBFVG" onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300">💎 ZONA VÁLIDA</button>
-          <button type="button" data-pf="NEAR" onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300">🔵 CERCA ENTRADA</button>
-        </div>
-
-        <div class="relative w-full sm:w-64">
-          <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par (XAU, EURUSD...)" class="w-full glass-card rounded-lg pl-3 pr-7 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400/50" />
-          <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-white text-xs">✕</button>
-        </div>
+      <div id="focus-pick-banner" class="hidden glass-card border-sky-400/50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3"></div>
+      <div class="flex flex-wrap gap-1.5 text-xs font-mono-code">
+        <button onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold" data-pf="ALL">TODOS</button>
+        <button onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-emerald-400" data-pf="ALIGNED">✔ VAN JUNTOS</button>
+        <button onclick="setPanelFilter('SWING')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-sky-300" data-pf="SWING">🌊 POTENCIAL SWING</button>
+        <button onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-cyan-300" data-pf="OBFVG">▼ ZONA VÁLIDA</button>
+        <button onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded-lg glass-card text-sky-200" data-pf="NEAR">🔵 CERCA ENTRADA</button>
       </div>
+      <div class="relative flex items-center">
+        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par (XAU, EURUSD...)" class="w-full h-10 px-3.5 pr-9 rounded-xl glass-card focus:border-sky-400 focus:outline-none text-xs font-mono-code text-white placeholder-slate-400" />
+        <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start"></div>
 
-      <!-- BANNER FOCO PRINCIPAL #1 -->
-      <div id="focus-pick-banner" class="hidden glass-card border-sky-400/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3"></div>
-
-      <!-- OPERACIONES FIJADAS -->
-      <div id="pinned-operations-section" class="glass-card rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 font-mono-code text-xs">
-            <span class="text-emerald-400 font-bold">📌 OPERACIONES FIJADAS</span>
-            <span id="pinned-section-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">0</span>
+      <div id="pinned-operations-section" class="glass-card border-emerald-500/40 rounded-2xl p-4 space-y-3 mt-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h4 class="font-hud text-xs sm:text-sm font-bold text-emerald-300">📌 OPERACIONES FIJADAS</h4>
+            <span id="pinned-section-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-mono-code font-bold text-[10px]">0</span>
           </div>
-          <span class="text-[11px] text-slate-500">Acceso directo a tus entradas guardadas</span>
+          <span class="text-[10px] text-slate-400">Acceso directo a tus entradas guardadas</span>
         </div>
-        <div id="pinned-operations-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div id="pinned-operations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
-
-      <!-- CUADRÍCULA DE ACTIVOS -->
-      <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </div>
 
-    <!-- TAB 2: ULTRÓN DAY -->
-    <div id="ptab-daytrading" class="hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div id="ptab-daytrading" class="hidden glass-card border-cyan-500/35 rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
         <div>
-          <h2 class="font-hud text-sm font-bold text-cyan-300 tracking-wider">⚡ ULTRÓN DAY · SCALPING Y REENTRADAS (15M / 1H)</h2>
-          <p class="text-[11px] text-slate-400">Entradas rápidas a favor de la estructura mayor (1S y 1D).</p>
+          <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · INTRADÍA (15M / 1H) A FAVOR DE TENDENCIA</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Solo reentradas y scalps alineados con la dirección mayor (1S y 1D).</p>
         </div>
-        <span id="daytrading-count-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-mono-code text-[11px] font-bold">0 INTRADAY</span>
+        <span id="daytrading-count-badge" class="text-xs font-mono-code font-bold text-cyan-300">0 INTRADAY</span>
       </div>
-      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </div>
 
-    <!-- TAB 3: OBSERVADOR SEMANAL (1S) -->
-    <div id="ptab-weekly" class="hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div id="ptab-weekly" class="hidden glass-card border-indigo-500/40 rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
         <div>
-          <h2 class="font-hud text-sm font-bold text-indigo-300 tracking-wider">🟣 OBSERVADOR SEMANAL (1S) · GIROS HISTÓRICOS</h2>
-          <p class="text-[11px] text-slate-400">Zonas institucionales de giro en temporalidad semanal (rectángulos morados).</p>
+          <h3 class="font-hud text-sm font-bold text-indigo-300">🟣 OBSERVADOR SEMANAL (1S) · ZONAS DE GIRO HISTÓRICO</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Velas semanales extremas (rectángulo morado entre cuerpo interno y mecha externa) como alerta visual de giro.</p>
         </div>
-        <span id="weekly-count-badge" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 font-mono-code text-[11px] font-bold">0 ZONAS 1S</span>
+        <span id="weekly-count-badge" class="text-xs font-mono-code font-bold text-indigo-300">0 ZONAS 1S</span>
       </div>
-      <div id="panel-weekly-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="panel-weekly-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </div>
 
-    <!-- TAB 4: RACHAS (H.O.M.E.R.) -->
     <div id="ptab-streaks" class="hidden glass-card rounded-2xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
         <div>
-          <h2 class="font-hud text-sm font-bold text-white tracking-wider">🔥 AUDITORÍA DE RACHAS SEMANALES</h2>
-          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400">Semana activa · Solo cuenta TP1 o Stop Loss.</p>
+          <h3 class="font-hud text-sm font-bold text-sky-300">🔥 H.O.M.E.R. · RACHAS DE LA SEMANA</h3>
+          <p id="streaks-week-subtitle" class="text-[11px] text-slate-400 mt-0.5">Registro automático de TP1 o Stop en la semana activa.</p>
         </div>
-        <span id="streaks-badge-top" class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono-code text-[11px] font-bold">RACHA: 0</span>
+        <span id="streaks-badge-top" class="px-3 py-1 rounded-full glass-sub text-sky-300 font-mono-code font-bold text-xs">RACHA: 0</span>
       </div>
-
       <div class="flex gap-2 text-xs font-mono-code">
-        <button id="stab-swing" type="button" onclick="setStreaksSubTab('SWING')" class="px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">🌊 SWING (0W / 0L)</button>
+        <button id="stab-swing" type="button" onclick="setStreaksSubTab('SWING')" class="px-3.5 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold">🌊 SWING (0W / 0L)</button>
         <button id="stab-day" type="button" onclick="setStreaksSubTab('DAY')" class="px-3.5 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold">⚡ DAY / SCALPING (0W / 0L)</button>
       </div>
-
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center font-mono-code">
-        <div class="glass-sub rounded-xl p-3"><div class="text-[10px] text-slate-400">GANADAS</div><div id="st-wins" class="text-lg font-bold text-emerald-400 mt-0.5">0</div></div>
-        <div class="glass-sub rounded-xl p-3"><div class="text-[10px] text-slate-400">PERDIDAS</div><div id="st-losses" class="text-lg font-bold text-red-400 mt-0.5">0</div></div>
-        <div class="glass-sub rounded-xl p-3"><div class="text-[10px] text-slate-400">ACIERTO</div><div id="st-winrate" class="text-lg font-bold text-sky-300 mt-0.5">0%</div></div>
-        <div class="glass-sub rounded-xl p-3"><div class="text-[10px] text-slate-400">MEJOR RACHA</div><div id="st-best" class="text-lg font-bold text-cyan-300 mt-0.5">0</div></div>
-        <div class="glass-sub rounded-xl p-3 col-span-2 sm:col-span-1"><div class="text-[10px] text-slate-400">SIN ENTRAR</div><div id="st-skipped" class="text-lg font-bold text-slate-300 mt-0.5">0</div></div>
+        <div class="glass-sub border-emerald-500/30 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-1">0</div></div>
+        <div class="glass-sub border-red-500/30 rounded-xl p-3"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-1">0</div></div>
+        <div class="glass-sub border-sky-500/30 rounded-xl p-3"><div class="text-[10px] text-sky-400">% ACIERTO</div><div id="st-winrate" class="font-hud text-xl font-black text-sky-300 mt-1">0%</div></div>
+        <div class="glass-sub border-cyan-500/30 rounded-xl p-3"><div class="text-[10px] text-cyan-400">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-1">0</div></div>
+        <div class="glass-sub rounded-xl p-3 col-span-2 sm:col-span-1"><div class="text-[10px] text-slate-400">SIN ENTRADA</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-1">0</div></div>
       </div>
-
       <div id="streaks-records-list" class="space-y-2 text-xs"></div>
     </div>
 
-    <!-- TAB 5: VISIÓN (MACROECONOMÍA) -->
-    <div id="ptab-vision" class="hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-hud text-sm font-bold text-sky-300 tracking-wider">👁️ VISIÓN · RADAR MACROECONÓMICO</h2>
-        <span id="vision-dxy-badge" class="px-2.5 py-1 rounded-lg glass-sub text-sky-300 font-mono-code text-[11px] font-bold">DXY -- · US10Y --%</span>
+    <div id="ptab-vision" class="hidden glass-card rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <h3 class="font-hud text-sm font-bold text-sky-300">👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
+        <span id="vision-dxy-badge" class="text-xs font-mono-code text-sky-300 font-bold">DXY -- · US10Y --%</span>
       </div>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-mono-code pb-1">
-        <button type="button" data-vs="resumen" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0">RESUMEN</button>
-        <button type="button" data-vs="cuadrante" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0">CUADRANTE DIVISAS</button>
-        <button type="button" data-vs="bancos" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0">BANCOS CENTRALES</button>
-        <button type="button" data-vs="tasas" onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0">BONOS Y DXY</button>
-        <button type="button" data-vs="noticias" onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0">NOTICIAS</button>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-mono-code">
+        <button onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold shrink-0" data-vs="resumen">📋 RESUMEN</button>
+        <button onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE DIVISAS</button>
+        <button onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS CENTRALES</button>
+        <button onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="tasas">📈 TASAS & BONOS</button>
+        <button onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS</button>
       </div>
-      <div id="vision-sub-content" class="text-xs space-y-2.5"></div>
+      <div id="vision-sub-content" class="space-y-3 text-xs"></div>
     </div>
 
-    <!-- TAB 6: GRÁFICO ULTRÓN -->
-    <div id="ptab-ultron" class="hidden glass-card rounded-2xl p-4 space-y-3.5">
-      <div id="panel-ultron-selector" class="grid grid-cols-3 sm:grid-cols-7 gap-1.5"></div>
+    <div id="ptab-ultron" class="hidden glass-card rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono-code">
+          <button id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold">🌊 ULTRÓN SWING</button>
+          <button id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold">⚡ ULTRÓN DAY</button>
+          <button id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold">🟣 GIROS 1S</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="pu-pin-btn" type="button" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg glass-card text-sky-300 font-mono-code font-bold text-[11px] cursor-pointer">📌 FIJAR OPERACIÓN</button>
+          <button type="button" onclick="openUltronZoom()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 font-mono-code font-bold text-[11px] cursor-pointer">⛶ AMPLIAR</button>
+        </div>
+      </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-800/70">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="ultron-pair-dropdown" onchange="selectedSymbol=this.value;renderPanelUltron();" class="bg-slate-950 border border-slate-700 hover:border-sky-400/60 rounded-xl px-3 py-1.5 text-xs font-mono-code font-bold text-white outline-none cursor-pointer">
-            <option value="XAUUSD">XAUUSD (CARGANDO...)</option>
-          </select>
-          <span id="pu-dir-pill" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono-code font-bold">--</span>
-          <span id="pu-pending-note" class="text-[11px] text-slate-400">Sin zona activa pendiente</span>
+          <select id="ultron-pair-dropdown" onchange="selectedSymbol=this.value;renderPanelUltron();" class="px-3 py-1.5 rounded-xl glass-card text-white font-hud font-bold text-xs focus:border-sky-400 focus:outline-none cursor-pointer"></select>
+          <span id="pu-dir-pill" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 text-xs font-mono-code font-bold">--</span>
+          <span id="pu-pending-note" class="text-xs font-mono-code text-slate-400">Sin zona activa pendiente</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-code">
-          <button id="umode-swing" type="button" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">SWING</button>
-          <button id="umode-day" type="button" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold">DAY</button>
-          <button id="umode-weekly" type="button" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold">1S GIROS</button>
-          <span class="text-slate-700 mx-0.5">|</span>
-          <button type="button" data-tf="15m" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300">15M</button>
-          <button type="button" data-tf="1h" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300">1H</button>
-          <button type="button" data-tf="4h" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">4H</button>
-          <button type="button" data-tf="1d" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300">1D</button>
-          <button type="button" data-tf="1w" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300">1S</button>
-          <button type="button" onclick="openUltronZoom()" title="Ampliar gráfico" class="px-2.5 py-1 rounded-lg glass-sub text-sky-300 hover:text-white">⛶</button>
+        <div class="flex gap-1 font-mono-code">
+          <button onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300 font-bold" data-tf="1w">1S</button>
+          <button onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1d">1D</button>
+          <button onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold" data-tf="4h">4H</button>
+          <button onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1h">1H</button>
+          <button onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="15m">15M</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 glass-sub rounded-xl p-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <strong id="pu-sym" class="font-hud text-base text-white">XAUUSD</strong>
-          <span id="pu-price" class="font-mono-code text-sm font-bold text-sky-300">--</span>
-          <span id="pu-status" class="text-xs text-slate-300">--</span>
-          <span id="pu-winprob" class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono-code text-[10px] font-bold">--</span>
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="panel-ultron-selector"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+        <div>
+          <span id="pu-sym" class="font-hud font-bold text-sky-400 text-base">XAUUSD</span>
+          <span id="pu-price" class="ml-2 font-mono-code font-bold text-sky-200">--</span>
+          <span id="pu-status" class="ml-2 text-emerald-400">--</span>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="pu-strength" class="text-[11px] text-slate-400"></span>
-          <button id="pu-pin-btn" type="button" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg glass-card text-sky-300 font-mono-code font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-code">
+          <span id="pu-strength" class="px-2.5 py-1 rounded-lg glass-sub text-slate-200">--</span>
+          <span id="pu-winprob" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">--%</span>
         </div>
       </div>
 
-      <div id="ultron-svg-wrap" class="rounded-xl overflow-hidden border border-slate-800/80 bg-[#03060d]"></div>
+      <div id="pu-advice-box" class="glass-sub rounded-xl p-3 text-xs">
+        <div class="text-[10px] font-mono-code text-slate-400 uppercase">DICTAMEN INSTITUCIONAL</div>
+        <div id="pu-advice" class="font-bold text-slate-200 mt-1">--</div>
+      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 text-xs">
-        <div id="pu-advice-box" class="glass-sub rounded-xl p-3">
-          <div class="text-[10px] font-mono-code text-slate-400">DICTAMEN INSTITUCIONAL</div>
-          <div id="pu-advice" class="font-bold text-slate-200 mt-1">--</div>
-          <div class="text-[11px] text-slate-400 mt-1.5 flex gap-3">
-            <span>1S: <strong id="pu-bias-w" class="text-slate-200">--</strong></span>
-            <span>1D: <strong id="pu-bias-d" class="text-slate-200">--</strong></span>
-            <span>4H: <strong id="pu-bias-4h" class="text-slate-200">--</strong></span>
-            <span>ATR: <strong id="pu-atr" class="text-slate-200">--</strong></span>
-            <span class="hidden">R20: <strong id="pu-r20">--</strong></span>
-          </div>
-        </div>
+      <div class="grid grid-cols-5 gap-2 text-xs font-mono-code">
+        <div class="glass-sub rounded-xl p-2"><div class="text-[9px] text-slate-400">1S</div><div id="pu-bias-w" class="font-bold text-white mt-0.5">--</div></div>
+        <div class="glass-sub rounded-xl p-2"><div class="text-[9px] text-slate-400">1D</div><div id="pu-bias-d" class="font-bold text-white mt-0.5">--</div></div>
+        <div class="glass-sub rounded-xl p-2"><div class="text-[9px] text-slate-400">4H</div><div id="pu-bias-4h" class="font-bold text-white mt-0.5">--</div></div>
+        <div class="glass-sub rounded-xl p-2"><div class="text-[9px] text-sky-400">ATR</div><div id="pu-atr" class="font-bold text-sky-200 mt-0.5">--</div></div>
+        <div class="glass-sub rounded-xl p-2"><div class="text-[9px] text-cyan-400">R20</div><div id="pu-r20" class="font-bold text-cyan-200 mt-0.5">--</div></div>
+      </div>
 
-        <div class="lg:col-span-2 grid grid-cols-5 gap-1.5 font-mono-code text-[11px]">
-          <div class="glass-sub rounded-xl p-2.5"><span class="text-[10px] text-sky-400">ENTRADA</span><div id="pu-entry" class="font-bold text-white mt-0.5">--</div><div id="pu-dist" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
-          <div class="glass-sub rounded-xl p-2.5"><span class="text-[10px] text-red-400">STOP LOSS</span><div id="pu-sl" class="font-bold text-red-400 mt-0.5">--</div><div id="pu-sl-pips" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
-          <div class="glass-sub rounded-xl p-2.5"><span class="text-[10px] text-indigo-400">BE (+1R)</span><div id="pu-be" class="font-bold text-indigo-300 mt-0.5">--</div><div class="text-[10px] text-slate-400 mt-0.5">Protección</div></div>
-          <div class="glass-sub rounded-xl p-2.5"><span id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1 (1:2)</span><div id="pu-tp1" class="font-bold text-emerald-400 mt-0.5">--</div><div id="pu-tp1-pips" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
-          <div class="glass-sub rounded-xl p-2.5"><span id="pu-tp2-lbl" class="text-[10px] text-teal-300">SWING TP</span><div id="pu-tp2" class="font-bold text-teal-300 mt-0.5">--</div><div id="pu-tp2-pips" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
-        </div>
+      <div onclick="openUltronZoom()" title="Toca para ampliar el gráfico" class="w-full bg-[#03060d] border border-slate-800/80 hover:border-sky-400/50 rounded-2xl overflow-hidden cursor-zoom-in transition">
+        <div id="ultron-svg-wrap" class="w-full"></div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono-code">
+        <div class="glass-sub rounded-xl p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
+        <div class="glass-sub rounded-xl p-2.5"><div class="text-[10px] text-red-400">STOP LOSS</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
+        <div class="glass-sub border-indigo-500/30 rounded-xl p-2.5"><div class="text-[10px] text-indigo-300">BE (+1R)</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">Protección</div></div>
+        <div class="glass-sub rounded-xl p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1 (1:2)</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
+        <div class="glass-sub rounded-xl p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-sky-300">SWING TP</div><div id="pu-tp2" class="font-bold text-sky-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-sky-200">--</div></div>
       </div>
     </div>
 
-    <!-- TAB 7: ACADEMIA F.R.I.D.A.Y. -->
-    <div id="ptab-friday" class="hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div id="ptab-friday" class="hidden glass-card rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
         <div>
-          <h2 class="font-hud text-sm font-bold text-indigo-300 tracking-wider">🎓 ACADEMIA INSTITUCIONAL F.R.I.D.A.Y.</h2>
-          <p class="text-[11px] text-slate-400">22 módulos prácticos con examen de certificación y sincronización en la nube.</p>
+          <h3 class="font-hud text-sm font-bold text-sky-300">🎓 ACADEMIA INSTITUCIONAL F.R.I.D.A.Y. (22 MÓDULOS)</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Aprende LATICCE, estructura SMC y macroeconomía con examen de 3 preguntas (mínimo 2/3 para aprobar).</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="panel-course-pct" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 font-mono-code text-[11px] font-bold">0% (0/22)</span>
-          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded-lg glass-sub text-slate-300 hover:text-white font-mono-code text-[11px]">☁️ NUBE</button>
-        </div>
+        <span id="panel-course-pct" class="text-xs font-mono-code font-bold text-sky-300">0% (0/22)</span>
       </div>
-
-      <div class="flex flex-wrap gap-1.5 text-[11px] font-mono-code">
-        <button type="button" data-fc="ALL" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">TODOS (22)</button>
-        <button type="button" data-fc="PLATFORM" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300">⚡ PLATAFORMA</button>
-        <button type="button" data-fc="SMC" onclick="setFridayCategory('SMC')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300">🎯 TÉCNICO SMC</button>
-        <button type="button" data-fc="MACRO" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300">🌐 MACRO PRO</button>
+      <div class="flex flex-wrap gap-1.5 text-xs font-mono-code">
+        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold" data-fc="ALL">TODOS (22)</button>
+        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-cyan-300" data-fc="PLATFORM">⚡ PLATAFORMA (5)</button>
+        <button type="button" onclick="setFridayCategory('SMC')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-indigo-300" data-fc="SMC">🎯 SMC ESTRUCTURA (7)</button>
+        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300" data-fc="MACRO">🌐 MACRO PRO (10)</button>
       </div>
-
-      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
     </div>
 
-    <!-- TAB 8: DIARIO KAREN -->
-    <div id="ptab-karen" class="hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-hud text-sm font-bold text-blue-300 tracking-wider">📓 DIARIO Y PSICOTRADING · KAREN</h2>
-          <p class="text-[11px] text-slate-400">Registro personal sincronizable entre dispositivos.</p>
-        </div>
-        <div class="flex items-center gap-2 font-mono-code text-[11px]">
-          <span id="homer-stats-badge" class="px-2.5 py-1 rounded-lg glass-sub text-emerald-300 font-bold">ACIERTO: 0% (0.0R)</span>
-          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded-lg glass-sub text-slate-300 hover:text-white">☁️ TOKEN</button>
+    <div id="ptab-karen" class="hidden glass-card rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+        <h3 class="font-hud text-sm font-bold text-sky-300">📓 DIARIO DE KAREN</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded-lg glass-sub hover:border-sky-400/50 text-[11px] font-mono-code text-sky-300">☁️ NUBE / TOKEN</button>
+          <div id="homer-stats-badge" class="text-xs font-mono-code text-emerald-400 font-bold">ACIERTO: 0% (+0.0R)</div>
         </div>
       </div>
-
       <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-        <select id="j-pair" class="glass-sub rounded-xl px-3 py-2 text-white outline-none"><option value="XAUUSD">XAUUSD</option></select>
-        <select id="j-dir" class="glass-sub rounded-xl px-3 py-2 text-white outline-none"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
-        <select id="j-res" class="glass-sub rounded-xl px-3 py-2 text-white outline-none"><option value="WIN">GANADA (+2R)</option><option value="LOSS">PERDIDA (-1R)</option><option value="BE">BREAK EVEN (0R)</option></select>
-        <input id="j-note" type="text" required placeholder="Nota o emoción antes de entrar..." class="glass-sub rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none" />
-        <button type="submit" class="rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 transition">GUARDAR</button>
+        <select id="j-pair" class="glass-sub rounded-xl px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
+        <select id="j-dir" class="glass-sub rounded-xl px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
+        <select id="j-res" class="glass-sub rounded-xl px-2.5 py-2 text-white"><option value="WIN">GANADA (+2R)</option><option value="LOSS">PERDIDA (-1R)</option><option value="BE">BREAK EVEN (0R)</option></select>
+        <input id="j-note" type="text" placeholder="Nota o emoción..." required class="glass-sub rounded-xl px-2.5 py-2 text-white placeholder-slate-400" />
+        <button type="submit" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-mono-code font-bold rounded-xl px-3 py-2">ANOTAR</button>
       </form>
-
       <div id="journal-list" class="space-y-2 text-xs"></div>
     </div>
   </section>
 
-  <!-- MODAL AULA F.R.I.D.A.Y. -->
-  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-40 bg-[#030712]/95 flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full glass-card border-slate-700 rounded-2xl p-5 max-h-[88vh] overflow-y-auto space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div class="space-y-1">
-          <span id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold">MÓDULO</span>
-          <h3 id="fmodal-title" class="font-hud text-base font-bold text-white">Título</h3>
-        </div>
-        <button type="button" onclick="closeFridayClassroom()" class="px-2.5 py-1 rounded-lg glass-sub text-slate-400 hover:text-white text-xs">✕</button>
-      </div>
-
-      <div class="flex gap-2 text-xs font-mono-code">
-        <button id="ftab-study" type="button" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">1. LECCIÓN</button>
-        <button id="ftab-quiz" type="button" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg glass-sub text-sky-200 font-bold">2. EXAMEN (3)</button>
-        <button type="button" onclick="askFridayAboutCurrentLesson()" class="ml-auto px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold">🔊 ESCUCHAR</button>
-      </div>
-
-      <div id="fstep-study" class="space-y-3 text-xs leading-relaxed">
-        <div id="fmodal-body" class="whitespace-pre-line text-slate-200"></div>
-        <div class="glass-sub rounded-xl p-3 border-l-2 border-sky-400">
-          <div class="text-[10px] font-mono-code text-sky-400 font-bold mb-1">EJEMPLO PRÁCTICO</div>
-          <div id="fmodal-example" class="whitespace-pre-line text-slate-300"></div>
-        </div>
-        <div id="fmodal-rule" class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold"></div>
-      </div>
-
-      <div id="fstep-quiz" class="hidden space-y-3 text-xs">
-        <div id="fmodal-quiz-questions" class="space-y-3"></div>
-        <button type="button" onclick="submitFridayQuiz()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">CALIFICAR EXAMEN</button>
-        <div id="fmodal-quiz-feedback" class="hidden"></div>
-      </div>
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav class="app-layer fixed bottom-0 inset-x-0 z-30 glass-nav">
+    <div class="max-w-3xl mx-auto px-2 py-1.5 grid grid-cols-7 gap-1 text-[10px] font-mono-code">
+      <button onclick="selectAgent('jarvis')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="jarvis"><span>⚡</span><span class="mt-0.5 font-bold">JARVIS</span></button>
+      <button onclick="selectAgent('vision')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="vision"><span>👁️</span><span class="mt-0.5 font-bold">VISIÓN</span></button>
+      <button onclick="selectAgent('ultron')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="ultron"><span>🎯</span><span class="mt-0.5 font-bold">ULTRÓN</span></button>
+      <button onclick="selectAgent('friday')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="friday"><span>🎓</span><span class="mt-0.5 font-bold">F.R.I.D.A.Y.</span></button>
+      <button onclick="selectAgent('edith')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="edith"><span>🛡️</span><span class="mt-0.5 font-bold">E.D.I.T.H.</span></button>
+      <button onclick="selectAgent('karen')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="karen"><span>📓</span><span class="mt-0.5 font-bold">KAREN</span></button>
+      <button onclick="selectAgent('homer')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="homer"><span>🔥</span><span class="mt-0.5 font-bold">H.O.M.E.R.</span></button>
     </div>
-  </div>
-
-  <!-- MODAL ZOOM GRÁFICO ULTRÓN -->
-  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-40 bg-[#030712]/95 flex flex-col p-4">
-    <div class="max-w-6xl w-full mx-auto flex items-center justify-between pb-3">
-      <div class="flex items-center gap-3">
-        <strong id="uzoom-title" class="font-hud text-sm text-white">XAUUSD</strong>
-        <span id="uzoom-price" class="font-mono-code text-xs text-sky-300 font-bold">--</span>
-      </div>
-      <button type="button" onclick="closeUltronZoom()" class="px-3 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white text-xs font-mono-code">✕ CERRAR ZOOM</button>
-    </div>
-    <div id="ultron-zoom-body" class="flex-1 max-w-6xl w-full mx-auto rounded-2xl overflow-hidden border border-slate-800 bg-[#03060d]"></div>
-  </div>
-
-  <!-- BARRA INFERIOR DE 7 AGENTES -->
-  <footer class="relative z-30 border-t border-slate-800/70 bg-[#030712]/95 backdrop-blur-md py-2 px-3">
-    <div class="max-w-4xl mx-auto grid grid-cols-7 gap-1 text-center font-mono-code text-[10px]">
-      <button type="button" data-ag="jarvis" onclick="selectAgent('jarvis', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>⚡</span><span class="font-bold">JARVIS</span>
-      </button>
-      <button type="button" data-ag="vision" onclick="selectAgent('vision', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>👁️</span><span class="font-bold">VISIÓN</span>
-      </button>
-      <button type="button" data-ag="ultron" onclick="selectAgent('ultron', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>🎯</span><span class="font-bold">ULTRÓN</span>
-      </button>
-      <button type="button" data-ag="friday" onclick="selectAgent('friday', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>🎓</span><span class="font-bold">F.R.I.D.A.Y.</span>
-      </button>
-      <button type="button" data-ag="edith" onclick="selectAgent('edith', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>🛡️</span><span class="font-bold">E.D.I.T.H.</span>
-      </button>
-      <button type="button" data-ag="karen" onclick="selectAgent('karen', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>📓</span><span class="font-bold">KAREN</span>
-      </button>
-      <button type="button" data-ag="homer" onclick="selectAgent('homer', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
-        <span>📊</span><span class="font-bold">H.O.M.E.R.</span>
-      </button>
-    </div>
-  </footer><script>
+  </nav><script>
     const GH_OWNER = 'bab9618-hash';
     const GH_REPO = 'ultra';
     const GH_BRANCHES = ['principal', 'main'];
@@ -1069,15 +1022,16 @@
         return { symbol: p.symbol, dir_label: p.dir_label || (p.direction === 'BUY' ? 'COMPRA' : 'VENTA'), probability: p.probability || p.win_prob || 80, signal_tag: p.signal_tag || '', entry: p.entry, sl: p.sl, tp1: p.tp1, is_swing: Boolean(p.is_swing), emitted_utc4: getSetupEmittedUtc4(p, aObj) };
       }
       if (!data || !Array.isArray(data.assets)) return null;
-      const valid = data.assets.filter(a => a.has_valid_ob).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
+      const valid = data.assets.filter(a => a.has_valid_ob && a.setup?.entry).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
       if (!valid.length) return null;
       const top = valid[0];
-      return { symbol: top.symbol, dir_label: top.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA', probability: top.win_prob || 80, signal_tag: top.setup.signal_tag, entry: top.setup.entry, sl: top.setup.sl, tp1: top.setup.tp1, is_swing: Boolean(top.swing_potential && top.swing_potential.active), emitted_utc4: getSetupEmittedUtc4(top.setup, top) };
+      return { symbol: top.symbol, dir_label: top.setup?.direction === 'BUY' ? 'COMPRA' : 'VENTA', probability: top.win_prob || 80, signal_tag: top.setup?.signal_tag || '', entry: top.setup?.entry, sl: top.setup?.sl, tp1: top.setup?.tp1, is_swing: Boolean(top.swing_potential?.active), emitted_utc4: getSetupEmittedUtc4(top.setup, top) };
     }
 
     function getAssetUnitsDist(a, customEntry = null) {
-      if (!a || !a.setup) return { units: 0, label: 'pips' };
-      const ent = customEntry !== null ? Number(customEntry) : Number(a.setup.entry || 0);
+      if (!a) return { units: 0, label: 'pips' };
+      const s = a.setup || {};
+      const ent = customEntry !== null ? Number(customEntry) : Number(s.entry || a.price || 0);
       const diff = Math.abs(Number(a.price || 0) - ent);
       const pip = Number(a.pip || 0.0001);
       const u = pip > 0 ? Math.round((diff / pip) * 10) / 10 : diff;
@@ -1085,11 +1039,12 @@
     }
 
     function getSetupPips(a) {
-      if (!a || !a.setup) return { unitLabel: 'pips', sl: 0, tp1: 0, be: '--', tp2Val: '--' };
+      if (!a || !a.setup?.entry) return { unitLabel: 'pips', sl: 0, tp1: 0, be: '--', tp2Val: '--' };
+      const s = a.setup;
       const pip = Number(a.pip || 0.0001);
       const unitLabel = (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts';
       const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
-      return { unitLabel, sl: toU(a.setup.entry - a.setup.sl), tp1: toU(a.setup.tp1 - a.setup.entry), be: a.setup.be || '--', tp2Val: a.setup.tp2 || '--' };
+      return { unitLabel, sl: toU(Number(s.entry) - Number(s.sl || s.entry)), tp1: toU(Number(s.tp1 || s.entry) - Number(s.entry)), be: s.be || '--', tp2Val: s.tp2 || '--' };
     }
 
     function getEffectiveLevels(a) {
@@ -1107,17 +1062,18 @@
 
       if (ultronMode === 'DAY' && a.intraday_setup) {
         const dSet = a.intraday_setup;
-        const entry = Number(dSet.entry), sl = Number(dSet.sl), tp1 = Number(dSet.tp1), tp2 = Number(dSet.tp2);
+        const entry = Number(dSet.entry || a.price || 0), sl = Number(dSet.sl || entry), tp1 = Number(dSet.tp1 || entry), tp2 = Number(dSet.tp2 || tp1);
         const risk = Math.abs(entry - sl);
-        return { isPinned: false, hasValid: Boolean(dSet.has_valid), direction: dSet.direction, entry, sl, be: Number(dSet.be), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low };
+        return { isPinned: false, hasValid: Boolean(dSet.has_valid && dSet.entry), direction: dSet.direction || 'BUY', entry, sl, be: Number(dSet.be || entry), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low };
       }
 
-      const entry = Number(a.setup.entry), sl = Number(a.setup.sl), tp1 = Number(a.setup.tp1);
-      const trueDir = (tp1 < entry && sl > entry) ? 'SELL' : ((tp1 > entry && sl < entry) ? 'BUY' : a.setup.direction);
+      const s = a.setup || {};
+      const entry = Number(s.entry || a.price || 0), sl = Number(s.sl || entry), tp1 = Number(s.tp1 || entry);
+      const trueDir = (tp1 < entry && sl > entry) ? 'SELL' : ((tp1 > entry && sl < entry) ? 'BUY' : (s.direction || 'BUY'));
       const risk = Math.abs(entry - sl);
-      const be = Number(a.setup.be || (trueDir === 'BUY' ? entry + risk : entry - risk));
-      const tp2 = Number(a.setup.tp2 || (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
-      return { isPinned: false, hasValid: Boolean(a.has_valid_ob), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
+      const be = Number(s.be || (trueDir === 'BUY' ? entry + risk : entry - risk));
+      const tp2 = Number(s.tp2 || (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
+      return { isPinned: false, hasValid: Boolean(a.has_valid_ob && s.entry), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
     }
 
     function getPinnedEntriesList() {
@@ -1209,19 +1165,20 @@
 
     function buildEasyWhyExplanation(a) {
       if (!a) return '';
-      const d = getAssetUnitsDist(a), p = getSetupPips(a), isBuy = a.setup && a.setup.direction === 'BUY';
+      const s = a.setup || {};
+      const d = getAssetUnitsDist(a), p = getSetupPips(a), isBuy = s.direction === 'BUY';
       const dirWord = isBuy ? 'COMPRA (subida)' : 'VENTA (caída)';
       const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
       const bSt = lbls[a.base] || 'NEUTRAL', qSt = lbls[a.quote] || 'NEUTRAL';
-      const emittedUtc4 = getSetupEmittedUtc4(a.setup, a);
-      if (!a.has_valid_ob) {
+      const emittedUtc4 = getSetupEmittedUtc4(s, a);
+      if (!a.has_valid_ob || !s.entry) {
         let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
         if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara.`;
         else if (a.macro_reason && a.macro_reason.includes('Choque')) motivoEspera = `el sesgo choca con la tendencia Semanal (1S), Diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
         return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-200"><strong class="text-sky-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en Swing en ${a.symbol} porque ${motivoEspera}</div><div class="text-slate-300"><strong class="text-cyan-300">🌐 Economía:</strong> ${a.base} está <strong>${bSt}</strong> y ${a.quote} está <strong>${qSt}</strong>.</div><div class="text-slate-400"><strong class="text-slate-200">🎯 Alternativa:</strong> Revisa <strong>⚡ ULTRÓN DAY</strong> para ver si hay reentrada rápida en 15m/1H.</div></div>`;
       }
       const tipoZona = a.zone_kind === 'OB_FVG' ? 'un Order Block combinado con FVG (OB + FVG)' : (a.zone_kind === 'OB' ? 'un Order Block estructural limpio' : 'un vacío de liquidez (FVG) de retroceso');
-      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-sky-200"><strong>🕒 Hora de emisión (UTC-4):</strong> ${emittedUtc4}</div><div class="text-slate-200"><strong class="text-cyan-300">🛡️ Plan Swing:</strong> Entrada en <strong>${a.setup.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${a.setup.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${a.setup.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
+      return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly || '--'}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-sky-200"><strong>🕒 Hora de emisión (UTC-4):</strong> ${emittedUtc4}</div><div class="text-slate-200"><strong class="text-cyan-300">🛡️ Plan Swing:</strong> Entrada en <strong>${s.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${s.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${s.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
     }
 
     function buildDayWhyExplanation(a) {
@@ -1290,11 +1247,12 @@
       }
       if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Tu avance se sincroniza entre celular y PC cuando activas Nube.`;
       if (asset) {
+        const s = asset.setup || {};
         const d = getAssetUnitsDist(asset), daySet = asset.intraday_setup || {}, wSet = asset.weekly_setup;
         const dayTxt = daySet.has_valid ? ` En ULTRÓN DAY (${daySet.tf}) tienes ${daySet.signal_tag} en ${daySet.entry} (botada ${getSetupEmittedUtc4(daySet, asset)}) con TP1 corto en ${daySet.tp1}.` : '';
         const wTxt = wSet ? ` En Semanal (1S) vigila posible giro a ${wSet.side_label} (${wSet.box_label}) entre ${wSet.inner_body} y ${wSet.outer_wick}.` : '';
-        if (!asset.has_valid_ob) return `Señor, ${asset.symbol} (${asset.price}) está en ESPERAR en Swing.${dayTxt}${wTxt}`;
-        return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence.verdict_title} (${asset.win_prob}% prob) con entrada Swing en ${asset.setup.entry} (botada ${getSetupEmittedUtc4(asset.setup, asset)}, a ${d.units} ${d.label}), SL ${asset.setup.sl} y TP1 ${asset.setup.tp1}.${dayTxt}${wTxt}`;
+        if (!asset.has_valid_ob || !s.entry) return `Señor, ${asset.symbol} (${asset.price}) está en ESPERAR en Swing.${dayTxt}${wTxt}`;
+        return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence?.verdict_title || 'zona activa'} (${asset.win_prob}% prob) con entrada Swing en ${s.entry} (botada ${getSetupEmittedUtc4(s, asset)}, a ${d.units} ${d.label}), SL ${s.sl} y TP1 ${s.tp1}.${dayTxt}${wTxt}`;
       }
       if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), botada ${fp.emitted_utc4}, con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
       return `Señor, red neuronal en línea con horario UTC-4 y sensor de Killzone activo.`;
@@ -1378,7 +1336,7 @@
       if (key === 'jarvis') { document.getElementById('agent-hero-metric').textContent = fp ? `🎯 ${fp.symbol} (${fp.probability}%)` : 'ESCANEANDO'; document.getElementById('agent-hero-sub').textContent = fp ? `${fp.dir_label} · ${fp.signal_tag}` : 'SWING FIRST'; }
       else if (key === 'friday') { const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100); document.getElementById('agent-hero-metric').textContent = `🎓 ${pct}% CURSO`; document.getElementById('agent-hero-sub').textContent = `${completedLessons.length}/${FRIDAY_CURRICULUM.length} MÓDULOS APROBADOS`; }
       else if (key === 'homer') { document.getElementById('agent-hero-metric').textContent = `${st.wins}W / ${st.losses}L`; document.getElementById('agent-hero-sub').textContent = `ACIERTO SWING: ${st.win_rate}%`; }
-      else if (key === 'vision') { document.getElementById('agent-hero-metric').textContent = data ? `DXY ${data.brief.dxy}` : '--'; document.getElementById('agent-hero-sub').textContent = data ? `US10Y ${data.brief.us10y}%` : 'MACRO'; }
+      else if (key === 'vision') { document.getElementById('agent-hero-metric').textContent = data ? `DXY ${data.brief?.dxy || '--'}` : '--'; document.getElementById('agent-hero-sub').textContent = data ? `US10Y ${data.brief?.us10y || '--'}%` : 'MACRO'; }
       typeAgentDialogue(buildSmartResponse('resumen', key), withIntro);
     }
 
@@ -1434,7 +1392,7 @@
         if (active) {
           b.className = tab === 'weekly'
             ? 'ptab px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-bold'
-            : 'ptab px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold';
+            : 'ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold';
         } else {
           b.className = b.dataset.pt === 'weekly'
             ? 'ptab px-3 py-1.5 rounded-lg glass-card text-indigo-300 font-semibold'
@@ -1444,8 +1402,8 @@
       if (tab === 'ultron') setTimeout(drawUltronChart, 40);
     }
 
-    function setJarvisSubView(mode) { jarvisSubView = mode; document.getElementById('jsub-swing').className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-card text-slate-300 font-semibold'; document.getElementById('jsub-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-card text-slate-300 font-semibold'; renderPanelJarvis(); }
-    function setPanelFilter(f) { panelFilter = f; document.querySelectorAll('.pf-btn').forEach(b => { b.className = b.dataset.pf === f ? 'pf-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300'; }); renderPanelJarvis(); }
+    function setJarvisSubView(mode) { jarvisSubView = mode; document.getElementById('jsub-swing').className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-semibold'; document.getElementById('jsub-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-semibold'; renderPanelJarvis(); }
+    function setPanelFilter(f) { panelFilter = f; document.querySelectorAll('.pf-btn').forEach(b => { b.className = b.dataset.pf === f ? 'pf-btn px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'pf-btn px-2.5 py-1 rounded-lg glass-card text-slate-300'; }); renderPanelJarvis(); }
     function setPairSearch(val) { pairSearchTerm = (val || '').trim().toUpperCase(); document.getElementById('pair-search-clear').classList.toggle('hidden', !pairSearchTerm); renderPanelJarvis(); }
     function clearPairSearch() { document.getElementById('pair-search-input').value = ''; setPairSearch(''); }
     function toggleWhy(sym) { openWhyPanels[sym] = !openWhyPanels[sym]; renderPanelJarvis(); }
@@ -1465,15 +1423,15 @@
     function updateUltronModeButtons() {
       const bSw = document.getElementById('umode-swing'), bDy = document.getElementById('umode-day'), bWk = document.getElementById('umode-weekly');
       const isWeeklyTF = selectedTF === '1w';
-      if (bSw) bSw.className = (!isWeeklyTF && ultronMode === 'SWING') ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-bold';
-      if (bDy) bDy.className = (!isWeeklyTF && ultronMode === 'DAY') ? 'px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold';
+      if (bSw) bSw.className = (!isWeeklyTF && ultronMode === 'SWING') ? 'px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-bold';
+      if (bDy) bDy.className = (!isWeeklyTF && ultronMode === 'DAY') ? 'px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold';
       if (bWk) bWk.className = isWeeklyTF ? 'px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold';
       document.querySelectorAll('.ctf').forEach(b => {
         const active = b.dataset.tf === selectedTF;
         if (active) {
           b.className = b.dataset.tf === '1w'
             ? 'ctf px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-bold'
-            : 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold';
+            : 'ctf px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold';
         } else {
           b.className = b.dataset.tf === '1w'
             ? 'ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300 font-bold'
@@ -1483,7 +1441,7 @@
     }
 
     function buildUltronSVGMarkup(a, eff, isZoomed = false) {
-      const candles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1h']) || [];
+      const candles = (a.candles && (a.candles[selectedTF] || a.candles['4h'] || a.candles['1h'])) || [];
       if (!candles.length) return '<div class="p-8 text-center text-xs text-slate-400">Sin velas disponibles para esta temporalidad.</div>';
       const W = isZoomed ? 640 : 500, H = isZoomed ? 560 : 500, padR = isZoomed ? 155 : 142, padL = 8, padT = 24, padB = 24, chartW = W - padL - padR;
       const isWeeklyView = selectedTF === '1w';
@@ -1544,7 +1502,7 @@
     }
 
     function drawUltronChart() {
-      if (!data) return;
+      if (!data || !Array.isArray(data.assets) || !data.assets.length) return;
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0], eff = getEffectiveLevels(a);
       const wrap = document.getElementById('ultron-svg-wrap');
       if (wrap) wrap.innerHTML = buildUltronSVGMarkup(a, eff, false);
@@ -1569,25 +1527,26 @@
           focusCard.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 font-hud font-black text-[10px]">🎯 FOCO PRINCIPAL #1</span><strong class="font-hud text-white text-base">${fp.symbol}</strong><span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">${fp.dir_label} · ${fp.probability}%</span><span class="px-2 py-0.5 rounded-md glass-sub text-sky-200 text-[10px] font-mono-code">🕒 ${fp.emitted_utc4}</span></div><div class="text-[11px] text-slate-300">${fp.signal_tag} · Entrada: <strong class="text-white">${fp.entry}</strong> (a ${d.units} ${d.label}) · SL: <strong class="text-red-400">${fp.sl}</strong> · TP1: <strong class="text-emerald-400">${fp.tp1}</strong></div></div><div class="flex gap-1.5 font-mono-code"><button onclick="openInPanelChart('${fp.symbol}', 'SWING')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">SWING ▸</button><button onclick="openInPanelChart('${fp.symbol}', 'DAY')" class="px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold text-xs">DAY 15M ▸</button></div>`;
         } else focusCard.classList.add('hidden');
       }
-      let list = [...data.assets].sort((a, b) => ((b.swing_potential?.active ? 200 : 0) + (b.has_valid_ob ? 100 : 0) + b.win_prob) - ((a.swing_potential?.active ? 200 : 0) + (a.has_valid_ob ? 100 : 0) + a.win_prob));
-      if (jarvisSubView === 'SWING_FIRST') { const swingOnly = list.filter(a => a.has_valid_ob); if (swingOnly.length > 0) list = swingOnly; }
-      if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence && a.confluence.alignment === 'ALIGNED');
-      if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential && a.swing_potential.active);
+      let list = [...data.assets].sort((a, b) => ((b.swing_potential?.active ? 200 : 0) + (b.has_valid_ob ? 100 : 0) + (b.win_prob || 0)) - ((a.swing_potential?.active ? 200 : 0) + (a.has_valid_ob ? 100 : 0) + (a.win_prob || 0)));
+      if (jarvisSubView === 'SWING_FIRST') { const swingOnly = list.filter(a => a.has_valid_ob && a.setup?.entry); if (swingOnly.length > 0) list = swingOnly; }
+      if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence?.alignment === 'ALIGNED');
+      if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential?.active);
       if (panelFilter === 'OBFVG') list = list.filter(a => a.has_valid_ob);
       if (panelFilter === 'NEAR') list = list.filter(a => a.has_valid_ob && a.near_entry);
       if (pairSearchTerm) list = list.filter(a => a.symbol.includes(pairSearchTerm));
 
       document.getElementById('panel-jarvis-grid').innerHTML = list.map(a => {
-        const d = getAssetUnitsDist(a), p = getSetupPips(a), isWait = !a.has_valid_ob, isBuy = a.setup && a.setup.direction === 'BUY', hasSwing = a.swing_potential && a.swing_potential.active, hasDay = a.intraday_setup && a.intraday_setup.has_valid, isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[`${a.symbol}_DAY`] || pinnedTrades[a.symbol]), al = a.confluence && a.confluence.alignment;
-        const emittedUtc4 = getSetupEmittedUtc4(a.setup, a);
+        const s = a.setup || {};
+        const d = getAssetUnitsDist(a), p = getSetupPips(a), isWait = !a.has_valid_ob || !s.entry, isBuy = s.direction === 'BUY', hasSwing = Boolean(a.swing_potential?.active), hasDay = Boolean(a.intraday_setup?.has_valid), isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[`${a.symbol}_DAY`] || pinnedTrades[a.symbol]), al = a.confluence?.alignment;
+        const emittedUtc4 = getSetupEmittedUtc4(s, a);
         const vanJuntos = al === 'ALIGNED' ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>' : (al === 'OPPOSED' ? '<span class="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-500/40 text-red-300 text-[10px] font-bold">⛔ CONTRA MACRO</span>' : '<span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-slate-400 text-[10px]">● NEUTRAL</span>');
-        return `<div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${isWait ? 'opacity-85' : (hasSwing ? 'border-sky-400/50' : 'border-emerald-500/35')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="font-mono-code text-xs font-bold text-sky-300">${a.price}</span><span class="font-mono-code text-xs font-bold text-cyan-300">${a.win_prob}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<button type="button" onclick="jumpToPinnedOperations()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px] font-bold">📌 FIJADA</button>' : ''}</div><div class="flex items-center gap-1 font-mono-code"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded-lg glass-sub text-[10px] text-cyan-300 font-semibold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded-lg glass-sub hover:border-sky-400/50 text-[10px] text-slate-200 font-semibold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-[10px] text-cyan-200 font-semibold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-medium text-slate-300">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${a.setup?.signal_tag || ''}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isWait ? 'bg-slate-800/80 text-slate-400' : (a.is_safe_entry ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-200')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 glass-sub px-3 py-2 rounded-xl flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-mono-code font-bold">EQ-50%: ${a.liquidity?.eq50 || '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] glass-sub p-2.5 rounded-xl font-mono-code"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${a.setup.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${a.setup.sl}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-sky-300 font-bold">${p.tp2Val}</div></div></div><div class="text-[10px] font-mono-code text-sky-300 flex items-center justify-between bg-sky-500/10 px-2.5 py-1 rounded-lg"><span>🕒 ${emittedUtc4}</span><span>A <strong>${d.units} ${d.label}</strong></span></div>`}${openWhyPanels[a.symbol] ? `<div class="glass-sub border-cyan-500/30 rounded-xl p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between font-mono-code"><span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50}` : `Riesgo: ${p.sl} ${p.unitLabel}`}</span></div></div>`;
+        return `<div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${isWait ? 'opacity-85' : (hasSwing ? 'border-sky-400/50' : 'border-emerald-500/35')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="font-mono-code text-xs font-bold text-sky-300">${a.price}</span><span class="font-mono-code text-xs font-bold text-cyan-300">${a.win_prob || 0}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<button type="button" onclick="jumpToPinnedOperations()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px] font-bold">📌 FIJADA</button>' : ''}</div><div class="flex items-center gap-1 font-mono-code"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded-lg glass-sub text-[10px] text-cyan-300 font-semibold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded-lg glass-sub hover:border-sky-400/50 text-[10px] text-slate-200 font-semibold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-[10px] text-cyan-200 font-semibold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-medium text-slate-300">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${s.signal_tag || 'ESPERAR'}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isWait ? 'bg-slate-800/80 text-slate-400' : (a.is_safe_entry ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-200')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 glass-sub px-3 py-2 rounded-xl flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-mono-code font-bold">EQ-50%: ${a.liquidity?.eq50 || '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] glass-sub p-2.5 rounded-xl font-mono-code"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${s.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${s.sl}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${s.tp1}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-sky-300 font-bold">${p.tp2Val}</div></div></div><div class="text-[10px] font-mono-code text-sky-300 flex items-center justify-between bg-sky-500/10 px-2.5 py-1 rounded-lg"><span>🕒 ${emittedUtc4}</span><span>A <strong>${d.units} ${d.label}</strong></span></div>`}${openWhyPanels[a.symbol] ? `<div class="glass-sub border-cyan-500/30 rounded-xl p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between font-mono-code"><span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily || '--'}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4 || '--'}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50 || '--'}` : `Riesgo: ${p.sl} ${p.unitLabel}`}</span></div></div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">Ningún activo coincide con este filtro.</div>';
     }
 
     function renderPanelDayTrading() {
       if (!data || !Array.isArray(data.assets)) return;
-      const dayList = data.assets.filter(a => a.intraday_setup && a.intraday_setup.has_valid).sort((a, b) => ((b.intraday_setup.is_reentry ? 100 : 0) + (b.intraday_setup.win_prob || 0)) - ((a.intraday_setup.is_reentry ? 100 : 0) + (a.intraday_setup.win_prob || 0)));
+      const dayList = data.assets.filter(a => a.intraday_setup?.has_valid && a.intraday_setup?.entry).sort((a, b) => ((b.intraday_setup?.is_reentry ? 100 : 0) + (b.intraday_setup?.win_prob || 0)) - ((a.intraday_setup?.is_reentry ? 100 : 0) + (a.intraday_setup?.win_prob || 0)));
       const badge = document.getElementById('daytrading-count-badge');
       if (badge) badge.textContent = `${dayList.length} INTRADAY`;
       const grid = document.getElementById('panel-daytrading-grid');
@@ -1597,7 +1556,7 @@
         const dSet = a.intraday_setup, d = getAssetUnitsDist(a, dSet.entry), pip = Number(a.pip || 0.0001), toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
         const slU = toU(dSet.entry - dSet.sl), tp1U = toU(dSet.tp1 - dSet.entry), tp2U = toU(dSet.tp2 - dSet.entry), isBuy = dSet.direction === 'BUY';
         const emittedUtc4 = getSetupEmittedUtc4(dSet, a);
-        const al = a.confluence && a.confluence.alignment;
+        const al = a.confluence?.alignment;
         const vanJuntos = al === 'ALIGNED'
           ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>'
           : '<span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-slate-400 text-[10px]">● NEUTRAL</span>';
@@ -1612,7 +1571,7 @@
               </div>
               <div class="flex items-center gap-1.5 font-mono-code">
                 <button type="button" onclick="toggleDayWhy('${a.symbol}')" class="px-2 py-1 rounded-lg glass-card text-[10px] text-cyan-300 font-semibold">¿Por qué? ${openDayWhyPanels[a.symbol] ? '▴' : '▾'}</button>
-                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[11px]">Ultrón Day ▸</button>
+                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold text-[11px]">Ultrón Day ▸</button>
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -1632,7 +1591,7 @@
             </div>
             ${openDayWhyPanels[a.symbol] ? `<div class="glass-card border-cyan-500/30 rounded-xl p-3">${buildDayWhyExplanation(a)}</div>` : ''}
             <div class="text-[10px] text-slate-400 flex justify-between font-mono-code">
-              <span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4}</strong></span>
+              <span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily || '--'}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4 || '--'}</strong></span>
               <span>A favor de tendencia mayor</span>
             </div>
           </div>`;
@@ -1643,7 +1602,7 @@
       if (!data || !Array.isArray(data.assets)) return;
       const wList = data.assets
         .filter(a => a.weekly_setup)
-        .sort((a, b) => (a.weekly_setup.dist_pips || 99999) - (b.weekly_setup.dist_pips || 99999));
+        .sort((a, b) => (a.weekly_setup?.dist_pips || 99999) - (b.weekly_setup?.dist_pips || 99999));
       const badge = document.getElementById('weekly-count-badge');
       if (badge) badge.textContent = `${wList.length} ZONAS 1S`;
       const grid = document.getElementById('panel-weekly-grid');
@@ -1673,7 +1632,7 @@
               <div><span class="text-cyan-300">MECHA (EXTERNA)</span><div class="text-cyan-200 font-bold">${ws.outer_wick}</div></div>
             </div>
             <div class="text-[10px] text-slate-400 flex justify-between">
-              <span>Sesgo actual: <strong class="text-slate-200">${a.chart_bias}</strong></span>
+              <span>Sesgo actual: <strong class="text-slate-200">${a.chart_bias || '--'}</strong></span>
               <span>Observación contra-tendencia</span>
             </div>
           </div>`;
@@ -1698,13 +1657,13 @@
       if (btnSw) {
         btnSw.textContent = `🌊 SWING (${swingSt.wins || 0}W / ${swingSt.losses || 0}L)`;
         btnSw.className = !isDay
-          ? 'px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold'
+          ? 'px-3.5 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold'
           : 'px-3.5 py-1.5 rounded-lg glass-sub text-slate-300 font-bold';
       }
       if (btnDy) {
         btnDy.textContent = `⚡ DAY / SCALPING (${daySt.wins || 0}W / ${daySt.losses || 0}L)`;
         btnDy.className = isDay
-          ? 'px-3.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold'
+          ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold'
           : 'px-3.5 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold';
       }
 
@@ -1723,7 +1682,7 @@
       }).join('') || `<div class="text-slate-400 text-center py-6">Aún no hay operaciones ${isDay ? 'de Day / Scalping' : 'Swing'} cerradas en la semana activa.</div>`;
     }
 
-    function setVisionSubTab(sub) { visionSubTab = sub; document.querySelectorAll('.vsub').forEach(b => { b.className = b.dataset.vs === sub ? 'vsub px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0'; }); renderVisionPanel(); }
+    function setVisionSubTab(sub) { visionSubTab = sub; document.querySelectorAll('.vsub').forEach(b => { b.className = b.dataset.vs === sub ? 'vsub px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0'; }); renderVisionPanel(); }
     function renderVisionPanel() {
       if (!data) return;
       const b = data.brief || {}, badge = document.getElementById('vision-dxy-badge');
@@ -1752,7 +1711,7 @@
       }
       if (isDay) {
         const dSet = item.intraday_setup;
-        if (!dSet || !dSet.has_valid) return `${item.symbol} (ESPERAR)`;
+        if (!dSet?.has_valid) return `${item.symbol} (ESPERAR)`;
         const zk = dSet.zone_kind === 'OB_FVG' ? 'OB + FVG' : (dSet.zone_kind === 'OB' ? 'OB' : 'FVG');
         return `${item.symbol} (${zk})`;
       }
@@ -1776,7 +1735,7 @@
       if (selEl) {
         selEl.innerHTML = data.assets.map(item => {
           const isSelected = item.symbol === selectedSymbol, isDay = ultronMode === 'DAY', isWeeklyTF = selectedTF === '1w';
-          const validItem = isWeeklyTF ? Boolean(item.weekly_setup) : (isDay ? (item.intraday_setup && item.intraday_setup.has_valid) : item.has_valid_ob);
+          const validItem = isWeeklyTF ? Boolean(item.weekly_setup) : (isDay ? Boolean(item.intraday_setup?.has_valid) : Boolean(item.has_valid_ob));
           const probVal = isDay ? (item.intraday_setup?.win_prob || 45) : (item.win_prob || 0);
           let stBadge = '⏳ ESPERAR', stCls = 'glass-sub text-slate-400';
           if (isWeeklyTF) {
@@ -1818,18 +1777,18 @@
 
       document.getElementById('pu-sym').textContent = `${a.symbol}${isWeeklyTF ? ' · 1S GIROS' : (isDay ? ' · DAY' : '')}`;
       document.getElementById('pu-price').textContent = a.price;
-      document.getElementById('pu-status').textContent = isWeeklyTF ? (wSet ? `🟣 ${wSet.box_label} (${wSet.side_label})` : 'OBSERVACIÓN SEMANAL 1S') : (eff.isPinned ? '📌 OPERACIÓN FIJADA' : (isDay ? (dSet.signal_tag || 'ULTRÓN DAY') : a.confluence.verdict_title));
+      document.getElementById('pu-status').textContent = isWeeklyTF ? (wSet ? `🟣 ${wSet.box_label} (${wSet.side_label})` : 'OBSERVACIÓN SEMANAL 1S') : (eff.isPinned ? '📌 OPERACIÓN FIJADA' : (isDay ? (dSet.signal_tag || 'ULTRÓN DAY') : (a.confluence?.verdict_title || 'ESPERAR')));
       const pinBtn = document.getElementById('pu-pin-btn');
       if (pinBtn) { pinBtn.textContent = eff.isPinned ? '📌 FIJADA · LIBERAR' : '📌 FIJAR OPERACIÓN'; pinBtn.className = eff.isPinned ? 'px-2.5 py-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 font-mono-code font-bold text-[11px]' : 'px-2.5 py-1 rounded-lg glass-card text-sky-300 font-mono-code font-bold text-[11px]'; }
       const lbls = (data.currency_strength && data.currency_strength.labels) || {}, fmtSt = s => s === 'FUERTE' ? `<span class="text-emerald-400 font-bold">FUERTE</span>` : (s === 'DEBIL' ? `<span class="text-red-400 font-bold">DÉBIL</span>` : `<span class="text-slate-400">NEUTRAL</span>`);
-      document.getElementById('pu-strength').innerHTML = `${a.base} ${fmtSt(lbls[a.base] || 'NEUTRAL')} · ${a.quote} ${fmtSt(lbls[a.quote] || 'NEUTRAL')}`;
+      document.getElementById('pu-strength').innerHTML = `${a.base || ''} ${fmtSt(lbls[a.base] || 'NEUTRAL')} · ${a.quote || ''} ${fmtSt(lbls[a.quote] || 'NEUTRAL')}`;
       document.getElementById('pu-winprob').textContent = `${isDay ? (dSet.win_prob || 45) : (a.win_prob || 0)}% EFICACIA`;
       const advBox = document.getElementById('pu-advice-box'), advEl = document.getElementById('pu-advice');
       if (isWeeklyTF) {
         advBox.className = 'glass-sub border-indigo-500/40 rounded-xl p-3';
         advEl.className = 'font-bold text-indigo-200 mt-1';
         advEl.textContent = wSet ? `🟣 GIRO ${wSet.side_label} (${wSet.box_label}) · ${wSet.inner_body} a ${wSet.outer_wick}` : '🟣 MODO OBSERVACIÓN SEMANAL (1S)';
-      } else if (eff.isPinned) { advBox.className = 'glass-sub border-emerald-400/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `📌 FIJADA (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · EQ-50%: ${a.liquidity?.eq50}`; }
+      } else if (eff.isPinned) { advBox.className = 'glass-sub border-emerald-400/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `📌 FIJADA (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · EQ-50%: ${a.liquidity?.eq50 || '--'}`; }
       else if (!showNums) { advBox.className = 'glass-sub rounded-xl p-3'; advEl.className = 'font-bold text-slate-300 mt-1'; advEl.textContent = `⛔ ESPERAR · EQ-50% (4H): ${a.liquidity?.eq50 || '--'}`; }
       else if (isDay) { advBox.className = 'glass-sub border-cyan-500/40 rounded-xl p-3'; advEl.className = 'font-bold text-cyan-300 mt-1'; advEl.textContent = `⚡ ${dSet.is_reentry ? 'REENTRADA A FAVOR DE TENDENCIA' : 'ENTRADA SCALP'} (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
       else if (a.is_safe_entry) { advBox.className = 'glass-sub border-emerald-500/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `✅ RECOMENDABLE ENTRAR (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
@@ -1873,7 +1832,7 @@
       });
     }
 
-    function setFridayCategory(cat) { fridayCatFilter = cat; document.querySelectorAll('.fcat').forEach(b => { const on = b.dataset.fc === cat; b.className = on ? 'fcat px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300'; }); renderFridayPanel(); }
+    function setFridayCategory(cat) { fridayCatFilter = cat; document.querySelectorAll('.fcat').forEach(b => { const on = b.dataset.fc === cat; b.className = on ? 'fcat px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'fcat px-3 py-1.5 rounded-lg glass-sub text-sky-300'; }); renderFridayPanel(); }
     function openFridayClassroom(idx, step = 'STUDY') {
       activeFridayIdx = idx; const l = FRIDAY_CURRICULUM[idx]; if (!l) return;
       activeFridayQuiz = buildShuffledQuizForLesson(l);
@@ -1888,7 +1847,7 @@
       document.getElementById('fmodal-quiz-feedback').classList.add('hidden');
       switchFridayModalStep(step);
     }
-    function switchFridayModalStep(step) { const isStudy = step === 'STUDY'; document.getElementById('fstep-study').classList.toggle('hidden', !isStudy); document.getElementById('fstep-quiz').classList.toggle('hidden', isStudy); document.getElementById('ftab-study').className = isStudy ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-bold'; document.getElementById('ftab-quiz').className = !isStudy ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-sky-200 font-bold'; }
+    function switchFridayModalStep(step) { const isStudy = step === 'STUDY'; document.getElementById('fstep-study').classList.toggle('hidden', !isStudy); document.getElementById('fstep-quiz').classList.toggle('hidden', isStudy); document.getElementById('ftab-study').className = isStudy ? 'px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-slate-300 font-bold'; document.getElementById('ftab-quiz').className = !isStudy ? 'px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg glass-sub text-sky-200 font-bold'; }
     function closeFridayClassroom() { document.getElementById('friday-classroom-modal').classList.add('hidden'); }
     function askFridayAboutCurrentLesson() { const l = FRIDAY_CURRICULUM[activeFridayIdx]; if (l) speakText(`${l.title}. ${l.body.replace(/\n/g, ' ')} ${l.rule}`, 'friday'); }
     function submitFridayQuiz() {
