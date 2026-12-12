@@ -52,6 +52,14 @@ ASSETS = [
 ]
 
 
+def format_bolivia_time(ts):
+    try:
+        dt = datetime.fromtimestamp(int(ts), tz=timezone.utc).astimezone(BOLIVIA_TZ)
+        return dt.strftime("%d/%m %H:%M BOT")
+    except Exception:
+        return ""
+
+
 def get_monday_ny_window(now_utc):
     local_now = now_utc.astimezone(BOLIVIA_TZ)
     days_since_monday = local_now.weekday()
@@ -73,7 +81,7 @@ def ensure_weekly_streaks_reset(streaks_store, now_utc):
         return {
             "week_id": current_week,
             "week_start_ts": start_ts_utc,
-            "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+            "reset_at": now_utc.astimezone(BOLIVIA_TZ).strftime("%Y-%m-%d %H:%M BOT"),
             "records": [],
             "day_records": [],
             "active_day_map": {},
@@ -945,6 +953,7 @@ def main():
     now_utc = datetime.now(timezone.utc)
     now_ts = int(now_utc.timestamp())
     now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    now_bo_str = now_utc.astimezone(BOLIVIA_TZ).strftime("%Y-%m-%d %H:%M BOT")
     active_store = load_json_dict(ACTIVE_SETUPS_FILE)
     streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
     active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
@@ -1078,7 +1087,6 @@ def main():
                 list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
             )
 
-        # Enfriamiento obligatorio de 4H tras ganar TP1 y bloqueo por noticia de alto impacto
         swing_cooldown = is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records")
         quality_ok = (
             strength_ok
@@ -1103,8 +1111,6 @@ def main():
             already_closed = bool(s_id and s_id in closed_ids)
             in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
 
-            # Si aún NO tocó entrada (not s_touched), se exige que el bloque siga respetado por el precio
-            # y que no contradiga la fuerza relativa actual; si YA tocó entrada, queda blindado hasta TP1/SL.
             pending_valid = (
                 is_zone_still_respected_by_price(s_dir, price, s_ob_low, s_ob_high)
                 and is_allowed_by_strength(s_dir, b_lbl, q_lbl)
@@ -1134,7 +1140,9 @@ def main():
             has_valid_ob = True
             has_fvg = saved.get("has_fvg", False)
             is_pure_fvg = saved.get("is_pure_fvg", False)
-            created_at = saved.get("created_at", now_ts)
+            created_at = int(saved.get("created_at", now_ts))
+            created_bo = saved.get("created_bo") or format_bolivia_time(created_at)
+            saved["created_bo"] = created_bo
             entry_touched = bool(saved.get("entry_touched", False))
             active_store[sym] = saved
         else:
@@ -1154,6 +1162,7 @@ def main():
                 has_fvg = zone["has_fvg"]
                 is_pure_fvg = zone["is_pure_fvg"]
                 created_at = now_ts
+                created_bo = format_bolivia_time(created_at)
                 entry_touched = False
                 setup_id = f"{sym}_{direction}_{entry}_{created_at}"
                 active_store[sym] = {
@@ -1162,6 +1171,7 @@ def main():
                     "zone_kind": zone_kind, "direction": direction, "entry": entry, "sl": sl,
                     "be_trigger": be_trigger, "tp1": tp1, "tp2": tp2, "ob_high": ob_high,
                     "ob_low": ob_low, "signal_tag": signal_tag, "created_at": created_at,
+                    "created_bo": created_bo,
                     "entry_touched": False,
                 }
             else:
@@ -1182,6 +1192,7 @@ def main():
                 has_fvg = False
                 is_pure_fvg = False
                 created_at = now_ts
+                created_bo = format_bolivia_time(created_at)
                 entry_touched = False
                 active_store.pop(sym, None)
 
@@ -1278,6 +1289,10 @@ def main():
                 use_saved_day = True
 
         if use_saved_day:
+            d_created_at = int(saved_day.get("created_at", now_ts))
+            d_created_bo = saved_day.get("created_bo") or format_bolivia_time(d_created_at)
+            saved_day["created_at"] = d_created_at
+            saved_day["created_bo"] = d_created_bo
             intraday_setup = {
                 "has_valid": True,
                 "is_reentry": bool(saved_day.get("is_reentry", is_swing_reentry)),
@@ -1293,6 +1308,8 @@ def main():
                 "tp2": saved_day["tp2"],
                 "ob_high": saved_day["ob_high"],
                 "ob_low": saved_day["ob_low"],
+                "created_at": d_created_at,
+                "created_bo": d_created_bo,
             }
             active_day_store[sym] = saved_day
         else:
@@ -1314,6 +1331,7 @@ def main():
                 day_score = min(95, 74 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (5 if is_swing_reentry else 0))
                 d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
                 d_tag = day_zone["signal_tag"]
+                d_created_bo = format_bolivia_time(now_ts)
                 intraday_setup = {
                     "has_valid": True,
                     "is_reentry": is_swing_reentry,
@@ -1329,6 +1347,8 @@ def main():
                     "tp2": d_tp2,
                     "ob_high": day_zone["ob_high"],
                     "ob_low": day_zone["ob_low"],
+                    "created_at": now_ts,
+                    "created_bo": d_created_bo,
                 }
                 active_day_store[sym] = {
                     "setup_id": d_setup_id,
@@ -1347,6 +1367,7 @@ def main():
                     "ob_high": day_zone["ob_high"],
                     "ob_low": day_zone["ob_low"],
                     "created_at": now_ts,
+                    "created_bo": d_created_bo,
                     "entry_touched": False,
                 }
             else:
@@ -1370,6 +1391,8 @@ def main():
                     "tp2": tp2,
                     "ob_high": round(price + pip * 4, dec),
                     "ob_low": round(price - pip * 4, dec),
+                    "created_at": now_ts,
+                    "created_bo": format_bolivia_time(now_ts),
                 }
                 active_day_store.pop(sym, None)
 
@@ -1471,6 +1494,7 @@ def main():
             "ob_high": ob_high,
             "ob_low": ob_low,
             "created_at": created_at,
+            "created_bo": created_bo,
             "macro_reason": macro_reason,
             "confluence": {
                 "score": win_prob,
@@ -1486,6 +1510,8 @@ def main():
                 "be": be_trigger,
                 "tp1": tp1,
                 "tp2": tp2,
+                "created_at": created_at,
+                "created_bo": created_bo,
             },
             "intraday_setup": intraday_setup,
             "weekly_setup": weekly_setup,
@@ -1538,6 +1564,8 @@ def main():
                 "entry": top["setup"]["entry"],
                 "sl": top["setup"]["sl"],
                 "tp1": top["setup"]["tp1"],
+                "created_at": top.get("created_at", now_ts),
+                "created_bo": top.get("created_bo", ""),
                 "is_safe": top["is_safe_entry"],
                 "is_swing": top["swing_potential"]["active"],
                 "near_entry": top["near_entry"],
@@ -1546,12 +1574,13 @@ def main():
         }
 
     payload = {
-        "last_updated": now_str,
+        "last_updated": now_bo_str,
+        "last_updated_utc": now_str,
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.23 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Umbral fuerza ±0.22 + invalidación de bloques atravesados + coherencia fuerza/dirección + reentrada DAY >40 pips + blindaje de rachas.",
+            "headline": f"Radar Swing & Ultrón Day v16.24 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": "Horario Bolivia (BOT UTC-4) + marca temporal de aparición de cada entrada Swing/Day.",
         },
         "currency_strength": strength,
         "streaks": streaks_summary,
@@ -1563,7 +1592,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.23 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.24 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
