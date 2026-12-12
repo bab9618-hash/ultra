@@ -1,1569 +1,1020 @@
 import json
 import os
 import time
-from datetime import datetime, timezone, timedelta
 import urllib.request
-import xml.etree.ElementTree as ET
-import pandas as pd
-import yfinance as yf
+import urllib.parse
+from datetime import datetime, timezone, timedelta
 
-ACTIVE_SETUPS_FILE = "active_setups.json"
-ACTIVE_DAY_SETUPS_FILE = "active_day_setups.json"
-STREAKS_FILE = "streaks_history.json"
-ALERTS_FILE = "alerts_sent.json"
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_brian_ultra_alerts").strip()
+# ==============================================================================
+# LATICCE v16.24 — MOTOR DE FLUJO EQUILIBRADO + HORA BOLIVIA (UTC-4) + TIMESTAMP ENTRADAS
+# ==============================================================================
 
 BOLIVIA_TZ = timezone(timedelta(hours=-4))
-NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
-POST_TP1_COOLDOWN_SEC = 4 * 3600  # 4 horas de enfriamiento obligatorio tras ganar TP1
 
-ASSETS = [
-    # Metales e Indices CFD (3) -> US30 en YM=F y USTEC en NQ=F
-    {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
-    {"symbol": "US30", "yf": "YM=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
-    {"symbol": "USTEC", "yf": "NQ=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
-    # Majors USD CFD (7)
-    {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
-    {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
-    {"symbol": "AUDUSD", "yf": "AUDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "USD"},
-    {"symbol": "NZDUSD", "yf": "NZDUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "USD"},
-    {"symbol": "USDJPY", "yf": "JPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "USD", "quote": "JPY"},
-    {"symbol": "USDCAD", "yf": "CAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CAD"},
-    {"symbol": "USDCHF", "yf": "CHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "USD", "quote": "CHF"},
-    # Cruces Institucionales Forex CFD (18)
-    {"symbol": "EURJPY", "yf": "EURJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "EUR", "quote": "JPY"},
-    {"symbol": "GBPJPY", "yf": "GBPJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "GBP", "quote": "JPY"},
-    {"symbol": "AUDJPY", "yf": "AUDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "AUD", "quote": "JPY"},
-    {"symbol": "NZDJPY", "yf": "NZDJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "NZD", "quote": "JPY"},
-    {"symbol": "CADJPY", "yf": "CADJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CAD", "quote": "JPY"},
-    {"symbol": "CHFJPY", "yf": "CHFJPY=X", "type": "forex", "decimals": 3, "pip": 0.01, "base": "CHF", "quote": "JPY"},
-    {"symbol": "EURGBP", "yf": "EURGBP=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "GBP"},
-    {"symbol": "EURAUD", "yf": "EURAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "AUD"},
-    {"symbol": "EURNZD", "yf": "EURNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "NZD"},
-    {"symbol": "EURCAD", "yf": "EURCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "CAD"},
-    {"symbol": "GBPAUD", "yf": "GBPAUD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "AUD"},
-    {"symbol": "GBPNZD", "yf": "GBPNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "NZD"},
-    {"symbol": "GBPCAD", "yf": "GBPCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "CAD"},
-    {"symbol": "AUDCAD", "yf": "AUDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "CAD"},
-    {"symbol": "AUDNZD", "yf": "AUDNZD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "AUD", "quote": "NZD"},
-    {"symbol": "NZDCAD", "yf": "NZDCAD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CAD"},
-    {"symbol": "NZDCHF", "yf": "NZDCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "NZD", "quote": "CHF"},
-    {"symbol": "CADCHF", "yf": "CADCHF=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "CAD", "quote": "CHF"},
+PAIRS = [
+    {"symbol": "XAUUSD", "yahoo": "GC=F", "spot_yahoo": "XAUUSD=X", "type": "metal", "base": "XAU", "quote": "USD", "decimals": 2, "pip": 0.10},
+    {"symbol": "XAGUSD", "yahoo": "SI=F", "spot_yahoo": "XAGUSD=X", "type": "metal", "base": "XAG", "quote": "USD", "decimals": 3, "pip": 0.01},
+    {"symbol": "US30",   "yahoo": "^DJI", "type": "index", "base": "US30", "quote": "USD", "decimals": 1, "pip": 1.0},
+    {"symbol": "USTEC",  "yahoo": "^IXIC","type": "index", "base": "USTEC", "quote": "USD", "decimals": 1, "pip": 1.0},
+    {"symbol": "US500",  "yahoo": "^GSPC","type": "index", "base": "US500", "quote": "USD", "decimals": 1, "pip": 1.0},
+
+    # Mayores
+    {"symbol": "EURUSD", "yahoo": "EURUSD=X", "type": "forex", "base": "EUR", "quote": "USD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "GBPUSD", "yahoo": "GBPUSD=X", "type": "forex", "base": "GBP", "quote": "USD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "USDJPY", "yahoo": "USDJPY=X", "type": "forex", "base": "USD", "quote": "JPY", "decimals": 3, "pip": 0.01},
+    {"symbol": "USDCHF", "yahoo": "USDCHF=X", "type": "forex", "base": "USD", "quote": "CHF", "decimals": 5, "pip": 0.0001},
+    {"symbol": "USDCAD", "yahoo": "USDCAD=X", "type": "forex", "base": "USD", "quote": "CAD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "AUDUSD", "yahoo": "AUDUSD=X", "type": "forex", "base": "AUD", "quote": "USD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "NZDUSD", "yahoo": "NZDUSD=X", "type": "forex", "base": "NZD", "quote": "USD", "decimals": 5, "pip": 0.0001},
+
+    # Cruces EUR
+    {"symbol": "EURJPY", "yahoo": "EURJPY=X", "type": "forex", "base": "EUR", "quote": "JPY", "decimals": 3, "pip": 0.01},
+    {"symbol": "EURGBP", "yahoo": "EURGBP=X", "type": "forex", "base": "EUR", "quote": "GBP", "decimals": 5, "pip": 0.0001},
+    {"symbol": "EURAUD", "yahoo": "EURAUD=X", "type": "forex", "base": "EUR", "quote": "AUD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "EURCAD", "yahoo": "EURCAD=X", "type": "forex", "base": "EUR", "quote": "CAD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "EURCHF", "yahoo": "EURCHF=X", "type": "forex", "base": "EUR", "quote": "CHF", "decimals": 5, "pip": 0.0001},
+    {"symbol": "EURNZD", "yahoo": "EURNZD=X", "type": "forex", "base": "EUR", "quote": "NZD", "decimals": 5, "pip": 0.0001},
+
+    # Cruces GBP
+    {"symbol": "GBPJPY", "yahoo": "GBPJPY=X", "type": "forex", "base": "GBP", "quote": "JPY", "decimals": 3, "pip": 0.01},
+    {"symbol": "GBPAUD", "yahoo": "GBPAUD=X", "type": "forex", "base": "GBP", "quote": "AUD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "GBPCAD", "yahoo": "GBPCAD=X", "type": "forex", "base": "GBP", "quote": "CAD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "GBPCHF", "yahoo": "GBPCHF=X", "type": "forex", "base": "GBP", "quote": "CHF", "decimals": 5, "pip": 0.0001},
+    {"symbol": "GBPNZD", "yahoo": "GBPNZD=X", "type": "forex", "base": "GBP", "quote": "NZD", "decimals": 5, "pip": 0.0001},
+
+    # Cruces AUD / NZD / CAD / CHF / JPY
+    {"symbol": "AUDJPY", "yahoo": "AUDJPY=X", "type": "forex", "base": "AUD", "quote": "JPY", "decimals": 3, "pip": 0.01},
+    {"symbol": "AUDCAD", "yahoo": "AUDCAD=X", "type": "forex", "base": "AUD", "quote": "CAD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "AUDNZD", "yahoo": "AUDNZD=X", "type": "forex", "base": "AUD", "quote": "NZD", "decimals": 5, "pip": 0.0001},
+    {"symbol": "NZDJPY", "yahoo": "NZDJPY=X", "type": "forex", "base": "NZD", "quote": "JPY", "decimals": 3, "pip": 0.01},
+    {"symbol": "CADJPY", "yahoo": "CADJPY=X", "type": "forex", "base": "CAD", "quote": "JPY", "decimals": 3, "pip": 0.01},
 ]
 
-
-def get_monday_ny_window(now_utc):
-    local_now = now_utc.astimezone(BOLIVIA_TZ)
-    days_since_monday = local_now.weekday()
-    monday_date = local_now.date() - timedelta(days=days_since_monday)
-    monday_ny_open = datetime(
-        monday_date.year, monday_date.month, monday_date.day,
-        NY_OPEN_HOUR_BO, 0, 0, tzinfo=BOLIVIA_TZ
-    )
-    if local_now < monday_ny_open:
-        monday_ny_open = monday_ny_open - timedelta(days=7)
-    week_id = monday_ny_open.strftime("%Y-%m-%d_07hNY_UTC-4")
-    start_ts_utc = int(monday_ny_open.astimezone(timezone.utc).timestamp())
-    return week_id, start_ts_utc
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "laticce_radar_bab9618").strip()
+ALERTS_FILE = "alerts_sent.json"
+ACTIVE_SETUPS_FILE = "active_setups.json"
+STREAKS_HISTORY_FILE = "streaks_history.json"
 
 
-def ensure_weekly_streaks_reset(streaks_store, now_utc):
-    current_week, start_ts_utc = get_monday_ny_window(now_utc)
-    if streaks_store.get("week_id") != current_week:
-        return {
-            "week_id": current_week,
-            "week_start_ts": start_ts_utc,
-            "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
-            "records": [],
-            "day_records": [],
-            "active_day_map": {},
-        }
-    streaks_store["week_start_ts"] = start_ts_utc
-    if "records" not in streaks_store or not isinstance(streaks_store["records"], list):
-        streaks_store["records"] = []
-    if "day_records" not in streaks_store or not isinstance(streaks_store["day_records"], list):
-        streaks_store["day_records"] = []
-    if "active_day_map" not in streaks_store or not isinstance(streaks_store["active_day_map"], dict):
-        streaks_store["active_day_map"] = {}
-    return streaks_store
+def now_bo():
+    return datetime.now(BOLIVIA_TZ)
 
 
-def is_geometry_valid(direction, entry, sl, tp1):
-    if direction == "BUY":
-        return sl < entry < tp1
-    if direction == "SELL":
-        return sl > entry > tp1
-    return False
+def format_bo_stamp(dt=None):
+    d = dt or now_bo()
+    return d.strftime("%d/%m %H:%M BOT")
 
 
-def has_min_stop_margin(asset_type, entry, sl, pip):
-    if entry is None or sl is None:
-        return False
-    return abs(float(entry) - float(sl)) > 0
+def format_age_from_ts(created_ts, now_ts):
+    if not created_ts or created_ts <= 0:
+        return "Recién emitida"
+    diff_sec = max(0, int(now_ts - created_ts))
+    mins = diff_sec // 60
+    if mins < 1:
+        return "hace <1m"
+    if mins < 60:
+        return f"hace {mins}m"
+    hrs = mins // 60
+    rem_m = mins % 60
+    if hrs < 24:
+        return f"hace {hrs}h {rem_m:02d}m"
+    days = hrs // 24
+    rem_h = hrs % 24
+    return f"hace {days}d {rem_h}h"
 
 
-def is_zone_still_respected_by_price(direction, price, ob_low, ob_high):
-    """Invalida una zona pendiente si el precio actual ya cerró atravesando el extremo opuesto del bloque."""
-    if ob_low is None or ob_high is None:
-        return True
-    p = float(price)
-    if direction == "BUY":
-        return p >= float(ob_low)
-    if direction == "SELL":
-        return p <= float(ob_high)
-    return False
+def get_bolivia_killzone(dt=None):
+    d = dt or now_bo()
+    total_min = d.hour * 60 + d.minute
+    # Horarios en Bolivia (UTC-4):
+    # Londres Killzone: 03:00 - 06:00 BOT
+    # Nueva York Killzone: 08:00 - 12:00 BOT (incluye solapamiento Londres/NY)
+    # Asia: 20:00 - 00:00 BOT
+    if 180 <= total_min < 360:
+        return {"active": True, "code": "LONDON", "name": "KILLZONE LONDRES", "window": "03:00–06:00 BOT", "color": "emerald"}
+    if 480 <= total_min < 720:
+        return {"active": True, "code": "NY", "name": "KILLZONE NUEVA YORK", "window": "08:00–12:00 BOT", "color": "amber"}
+    if 1200 <= total_min < 1440:
+        return {"active": True, "code": "ASIA", "name": "SESIÓN ASIA", "window": "20:00–00:00 BOT", "color": "cyan"}
+    return {"active": False, "code": "OFF", "name": "FUERA DE KILLZONE", "window": "Próx: 03:00 / 08:00 BOT", "color": "slate"}
 
 
-def is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records", cooldown_sec=POST_TP1_COOLDOWN_SEC):
-    """Bloquea nuevas entradas en el mismo activo durante 4H después de haber ganado TP1."""
-    records = streaks_store.get(list_key, [])
-    for r in records:
-        if r.get("symbol") != sym:
-            continue
-        if r.get("outcome") == "WIN":
-            closed_ts = int(r.get("closed_at", 0) or 0)
-            if closed_ts <= 0 and r.get("date"):
-                try:
-                    dt = datetime.strptime(str(r["date"]), "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
-                    closed_ts = int(dt.timestamp())
-                except Exception:
-                    closed_ts = 0
-            if closed_ts > 0 and (now_ts - closed_ts) < cooldown_sec:
-                return True
-        break
-    return False
-
-
-def evaluate_swing_run_away(asset_type, direction, price, entry, sl, tp1, pip):
-    """Detecta si la entrada Swing avanzó >=40 pips (Forex) / >=150 pts (Oro) / >=0.8% (índices) hacia TP1."""
-    risk = max(abs(float(entry) - float(sl)), pip)
-    favorable_move = (float(price) - float(entry)) if direction == "BUY" else (float(entry) - float(price))
-    abs_dist = abs(float(price) - float(entry))
-    remaining_to_tp1 = (float(tp1) - float(price)) if direction == "BUY" else (float(price) - float(tp1))
-
-    if asset_type == "forex":
-        far_threshold = 40.0 * pip
-        min_rem_tp1 = 15.0 * pip
-    elif asset_type == "metal":
-        far_threshold = 150.0 * pip
-        min_rem_tp1 = 60.0 * pip
-    else:
-        far_threshold = float(entry) * 0.008
-        min_rem_tp1 = float(entry) * 0.0035
-
-    moved_40p = (favorable_move >= far_threshold) or (abs_dist >= far_threshold)
-    needs_day_reentry = moved_40p and (remaining_to_tp1 > min_rem_tp1)
-    return {
-        "moved_40p": moved_40p,
-        "run_away": moved_40p,
-        "needs_day_reentry": needs_day_reentry,
-        "dist_pips": round(abs_dist / max(pip, 1e-9), 1),
-        "risk": risk,
-    }
-
-
-def is_distinct_from_swing(asset_type, day_entry, swing_entry, pip):
-    """Evita que DAY repita exactamente el mismo nivel de entrada que ya tiene Swing."""
-    if swing_entry is None:
-        return True
-    diff = abs(float(day_entry) - float(swing_entry))
-    if asset_type == "forex":
-        return (diff / max(pip, 1e-9)) >= 10.0
-    if asset_type == "metal":
-        return (diff / max(pip, 1e-9)) >= 40.0
-    return (diff / max(float(day_entry), 1e-9)) >= 0.0020
-
-
-def is_within_40_pips_cap(asset_type, price, entry, pip):
-    dist = abs(float(price) - float(entry))
-    if asset_type == "forex":
-        return (dist / pip) <= 115.0
-    if asset_type == "metal":
-        return (dist / pip) <= 450.0
-    return (dist / max(float(price), 1e-9)) <= 0.030
-
-
-def is_within_day_cap(asset_type, price, entry, pip):
-    dist = abs(float(price) - float(entry))
-    if asset_type == "forex":
-        return (dist / pip) <= 75.0
-    if asset_type == "metal":
-        return (dist / pip) <= 280.0
-    return (dist / max(float(price), 1e-9)) <= 0.020
-
-
-def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=115.0):
-    """Permite estructuras limpias pendientes de mitigación."""
-    risk = max(abs(entry - sl), pip * 2)
-    dist = abs(price - entry)
-
-    if asset_type == "forex":
-        within_near_range = (dist / pip) <= max_pips
-    elif asset_type == "metal":
-        within_near_range = (dist / pip) <= (max_pips * 4.0)
-    else:
-        within_near_range = (dist / max(price, 1e-9)) <= (0.028 if max_pips >= 45 else (0.012 if max_pips <= 40 else 0.018))
-
-    if not within_near_range:
-        return False
-
-    if direction == "BUY":
-        not_already_run = price < (entry + risk * 1.75)
-        return (price > sl) and not_already_run
-
-    if direction == "SELL":
-        not_already_run = price > (entry - risk * 1.75)
-        return (price < sl) and not_already_run
-
-    return False
-
-
-def _is_block_intact(direction, zone_low, zone_high, sl, after_slice, is_pure_fvg=False):
-    """Verifica que ninguna vela posterior haya perforado el Stop Loss o cerrado atravesando el bloque."""
-    if after_slice is None or after_slice.empty:
-        return True
-    if is_pure_fvg:
-        if direction == "BUY":
-            return all(float(r["Low"]) > zone_low for _, r in after_slice.iterrows())
-        if direction == "SELL":
-            return all(float(r["High"]) < zone_high for _, r in after_slice.iterrows())
-        return False
-    if direction == "BUY":
-        return all(float(r["Low"]) > sl and float(r["Close"]) >= zone_low for _, r in after_slice.iterrows())
-    if direction == "SELL":
-        return all(float(r["High"]) < sl and float(r["Close"]) <= zone_high for _, r in after_slice.iterrows())
-    return False
-
-
-def is_near_entry(asset_type, price, entry, pip):
-    diff = abs(price - entry)
-    if asset_type == "forex":
-        units = diff / pip if pip else diff
-        return units <= 40.0
-    if asset_type == "metal":
-        units = diff / pip if pip else diff
-        return units <= 100.0
-    return (diff / max(price, 1e-9)) <= 0.008
-
-
-def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Solo bloquea cuando la fuerza de divisas contradice directamente la dirección; permite NEUTRAL."""
-    if direction == "BUY":
-        if b_lbl == "DEBIL" or q_lbl == "FUERTE":
-            return False
-        return True
-    if direction == "SELL":
-        if b_lbl == "FUERTE" or q_lbl == "DEBIL":
-            return False
-        return True
-    return False
-
-
-def load_json_dict(filepath):
-    if os.path.exists(filepath):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                return data if isinstance(data, dict) else {}
-        except Exception:
-            return {}
-    return {}
-
-
-def save_json_atomic(filepath, data):
-    tmp_path = f"{filepath}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(tmp_path, filepath)
-
-
-def send_push(title, message, tags="dart,bell"):
-    if not NTFY_TOPIC:
-        return
+def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
+    encoded = urllib.parse.quote(ticker)
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?interval={interval}&range={range_str}"
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    })
     try:
-        req = urllib.request.Request(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=message.encode("utf-8"),
-            headers={
-                "Title": title.encode("latin-1", "ignore"),
-                "Tags": tags,
-                "Priority": "high",
-                "Click": "https://bab9618-hash.github.io/ultra/",
-            },
-        )
-        urllib.request.urlopen(req, timeout=6)
-    except Exception:
-        pass
-
-
-def fetch_df(ticker, period="60d", interval="1h"):
-    try:
-        df = yf.download(ticker, period=period, interval=interval, progress=False, auto_adjust=True, threads=False)
-        if df is None or df.empty:
-            return None
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = df.columns.get_level_values(0)
-        required = {"Open", "High", "Low", "Close"}
-        if not required.issubset(set(df.columns)):
-            return None
-        df = df.dropna(subset=["Open", "High", "Low", "Close"])
-        return df if not df.empty else None
-    except Exception:
-        return None
-
-
-def df_to_candles(df, decimals, limit=50):
-    if df is None or df.empty:
-        return []
-    sub = df.tail(limit)
-    out = []
-    for idx, row in sub.iterrows():
-        try:
-            ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else int(time.time())
-            out.append({
-                "t": ts,
-                "o": round(float(row["Open"]), decimals),
-                "h": round(float(row["High"]), decimals),
-                "l": round(float(row["Low"]), decimals),
-                "c": round(float(row["Close"]), decimals),
+        with urllib.request.urlopen(req, timeout=14) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        result = raw.get("chart", {}).get("result", [])
+        if not result:
+            return []
+        res0 = result[0]
+        timestamps = res0.get("timestamp", [])
+        quote = res0.get("indicators", {}).get("quote", [{}])[0]
+        opens = quote.get("open", [])
+        highs = quote.get("high", [])
+        lows = quote.get("low", [])
+        closes = quote.get("close", [])
+        candles = []
+        for i in range(len(timestamps)):
+            o, h, l, c = opens[i], highs[i], lows[i], closes[i]
+            if o is None or h is None or l is None or c is None:
+                continue
+            candles.append({
+                "t": int(timestamps[i]),
+                "o": float(o),
+                "h": float(h),
+                "l": float(l),
+                "c": float(c)
             })
-        except Exception:
-            continue
-    return out
-
-
-def detect_weekly_turn_zones(df_1w, chart_bias, price, pip, decimals):
-    """Escanea velas semanales (1W) hasta 2020 buscando pares limpios opuestos de giro histórico."""
-    if df_1w is None or len(df_1w) < 6:
+        return candles
+    except Exception as e:
+        print(f"[WARN] Error Yahoo {ticker} ({interval}): {e}")
         return []
 
-    sub = df_1w.iloc[:-1].reset_index() if len(df_1w) > 6 else df_1w.reset_index()
-    date_col = sub.columns[0]
-    turns = []
 
-    for i in range(len(sub) - 2, 0, -1):
-        c_prev = sub.iloc[i - 1]
-        c_curr = sub.iloc[i]
-        c_next = sub.iloc[i + 1]
-
-        try:
-            ts_val = pd.to_datetime(c_curr[date_col])
-            year_num = int(ts_val.year)
-            year_str = str(year_num)
-            date_str = ts_val.strftime("%Y-%m-%d")
-        except Exception:
-            continue
-
-        if year_num > 2020:
-            continue
-
-        o1, h1, l1, cl1 = float(c_prev["Open"]), float(c_prev["High"]), float(c_prev["Low"]), float(c_prev["Close"])
-        o2, h2, l2, cl2 = float(c_curr["Open"]), float(c_curr["High"]), float(c_curr["Low"]), float(c_curr["Close"])
-        o3, h3, l3, cl3 = float(c_next["Open"]), float(c_next["High"]), float(c_next["Low"]), float(c_next["Close"])
-
-        body1 = abs(cl1 - o1)
-        body2 = abs(cl2 - o2)
-        body3 = abs(cl3 - o3)
-        range2 = max(h2 - l2, pip * 0.5)
-
-        if cl1 > o1 and cl2 < o2 and body1 >= pip * 3 and body2 >= pip * 3:
-            upper_wick2 = h2 - max(o2, cl2)
-            if upper_wick2 <= range2 * 0.45 and (body3 >= body2 * 0.6 or cl3 < cl2):
-                outer_wick = round(max(h1, h2), decimals)
-                inner_body = round(min(o2, max(o1, cl1)), decimals)
-                if outer_wick <= inner_body:
-                    inner_body = round(outer_wick - max(body2 * 0.5, pip * 4), decimals)
-                entry_lvl = round((outer_wick + inner_body) / 2.0, decimals)
-                turns.append({
-                    "direction": "SELL",
-                    "side_label": "VENTA",
-                    "year": year_str,
-                    "date": date_str,
-                    "box_label": f"Venta: {year_str}",
-                    "color": "purple",
-                    "outer_wick": outer_wick,
-                    "inner_body": inner_body,
-                    "entry": entry_lvl,
-                    "dist_pips": round(abs(price - entry_lvl) / pip, 1) if pip else 0,
-                    "counter_trend": (chart_bias == "SUBE"),
-                })
-
-        if cl1 < o1 and cl2 > o2 and body1 >= pip * 3 and body2 >= pip * 3:
-            lower_wick2 = min(o2, cl2) - l2
-            if lower_wick2 <= range2 * 0.45 and (body3 >= body2 * 0.6 or cl3 > cl2):
-                outer_wick = round(min(l1, l2), decimals)
-                inner_body = round(max(o2, min(o1, cl1)), decimals)
-                if outer_wick >= inner_body:
-                    inner_body = round(outer_wick + max(body2 * 0.5, pip * 4), decimals)
-                entry_lvl = round((outer_wick + inner_body) / 2.0, decimals)
-                turns.append({
-                    "direction": "BUY",
-                    "side_label": "COMPRA",
-                    "year": year_str,
-                    "date": date_str,
-                    "box_label": f"Compra: {year_str}",
-                    "color": "purple",
-                    "outer_wick": outer_wick,
-                    "inner_body": inner_body,
-                    "entry": entry_lvl,
-                    "dist_pips": round(abs(price - entry_lvl) / pip, 1) if pip else 0,
-                    "counter_trend": (chart_bias == "BAJA"),
-                })
-
-    if chart_bias == "SUBE":
-        preferred = [t for t in turns if t["direction"] == "SELL" and t["entry"] >= price * 0.995]
-    elif chart_bias == "BAJA":
-        preferred = [t for t in turns if t["direction"] == "BUY" and t["entry"] <= price * 1.005]
-    else:
-        preferred = turns
-
-    pool = preferred if preferred else turns
-    pool.sort(key=lambda x: (1 if x["counter_trend"] else 0, -x["dist_pips"]))
-    return pool[:6]
+def compute_ema(values, period):
+    if not values:
+        return []
+    k = 2.0 / (period + 1)
+    ema = [values[0]]
+    for v in values[1:]:
+        ema.append(v * k + ema[-1] * (1 - k))
+    return ema
 
 
-def compute_tf_bias(df):
-    if df is None or len(df) < 15:
+def compute_atr(candles, period=14):
+    if len(candles) < 2:
+        return 0.0
+    trs = []
+    for i in range(1, len(candles)):
+        h = candles[i]["h"]
+        l = candles[i]["l"]
+        pc = candles[i - 1]["c"]
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    if not trs:
+        return 0.0
+    slice_trs = trs[-period:]
+    return sum(slice_trs) / len(slice_trs)
+
+
+def get_tf_bias(candles, fast=20, slow=50):
+    if len(candles) < slow + 3:
+        if len(candles) >= 5:
+            return "BULL" if candles[-1]["c"] >= candles[-5]["c"] else "BEAR"
         return "NEUTRAL"
-    closes = df["Close"].astype(float)
-    ema12 = closes.ewm(span=12).mean().iloc[-1]
-    ema26 = closes.ewm(span=26).mean().iloc[-1]
-    last_c = closes.iloc[-1]
-    prev_c = closes.iloc[-5]
-    if last_c > ema12 and last_c > prev_c and ema12 >= ema26 * 0.9985:
-        return "SUBE"
-    if last_c < ema12 and last_c < prev_c and ema12 <= ema26 * 1.0015:
-        return "BAJA"
+    closes = [c["c"] for c in candles]
+    e_fast = compute_ema(closes, fast)[-1]
+    e_slow = compute_ema(closes, slow)[-1]
+    last_c = closes[-1]
+    if last_c > e_fast and e_fast > e_slow:
+        return "BULL"
+    if last_c < e_fast and e_fast < e_slow:
+        return "BEAR"
+    if last_c > e_slow and closes[-1] > closes[-4]:
+        return "BULL"
+    if last_c < e_slow and closes[-1] < closes[-4]:
+        return "BEAR"
     return "NEUTRAL"
 
 
-def compute_atr(df, period=14):
-    if df is None or len(df) < period + 2:
-        return 0.0
-    h = df["High"].astype(float)
-    l = df["Low"].astype(float)
-    c = df["Close"].astype(float)
-    tr = pd.concat([(h - l), (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
-    val = tr.rolling(period).mean().iloc[-1]
-    return float(val) if pd.notna(val) else 0.0
+def compute_currency_strength(pair_candles_1d, pair_candles_4h):
+    """
+    Fuerza Relativa Institucional Equilibrada:
+    - Combina impulso diario (1D) y estructura intradía (4H) sin que un solo cierre
+      voltee la tendencia macro, pero permitiendo detectar pares fuertes vs débiles reales.
+    """
+    scores = {ccy: [] for ccy in ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]}
+    for p in PAIRS:
+        if p["type"] != "forex":
+            continue
+        sym = p["symbol"]
+        c1d = pair_candles_1d.get(sym, [])
+        c4h = pair_candles_4h.get(sym, [])
+        if len(c1d) < 6:
+            continue
 
+        pct_1d = ((c1d[-1]["c"] - c1d[-2]["c"]) / max(c1d[-2]["c"], 1e-9)) * 100.0
+        pct_3d = ((c1d[-1]["c"] - c1d[-4]["c"]) / max(c1d[-4]["c"], 1e-9)) * 100.0
+        pct_5d = ((c1d[-1]["c"] - c1d[-6]["c"]) / max(c1d[-6]["c"], 1e-9)) * 100.0
 
-def fetch_forexfactory_calendar():
-    events = []
-    try:
-        req = urllib.request.Request(
-            "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        raw = urllib.request.urlopen(req, timeout=8).read()
-        root = ET.fromstring(raw)
-        today_str = datetime.now(timezone.utc).strftime("%m-%d-%Y")
-        for ev in root.findall("event"):
-            impact = (ev.findtext("impact") or "").strip()
-            date_txt = (ev.findtext("date") or "").strip()
-            if impact == "High" and date_txt == today_str:
-                ccy = (ev.findtext("country") or "").strip()
-                title = (ev.findtext("title") or "").strip()
-                tm = (ev.findtext("time") or "").strip()
-                events.append({
-                    "currency": ccy,
-                    "title": title,
-                    "time": tm,
-                    "date": date_txt,
-                    "impact": "ALTO",
-                    "plain_es": f"Dato macro de alto impacto en {ccy} ({title}). Evita abrir ordenes 15 min antes.",
-                })
-    except Exception:
-        pass
-    return events
+        pct_4h = 0.0
+        if len(c4h) >= 7:
+            pct_4h = ((c4h[-1]["c"] - c4h[-7]["c"]) / max(c4h[-7]["c"], 1e-9)) * 100.0
 
+        move_score = (pct_1d * 0.40) + (pct_3d * 0.25) + (pct_5d * 0.15) + (pct_4h * 0.20)
 
-def fetch_market_news():
-    items = []
-    try:
-        url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,EURUSD=X,^GSPC&region=US&lang=en-US"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        raw = urllib.request.urlopen(req, timeout=8).read()
-        root = ET.fromstring(raw)
-        for it in root.findall(".//item")[:8]:
-            title = (it.findtext("title") or "").strip()
-            link = (it.findtext("link") or "#").strip()
-            pub = (it.findtext("pubDate") or "")[:16]
-            items.append({
-                "title": title,
-                "link": link,
-                "source": "Yahoo Finance",
-                "time": pub,
-                "plain_es": "Titular institucional de seguimiento macro en vivo.",
-            })
-    except Exception:
-        pass
-    return items
+        base = p["base"]
+        quote = p["quote"]
+        if base in scores:
+            scores[base].append(move_score)
+        if quote in scores:
+            scores[quote].append(-move_score)
 
-
-def _pct_change(df, lookback):
-    if df is None or len(df) < lookback + 1:
-        return 0.0
-    try:
-        c_now = float(df["Close"].iloc[-1])
-        c_prev = float(df["Close"].iloc[-(lookback + 1)])
-        if c_prev == 0:
-            return 0.0
-        return ((c_now - c_prev) / c_prev) * 100.0
-    except Exception:
-        return 0.0
-
-
-def compute_currency_strength(dfs_1d, dfs_4h, dxy_1d=None, dxy_4h=None, us10y_1d=None, us10y_4h=None, spx_1d=None, spx_4h=None):
-    """Fuerza de divisas equilibrada (1D + 4H) manteniendo umbral estable ±0.22."""
-    def blend(sym):
-        return (_pct_change(dfs_4h.get(sym), 6) * 0.50) + (_pct_change(dfs_1d.get(sym), 5) * 0.50)
-
-    dxy_chg = (_pct_change(dxy_4h, 6) * 0.50) + (_pct_change(dxy_1d, 5) * 0.50)
-    us10y_chg = (_pct_change(us10y_4h, 6) * 0.50) + (_pct_change(us10y_1d, 5) * 0.50)
-    spx_chg = (_pct_change(spx_4h, 6) * 0.50) + (_pct_change(spx_1d, 5) * 0.50)
-
-    if dxy_chg != 0.0 or us10y_chg != 0.0:
-        usd_score = (dxy_chg * 1.75) + (us10y_chg * 0.55)
-    else:
-        usd_score = -(blend("EURUSD") + blend("GBPUSD") + blend("AUDUSD") - blend("USDJPY")) / 4.0
-
-    gbp_score = (blend("GBPUSD") + blend("GBPJPY") + blend("GBPAUD")) / 3.0
-    aud_score = ((blend("AUDUSD") + blend("AUDJPY") + blend("AUDNZD")) / 3.0) + (spx_chg * 0.20)
-    eur_score = (blend("EURUSD") + blend("EURJPY") + blend("EURAUD")) / 3.0
-    jpy_score = -((blend("USDJPY") + blend("GBPJPY") + blend("EURJPY") + blend("AUDJPY")) / 4.0)
-    nzd_score = (blend("NZDUSD") - blend("AUDNZD")) / 2.0
-    cad_score = (-blend("USDCAD") - blend("AUDCAD")) / 2.0
-    chf_score = (-blend("USDCHF") + blend("CHFJPY")) / 2.0
-    xau_score = -(usd_score * 1.05) - (us10y_chg * 0.25)
-    us30_score = spx_chg
-    ustec_score = spx_chg
-
-    scores = {
-        "USD": usd_score,
-        "GBP": gbp_score,
-        "AUD": aud_score,
-        "EUR": eur_score,
-        "JPY": jpy_score,
-        "NZD": nzd_score,
-        "CAD": cad_score,
-        "CHF": chf_score,
-        "XAU": xau_score,
-        "US30": us30_score,
-        "USTEC": ustec_score,
-    }
-
+    avg_scores = {}
     labels = {}
-    for c, sc in scores.items():
-        if sc > 0.22:
-            labels[c] = "FUERTE"
-        elif sc < -0.22:
-            labels[c] = "DEBIL"
+    for ccy, vals in scores.items():
+        val = round(sum(vals) / len(vals), 3) if vals else 0.0
+        avg_scores[ccy] = val
+        if val >= 0.22:
+            labels[ccy] = "FUERTE"
+        elif val <= -0.22:
+            labels[ccy] = "DÉBIL"
         else:
-            labels[c] = "NEUTRAL"
+            labels[ccy] = "NEUTRAL"
+    return avg_scores, labels
 
-    core_currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
+
+def get_macro_fundamentals(currency_scores, xau_bias, us500_bias):
+    usd_s = currency_scores.get("USD", 0.0)
+    jpy_s = currency_scores.get("JPY", 0.0)
+    chf_s = currency_scores.get("CHF", 0.0)
+    aud_s = currency_scores.get("AUD", 0.0)
+
+    if usd_s >= 0.22:
+        dxy_state = "ALCISTA"
+        dxy_reason = "Flujo comprador hacia USD; bonos presionan pares contra dólar."
+    elif usd_s <= -0.22:
+        dxy_state = "BAJISTA"
+        dxy_reason = "Debilidad estructural en USD; apetito por divisas mayores y metales."
+    else:
+        dxy_state = "NEUTRAL"
+        dxy_reason = "DXY en rango de equilibrio; el flujo rota por cruces específicos."
+
+    if us500_bias == "BULL" and aud_s >= 0.0 and jpy_s <= 0.10:
+        sentiment = "RISK-ON"
+        sent_desc = "Apetito por riesgo activo (bolsas al alza y salida de refugios JPY/CHF)."
+    elif us500_bias == "BEAR" or (jpy_s >= 0.25 and chf_s >= 0.20):
+        sentiment = "RISK-OFF"
+        sent_desc = "Aversión al riesgo (flujo defensivo hacia JPY, CHF y cobertura)."
+    else:
+        sentiment = "MIXTO"
+        sent_desc = "Rotación selectiva institucional por fuerza relativa de cada banco central."
+
     return {
-        "scores": {k: round(scores[k], 2) for k in core_currencies},
-        "labels": labels,
+        "dxy_state": dxy_state,
+        "dxy_reason": dxy_reason,
+        "sentiment": sentiment,
+        "sentiment_desc": sent_desc,
+        "gold_bias": xau_bias,
+        "indices_bias": us500_bias
     }
 
 
-def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type, atr_1h, is_pullback_4h=False):
-    if direction not in ("BUY", "SELL"):
-        return {"valid": False}
-
-    candidates = []
-    vol_pad = max(pip * 3.5, atr_1h * 0.42)
-    fvg_min_gap = pip * 2.0 if asset_type == "forex" else (pip * 5.0 if asset_type == "metal" else max(price * 0.0010, pip * 1.2))
-    reentry_prefix = "REENTRADA 1D/4H" if is_pullback_4h else "ESTRUCTURA"
-
-    for tf_name, df, tf_weight in [("1H", df_1h, 1.40), ("4H", df_4h, 1.30)]:
-        if df is None or len(df) < 18:
-            continue
-        sub = df.tail(60).reset_index(drop=True)
-        for i in range(len(sub) - 4, 2, -1):
-            c0 = sub.iloc[i]
-            c1 = sub.iloc[i + 1]
-            c2 = sub.iloc[i + 2]
-            after_slice = sub.iloc[i + 3:] if (i + 3) < len(sub) else sub.iloc[0:0]
-            body0 = abs(float(c0["Close"]) - float(c0["Open"]))
-            body1 = abs(float(c1["Close"]) - float(c1["Open"]))
-
-            if body1 >= max(body0 * 1.15, pip * 2.2):
-                if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
-                    ob_low = float(c0["Low"])
-                    ob_high = float(c0["High"])
-                    fvg_low = float(c0["High"])
-                    fvg_high = float(c2["Low"])
-                    has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
-                    entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl = round(ob_low - vol_pad, decimals)
-                    intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_zone_still_respected_by_price("BUY", price, ob_low, ob_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
-                        tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
-                        kind = "OB_FVG" if has_fvg else "OB"
-                        candidates.append({
-                            "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
-                            "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
-                            "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                        })
-
-                if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
-                    ob_low = float(c0["Low"])
-                    ob_high = float(c0["High"])
-                    fvg_high = float(c0["Low"])
-                    fvg_low = float(c2["High"])
-                    has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
-                    entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl = round(ob_high + vol_pad, decimals)
-                    intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_zone_still_respected_by_price("SELL", price, ob_low, ob_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
-                        tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
-                        kind = "OB_FVG" if has_fvg else "OB"
-                        candidates.append({
-                            "valid": True, "has_fvg": has_fvg, "is_pure_fvg": False, "kind": kind, "tf": tf_name,
-                            "entry": entry, "sl": sl, "ob_high": round(ob_high, decimals),
-                            "ob_low": round(ob_low, decimals), "signal_tag": tag,
-                            "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                        })
-
-            if direction == "BUY" and float(c1["Close"]) > float(c1["Open"]) and (float(c2["Low"]) - float(c0["High"])) >= fvg_min_gap:
-                fvg_low = float(c0["High"])
-                fvg_high = float(c2["Low"])
-                entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
-                intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_zone_still_respected_by_price("BUY", price, fvg_low, fvg_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
-                    candidates.append({
-                        "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
-                        "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
-                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{reentry_prefix} COMPRA FVG ({tf_name})",
-                        "safe_eq": entry <= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                    })
-
-            if direction == "SELL" and float(c1["Close"]) < float(c1["Open"]) and (float(c0["Low"]) - float(c2["High"])) >= fvg_min_gap:
-                fvg_high = float(c0["Low"])
-                fvg_low = float(c2["High"])
-                entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
-                intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_zone_still_respected_by_price("SELL", price, fvg_low, fvg_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
-                    candidates.append({
-                        "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
-                        "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
-                        "ob_low": round(fvg_low, decimals), "signal_tag": f"{reentry_prefix} VENTA FVG ({tf_name})",
-                        "safe_eq": entry >= eq50, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                    })
-
-    if not candidates:
-        return {"valid": False}
-
-    candidates.sort(
-        key=lambda z: (
-            1 if z["safe_eq"] else 0,
-            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.35),
-            z["recency"],
-            z["tf_weight"],
-            -z["dist"],
-        ),
-        reverse=True,
-    )
-    return candidates[0]
-
-
-def detect_intraday_scalp_zone(
-    df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m,
-    is_swing_reentry, swing_tp1=None, swing_entry=None, prioritize_m15=False
-):
-    """Escanea bloques en 15M/1H y activa REENTRADA CAMINO A TP1 cuando Swing se aleja >40 pips/puntos."""
-    if direction not in ("BUY", "SELL"):
-        return {"valid": False}
-
-    candidates = []
-    vol_pad = max(pip * 3.0, atr_15m * 0.75)
-    fvg_min_gap = pip * 1.2 if asset_type == "forex" else (pip * 3.5 if asset_type == "metal" else max(price * 0.0007, pip))
-    max_pullback_pips = 40.0 if prioritize_m15 else 70.0
-
-    tf_order = [("15M", df_15m, 1.70), ("1H", df_1h, 1.25)] if prioritize_m15 else [("1H", df_1h, 1.55), ("15M", df_15m, 1.15)]
-
-    for tf_name, df, tf_weight in tf_order:
-        if df is None or len(df) < 16:
-            continue
-        sub = df.tail(52).reset_index(drop=True)
-        for i in range(len(sub) - 4, 2, -1):
-            c0 = sub.iloc[i]
-            c1 = sub.iloc[i + 1]
-            c2 = sub.iloc[i + 2]
-            after_slice = sub.iloc[i + 3:] if (i + 3) < len(sub) else sub.iloc[0:0]
-            body0 = abs(float(c0["Close"]) - float(c0["Open"]))
-            body1 = abs(float(c1["Close"]) - float(c1["Open"]))
-
-            prefix = "REENTRADA CAMINO A TP1" if prioritize_m15 else ("REENTRADA SCALP" if is_swing_reentry else "INTRADAY")
-
-            if body1 >= max(body0 * 1.15, pip * 1.8):
-                if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
-                    ob_low = float(c0["Low"])
-                    ob_high = float(c0["High"])
-                    fvg_low = float(c0["High"])
-                    fvg_high = float(c2["Low"])
-                    has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
-                    entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl = round(ob_low - vol_pad, decimals)
-                    if not is_distinct_from_swing(asset_type, entry, swing_entry, pip):
-                        continue
-                    if swing_tp1 is not None and entry >= swing_tp1:
-                        continue
-                    intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_zone_still_respected_by_price("BUY", price, ob_low, ob_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pullback_pips):
-                        kind = "OB_FVG" if has_fvg else "OB"
-                        tag = f"{prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{prefix} COMPRA OB ({tf_name})"
-                        candidates.append({
-                            "valid": True, "kind": kind, "tf": tf_name, "entry": entry, "sl": sl,
-                            "ob_high": round(ob_high, decimals), "ob_low": round(ob_low, decimals),
-                            "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                        })
-
-                if direction == "SELL" and float(c0["Close"]) > float(c0["Open"]) and float(c1["Close"]) < float(c1["Open"]):
-                    ob_low = float(c0["Low"])
-                    ob_high = float(c0["High"])
-                    fvg_high = float(c0["Low"])
-                    fvg_low = float(c2["High"])
-                    has_fvg = (fvg_high - fvg_low) >= fvg_min_gap
-                    entry = round((ob_high + ob_low) / 2.0, decimals)
-                    sl = round(ob_high + vol_pad, decimals)
-                    if not is_distinct_from_swing(asset_type, entry, swing_entry, pip):
-                        continue
-                    if swing_tp1 is not None and entry <= swing_tp1:
-                        continue
-                    intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_zone_still_respected_by_price("SELL", price, ob_low, ob_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pullback_pips):
-                        kind = "OB_FVG" if has_fvg else "OB"
-                        tag = f"{prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{prefix} VENTA OB ({tf_name})"
-                        candidates.append({
-                            "valid": True, "kind": kind, "tf": tf_name, "entry": entry, "sl": sl,
-                            "ob_high": round(ob_high, decimals), "ob_low": round(ob_low, decimals),
-                            "signal_tag": tag, "dist": abs(price - entry), "tf_weight": tf_weight, "recency": i,
-                        })
-
-            if direction == "BUY" and float(c1["Close"]) > float(c1["Open"]) and (float(c2["Low"]) - float(c0["High"])) >= fvg_min_gap:
-                fvg_low = float(c0["High"])
-                fvg_high = float(c2["Low"])
-                entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
-                if not is_distinct_from_swing(asset_type, entry, swing_entry, pip):
-                    continue
-                if swing_tp1 is not None and entry >= swing_tp1:
-                    continue
-                intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_zone_still_respected_by_price("BUY", price, fvg_low, fvg_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pullback_pips):
-                    candidates.append({
-                        "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
-                        "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
-                        "signal_tag": f"{prefix} COMPRA FVG ({tf_name})", "dist": abs(price - entry),
-                        "tf_weight": tf_weight, "recency": i,
-                    })
-
-            if direction == "SELL" and float(c1["Close"]) < float(c1["Open"]) and (float(c0["Low"]) - float(c2["High"])) >= fvg_min_gap:
-                fvg_high = float(c0["Low"])
-                fvg_low = float(c2["High"])
-                entry = round((fvg_high + fvg_low) / 2.0, decimals)
-                sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
-                if not is_distinct_from_swing(asset_type, entry, swing_entry, pip):
-                    continue
-                if swing_tp1 is not None and entry <= swing_tp1:
-                    continue
-                intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_zone_still_respected_by_price("SELL", price, fvg_low, fvg_high) and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pullback_pips):
-                    candidates.append({
-                        "valid": True, "kind": "FVG", "tf": tf_name, "entry": entry, "sl": sl,
-                        "ob_high": round(fvg_high, decimals), "ob_low": round(fvg_low, decimals),
-                        "signal_tag": f"{prefix} VENTA FVG ({tf_name})", "dist": abs(price - entry),
-                        "tf_weight": tf_weight, "recency": i,
-                    })
-
-    if not candidates:
-        return {"valid": False}
-
-    candidates.sort(
-        key=lambda z: (
-            1 if z["kind"] == "OB_FVG" else (0.75 if z["kind"] == "OB" else 0.45),
-            z["tf_weight"],
-            z["recency"],
-            -z["dist"],
-        ),
-        reverse=True,
-    )
-    return candidates[0]
-
-
-def update_streaks_tracker(
-    streaks_store, sym, saved, direction, entry, sl, tp1, signal_tag,
-    df_ref, price, now_str, now_ts, list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
-):
-    """Audita cada operación congelada hasta TP1 (WIN) o SL (LOSS) sin borrarla antes."""
-    week_start_ts = int(streaks_store.get("week_start_ts", 0) or 0)
-    records = streaks_store.get(list_key, [])
-    seen_ids = {r.get("setup_id") for r in records if r.get("setup_id")}
-
-    if not saved or not saved.get(active_flag_key):
-        return
-
-    setup_id = saved.get("setup_id")
-    if not setup_id:
-        return
-
-    created_ts = int(saved.get("created_at", 0))
-    if created_ts <= 0 or (now_ts - created_ts) < 60:
-        return
-
-    if week_start_ts > 0 and created_ts < week_start_ts:
-        return
-
-    s_dir = saved.get("direction", direction)
-    s_entry = float(saved.get("entry", entry))
-    s_sl = float(saved.get("sl", sl))
-    s_tp1 = float(saved.get("tp1", tp1))
-    entry_touched = bool(saved.get("entry_touched", False))
-
-    outcome = None
-    status_label = ""
-
-    candles_to_check = []
-    if df_ref is not None and not df_ref.empty:
-        for idx, row in df_ref.tail(120).iterrows():
-            try:
-                ts = int(idx.timestamp()) if hasattr(idx, "timestamp") else 0
-            except Exception:
-                ts = 0
-            if ts >= max(created_ts + candle_seconds, week_start_ts):
-                candles_to_check.append((float(row["Low"]), float(row["High"])))
-    candles_to_check.append((price, price))
-
-    for low_v, high_v in candles_to_check:
-        if not entry_touched:
-            if s_dir == "BUY" and low_v <= s_entry:
-                entry_touched = True
-            elif s_dir == "SELL" and high_v >= s_entry:
-                entry_touched = True
-
-        if s_dir == "BUY":
-            if high_v >= s_tp1:
-                outcome = "WIN"
-                status_label = "GANADA · LLEGÓ A TP1"
-                break
-            if low_v <= s_sl:
-                outcome = "LOSS"
-                status_label = "PERDIDA · TOCÓ STOP"
-                break
+def get_pair_macro_alignment(pair, direction, currency_scores, currency_labels, macro):
+    if pair["type"] == "forex":
+        b = pair["base"]
+        q = pair["quote"]
+        sb = currency_scores.get(b, 0.0)
+        sq = currency_scores.get(q, 0.0)
+        lb = currency_labels.get(b, "NEUTRAL")
+        lq = currency_labels.get(q, "NEUTRAL")
+        diff = sb - sq
+        if direction == "BUY":
+            if diff >= 0.12 or (lb == "FUERTE" and lq != "FUERTE"):
+                return True, f"Flujo institucional a favor: {b} ({lb}) supera a {q} ({lq})."
+            if diff <= -0.25:
+                return False, f"Precaución macro: {q} ({lq}) muestra más presión que {b} ({lb})."
+            return True, f"Cruce equilibrado ({b} {lb} / {q} {lq}) respaldado por estructura."
         else:
-            if low_v <= s_tp1:
-                outcome = "WIN"
-                status_label = "GANADA · LLEGÓ A TP1"
-                break
-            if high_v >= s_sl:
-                outcome = "LOSS"
-                status_label = "PERDIDA · TOCÓ STOP"
-                break
+            if diff <= -0.12 or (lq == "FUERTE" and lb != "FUERTE"):
+                return True, f"Flujo institucional bajista: {q} ({lq}) domina sobre {b} ({lb})."
+            if diff >= 0.25:
+                return False, f"Precaución macro: {b} ({lb}) aún conserva fortaleza frente a {q} ({lq})."
+            return True, f"Cruce equilibrado ({b} {lb} / {q} {lq}) respaldado por estructura."
 
-    saved["entry_touched"] = entry_touched
-
-    if outcome and setup_id not in seen_ids:
-        records.insert(0, {
-            "setup_id": setup_id,
-            "symbol": sym,
-            "direction": s_dir,
-            "signal_tag": saved.get("signal_tag", signal_tag),
-            "entry": s_entry,
-            "sl": s_sl,
-            "tp1": s_tp1,
-            "outcome": outcome,
-            "status_label": status_label,
-            "counted": True,
-            "closed_at": now_ts,
-            "date": now_str,
-        })
-        streaks_store[list_key] = records[:150]
-
-
-def summarize_streaks(streaks_store, list_key="records"):
-    records = streaks_store.get(list_key, [])
-    deduped = []
-    seen = set()
-    for r in records:
-        if r.get("outcome") not in ("WIN", "LOSS"):
-            continue
-        sid = r.get("setup_id") or f"{r.get('symbol')}_{r.get('entry')}_{r.get('date')}"
-        if sid in seen:
-            continue
-        seen.add(sid)
-        deduped.append(r)
-
-    wins = sum(1 for r in deduped if r.get("outcome") == "WIN")
-    losses = sum(1 for r in deduped if r.get("outcome") == "LOSS")
-    total = wins + losses
-    win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
-
-    current_streak = 0
-    streak_type = "NONE"
-    for r in deduped:
-        out = r.get("outcome")
-        if current_streak == 0:
-            streak_type = out
-            current_streak = 1
-        elif out == streak_type:
-            current_streak += 1
+    if pair["type"] == "metal":
+        usd_l = currency_labels.get("USD", "NEUTRAL")
+        if direction == "BUY":
+            if usd_l != "FUERTE":
+                return True, f"USD ({usd_l}) no frena al metal; demanda institucional vigente."
+            return False, "USD FUERTE presiona al metal; exigir confirmación estricta."
         else:
-            break
+            if usd_l != "DÉBIL":
+                return True, f"USD ({usd_l}) favorece corrección bajista en el metal."
+            return False, "USD DÉBIL sostiene al metal; vigilar riesgo en ventas."
 
-    best_win_streak = 0
-    cur_w = 0
-    for r in reversed(deduped):
-        if r.get("outcome") == "WIN":
-            cur_w += 1
-            best_win_streak = max(best_win_streak, cur_w)
-        else:
-            cur_w = 0
+    if direction == "BUY":
+        return True, f"Sentimiento {macro['sentiment']} acompaña continuidad alcista en índices."
+    return True, f"Sentimiento {macro['sentiment']} acompaña retroceso estructural en índices."
+
+
+def detect_weekly_1s_pivots(candles_1w, price, pip, decimals, asset_type):
+    if len(candles_1w) < 30:
+        return []
+    pivots = []
+    scan_candles = candles_1w[:-2]
+    for i in range(2, len(scan_candles) - 2):
+        c = scan_candles[i]
+        dt_str = datetime.fromtimestamp(c["t"], tz=BOLIVIA_TZ).strftime("%Y-%m-%d")
+
+        if (c["h"] > scan_candles[i - 1]["h"] and c["h"] > scan_candles[i - 2]["h"] and
+                c["h"] > scan_candles[i + 1]["h"] and c["h"] > scan_candles[i + 2]["h"]):
+            body_top = max(c["o"], c["c"])
+            wick_top = c["h"]
+            broken = False
+            for j in range(i + 1, len(candles_1w) - 1):
+                if candles_1w[j]["c"] > wick_top:
+                    broken = True
+                    break
+            if not broken and price < body_top:
+                dist_units = abs(body_top - price) / max(pip, 1e-9)
+                pivots.append({
+                    "direction": "SELL",
+                    "date": dt_str,
+                    "entry": round(body_top, decimals),
+                    "extreme": round(wick_top, decimals),
+                    "dist_units": round(dist_units, 1)
+                })
+
+        if (c["l"] < scan_candles[i - 1]["l"] and c["l"] < scan_candles[i - 2]["l"] and
+                c["l"] < scan_candles[i + 1]["l"] and c["l"] < scan_candles[i + 2]["l"]):
+            body_bot = min(c["o"], c["c"])
+            wick_bot = c["l"]
+            broken = False
+            for j in range(i + 1, len(candles_1w) - 1):
+                if candles_1w[j]["c"] < wick_bot:
+                    broken = True
+                    break
+            if not broken and price > body_bot:
+                dist_units = abs(price - body_bot) / max(pip, 1e-9)
+                pivots.append({
+                    "direction": "BUY",
+                    "date": dt_str,
+                    "entry": round(body_bot, decimals),
+                    "extreme": round(wick_bot, decimals),
+                    "dist_units": round(dist_units, 1)
+                })
+
+    pivots.sort(key=lambda x: x["dist_units"])
+    return pivots[:4]
+
+
+def calculate_trade_levels(direction, entry, raw_extreme, pip, decimals, asset_type, atr_val, is_day=False):
+    if asset_type == "forex":
+        min_sl = pip * (12 if is_day else 20)
+        max_sl = pip * (45 if is_day else 95)
+        pad = pip * (3 if is_day else 5)
+    elif asset_type == "metal":
+        min_sl = pip * (25 if is_day else 45)
+        max_sl = pip * (120 if is_day else 240)
+        pad = pip * (6 if is_day else 12)
+    else:
+        min_sl = max(atr_val * (0.45 if is_day else 0.75), pip * 15)
+        max_sl = max(atr_val * (1.8 if is_day else 3.0), pip * 120)
+        pad = max(atr_val * 0.12, pip * 4)
+
+    if direction == "BUY":
+        sl = min(raw_extreme - pad, entry - min_sl)
+        if (entry - sl) > max_sl:
+            sl = entry - max_sl
+        risk = max(entry - sl, min_sl)
+        be = entry + risk * 1.0
+        tp1 = entry + risk * (1.8 if is_day else 2.2)
+        tp2 = entry + risk * (2.8 if is_day else 3.5)
+    else:
+        sl = max(raw_extreme + pad, entry + min_sl)
+        if (sl - entry) > max_sl:
+            sl = entry + max_sl
+        risk = max(sl - entry, min_sl)
+        be = entry - risk * 1.0
+        tp1 = entry - risk * (1.8 if is_day else 2.2)
+        tp2 = entry - risk * (2.8 if is_day else 3.5)
 
     return {
-        "week_id": streaks_store.get("week_id", ""),
-        "reset_at": streaks_store.get("reset_at", ""),
-        "wins": wins,
-        "losses": losses,
-        "skipped_no_entry": 0,
-        "total_counted": total,
-        "win_rate": win_rate,
-        "current_streak": current_streak,
-        "streak_type": streak_type,
-        "best_win_streak": best_win_streak,
-        "records": deduped[:100],
+        "entry": round(entry, decimals),
+        "sl": round(sl, decimals),
+        "be": round(be, decimals),
+        "tp1": round(tp1, decimals),
+        "tp2": round(tp2, decimals),
+        "risk_pips": round(risk / max(pip, 1e-9), 1),
+        "tp1_pips": round((abs(tp1 - entry)) / max(pip, 1e-9), 1),
+        "tp2_pips": round((abs(tp2 - entry)) / max(pip, 1e-9), 1),
     }
+
+
+def detect_institutional_zone(candles, direction, price, eq50, pip, decimals, asset_type, is_day=False):
+    if len(candles) < 12:
+        return None
+
+    atr_val = compute_atr(candles, 14)
+    recent = candles[-36:-1] if len(candles) > 37 else candles[:-1]
+    n = len(recent)
+    if n < 5:
+        return None
+
+    if asset_type == "forex":
+        max_dist = pip * (32.0 if is_day else 55.0)
+    elif asset_type == "metal":
+        max_dist = pip * (130.0 if is_day else 240.0)
+    else:
+        max_dist = price * (0.008 if is_day else 0.016)
+
+    candidates = []
+
+    for i in range(n - 3, 1, -1):
+        c0 = recent[i]
+        c1 = recent[i + 1]
+        c2 = recent[i + 2]
+
+        if direction == "BUY":
+            is_bear_ob = c0["c"] < c0["o"]
+            impulsive = (c1["c"] > c1["o"]) and ((c1["c"] - c0["l"]) > atr_val * 0.9)
+            has_fvg = c2["l"] > c0["h"]
+
+            if is_bear_ob and impulsive:
+                ob_top = max(c0["o"], c0["c"])
+                ob_bot = c0["l"]
+                entry = round((ob_top + ob_bot) * 0.5, decimals) if has_fvg else round(ob_top, decimals)
+
+                if not is_day and entry > eq50 * 1.002:
+                    continue
+
+                invalidated = False
+                for k in range(i + 2, n):
+                    if recent[k]["c"] < ob_bot:
+                        invalidated = True
+                        break
+                if invalidated:
+                    continue
+
+                dist = abs(price - entry)
+                if dist <= max_dist and price >= ob_bot:
+                    lvls = calculate_trade_levels("BUY", entry, ob_bot, pip, decimals, asset_type, atr_val, is_day)
+                    if price < lvls["tp1"]:
+                        z_kind = "OB + FVG" if has_fvg else "OB"
+                        prio = 1 if has_fvg else 2
+                        candidates.append({
+                            "priority": prio,
+                            "zone_kind": z_kind,
+                            "zone_top": round(ob_top, decimals),
+                            "zone_bot": round(ob_bot, decimals),
+                            "dist": dist,
+                            "dist_pips": round(dist / max(pip, 1e-9), 1),
+                            **lvls
+                        })
+
+            elif has_fvg and (c1["c"] > c1["o"]) and ((c2["l"] - c0["h"]) >= atr_val * 0.25):
+                fvg_top = c2["l"]
+                fvg_bot = c0["h"]
+                entry = round((fvg_top + fvg_bot) * 0.5, decimals)
+                if not is_day and entry > eq50 * 1.002:
+                    continue
+                invalidated = False
+                for k in range(i + 2, n):
+                    if recent[k]["c"] < fvg_bot:
+                        invalidated = True
+                        break
+                if invalidated:
+                    continue
+                dist = abs(price - entry)
+                if dist <= max_dist and price >= fvg_bot:
+                    lvls = calculate_trade_levels("BUY", entry, fvg_bot, pip, decimals, asset_type, atr_val, is_day)
+                    if price < lvls["tp1"]:
+                        candidates.append({
+                            "priority": 3,
+                            "zone_kind": "FVG",
+                            "zone_top": round(fvg_top, decimals),
+                            "zone_bot": round(fvg_bot, decimals),
+                            "dist": dist,
+                            "dist_pips": round(dist / max(pip, 1e-9), 1),
+                            **lvls
+                        })
+
+        else:
+            is_bull_ob = c0["c"] > c0["o"]
+            impulsive = (c1["c"] < c1["o"]) and ((c0["h"] - c1["c"]) > atr_val * 0.9)
+            has_fvg = c2["h"] < c0["l"]
+
+            if is_bull_ob and impulsive:
+                ob_bot = min(c0["o"], c0["c"])
+                ob_top = c0["h"]
+                entry = round((ob_bot + ob_top) * 0.5, decimals) if has_fvg else round(ob_bot, decimals)
+
+                if not is_day and entry < eq50 * 0.998:
+                    continue
+
+                invalidated = False
+                for k in range(i + 2, n):
+                    if recent[k]["c"] > ob_top:
+                        invalidated = True
+                        break
+                if invalidated:
+                    continue
+
+                dist = abs(entry - price)
+                if dist <= max_dist and price <= ob_top:
+                    lvls = calculate_trade_levels("SELL", entry, ob_top, pip, decimals, asset_type, atr_val, is_day)
+                    if price > lvls["tp1"]:
+                        z_kind = "OB + FVG" if has_fvg else "OB"
+                        prio = 1 if has_fvg else 2
+                        candidates.append({
+                            "priority": prio,
+                            "zone_kind": z_kind,
+                            "zone_top": round(ob_top, decimals),
+                            "zone_bot": round(ob_bot, decimals),
+                            "dist": dist,
+                            "dist_pips": round(dist / max(pip, 1e-9), 1),
+                            **lvls
+                        })
+
+            elif has_fvg and (c1["c"] < c1["o"]) and ((c0["l"] - c2["h"]) >= atr_val * 0.25):
+                fvg_top = c0["l"]
+                fvg_bot = c2["h"]
+                entry = round((fvg_top + fvg_bot) * 0.5, decimals)
+                if not is_day and entry < eq50 * 0.998:
+                    continue
+                invalidated = False
+                for k in range(i + 2, n):
+                    if recent[k]["c"] > fvg_top:
+                        invalidated = True
+                        break
+                if invalidated:
+                    continue
+                dist = abs(entry - price)
+                if dist <= max_dist and price <= fvg_top:
+                    lvls = calculate_trade_levels("SELL", entry, fvg_top, pip, decimals, asset_type, atr_val, is_day)
+                    if price > lvls["tp1"]:
+                        candidates.append({
+                            "priority": 3,
+                            "zone_kind": "FVG",
+                            "zone_top": round(fvg_top, decimals),
+                            "zone_bot": round(fvg_bot, decimals),
+                            "dist": dist,
+                            "dist_pips": round(dist / max(pip, 1e-9), 1),
+                            **lvls
+                        })
+
+    if not candidates:
+        return None
+
+    candidates.sort(key=lambda x: (x["priority"], x["dist"]))
+    return candidates[0]
+
+
+def load_json_safe(path, default_val):
+    if not os.path.exists(path):
+        return default_val
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default_val
+
+
+def save_json_safe(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def get_monday_ny_week_id(now_dt):
+    bo_dt = now_dt.astimezone(BOLIVIA_TZ)
+    days_since_mon = bo_dt.weekday()
+    monday_open = bo_dt.replace(hour=7, minute=0, second=0, microsecond=0) - timedelta(days=days_since_mon)
+    if bo_dt < monday_open:
+        monday_open -= timedelta(days=7)
+    return monday_open.strftime("%Y-W%W-%m%d")
+
+
+def send_ntfy_alert(title, message, priority="default"):
+    if not NTFY_TOPIC:
+        return
+    try:
+        url = f"https://ntfy.sh/{urllib.parse.quote(NTFY_TOPIC)}"
+        req = urllib.request.Request(
+            url,
+            data=message.encode("utf-8"),
+            headers={
+                "Title": title.encode("latin-1", "ignore").decode("latin-1"),
+                "Priority": priority,
+                "Tags": "chart_with_upwards_trend,zap"
+            },
+            method="POST"
+        )
+        urllib.request.urlopen(req, timeout=8)
+    except Exception as e:
+        print(f"[WARN] Error enviando ntfy: {e}")
 
 
 def main():
-    now_utc = datetime.now(timezone.utc)
-    now_ts = int(now_utc.timestamp())
-    now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
-    active_store = load_json_dict(ACTIVE_SETUPS_FILE)
-    streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
-    active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
-    if not active_day_store and isinstance(streaks_store.get("active_day_map"), dict):
-        active_day_store = dict(streaks_store["active_day_map"])
-    alerts_store = load_json_dict(ALERTS_FILE)
-    calendar = fetch_forexfactory_calendar()
-    news = fetch_market_news()
+    now_dt = now_bo()
+    now_ts = int(now_dt.timestamp())
+    week_id = get_monday_ny_week_id(now_dt)
+    killzone_info = get_bolivia_killzone(now_dt)
 
-    dxy_1d = fetch_df("DX-Y.NYB", period="30d", interval="1d")
-    dxy_h1 = fetch_df("DX-Y.NYB", period="15d", interval="1h")
-    dxy_4h = dxy_h1.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna() if (dxy_h1 is not None and not dxy_h1.empty) else None
+    active_setups = load_json_safe(ACTIVE_SETUPS_FILE, {})
+    alerts_sent = load_json_safe(ALERTS_FILE, {})
+    streaks_data = load_json_safe(STREAKS_HISTORY_FILE, {
+        "week_id": week_id,
+        "swing": {"wins": 0, "losses": 0, "history": []},
+        "day": {"wins": 0, "losses": 0, "history": []}
+    })
 
-    us10y_1d = fetch_df("^TNX", period="30d", interval="1d")
-    us10y_h1 = fetch_df("^TNX", period="15d", interval="1h")
-    us10y_4h = us10y_h1.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna() if (us10y_h1 is not None and not us10y_h1.empty) else None
+    if streaks_data.get("week_id") != week_id:
+        streaks_data = {
+            "week_id": week_id,
+            "swing": {"wins": 0, "losses": 0, "history": []},
+            "day": {"wins": 0, "losses": 0, "history": []}
+        }
 
-    spx_1d = fetch_df("^GSPC", period="30d", interval="1d")
-    spx_h1 = fetch_df("^GSPC", period="15d", interval="1h")
-    spx_4h = spx_h1.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna() if (spx_h1 is not None and not spx_h1.empty) else None
+    candles_1d_map = {}
+    candles_4h_map = {}
+    candles_1h_map = {}
+    candles_15m_map = {}
+    candles_1w_map = {}
 
-    dxy_val = round(float(dxy_1d["Close"].iloc[-1]), 2) if dxy_1d is not None and not dxy_1d.empty else 104.20
-    us10y_val = round(float(us10y_1d["Close"].iloc[-1]), 2) if us10y_1d is not None and not us10y_1d.empty else 4.25
+    for p in PAIRS:
+        sym = p["symbol"]
+        c1d = fetch_yahoo_candles(p["yahoo"], "1d", "6mo")
+        if not c1d and p.get("spot_yahoo"):
+            c1d = fetch_yahoo_candles(p["spot_yahoo"], "1d", "6mo")
+        c1h = fetch_yahoo_candles(p["yahoo"], "1h", "1mo")
+        if not c1h and p.get("spot_yahoo"):
+            c1h = fetch_yahoo_candles(p["spot_yahoo"], "1h", "1mo")
+        c15m = fetch_yahoo_candles(p["yahoo"], "15m", "5d")
+        if not c15m and p.get("spot_yahoo"):
+            c15m = fetch_yahoo_candles(p["spot_yahoo"], "15m", "5d")
+        c1w = fetch_yahoo_candles(p["yahoo"], "1wk", "5y")
+        if not c1w and p.get("spot_yahoo"):
+            c1w = fetch_yahoo_candles(p["spot_yahoo"], "1wk", "5y")
 
-    dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_1w = {}, {}, {}, {}, {}
-    for item in ASSETS:
-        sym, ticker = item["symbol"], item["yf"]
-        dfs_1w[sym] = fetch_df(ticker, period="max", interval="1wk")
-        dfs_1d[sym] = fetch_df(ticker, period="90d", interval="1d")
-        h1_raw = fetch_df(ticker, period="30d", interval="1h")
-        dfs_1h[sym] = h1_raw
-        dfs_15m[sym] = fetch_df(ticker, period="7d", interval="15m")
-        if h1_raw is not None and not h1_raw.empty:
-            try:
-                dfs_4h[sym] = h1_raw.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
-            except Exception:
-                dfs_4h[sym] = None
-        else:
-            dfs_4h[sym] = None
+        c4h = []
+        if c1h:
+            for idx in range(0, len(c1h), 4):
+                chunk = c1h[idx:idx + 4]
+                if chunk:
+                    c4h.append({
+                        "t": chunk[0]["t"],
+                        "o": chunk[0]["o"],
+                        "h": max(x["h"] for x in chunk),
+                        "l": min(x["l"] for x in chunk),
+                        "c": chunk[-1]["c"]
+                    })
 
-    strength = compute_currency_strength(dfs_1d, dfs_4h, dxy_1d, dxy_4h, us10y_1d, us10y_4h, spx_1d, spx_4h)
-    assets_out = []
+        candles_1d_map[sym] = c1d
+        candles_4h_map[sym] = c4h
+        candles_1h_map[sym] = c1h
+        candles_15m_map[sym] = c15m
+        candles_1w_map[sym] = c1w
+        time.sleep(0.12)
 
-    for item in ASSETS:
-        sym = item["symbol"]
-        dec = item["decimals"]
-        pip = item["pip"]
-        d1, h4, h1, m15, w1 = dfs_1d.get(sym), dfs_4h.get(sym), dfs_1h.get(sym), dfs_15m.get(sym), dfs_1w.get(sym)
+    currency_scores, currency_labels = compute_currency_strength(candles_1d_map, candles_4h_map)
+    xau_bias = get_tf_bias(candles_1d_map.get("XAUUSD", []))
+    us500_bias = get_tf_bias(candles_1d_map.get("US500", []))
+    macro = get_macro_fundamentals(currency_scores, xau_bias, us500_bias)
 
-        ref_df = h1 if (h1 is not None and not h1.empty) else d1
-        if ref_df is None or ref_df.empty:
+    assets_output = []
+    valid_swing_candidates = []
+
+    for p in PAIRS:
+        sym = p["symbol"]
+        pip = p["pip"]
+        dec = p["decimals"]
+        atype = p["type"]
+
+        c1d = candles_1d_map.get(sym, [])
+        c4h = candles_4h_map.get(sym, [])
+        c1h = candles_1h_map.get(sym, [])
+        c15m = candles_15m_map.get(sym, [])
+        c1w = candles_1w_map.get(sym, [])
+
+        if not c1h and not c1d:
             continue
 
-        price = round(float(ref_df["Close"].iloc[-1]), dec)
-        prev_day = float(d1["Close"].iloc[-2]) if (d1 is not None and len(d1) >= 2) else price
-        chg_day = round(((price - prev_day) / prev_day) * 100, 2) if prev_day else 0.0
+        ref_candles = c15m if c15m else (c1h if c1h else c1d)
+        price = round(ref_candles[-1]["c"], dec)
+        prev_close = c1d[-2]["c"] if len(c1d) >= 2 else ref_candles[0]["o"]
+        chg_day = round(((price - prev_close) / max(prev_close, 1e-9)) * 100.0, 2)
 
-        bias_w = compute_tf_bias(w1)
-        bias_d = compute_tf_bias(d1)
-        bias_4h = compute_tf_bias(h4)
-        bias_1h = compute_tf_bias(h1)
+        b_1w = get_tf_bias(c1w, 10, 30)
+        b_1d = get_tf_bias(c1d, 20, 50)
+        b_4h = get_tf_bias(c4h, 20, 50)
+        b_1h = get_tf_bias(c1h, 20, 50)
 
-        b_lbl = strength["labels"].get(item["base"], "NEUTRAL")
-        q_lbl = strength["labels"].get(item["quote"], "NEUTRAL")
-        economy_short = f"{item['base']} {b_lbl} / {item['quote']} {q_lbl}"
+        range_src = c4h[-30:] if len(c4h) >= 10 else (c1d[-20:] if c1d else ref_candles)
+        swing_high = max(x["h"] for x in range_src)
+        swing_low = min(x["l"] for x in range_src)
+        eq50 = round((swing_high + swing_low) * 0.5, dec)
 
-        if b_lbl == "FUERTE" and q_lbl != "FUERTE":
-            macro_dir = "SUBE"
-        elif b_lbl == "DEBIL" and q_lbl != "DEBIL":
-            macro_dir = "BAJA"
-        elif q_lbl == "FUERTE" and b_lbl != "FUERTE":
-            macro_dir = "BAJA"
-        elif q_lbl == "DEBIL" and b_lbl != "DEBIL":
-            macro_dir = "SUBE"
-        else:
-            macro_dir = "NEUTRAL"
-
-        if bias_d in ("SUBE", "BAJA"):
-            chart_bias = bias_d
-        elif bias_4h in ("SUBE", "BAJA"):
-            chart_bias = bias_4h
-        elif bias_1h in ("SUBE", "BAJA"):
-            chart_bias = bias_1h
-        elif macro_dir in ("SUBE", "BAJA"):
-            chart_bias = macro_dir
-        else:
-            chart_bias = bias_w
-
-        weekly_turns = detect_weekly_turn_zones(w1, chart_bias, price, pip, dec)
-        weekly_setup = weekly_turns[0] if weekly_turns else None
-
-        direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
-        strength_ok = is_allowed_by_strength(direction, b_lbl, q_lbl)
-
-        atr_val = compute_atr(d1 if d1 is not None else ref_df, 14)
-        if atr_val <= 0:
-            atr_val = max(price * 0.004, pip * 20)
-        atr_units = round(atr_val / pip, 1) if pip else 0
-
-        atr_1h = compute_atr(h1 if h1 is not None else ref_df, 14)
-        if atr_1h <= 0:
-            atr_1h = max(pip * 4.0, atr_val * 0.25)
-
-        atr_15m = compute_atr(m15 if m15 is not None else h1, 14)
-        if atr_15m <= 0:
-            atr_15m = max(pip * 2.0, atr_1h * 0.45)
-
-        r_df = d1 if (d1 is not None and len(d1) >= 20) else ref_df
-        r20_val = float(r_df["High"].tail(20).max() - r_df["Low"].tail(20).min())
-        r20_units = round(r20_val / pip, 1) if pip else 0
-
-        eq_df = h4.tail(30) if (h4 is not None and len(h4) >= 12) else ref_df.tail(48)
-        bsl = round(float(eq_df["High"].max()), dec)
-        ssl = round(float(eq_df["Low"].min()), dec)
-        eq50 = round((bsl + ssl) / 2.0, dec)
-
-        ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
-        has_news = len(ev_today) > 0
-
-        opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
-        opposes_4h = (bias_4h != "NEUTRAL" and bias_4h != chart_bias)
-        opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
-        is_pullback_ltf = (bias_4h != chart_bias) or (bias_1h != chart_bias)
-
-        saved = active_store.get(sym)
-        if saved and saved.get("has_valid_ob"):
-            update_streaks_tracker(
-                streaks_store, sym, saved, direction,
-                saved.get("entry", price), saved.get("sl", price), saved.get("tp1", price),
-                saved.get("signal_tag", ""), h1, price, now_str, now_ts,
-                list_key="records", active_flag_key="has_valid_ob", candle_seconds=3600
-            )
-
-        # Enfriamiento obligatorio de 4H tras ganar TP1 y bloqueo por noticia de alto impacto
-        swing_cooldown = is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records")
-        quality_ok = (
-            strength_ok
-            and (not has_news)
-            and (not swing_cooldown)
-            and (not opposes_d1)
-            and (not opposes_macro)
-            and (chart_bias in ("SUBE", "BAJA"))
-        )
-
-        closed_ids = {r.get("setup_id") for r in streaks_store.get("records", []) if r.get("setup_id")}
-        use_saved = False
-        if saved and saved.get("has_valid_ob"):
-            s_id = saved.get("setup_id")
-            s_dir = saved.get("direction", "")
-            s_entry = saved.get("entry", 0)
-            s_sl = saved.get("sl", 0)
-            s_tp1 = saved.get("tp1", 0)
-            s_ob_low = saved.get("ob_low")
-            s_ob_high = saved.get("ob_high")
-            s_touched = bool(saved.get("entry_touched", False))
-            already_closed = bool(s_id and s_id in closed_ids)
-            in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
-
-            # Si aún NO tocó entrada (not s_touched), se exige que el bloque siga respetado por el precio
-            # y que no contradiga la fuerza relativa actual; si YA tocó entrada, queda blindado hasta TP1/SL.
-            pending_valid = (
-                is_zone_still_respected_by_price(s_dir, price, s_ob_low, s_ob_high)
-                and is_allowed_by_strength(s_dir, b_lbl, q_lbl)
-                and is_within_40_pips_cap(item["type"], price, s_entry, pip)
-            )
-
-            if (
-                not already_closed
-                and in_play
-                and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
-                and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
-                and (s_touched or pending_valid)
-            ):
-                use_saved = True
-
-        if use_saved:
-            direction = saved["direction"]
-            entry = saved["entry"]
-            sl = saved["sl"]
-            be_trigger = saved["be_trigger"]
-            tp1 = saved["tp1"]
-            tp2 = saved["tp2"]
-            ob_high = saved["ob_high"]
-            ob_low = saved["ob_low"]
-            signal_tag = saved["signal_tag"]
-            zone_kind = saved.get("zone_kind", "OB")
-            has_valid_ob = True
-            has_fvg = saved.get("has_fvg", False)
-            is_pure_fvg = saved.get("is_pure_fvg", False)
-            created_at = saved.get("created_at", now_ts)
-            entry_touched = bool(saved.get("entry_touched", False))
-            active_store[sym] = saved
-        else:
-            zone = detect_swing_zone(h4, h1, direction, price, pip, dec, eq50, item["type"], atr_1h, is_pullback_ltf) if quality_ok else {"valid": False}
-            if zone["valid"] and has_min_stop_margin(item["type"], zone["entry"], zone["sl"], pip):
-                entry = zone["entry"]
-                sl = zone["sl"]
-                risk = abs(entry - sl)
-                be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
-                tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
-                tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
-                ob_high = zone["ob_high"]
-                ob_low = zone["ob_low"]
-                signal_tag = zone["signal_tag"]
-                zone_kind = zone["kind"]
-                has_valid_ob = True
-                has_fvg = zone["has_fvg"]
-                is_pure_fvg = zone["is_pure_fvg"]
-                created_at = now_ts
-                entry_touched = False
-                setup_id = f"{sym}_{direction}_{entry}_{created_at}"
-                active_store[sym] = {
-                    "setup_id": setup_id,
-                    "has_valid_ob": True, "has_fvg": has_fvg, "is_pure_fvg": is_pure_fvg,
-                    "zone_kind": zone_kind, "direction": direction, "entry": entry, "sl": sl,
-                    "be_trigger": be_trigger, "tp1": tp1, "tp2": tp2, "ob_high": ob_high,
-                    "ob_low": ob_low, "signal_tag": signal_tag, "created_at": created_at,
-                    "entry_touched": False,
-                }
-            else:
-                entry = price
-                sl = round(price - atr_val * 0.85 if direction == "BUY" else price + atr_val * 0.85, dec)
-                risk = max(pip * 25, abs(entry - sl))
-                be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
-                tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
-                tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
-                ob_high = round(price + pip * 6, dec)
-                ob_low = round(price - pip * 6, dec)
-                signal_tag = (
-                    "BLOQUEADO POR NOTICIA ALTO IMPACTO" if has_news else
-                    ("ENFRIAMIENTO 4H POST-TP1" if swing_cooldown else "SIN ZONA SWING - ESPERAR")
-                )
-                zone_kind = "NONE"
-                has_valid_ob = False
-                has_fvg = False
-                is_pure_fvg = False
-                created_at = now_ts
-                entry_touched = False
-                active_store.pop(sym, None)
-
-        if tp1 < entry < sl:
-            direction = "SELL"
-        elif sl < entry < tp1:
+        if b_1d == "BULL":
+            chart_bias = "BULL"
             direction = "BUY"
-
-        run_away_info = (
-            evaluate_swing_run_away(item["type"], direction, price, entry, sl, tp1, pip)
-            if has_valid_ob
-            else {"moved_40p": False, "run_away": False, "needs_day_reentry": False, "dist_pips": 0.0, "risk": pip}
-        )
-
-        caution_reasons = []
-        if has_valid_ob:
-            if has_news:
-                caution_reasons.append(f"Noticia de alto impacto hoy ({', '.join(ev_today[:2])})")
-            if run_away_info["run_away"]:
-                if run_away_info["needs_day_reentry"]:
-                    caution_reasons.append(f"Se alejó {run_away_info['dist_pips']} pips (>40p) · Ver reentrada en DAY")
-                else:
-                    caution_reasons.append(f"Se alejó {run_away_info['dist_pips']} pips y está cerca de TP1 ({tp1})")
-            if bias_w == "NEUTRAL":
-                caution_reasons.append("Semanal (1S) lateral")
-            if macro_dir == "NEUTRAL":
-                caution_reasons.append("Divisas en equilibrio (NEUTRAL)")
-            if bias_d != "NEUTRAL" and bias_d != chart_bias:
-                caution_reasons.append(f"Rebote diario ({bias_d})")
-            if bias_4h != "NEUTRAL" and bias_4h != chart_bias:
-                caution_reasons.append(f"Retroceso 4H ({bias_4h})")
-            if (direction == "BUY" and entry > eq50) or (direction == "SELL" and entry < eq50):
-                caution_reasons.append("Zona en borde EQ-50% (4H)")
-
-        swing_active = has_valid_ob and (bias_d == chart_bias) and (macro_dir == chart_bias)
-        near_entry = has_valid_ob and (not run_away_info["run_away"]) and is_near_entry(item["type"], price, entry, pip)
-
-        is_swing_reentry = bool(
-            run_away_info["needs_day_reentry"]
-            or has_valid_ob
-            or (bias_d == chart_bias and bias_1h == chart_bias)
-        )
-        day_ref_df = m15 if (m15 is not None and not m15.empty) else h1
-        day_candle_sec = 60 if (m15 is not None and not m15.empty) else 300
-
-        saved_day = active_day_store.get(sym)
-        if saved_day and saved_day.get("has_valid"):
-            update_streaks_tracker(
-                streaks_store, sym, saved_day, direction,
-                saved_day.get("entry", price), saved_day.get("sl", price), saved_day.get("tp1", price),
-                saved_day.get("signal_tag", ""), day_ref_df, price, now_str, now_ts,
-                list_key="day_records", active_flag_key="has_valid", candle_seconds=day_candle_sec
-            )
-
-        day_cooldown = is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="day_records")
-        blocked_near_swing_tp1 = bool(has_valid_ob and run_away_info["run_away"] and not run_away_info["needs_day_reentry"])
-        intraday_ok = (
-            strength_ok
-            and (not has_news)
-            and (not day_cooldown)
-            and (not blocked_near_swing_tp1)
-            and (not opposes_d1)
-            and (not opposes_macro)
-            and (chart_bias in ("SUBE", "BAJA"))
-        )
-
-        closed_day_ids = {r.get("setup_id") for r in streaks_store.get("day_records", []) if r.get("setup_id")}
-        use_saved_day = False
-        if saved_day and saved_day.get("has_valid"):
-            ds_id = saved_day.get("setup_id")
-            ds_dir = saved_day.get("direction", "")
-            ds_entry = saved_day.get("entry", 0)
-            ds_sl = saved_day.get("sl", 0)
-            ds_tp1 = saved_day.get("tp1", 0)
-            ds_ob_low = saved_day.get("ob_low")
-            ds_ob_high = saved_day.get("ob_high")
-            ds_touched = bool(saved_day.get("entry_touched", False))
-            ds_closed = bool(ds_id and ds_id in closed_day_ids)
-            ds_in_play = (ds_sl < price < ds_tp1) if ds_dir == "BUY" else (ds_tp1 < price < ds_sl)
-
-            ds_pending_valid = (
-                is_zone_still_respected_by_price(ds_dir, price, ds_ob_low, ds_ob_high)
-                and is_allowed_by_strength(ds_dir, b_lbl, q_lbl)
-                and is_within_day_cap(item["type"], price, ds_entry, pip)
-            )
-
-            if (
-                not ds_closed
-                and ds_in_play
-                and is_geometry_valid(ds_dir, ds_entry, ds_sl, ds_tp1)
-                and has_min_stop_margin(item["type"], ds_entry, ds_sl, pip)
-                and (ds_touched or ds_pending_valid)
-            ):
-                use_saved_day = True
-
-        if use_saved_day:
-            intraday_setup = {
-                "has_valid": True,
-                "is_reentry": bool(saved_day.get("is_reentry", is_swing_reentry)),
-                "zone_kind": saved_day.get("zone_kind", "OB"),
-                "tf": saved_day.get("tf", "1H"),
-                "win_prob": int(saved_day.get("win_prob", 80)),
-                "direction": saved_day["direction"],
-                "signal_tag": saved_day["signal_tag"],
-                "entry": saved_day["entry"],
-                "sl": saved_day["sl"],
-                "be": saved_day["be"],
-                "tp1": saved_day["tp1"],
-                "tp2": saved_day["tp2"],
-                "ob_high": saved_day["ob_high"],
-                "ob_low": saved_day["ob_low"],
-            }
-            active_day_store[sym] = saved_day
+        elif b_1d == "BEAR":
+            chart_bias = "BEAR"
+            direction = "SELL"
         else:
-            swing_target_cap = tp1 if (has_valid_ob and run_away_info["needs_day_reentry"]) else None
-            swing_entry_ref = entry if has_valid_ob else None
-            prioritize_m15 = bool(has_valid_ob and run_away_info["needs_day_reentry"])
-            day_zone = detect_intraday_scalp_zone(
-                h1, m15, direction, price, pip, dec, item["type"], atr_15m,
-                is_swing_reentry, swing_tp1=swing_target_cap, swing_entry=swing_entry_ref,
-                prioritize_m15=prioritize_m15
-            ) if intraday_ok else {"valid": False}
-            if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
-                d_entry = day_zone["entry"]
-                d_sl = day_zone["sl"]
-                d_risk = abs(d_entry - d_sl)
-                d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
-                d_tp1 = round(d_entry + d_risk * 2.0 if direction == "BUY" else d_entry - d_risk * 2.0, dec)
-                d_tp2 = round(d_entry + d_risk * 3.0 if direction == "BUY" else d_entry - d_risk * 3.0, dec)
-                day_score = min(95, 74 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (5 if is_swing_reentry else 0))
-                d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
-                d_tag = day_zone["signal_tag"]
-                intraday_setup = {
-                    "has_valid": True,
-                    "is_reentry": is_swing_reentry,
-                    "zone_kind": day_zone["kind"],
-                    "tf": day_zone["tf"],
-                    "win_prob": day_score,
-                    "direction": direction,
-                    "signal_tag": d_tag,
-                    "entry": d_entry,
-                    "sl": d_sl,
-                    "be": d_be,
-                    "tp1": d_tp1,
-                    "tp2": d_tp2,
-                    "ob_high": day_zone["ob_high"],
-                    "ob_low": day_zone["ob_low"],
-                }
-                active_day_store[sym] = {
-                    "setup_id": d_setup_id,
-                    "has_valid": True,
-                    "is_reentry": is_swing_reentry,
-                    "zone_kind": day_zone["kind"],
-                    "tf": day_zone["tf"],
-                    "win_prob": day_score,
-                    "direction": direction,
-                    "signal_tag": d_tag,
-                    "entry": d_entry,
-                    "sl": d_sl,
-                    "be": d_be,
-                    "tp1": d_tp1,
-                    "tp2": d_tp2,
-                    "ob_high": day_zone["ob_high"],
-                    "ob_low": day_zone["ob_low"],
-                    "created_at": now_ts,
-                    "entry_touched": False,
-                }
+            if b_4h == "BULL":
+                chart_bias = "BULL"
+                direction = "BUY"
+            elif b_4h == "BEAR":
+                chart_bias = "BEAR"
+                direction = "SELL"
             else:
-                no_day_tag = (
-                    "BLOQUEADO POR NOTICIA ALTO IMPACTO" if has_news else
-                    ("ENFRIAMIENTO 4H POST-TP1" if day_cooldown else
-                    ("ESPERAR · CERCA DE TP1 SWING" if blocked_near_swing_tp1 else "SIN ZONA INTRADAY 1H/15M"))
-                )
-                intraday_setup = {
-                    "has_valid": False,
-                    "is_reentry": is_swing_reentry,
-                    "zone_kind": "NONE",
-                    "tf": "15M" if prioritize_m15 else "1H",
-                    "win_prob": 45,
+                chart_bias = "NEUTRAL"
+                direction = "BUY" if price <= eq50 else "SELL"
+
+        saved_key = f"{sym}_SWING"
+        saved = active_setups.get(saved_key)
+        cooldown_until = saved.get("cooldown_until", 0) if saved and saved.get("status") == "COOLDOWN" else 0
+
+        if saved and saved.get("status") in ("ACTIVE", "TOUCHED"):
+            s_dir = saved["direction"]
+            s_entry = saved["entry"]
+            s_sl = saved["sl"]
+            s_tp1 = saved["tp1"]
+
+            recent_hi = max(x["h"] for x in ref_candles[-4:])
+            recent_lo = min(x["l"] for x in ref_candles[-4:])
+
+            if not saved.get("touched"):
+                if (s_dir == "BUY" and recent_lo <= s_entry) or (s_dir == "SELL" and recent_hi >= s_entry):
+                    saved["touched"] = True
+                    saved["touched_at"] = now_ts
+                    saved["touched_at_bo"] = format_bo_stamp(now_dt)
+                    saved["status"] = "TOUCHED"
+
+            flipped_1d = (s_dir == "BUY" and b_1d == "BEAR") or (s_dir == "SELL" and b_1d == "BULL")
+            hit_sl = (s_dir == "BUY" and recent_lo <= s_sl) or (s_dir == "SELL" and recent_hi >= s_sl)
+            hit_tp1 = (s_dir == "BUY" and recent_hi >= s_tp1) or (s_dir == "SELL" and recent_lo <= s_tp1)
+
+            if hit_sl and saved.get("touched"):
+                streaks_data["swing"]["losses"] += 1
+                streaks_data["swing"]["history"].insert(0, {
+                    "symbol": sym, "direction": s_dir, "result": "LOSS",
+                    "entry": s_entry, "exit": s_sl, "pips": -saved.get("risk_pips", 0),
+                    "time": format_bo_stamp(now_dt)
+                })
+                active_setups[saved_key] = {"status": "COOLDOWN", "cooldown_until": now_ts + 4 * 3600}
+                saved = None
+            elif hit_tp1 and saved.get("touched"):
+                streaks_data["swing"]["wins"] += 1
+                streaks_data["swing"]["history"].insert(0, {
+                    "symbol": sym, "direction": s_dir, "result": "WIN",
+                    "entry": s_entry, "exit": s_tp1, "pips": saved.get("tp1_pips", 0),
+                    "time": format_bo_stamp(now_dt)
+                })
+                active_setups[saved_key] = {"status": "COOLDOWN", "cooldown_until": now_ts + 4 * 3600}
+                saved = None
+            elif flipped_1d or (not saved.get("touched") and ((s_dir == "BUY" and price > s_tp1) or (s_dir == "SELL" and price < s_tp1))):
+                active_setups.pop(saved_key, None)
+                saved = None
+            else:
+                saved["dist_pips"] = round(abs(price - s_entry) / max(pip, 1e-9), 1)
+                active_setups[saved_key] = saved
+
+        swing_zone = None
+        if saved and saved.get("status") in ("ACTIVE", "TOUCHED"):
+            swing_zone = saved
+            direction = saved["direction"]
+            if not swing_zone.get("created_at"):
+                swing_zone["created_at"] = now_ts
+                swing_zone["created_at_bo"] = format_bo_stamp(now_dt)
+        elif now_ts >= cooldown_until:
+            detected = detect_institutional_zone(c4h if len(c4h) >= 15 else c1h, direction, price, eq50, pip, dec, atype, is_day=False)
+            if detected:
+                swing_zone = {
+                    "status": "ACTIVE",
                     "direction": direction,
-                    "signal_tag": no_day_tag,
-                    "entry": price,
-                    "sl": sl,
-                    "be": be_trigger,
-                    "tp1": tp1,
-                    "tp2": tp2,
-                    "ob_high": round(price + pip * 4, dec),
-                    "ob_low": round(price - pip * 4, dec),
+                    "touched": False,
+                    "created_at": now_ts,
+                    "created_at_bo": format_bo_stamp(now_dt),
+                    **detected
                 }
-                active_day_store.pop(sym, None)
+                active_setups[saved_key] = swing_zone
+                alert_id = f"SWING_{sym}_{direction}_{detected['entry']}"
+                if alert_id not in alerts_sent:
+                    send_ntfy_alert(
+                        f"LATICCE SWING: {sym} {direction}",
+                        f"Zona {detected['zone_kind']} | Entrada: {detected['entry']} | SL: {detected['sl']} | TP1: {detected['tp1']} | Emitida: {swing_zone['created_at_bo']}"
+                    )
+                    alerts_sent[alert_id] = now_ts
 
-        if not has_valid_ob:
-            entry_mode = "ESPERAR"
-            verdict_title = (
-                "ESPERAR · NOTICIA ALTO IMPACTO" if has_news else
-                ("ESPERAR · ENFRIAMIENTO 4H" if swing_cooldown else "ESPERAR · SIN ZONA / FILTRO")
-            )
-        elif run_away_info["run_away"]:
-            entry_mode = "REENTRADA_EN_DAY"
-            verdict_title = "YA REACCIONÓ · REENTRADA EN DAY" if run_away_info["needs_day_reentry"] else "YA REACCIONÓ · CERCA DE TP1"
-        elif swing_active and use_saved:
-            entry_mode = "REENTRADA_SWING_PRECAUCION"
-            verdict_title = "EN CURSO · ACTIVA" if entry_touched else "SWING PRINCIPAL · ZONA"
-        elif swing_active:
-            entry_mode = "SWING_PRINCIPAL"
-            verdict_title = "SWING PRINCIPAL · ZONA" if not caution_reasons else "SWING PRINCIPAL · PRECAUCIÓN"
-        elif is_pullback_ltf:
-            entry_mode = "REENTRADA_1D_4H"
-            verdict_title = "REENTRADA 4H/1H · ZONA" if not caution_reasons else "REENTRADA 4H/1H · PRECAUCIÓN"
-        else:
-            entry_mode = "SWING_SECUNDARIO"
-            verdict_title = "SWING · ZONA" if not caution_reasons else "SWING · PRECAUCIÓN"
+        # Escáner Intraday / Ultrón Day (1H / 15M) con timestamp persistente
+        day_dir = direction if direction in ("BUY", "SELL") else ("BUY" if b_1h == "BULL" else "SELL")
+        day_key = f"{sym}_DAY"
+        saved_day = active_setups.get(day_key)
+        day_zone = None
 
-        is_safe_entry = has_valid_ob and len(caution_reasons) == 0
+        if saved_day and saved_day.get("status") in ("ACTIVE", "TOUCHED"):
+            d_dir = saved_day["direction"]
+            d_entry = saved_day["entry"]
+            d_sl = saved_day["sl"]
+            d_tp1 = saved_day["tp1"]
+            recent_hi = max(x["h"] for x in ref_candles[-3:])
+            recent_lo = min(x["l"] for x in ref_candles[-3:])
+            if not saved_day.get("touched"):
+                if (d_dir == "BUY" and recent_lo <= d_entry) or (d_dir == "SELL" and recent_hi >= d_entry):
+                    saved_day["touched"] = True
+                    saved_day["touched_at"] = now_ts
+                    saved_day["touched_at_bo"] = format_bo_stamp(now_dt)
+                    saved_day["status"] = "TOUCHED"
 
-        score = 65 if has_valid_ob else 45
+            hit_d_sl = (d_dir == "BUY" and recent_lo <= d_sl) or (d_dir == "SELL" and recent_hi >= d_sl)
+            hit_d_tp1 = (d_dir == "BUY" and recent_hi >= d_tp1) or (d_dir == "SELL" and recent_lo <= d_tp1)
+            expired_day = (now_ts - saved_day.get("created_at", now_ts)) > 18 * 3600
+
+            if hit_d_sl and saved_day.get("touched"):
+                streaks_data["day"]["losses"] += 1
+                streaks_data["day"]["history"].insert(0, {
+                    "symbol": sym, "direction": d_dir, "result": "LOSS",
+                    "entry": d_entry, "exit": d_sl, "pips": -saved_day.get("risk_pips", 0),
+                    "time": format_bo_stamp(now_dt)
+                })
+                active_setups.pop(day_key, None)
+                saved_day = None
+            elif hit_d_tp1 and saved_day.get("touched"):
+                streaks_data["day"]["wins"] += 1
+                streaks_data["day"]["history"].insert(0, {
+                    "symbol": sym, "direction": d_dir, "result": "WIN",
+                    "entry": d_entry, "exit": d_tp1, "pips": saved_day.get("tp1_pips", 0),
+                    "time": format_bo_stamp(now_dt)
+                })
+                active_setups.pop(day_key, None)
+                saved_day = None
+            elif expired_day or (not saved_day.get("touched") and ((d_dir == "BUY" and price > d_tp1) or (d_dir == "SELL" and price < d_tp1))):
+                active_setups.pop(day_key, None)
+                saved_day = None
+            else:
+                saved_day["dist_pips"] = round(abs(price - d_entry) / max(pip, 1e-9), 1)
+                active_setups[day_key] = saved_day
+                day_zone = saved_day
+
+        if not day_zone:
+            detected_day = detect_institutional_zone(c15m if len(c15m) >= 15 else c1h, day_dir, price, eq50, pip, dec, atype, is_day=True)
+            if detected_day:
+                day_zone = {
+                    "status": "ACTIVE",
+                    "direction": day_dir,
+                    "touched": False,
+                    "created_at": now_ts,
+                    "created_at_bo": format_bo_stamp(now_dt),
+                    **detected_day
+                }
+                active_setups[day_key] = day_zone
+
+        macro_ok, macro_note = get_pair_macro_alignment(p, direction, currency_scores, currency_labels, macro)
+        weekly_pivots = detect_weekly_1s_pivots(c1w, price, pip, dec, atype)
+
+        base_lbl = currency_labels.get(p["base"], "NEUTRAL") if atype == "forex" else b_1d
+        quote_lbl = currency_labels.get(p["quote"], "NEUTRAL") if atype == "forex" else macro["dxy_state"]
+
+        has_valid_ob = swing_zone is not None
+        win_prob = 54
         if has_valid_ob:
-            score += 20 if zone_kind == "OB_FVG" else (15 if zone_kind == "OB" else 11)
-        if swing_active:
-            score += 8
-        if near_entry:
-            score += 4
-        if caution_reasons:
-            score -= min(14, len(caution_reasons) * 3)
-        win_prob = max(35, min(96, score))
+            win_prob += 14 if swing_zone["zone_kind"] == "OB + FVG" else (10 if swing_zone["zone_kind"] == "OB" else 7)
+        if b_1d == b_4h and b_1d != "NEUTRAL":
+            win_prob += 8
+        if b_4h == b_1h and b_4h != "NEUTRAL":
+            win_prob += 5
+        if macro_ok:
+            win_prob += 6
+        if (direction == "BUY" and price <= eq50) or (direction == "SELL" and price >= eq50):
+            win_prob += 5
+        win_prob = max(45, min(94, win_prob))
 
-        alignment = "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL") else ("OPPOSED" if (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias) else "NEUTRAL")
-
-        zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
-        reason_detail = (
-            "Bloqueado por noticia de alto impacto hoy." if has_news else
-            ("En enfriamiento obligatorio de 4H tras ganar TP1." if swing_cooldown else
-            ("Bloqueado por fuerza relativa o flujo contrario." if (not strength_ok or opposes_d1 or opposes_macro) else
-            "Sin estructura de bloque intacto en ventana actual."))
-        )
-        reentry_hint = (
-            f" Entrada Swing ya se alejó {run_away_info['dist_pips']} pips (>40p): ver reentrada limpia 15M/1H en DAY rumbo a {tp1}."
-            if (has_valid_ob and run_away_info["needs_day_reentry"]) else
-            (f" Entrada Swing ya corrió {run_away_info['dist_pips']} pips y está cerca de TP1 ({tp1})."
-             if (has_valid_ob and run_away_info["run_away"]) else "")
-        )
-        macro_reason = (
-            f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
-            + (f"Estado: {verdict_title}.{reentry_hint}" if has_valid_ob else f"ESPERAR: {reason_detail}")
+        swing_potential = bool(
+            has_valid_ob and
+            b_1d in ("BULL", "BEAR") and
+            b_4h == b_1d and
+            macro_ok and
+            win_prob >= 76
         )
 
-        swing_plan = (
-            f"1) Entrada Swing en {entry} con SL estructural en {sl}. "
-            f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
-            f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
-        )
+        # Hora de emisión legible y tiempo transcurrido
+        sig_created_at = swing_zone.get("created_at", 0) if swing_zone else (day_zone.get("created_at", 0) if day_zone else 0)
+        sig_created_bo = swing_zone.get("created_at_bo", "") if swing_zone else (day_zone.get("created_at_bo", "") if day_zone else "")
+        sig_age_label = format_age_from_ts(sig_created_at, now_ts) if sig_created_at else ""
 
-        if has_valid_ob and near_entry and is_safe_entry and (not run_away_info["run_away"]):
-            alert_key = f"NEAR_{sym}_{direction}_{entry}"
-            if alert_key not in alerts_store:
-                send_push(
-                    f"LATICCE: {sym} ({'COMPRA' if direction == 'BUY' else 'VENTA'})",
-                    f"{verdict_title} | {signal_tag} | Ent: {entry} | SL: {sl} | TP1: {tp1}"
-                )
-                alerts_store[alert_key] = now_ts
+        day_created_at = day_zone.get("created_at", 0) if day_zone else 0
+        day_created_bo = day_zone.get("created_at_bo", "") if day_zone else ""
+        day_age_label = format_age_from_ts(day_created_at, now_ts) if day_created_at else ""
 
-        assets_out.append({
+        chart_pack = c1h[-72:] if len(c1h) >= 20 else ref_candles[-72:]
+
+        asset_obj = {
             "symbol": sym,
-            "type": item["type"],
-            "base": item["base"],
-            "quote": item["quote"],
+            "type": atype,
+            "base": p["base"],
+            "quote": p["quote"],
+            "base_strength": base_lbl,
+            "quote_strength": quote_lbl,
             "decimals": dec,
             "pip": pip,
             "price": price,
             "chg_day": chg_day,
-            "win_prob": win_prob,
-            "has_valid_ob": has_valid_ob,
-            "entry_touched": entry_touched,
-            "run_away": run_away_info["run_away"],
-            "zone_kind": zone_kind,
-            "entry_mode": entry_mode,
-            "near_entry": near_entry,
-            "is_safe_entry": is_safe_entry,
-            "caution_reasons": caution_reasons,
-            "economy_short": economy_short,
-            "macro_dir": macro_dir,
+            "direction": direction,
+            "dir_label": "COMPRA" if direction == "BUY" else "VENTA",
             "chart_bias": chart_bias,
-            "structure_event": "BULLISH BOS" if direction == "BUY" else "BEARISH BOS",
-            "tf_bias": {"weekly": bias_w, "daily": bias_d, "h4": bias_4h, "h1": bias_1h},
-            "volatility": {"atr_units": atr_units, "range20_units": r20_units},
-            "liquidity": {"bsl": bsl, "ssl": ssl, "eq50": eq50},
-            "ob_high": ob_high,
-            "ob_low": ob_low,
-            "created_at": created_at,
-            "macro_reason": macro_reason,
-            "confluence": {
-                "score": win_prob,
-                "alignment": alignment,
-                "verdict_title": verdict_title,
-                "verdict_sub": f"{zone_desc} · {signal_tag}",
+            "biases": {"1W": b_1w, "1D": b_1d, "4H": b_4h, "1H": b_1h},
+            "eq50": eq50,
+            "swing_high": round(swing_high, dec),
+            "swing_low": round(swing_low, dec),
+            "has_valid_ob": has_valid_ob,
+            "entry_touched": bool(swing_zone.get("touched")) if swing_zone else False,
+            "zone_kind": swing_zone["zone_kind"] if swing_zone else "SIN ZONA",
+            "entry": swing_zone["entry"] if swing_zone else None,
+            "sl": swing_zone["sl"] if swing_zone else None,
+            "be": swing_zone["be"] if swing_zone else None,
+            "tp1": swing_zone["tp1"] if swing_zone else None,
+            "tp2": swing_zone["tp2"] if swing_zone else None,
+            "zone_top": swing_zone["zone_top"] if swing_zone else None,
+            "zone_bot": swing_zone["zone_bot"] if swing_zone else None,
+            "dist_pips": swing_zone["dist_pips"] if swing_zone else None,
+            "risk_pips": swing_zone["risk_pips"] if swing_zone else None,
+            "tp1_pips": swing_zone["tp1_pips"] if swing_zone else None,
+            "tp2_pips": swing_zone["tp2_pips"] if swing_zone else None,
+            "signal_created_at": sig_created_at,
+            "signal_created_bo": sig_created_bo,
+            "signal_age_label": sig_age_label,
+            "win_prob": win_prob,
+            "swing_potential": swing_potential,
+            "macro_aligned": macro_ok,
+            "macro_note": macro_note,
+            "day_setup": {
+                "has_setup": day_zone is not None,
+                "direction": day_zone["direction"] if day_zone else day_dir,
+                "zone_kind": day_zone["zone_kind"] if day_zone else "SIN ZONA",
+                "entry": day_zone["entry"] if day_zone else None,
+                "sl": day_zone["sl"] if day_zone else None,
+                "be": day_zone["be"] if day_zone else None,
+                "tp1": day_zone["tp1"] if day_zone else None,
+                "tp2": day_zone["tp2"] if day_zone else None,
+                "dist_pips": day_zone["dist_pips"] if day_zone else None,
+                "risk_pips": day_zone["risk_pips"] if day_zone else None,
+                "tp1_pips": day_zone["tp1_pips"] if day_zone else None,
+                "touched": bool(day_zone.get("touched")) if day_zone else False,
+                "created_at": day_created_at,
+                "created_bo": day_created_bo,
+                "age_label": day_age_label
             },
-            "setup": {
-                "direction": direction,
-                "signal_tag": signal_tag,
-                "entry": entry,
-                "sl": sl,
-                "be": be_trigger,
-                "tp1": tp1,
-                "tp2": tp2,
-            },
-            "intraday_setup": intraday_setup,
-            "weekly_setup": weekly_setup,
-            "weekly_turns": weekly_turns,
-            "swing_potential": {"active": swing_active, "plan": swing_plan},
-            "news_warning": {"active": has_news, "currencies": f"{item['base']}/{item['quote']}", "events": ev_today},
-            "candles": {
-                "1w": df_to_candles(w1, dec, 160),
-                "1d": df_to_candles(d1, dec, 45),
-                "4h": df_to_candles(h4, dec, 45),
-                "1h": df_to_candles(h1, dec, 45),
-                "15m": df_to_candles(m15, dec, 50),
-            },
-        })
-
-    if len(alerts_store) > 150:
-        alerts_store = dict(sorted(alerts_store.items(), key=lambda x: x[1])[-150:])
-
-    valid_syms = {a["symbol"] for a in assets_out}
-    active_store = {k: v for k, v in active_store.items() if k in valid_syms}
-    active_day_store = {k: v for k, v in active_day_store.items() if k in valid_syms}
-
-    streaks_store["active_day_map"] = active_day_store
-    save_json_atomic(ACTIVE_SETUPS_FILE, active_store)
-    save_json_atomic(ACTIVE_DAY_SETUPS_FILE, active_day_store)
-    save_json_atomic(STREAKS_FILE, streaks_store)
-    save_json_atomic(ALERTS_FILE, alerts_store)
-    streaks_summary = summarize_streaks(streaks_store, list_key="records")
-    day_streaks_summary = summarize_streaks(streaks_store, list_key="day_records")
-
-    ranked = sorted(
-        assets_out,
-        key=lambda x: (
-            1 if (x["swing_potential"]["active"] and not x.get("run_away")) else 0,
-            1 if (x["has_valid_ob"] and not x.get("run_away")) else 0,
-            1 if x["near_entry"] else 0,
-            x["win_prob"],
-        ),
-        reverse=True,
-    )
-    top = ranked[0] if ranked and ranked[0]["has_valid_ob"] else None
-    focus_pick = {}
-    if top:
-        focus_pick = {
-            "primary": {
-                "symbol": top["symbol"],
-                "dir_label": "COMPRA" if top["setup"]["direction"] == "BUY" else "VENTA",
-                "probability": top["win_prob"],
-                "signal_tag": top["setup"]["signal_tag"],
-                "entry": top["setup"]["entry"],
-                "sl": top["setup"]["sl"],
-                "tp1": top["setup"]["tp1"],
-                "is_safe": top["is_safe_entry"],
-                "is_swing": top["swing_potential"]["active"],
-                "near_entry": top["near_entry"],
-                "entry_mode": top["entry_mode"],
-            }
+            "weekly_1s": weekly_pivots,
+            "candles": chart_pack
         }
 
-    payload = {
-        "last_updated": now_str,
-        "brief": {
-            "dxy": dxy_val,
-            "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.23 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Umbral fuerza ±0.22 + invalidación de bloques atravesados + coherencia fuerza/dirección + reentrada DAY >40 pips + blindaje de rachas.",
+        assets_output.append(asset_obj)
+        if has_valid_ob:
+            valid_swing_candidates.append(asset_obj)
+
+    valid_swing_candidates.sort(key=lambda x: (x["win_prob"], -(x["dist_pips"] or 999)), reverse=True)
+    primary_pick = valid_swing_candidates[0] if valid_swing_candidates else (
+        sorted(assets_output, key=lambda x: x["win_prob"], reverse=True)[0] if assets_output else None
+    )
+
+    focus_pick = None
+    if primary_pick:
+        focus_pick = {
+            "primary": {
+                "symbol": primary_pick["symbol"],
+                "direction": primary_pick["direction"],
+                "dir_label": primary_pick["dir_label"],
+                "probability": primary_pick["win_prob"],
+                "zone_kind": primary_pick["zone_kind"],
+                "entry": primary_pick["entry"],
+                "sl": primary_pick["sl"],
+                "tp1": primary_pick["tp1"],
+                "signal_created_bo": primary_pick["signal_created_bo"],
+                "signal_age_label": primary_pick["signal_age_label"],
+                "reason": primary_pick["macro_note"]
+            },
+            "runners_up": [
+                {
+                    "symbol": c["symbol"],
+                    "dir_label": c["dir_label"],
+                    "probability": c["win_prob"],
+                    "zone_kind": c["zone_kind"],
+                    "signal_created_bo": c["signal_created_bo"]
+                }
+                for c in valid_swing_candidates[1:4]
+            ]
+        }
+
+    streaks_data["swing"]["history"] = streaks_data["swing"]["history"][:30]
+    streaks_data["day"]["history"] = streaks_data["day"]["history"][:30]
+
+    output_payload = {
+        "version": "16.24",
+        "headline": "LATICCE Radar Institucional · Horario Bolivia (UTC-4)",
+        "last_updated": now_dt.strftime("%Y-%m-%d %H:%M BOT"),
+        "timezone": "America/La_Paz (UTC-4)",
+        "killzone": killzone_info,
+        "currency_strength": {
+            "scores": currency_scores,
+            "labels": currency_labels
         },
-        "currency_strength": strength,
-        "streaks": streaks_summary,
-        "day_streaks": day_streaks_summary,
-        "calendar": calendar,
-        "news": news,
+        "macro": macro,
         "focus_pick": focus_pick,
-        "assets": assets_out,
+        "streaks": streaks_data,
+        "assets": assets_output
     }
 
-    save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.23 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    save_json_safe("data.json", output_payload)
+    save_json_safe(ACTIVE_SETUPS_FILE, active_setups)
+    save_json_safe(ALERTS_FILE, alerts_sent)
+    save_json_safe(STREAKS_HISTORY_FILE, streaks_data)
+    print(f"[OK] LATICCE v16.24 actualizado: {len(assets_output)} activos | {len(valid_swing_candidates)} setups Swing activos | {now_dt.strftime('%Y-%m-%d %H:%M BOT')}")
 
 
 if __name__ == "__main__":
