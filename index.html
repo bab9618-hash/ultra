@@ -22,13 +22,13 @@
 
     /* Minimalist Glass Surfaces */
     .glass-card {
-      background: rgba(10, 17, 32, 0.72);
+      background: rgba(10, 17, 32, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.14);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
     .glass-sub {
-      background: rgba(6, 11, 22, 0.75);
+      background: rgba(6, 11, 22, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.1);
     }
     .agent-glow {
@@ -57,7 +57,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Minimalist Scrollbars */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #030712; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
@@ -65,13 +64,13 @@
 </head>
 <body class="flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-100">
 
-  <!-- AMBIENT CONSTELLATION CANVAS (VISIBLE SOBRE EL FONDO Y EN EL INICIO) -->
-  <canvas id="constellation-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+  <!-- REDES NEURONALES VISIBLES ENCIMA DEL FONDO NEGRO (NO BLOQUEA CLICS) -->
+  <canvas id="constellation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- PANTALLA DE BIENVENIDA CON REDES NEURONALES VISIBLES -->
-  <div id="boot-screen" onclick="enterLaticce(false)" class="fixed inset-0 z-30 bg-[#030712]/50 backdrop-blur-[1px] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
-    <div class="relative z-20 max-w-md w-full space-y-6">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-[#030712]/80 text-[10px] font-mono-code tracking-[0.2em] text-sky-300 uppercase shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+  <!-- PANTALLA DE BIENVENIDA 100% OPACA (SIN TRANSPARENCIA) -->
+  <div id="boot-screen" onclick="enterLaticce(false)" class="fixed inset-0 z-40 bg-[#030712] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-500">
+    <div class="relative z-10 max-w-md w-full space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-slate-950/90 text-[10px] font-mono-code tracking-[0.2em] text-sky-300 uppercase shadow-[0_0_20px_rgba(56,189,248,0.18)]">
         <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
         SISTEMA NEURONAL INSTITUCIONAL · UTC-4
       </div>
@@ -80,7 +79,7 @@
         LATICCE
       </h1>
 
-      <p class="text-xs sm:text-sm text-slate-300 font-normal tracking-wide drop-shadow">
+      <p class="text-xs sm:text-sm text-slate-300 font-normal tracking-wide">
         Sincronizando 7 agentes · Flujo institucional · Horario UTC-4
       </p>
 
@@ -93,15 +92,15 @@
   </div>
 
   <!-- TRANSICIÓN DE AGENTE -->
-  <div id="agent-intro-overlay" class="fixed inset-0 z-40 pointer-events-none hidden flex items-center justify-center bg-[#030712]/80 backdrop-blur-sm">
+  <div id="agent-intro-overlay" class="fixed inset-0 z-30 pointer-events-none hidden flex items-center justify-center bg-[#030712]/90">
     <div class="text-center space-y-1.5">
       <div id="intro-title" class="font-hud text-3xl sm:text-4xl font-black tracking-[0.24em] text-white">JARVIS</div>
       <div id="intro-sub" class="text-[11px] font-mono-code tracking-[0.22em] text-sky-300 uppercase">ASISTENTE DE MANDO</div>
     </div>
   </div>
 
-  <!-- TICKER SUPERIOR MINIMALISTA -->
-  <div class="relative z-20 border-b border-slate-800/70 bg-[#030712]/85 backdrop-blur-md py-1.5 px-4 text-[11px] font-mono-code">
+  <!-- TICKER SUPERIOR -->
+  <div class="relative z-30 border-b border-slate-800/70 bg-[#030712]/90 backdrop-blur-md py-1.5 px-4 text-[11px] font-mono-code">
     <div class="ticker-wrap max-w-6xl mx-auto">
       <div id="live-ticker-track" class="ticker-track text-slate-400">
         <span>CARGANDO FLUJO DE MERCADO...</span>
@@ -109,10 +108,10 @@
     </div>
   </div>
 
-  <!-- BARRA DE CABECERA MINIMALISTA -->
-  <header class="relative z-20 max-w-6xl w-full mx-auto px-4 pt-3.5 pb-2 flex flex-wrap items-center justify-between gap-3">
+  <!-- BARRA DE CABECERA -->
+  <header class="relative z-30 max-w-6xl w-full mx-auto px-4 pt-3.5 pb-2 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <button type="button" onclick="showBoot()" title="Pantalla de inicio" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center font-hud font-black text-sky-400 text-sm hover:border-sky-400/50 transition">
+      <button type="button" onclick="showBoot()" title="Pantalla de inicio" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center font-hud font-black text-sky-400 text-sm hover:border-sky-400/50 transition cursor-pointer">
         L
       </button>
       <div>
@@ -130,11 +129,11 @@
     </div>
 
     <div class="flex items-center gap-1.5 font-mono-code text-[10px]">
-      <button id="ai-brain-btn" type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1.5 rounded-lg glass-card text-sky-300 hover:border-sky-400/50 transition">🧠 IA</button>
-      <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white transition">🎙️ TIMBRE</button>
-      <button id="voice-toggle-btn" type="button" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 transition">VOZ ON</button>
-      <button id="view-mode-btn" type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 hover:bg-sky-500/25 text-sky-200 font-semibold transition">PANEL ▸</button>
-      <button type="button" onclick="loadMarketData(false)" title="Actualizar datos" class="w-8 h-8 rounded-lg glass-card flex items-center justify-center text-slate-300 hover:text-sky-300 transition">↻</button>
+      <button id="ai-brain-btn" type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1.5 rounded-lg glass-card text-sky-300 hover:border-sky-400/50 transition cursor-pointer">🧠 IA</button>
+      <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white transition cursor-pointer">🎙️ TIMBRE</button>
+      <button id="voice-toggle-btn" type="button" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-lg glass-card text-slate-300 transition cursor-pointer">VOZ ON</button>
+      <button id="view-mode-btn" type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 hover:bg-sky-500/25 text-sky-200 font-semibold transition cursor-pointer">PANEL ▸</button>
+      <button id="reload-market-btn" type="button" onclick="forceReloadMarketData()" title="Actualizar datos" class="w-8 h-8 rounded-lg glass-card flex items-center justify-center text-slate-300 hover:text-sky-300 hover:border-sky-400/50 active:scale-95 transition cursor-pointer">↻</button>
     </div>
   </header>
 
@@ -155,7 +154,7 @@
       </div>
     </div>
 
-    <!-- CAJA DE DIÁLOGO MINIMALISTA -->
+    <!-- CAJA DE DIÁLOGO -->
     <div class="w-full glass-card agent-glow rounded-2xl p-4 sm:p-5 space-y-3 transition-all">
       <div id="agent-dialogue-box" class="text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[56px] max-h-40 overflow-y-auto pr-1">
         Iniciando red neuronal institucional...
@@ -164,9 +163,9 @@
       <div id="quick-replies" class="flex flex-wrap gap-1.5 pt-1"></div>
 
       <form onsubmit="handleCockpitChat(event)" class="flex items-center gap-2 pt-1">
-        <button type="button" onclick="startVoiceRecognition()" title="Hablar" class="w-9 h-9 rounded-xl glass-sub hover:border-sky-400/50 flex items-center justify-center text-sky-300 shrink-0 transition">🎤</button>
+        <button type="button" onclick="startVoiceRecognition()" title="Hablar" class="w-9 h-9 rounded-xl glass-sub hover:border-sky-400/50 flex items-center justify-center text-sky-300 shrink-0 transition cursor-pointer">🎤</button>
         <input id="cockpit-input" type="text" placeholder="Pregunta a JARVIS sobre pares, entradas Swing/Day o macro..." class="flex-1 bg-slate-950/70 border border-slate-800 focus:border-sky-400/60 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">ENVIAR</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition cursor-pointer">ENVIAR</button>
       </form>
     </div>
   </main>
@@ -174,7 +173,7 @@
   <!-- VISTA 2: PANEL DE MANDO COMPLETO -->
   <section id="panel-view" class="hidden relative z-20 flex-1 max-w-6xl w-full mx-auto px-4 py-3 space-y-4">
 
-    <!-- NAVEGACIÓN DE PESTAÑAS MINIMALISTA -->
+    <!-- NAVEGACIÓN DE PESTAÑAS -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
       <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-code">
         <button type="button" data-pt="jarvis" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">⚡ JARVIS</button>
@@ -189,7 +188,7 @@
       <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg glass-card text-slate-300 hover:text-white text-[11px] font-mono-code">◂ CABINA</button>
     </div>
 
-    <!-- TAB 1: JARVIS (SWING FIRST + BUSCADOR + OPERACIONES FIJADAS) -->
+    <!-- TAB 1: JARVIS -->
     <div id="ptab-jarvis" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-code">
@@ -302,12 +301,10 @@
       <div id="vision-sub-content" class="text-xs space-y-2.5"></div>
     </div>
 
-    <!-- TAB 6: GRÁFICO ULTRÓN (BOTONES ARRIBA + BARRA DESPLEGABLE + VELAS) -->
+    <!-- TAB 6: GRÁFICO ULTRÓN -->
     <div id="ptab-ultron" class="hidden glass-card rounded-2xl p-4 space-y-3.5">
-      <!-- Cuadrícula rápida superior de los 28 pares -->
       <div id="panel-ultron-selector" class="grid grid-cols-3 sm:grid-cols-7 gap-1.5"></div>
 
-      <!-- Barra de control: Desplegable + Píldora + Modos + Temporalidades -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-800/70">
         <div class="flex flex-wrap items-center gap-2">
           <select id="ultron-pair-dropdown" onchange="selectedSymbol=this.value;renderPanelUltron();" class="bg-slate-950 border border-slate-700 hover:border-sky-400/60 rounded-xl px-3 py-1.5 text-xs font-mono-code font-bold text-white outline-none cursor-pointer">
@@ -331,7 +328,6 @@
         </div>
       </div>
 
-      <!-- Cabecera de niveles y acción de fijar -->
       <div class="flex flex-wrap items-center justify-between gap-2 glass-sub rounded-xl p-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <strong id="pu-sym" class="font-hud text-base text-white">XAUUSD</strong>
@@ -345,10 +341,8 @@
         </div>
       </div>
 
-      <!-- Lienzo SVG de Velas -->
       <div id="ultron-svg-wrap" class="rounded-xl overflow-hidden border border-slate-800/80 bg-[#03060d]"></div>
 
-      <!-- Tarjeta de parámetros operativos -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 text-xs">
         <div id="pu-advice-box" class="glass-sub rounded-xl p-3">
           <div class="text-[10px] font-mono-code text-slate-400">DICTAMEN INSTITUCIONAL</div>
@@ -421,7 +415,7 @@
   </section>
 
   <!-- MODAL AULA F.R.I.D.A.Y. -->
-  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#030712]/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-40 bg-[#030712]/95 flex items-center justify-center p-4">
     <div class="max-w-2xl w-full glass-card border-slate-700 rounded-2xl p-5 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div class="space-y-1">
@@ -455,7 +449,7 @@
   </div>
 
   <!-- MODAL ZOOM GRÁFICO ULTRÓN -->
-  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#030712]/95 backdrop-blur-md flex flex-col p-4">
+  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-40 bg-[#030712]/95 flex flex-col p-4">
     <div class="max-w-6xl w-full mx-auto flex items-center justify-between pb-3">
       <div class="flex items-center gap-3">
         <strong id="uzoom-title" class="font-hud text-sm text-white">XAUUSD</strong>
@@ -467,27 +461,27 @@
   </div>
 
   <!-- BARRA INFERIOR DE 7 AGENTES -->
-  <footer class="relative z-20 border-t border-slate-800/70 bg-[#030712]/90 backdrop-blur-md py-2 px-3">
+  <footer class="relative z-30 border-t border-slate-800/70 bg-[#030712]/95 backdrop-blur-md py-2 px-3">
     <div class="max-w-4xl mx-auto grid grid-cols-7 gap-1 text-center font-mono-code text-[10px]">
-      <button type="button" data-ag="jarvis" onclick="selectAgent('jarvis', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="jarvis" onclick="selectAgent('jarvis', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>⚡</span><span class="font-bold">JARVIS</span>
       </button>
-      <button type="button" data-ag="vision" onclick="selectAgent('vision', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="vision" onclick="selectAgent('vision', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>👁️</span><span class="font-bold">VISIÓN</span>
       </button>
-      <button type="button" data-ag="ultron" onclick="selectAgent('ultron', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="ultron" onclick="selectAgent('ultron', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>🎯</span><span class="font-bold">ULTRÓN</span>
       </button>
-      <button type="button" data-ag="friday" onclick="selectAgent('friday', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="friday" onclick="selectAgent('friday', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>🎓</span><span class="font-bold">F.R.I.D.A.Y.</span>
       </button>
-      <button type="button" data-ag="edith" onclick="selectAgent('edith', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="edith" onclick="selectAgent('edith', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>🛡️</span><span class="font-bold">E.D.I.T.H.</span>
       </button>
-      <button type="button" data-ag="karen" onclick="selectAgent('karen', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="karen" onclick="selectAgent('karen', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>📓</span><span class="font-bold">KAREN</span>
       </button>
-      <button type="button" data-ag="homer" onclick="selectAgent('homer', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5">
+      <button type="button" data-ag="homer" onclick="selectAgent('homer', true)" class="ag-tab py-1.5 rounded-xl border border-transparent hover:bg-slate-900/70 transition flex flex-col items-center gap-0.5 cursor-pointer">
         <span>📊</span><span class="font-bold">H.O.M.E.R.</span>
       </button>
     </div>
@@ -496,8 +490,8 @@
     const GH_REPO = 'ultra';
     const GH_BRANCHES = ['principal', 'main'];
     let activeBranch = 'principal';
-    const GH_JOURNAL_PATH = 'karen_journal.json';
-    const GH_COURSE_PATH = 'friday_progress.json';
+    const GH_JOURNAL_PATH = 'journal.json';
+    const GH_COURSE_PATH = 'course_progress.json';
 
     /* FONDO DE REDES NEURONALES EN MOVIMIENTO */
     (function initConstellations() {
@@ -999,8 +993,8 @@
       if (!btn) return;
       btn.textContent = voiceEnabled ? 'VOZ ON' : 'VOZ OFF';
       btn.className = voiceEnabled
-        ? 'px-2.5 py-1.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold text-[10px]'
-        : 'px-2.5 py-1.5 rounded-lg glass-card text-slate-500 text-[10px]';
+        ? 'px-2.5 py-1.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold text-[10px] cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg glass-card text-slate-500 text-[10px] cursor-pointer';
     }
     updateVoiceUI();
 
@@ -1037,8 +1031,8 @@
       if (!btn) return;
       btn.textContent = geminiApiKey ? '🧠 IA ON' : '🧠 IA';
       btn.className = geminiApiKey
-        ? 'px-2.5 py-1.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold text-[10px]'
-        : 'px-2.5 py-1.5 rounded-lg glass-card text-sky-300 text-[10px]';
+        ? 'px-2.5 py-1.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold text-[10px] cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg glass-card text-sky-300 text-[10px] cursor-pointer';
     }
     updateAiBrainButton();
 
@@ -1346,7 +1340,7 @@
       const qr = document.getElementById('quick-replies');
       if (!qr) return;
       const list = key === 'friday' ? ['Abrir Aula F.R.I.D.A.Y. (22)', 'Explícame Curva de Tipos', 'Explícame Tasas Reales'] : (key === 'homer' ? ['Resumen de rachas semanales', 'Abrir Pestaña Rachas'] : (key === 'vision' ? ['Panorama DXY y US10Y', 'Fuerza de divisas hoy'] : ['¿Cuál es el Foco #1 hoy?', 'Ver Giros Semanales (1S)', 'Abrir Ultrón Day (15m/1H)']));
-      qr.innerHTML = list.map(q => `<button type="button" onclick="handleQuickChip('${q}')" class="px-3 py-1.5 rounded-lg glass-sub hover:border-sky-400/50 text-[11px] font-mono-code text-slate-300 transition">${q}</button>`).join('');
+      qr.innerHTML = list.map(q => `<button type="button" onclick="handleQuickChip('${q}')" class="px-3 py-1.5 rounded-lg glass-sub hover:border-sky-400/50 text-[11px] font-mono-code text-slate-300 transition cursor-pointer">${q}</button>`).join('');
     }
 
     function handleQuickChip(q) {
@@ -1403,9 +1397,27 @@
       bootTimer = setTimeout(() => enterLaticce(false), 4000);
     }
 
-    function enterLaticce(withIntro = false) { clearTimeout(bootTimer); clearInterval(bootCountdownTimer); const el = document.getElementById('boot-screen'); if (el) el.style.display = 'none'; selectAgent('jarvis', withIntro); }
+    function enterLaticce(withIntro = false) {
+      clearTimeout(bootTimer);
+      clearInterval(bootCountdownTimer);
+      const el = document.getElementById('boot-screen');
+      if (el) {
+        el.style.display = 'none';
+        el.classList.add('hidden', 'pointer-events-none');
+      }
+      selectAgent('jarvis', withIntro);
+    }
     window.enterLaticce = enterLaticce;
-    function showBoot() { const el = document.getElementById('boot-screen'); if (el) el.style.display = 'flex'; startBootAutoTimer(); }
+
+    function showBoot() {
+      const el = document.getElementById('boot-screen');
+      if (el) {
+        el.classList.remove('hidden', 'pointer-events-none');
+        el.style.display = 'flex';
+      }
+      startBootAutoTimer();
+    }
+    window.showBoot = showBoot;
 
     function toggleViewMode() {
       isPanelMode = !isPanelMode;
@@ -2012,18 +2024,33 @@
     }
     setInterval(updateClock, 1000); updateClock();
 
+    async function forceReloadMarketData() {
+      const btn = document.getElementById('reload-market-btn');
+      const lu = document.getElementById('last-updated');
+      if (btn) btn.classList.add('animate-spin', 'text-sky-400', 'border-sky-400/60');
+      if (lu) lu.textContent = 'Actualizando data.json...';
+      try {
+        await loadMarketData(false);
+      } finally {
+        setTimeout(() => {
+          if (btn) btn.classList.remove('animate-spin', 'text-sky-400', 'border-sky-400/60');
+        }, 500);
+      }
+    }
+    window.forceReloadMarketData = forceReloadMarketData;
+
     async function loadMarketData(isAuto = false) {
       const lu = document.getElementById('last-updated');
       let lastErr = '404';
       const sources = [
-        { url: `market_data.json?v=${Date.now()}`, br: activeBranch, auth: false },
-        { url: `./market_data.json?v=${Date.now()}`, br: activeBranch, auth: false },
-        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/principal/market_data.json?v=${Date.now()}`, br: 'principal', auth: false },
-        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/market_data.json?v=${Date.now()}`, br: 'main', auth: false }
+        { url: `data.json?v=${Date.now()}`, br: activeBranch, auth: false },
+        { url: `./data.json?v=${Date.now()}`, br: activeBranch, auth: false },
+        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/principal/data.json?v=${Date.now()}`, br: 'principal', auth: false },
+        { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/data.json?v=${Date.now()}`, br: 'main', auth: false }
       ];
       if (ghToken) {
         sources.unshift({
-          url: `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/market_data.json?ref=${activeBranch}&v=${Date.now()}`,
+          url: `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json?ref=${activeBranch}&v=${Date.now()}`,
           br: activeBranch,
           auth: true
         });
@@ -2049,7 +2076,7 @@
           }
         } catch (e) { lastErr = e.message || 'Red'; }
       }
-      if (lu) lu.textContent = `Sin respuesta de market_data.json (${lastErr}) · Pulsa ↻`;
+      if (lu) lu.textContent = `Sin respuesta de data.json (${lastErr}) · Pulsa ↻`;
     }
 
     document.getElementById('journal-form').addEventListener('submit', e => {
