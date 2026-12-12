@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.24</title>
+  <title>LATICCE · Red Neuronal v16.25</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
     .pulse-core { animation: pulseCore 2.6s ease-in-out infinite; }
     .ticker-track { display: flex; width: max-content; animation: tickerScroll 42s linear infinite; }
     .typing-cursor { display: inline-block; width: 7px; height: 13px; background: var(--agent-color); margin-left: 3px; vertical-align: middle; animation: blinkCursor 0.8s infinite; }
-    .hud-panel { background: #091830; border: 1px solid #162e54; }
+    .hud-panel { background: rgba(9, 24, 48, 0.92); border: 1px solid rgba(30, 58, 95, 0.85); }
     .hud-brackets { position: relative; }
     .hud-brackets::before, .hud-brackets::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--agent-color); pointer-events: none; }
     .hud-brackets::before { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
@@ -41,11 +41,12 @@
 
   <canvas id="neural-bg"></canvas>
 
-  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#061021;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.5rem 1.25rem;text-align:center;">
+  <!-- Portada minimalista con red neuronal viva (sin asesores orbitales) -->
+  <div id="boot-screen" style="position:fixed;inset:0;z-index:50;background:#061021;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.75rem 1.5rem;text-align:center;">
     <canvas id="boot-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
     <div id="boot-top-status" class="relative z-10 text-[10px] font-mono tracking-[0.35em] text-sky-200/75">LATICCE · BOT UTC-4 · 4S</div>
 
-    <div class="relative z-10 flex flex-col items-center justify-center my-auto space-y-6 pointer-events-none">
+    <div class="relative z-10 flex flex-col items-center justify-center my-auto space-y-7 pointer-events-none">
       <div class="w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
         <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
           <defs>
@@ -56,36 +57,40 @@
             </radialGradient>
           </defs>
           <circle cx="100" cy="100" r="88" fill="url(#minCoreGlow)"/>
-          <circle cx="100" cy="100" r="76" fill="none" stroke="#1e3a5f" stroke-width="1"/>
+          <circle cx="100" cy="100" r="74" fill="none" stroke="#1e3a5f" stroke-width="1" opacity="0.7"/>
           <g class="spin-slow" style="transform-origin: 100px 100px;">
-            <circle cx="100" cy="100" r="62" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="18 10" opacity="0.8"/>
-            <circle cx="100" cy="38" r="2.8" fill="#7dd3fc"/>
+            <circle cx="100" cy="100" r="58" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="16 12" opacity="0.75"/>
+            <circle cx="100" cy="42" r="2.8" fill="#7dd3fc"/>
           </g>
-          <circle cx="100" cy="100" r="34" fill="#081428" stroke="#38bdf8" stroke-width="1.3" class="pulse-core"/>
-          <text x="100" y="106" text-anchor="middle" fill="#e0f2fe" font-family="Orbitron, sans-serif" font-size="22" font-weight="900">L</text>
+          <circle cx="100" cy="100" r="34" fill="#081428" stroke="#38bdf8" stroke-width="1.4" class="pulse-core"/>
+          <text x="100" y="107" text-anchor="middle" fill="#e0f2fe" font-family="Orbitron, sans-serif" font-size="22" font-weight="900">L</text>
         </svg>
       </div>
 
-      <div class="space-y-1.5">
+      <div class="space-y-2">
         <h1 class="font-hud text-3xl sm:text-4xl font-black tracking-[0.42em] text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-sky-300">LATICCE</h1>
         <div class="text-[10px] font-mono tracking-[0.32em] text-sky-300/75">RED NEURONAL · LO QUE USTED NO SABE</div>
       </div>
     </div>
 
     <div class="relative z-10 pb-2">
-      <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:10px 26px;border-radius:9999px;border:1px solid rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#e0f2fe;font-weight:bold;font-size:11px;letter-spacing:0.24em;">
+      <button type="button" id="boot-enter-btn" onclick="enterLaticce(true)" style="padding:11px 28px;border-radius:9999px;border:1px solid rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);color:#e0f2fe;font-weight:bold;font-size:11px;letter-spacing:0.24em;">
         ENTRAR ▸
       </button>
     </div>
   </div>
 
-  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/98 flex flex-col justify-between p-2 sm:p-4">
-    <div class="flex items-center justify-between gap-2 border-b border-blue-900/70 pb-2">
-      <div class="flex items-center gap-2 text-xs font-mono">
+  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/98 flex flex-col justify-between p-3 sm:p-5 gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
+      <div class="flex items-center gap-2.5 text-xs font-mono">
         <span id="uzoom-title" class="font-hud font-bold text-sky-300 text-sm">XAUUSD</span>
         <span id="uzoom-price" class="text-amber-300 font-bold">--</span>
+        <span id="uzoom-level-label" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">ZOOM 100%</span>
       </div>
-      <div class="flex items-center gap-1.5 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button type="button" onclick="adjustChartZoom(-0.25)" class="px-2.5 py-1 rounded bg-[#091830] border border-sky-500/50 text-sky-200 font-bold">−</button>
+        <button type="button" onclick="resetChartZoom()" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200 font-bold">AJUSTAR</button>
+        <button type="button" onclick="adjustChartZoom(0.25)" class="px-2.5 py-1 rounded bg-[#091830] border border-sky-500/50 text-sky-200 font-bold">+</button>
         <button type="button" onclick="setChartTF('1w');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-purple-500/60 text-purple-200 font-bold">1S</button>
         <button type="button" onclick="setChartTF('1d');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1D</button>
         <button type="button" onclick="setChartTF('4h');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">4H</button>
@@ -150,11 +155,11 @@
         <span>CARGANDO FLUJO DE MERCADO...</span>
       </div>
     </div>
-    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="showBoot()" title="Ver Red Neuronal de Inicio" class="w-8 h-8 rounded border border-sky-400/50 bg-sky-500/10 flex items-center justify-center font-hud font-black text-sky-300 text-xs">L</button>
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="showBoot()" title="Ver Red Neuronal de Inicio" class="w-8 h-8 rounded-lg border border-sky-400/50 bg-sky-500/10 flex items-center justify-center font-hud font-black text-sky-300 text-xs">L</button>
         <div class="text-[10px] font-mono">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-2">
             <span class="font-hud font-bold text-white tracking-widest">LATICCE</span>
             <span id="killzone-badge" class="px-2 py-0.5 rounded bg-[#0c2142] border border-sky-500/40 text-sky-200 font-bold text-[10px]">🇧🇴 BOT --:--</span>
           </div>
@@ -164,19 +169,19 @@
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 font-mono text-[11px]">
-        <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2 py-1 rounded border border-blue-800 bg-[#091830] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
-        <button type="button" onclick="cycleAgentVoice()" class="px-2 py-1 rounded border border-blue-800 bg-[#091830] text-cyan-300 hover:border-cyan-400 text-[10px] font-bold">🎙️ TIMBRE</button>
-        <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2 py-1 rounded border border-blue-800 bg-[#091830] text-slate-300 text-[10px]">VOZ ON</button>
-        <button type="button" onclick="toggleViewMode()" id="view-mode-btn" class="px-2.5 py-1 rounded border border-sky-400/70 bg-sky-500/15 text-sky-200 font-bold text-[10px]">PANEL ▸</button>
+      <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+        <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
+        <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-cyan-300 hover:border-cyan-400 text-[10px] font-bold">🎙️ TIMBRE</button>
+        <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-slate-300 text-[10px]">VOZ ON</button>
+        <button type="button" onclick="toggleViewMode()" id="view-mode-btn" class="px-3 py-1 rounded-lg border border-sky-400/70 bg-sky-500/15 text-sky-200 font-bold text-[10px]">PANEL ▸</button>
       </div>
     </div>
   </header>
 
-  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-28 flex flex-col justify-between gap-3">
-    <div class="flex flex-col items-center justify-center">
+  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 sm:px-5 pt-4 pb-28 flex flex-col justify-between gap-4">
+    <div class="flex flex-col items-center justify-center py-1">
       <div id="agent-core-visual" class="w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center"></div>
-      <div class="text-center space-y-1 -mt-1">
+      <div class="text-center space-y-1.5 -mt-1">
         <div id="agent-hero-metric" class="font-hud text-xl sm:text-2xl font-extrabold tracking-wider text-white">ESCANEANDO</div>
         <div id="agent-hero-sub" class="text-[11px] font-mono tracking-[0.2em] text-sky-300 uppercase">SINCRONIZANDO</div>
         <div id="agent-role-label" class="text-[10px] font-mono tracking-[0.28em] text-slate-400 uppercase">JARVIS · DIRECTOR DE MESA</div>
@@ -185,7 +190,7 @@
       </div>
     </div>
 
-    <div class="space-y-2.5 bg-[#091830]/95 p-3 rounded-xl border border-blue-900/70">
+    <div class="space-y-3 bg-[#091830]/95 p-4 rounded-2xl border border-blue-900/70">
       <div id="agent-dialogue-box" class="min-h-[86px] max-h-[220px] overflow-y-auto pr-1 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed whitespace-pre-line">
         A sus órdenes, señor. Conectando red neuronal Laticce.<span class="typing-cursor"></span>
       </div>
@@ -199,56 +204,56 @@
     </div>
   </main>
 
-  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-28 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold" data-pt="jarvis">⚡ JARVIS (28)</button>
-        <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
-        <button type="button" onclick="switchPanelTab('weekly')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-purple-500/50 text-purple-300 font-bold" data-pt="weekly">🟣 SEMANAL (1S)</button>
-        <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
-        <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
-        <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (22)</button>
-        <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
+  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-blue-900/70 pb-3.5">
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold" data-pt="jarvis">⚡ JARVIS (28)</button>
+        <button type="button" onclick="switchPanelTab('daytrading')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-cyan-500/50 text-cyan-300 font-bold" data-pt="daytrading">⚡ ULTRÓN DAY</button>
+        <button type="button" onclick="switchPanelTab('weekly')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-purple-500/50 text-purple-300 font-bold" data-pt="weekly">🟣 SEMANAL (1S)</button>
+        <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
+        <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
+        <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
+        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (22)</button>
+        <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
       </div>
-      <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded border border-blue-800 bg-[#091830] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
+      <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg border border-blue-800 bg-[#091830] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
     </div>
 
-    <section id="ptab-jarvis" class="space-y-3">
-      <div id="focus-pick-banner" class="hidden rounded-xl p-3.5 border border-sky-400/60 bg-[#091830] flex flex-wrap items-center justify-between gap-3"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2 text-xs font-mono">
+    <section id="ptab-jarvis" class="space-y-4">
+      <div id="focus-pick-banner" class="hidden rounded-2xl p-4 border border-sky-400/60 bg-[#091830] flex flex-wrap items-center justify-between gap-3"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-blue-900/70 pb-3 text-xs font-mono">
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
-          <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (28)</button>
+          <button type="button" onclick="setJarvisSubView('SWING_FIRST')" id="jsub-swing" class="px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-bold">🌊 SWING FIRST (PRIORIDAD)</button>
+          <button type="button" onclick="setJarvisSubView('ALL')" id="jsub-all" class="px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300 font-bold">📋 TODOS LOS ACTIVOS (28)</button>
         </div>
-        <button type="button" id="jump-pinned-btn" onclick="jumpToPinnedOperations()" class="px-3 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 hover:bg-emerald-500 hover:text-black font-bold">📌 FIJADAS (0)</button>
+        <button type="button" id="jump-pinned-btn" onclick="jumpToPinnedOperations()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 hover:bg-emerald-500 hover:text-black font-bold">📌 FIJADAS (0)</button>
       </div>
-      <div id="jarvis-filter-bar" class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-2.5 py-1 rounded bg-sky-400 text-slate-950 font-bold" data-pf="ALL">TODOS</button>
-        <button type="button" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-2.5 py-1 rounded bg-[#091830] border border-blue-900 text-emerald-400 font-bold" data-pf="ALIGNED">✔ VAN JUNTOS</button>
-        <button type="button" onclick="setPanelFilter('SWING')" class="pf-btn px-2.5 py-1 rounded bg-[#091830] border border-indigo-500/40 text-indigo-300" data-pf="SWING">🌊 POTENCIAL SWING</button>
-        <button type="button" onclick="setPanelFilter('OBFVG')" class="pf-btn px-2.5 py-1 rounded bg-[#091830] border border-cyan-500/40 text-cyan-300" data-pf="OBFVG">💎 ZONA VÁLIDA</button>
-        <button type="button" onclick="setPanelFilter('NEAR')" class="pf-btn px-2.5 py-1 rounded bg-[#091830] border border-yellow-500/40 text-yellow-300" data-pf="NEAR">🟡 CERCA ENTRADA</button>
+      <div id="jarvis-filter-bar" class="flex flex-wrap gap-2 text-xs font-mono">
+        <button type="button" onclick="setPanelFilter('ALL')" class="pf-btn px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold" data-pf="ALL">TODOS</button>
+        <button type="button" onclick="setPanelFilter('ALIGNED')" class="pf-btn px-3 py-1 rounded-lg bg-[#091830] border border-blue-900 text-emerald-400 font-bold" data-pf="ALIGNED">✔ VAN JUNTOS</button>
+        <button type="button" onclick="setPanelFilter('SWING')" class="pf-btn px-3 py-1 rounded-lg bg-[#091830] border border-indigo-500/40 text-indigo-300" data-pf="SWING">🌊 POTENCIAL SWING</button>
+        <button type="button" onclick="setPanelFilter('OBFVG')" class="pf-btn px-3 py-1 rounded-lg bg-[#091830] border border-cyan-500/40 text-cyan-300" data-pf="OBFVG">💎 ZONA VÁLIDA</button>
+        <button type="button" onclick="setPanelFilter('NEAR')" class="pf-btn px-3 py-1 rounded-lg bg-[#091830] border border-yellow-500/40 text-yellow-300" data-pf="NEAR">🟡 CERCA ENTRADA</button>
       </div>
       <div class="relative flex items-center">
-        <span class="absolute left-3 text-sky-300 text-sm pointer-events-none">🔍</span>
-        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURCAD, AUDNZD, CADCHF...)" class="w-full h-10 pl-9 pr-9 rounded-lg bg-[#091830] border border-blue-800 focus:border-sky-400 focus:outline-none text-xs font-mono text-white placeholder-slate-400" />
-        <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-1.5 py-0.5 rounded bg-[#0c2142] text-slate-300 text-xs font-bold">✕</button>
+        <span class="absolute left-3.5 text-sky-300 text-sm pointer-events-none">🔍</span>
+        <input id="pair-search-input" type="text" oninput="setPairSearch(this.value)" placeholder="Buscar par o activo (ej: GBP, AUD, XAU, EURCAD, AUDNZD, CADCHF...)" class="w-full h-10 pl-9 pr-9 rounded-xl bg-[#091830] border border-blue-800 focus:border-sky-400 focus:outline-none text-xs font-mono text-white placeholder-slate-400" />
+        <button id="pair-search-clear" type="button" onclick="clearPairSearch()" class="hidden absolute right-2.5 px-2 py-0.5 rounded bg-[#0c2142] text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div id="panel-jarvis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
-      <div id="pinned-operations-section" class="hud-panel rounded-xl p-4 border border-emerald-500/50 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2">
+      <div id="pinned-operations-section" class="hud-panel rounded-2xl p-4 sm:p-5 border border-emerald-500/50 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
           <div class="flex items-center gap-2">
             <span class="font-hud text-xs sm:text-sm font-bold text-emerald-300">📌 OPERACIONES FIJADAS</span>
             <span id="pinned-section-count" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold">0</span>
           </div>
           <span class="text-[11px] text-slate-400">Acceso directo a tus operaciones fijadas en Swing o Day</span>
         </div>
-        <div id="pinned-operations-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        <div id="pinned-operations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
 
-    <section id="ptab-daytrading" class="hidden hud-panel rounded-xl p-4 space-y-4">
+    <section id="ptab-daytrading" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING A FAVOR DE TENDENCIA (15M / 1H)</h3>
@@ -256,10 +261,10 @@
         </div>
         <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
       </div>
-      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-start"></div>
+      <div id="panel-daytrading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs items-start"></div>
     </section>
 
-    <section id="ptab-weekly" class="hidden hud-panel rounded-xl p-4 space-y-4 border border-purple-500/40">
+    <section id="ptab-weekly" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-purple-500/40">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-purple-300">🟣 OBSERVADOR SEMANAL (1S) · ZONAS DE POSIBLE GIRO HISTÓRICO</h3>
@@ -267,10 +272,10 @@
         </div>
         <span id="weekly-count-badge" class="text-xs px-2.5 py-1 rounded bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold">0 ZONAS 1S</span>
       </div>
-      <div id="panel-weekly-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-start"></div>
+      <div id="panel-weekly-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs items-start"></div>
     </section>
 
-    <section id="ptab-streaks" class="hidden hud-panel rounded-xl p-4 space-y-4">
+    <section id="ptab-streaks" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-orange-300">🔥 RACHAS AUTOMÁTICAS SEMANALES (SOLO TP1 O STOP)</h3>
@@ -278,117 +283,149 @@
         </div>
         <span id="streaks-badge-top" class="text-xs px-2.5 py-1 rounded bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">RACHA: 0</span>
       </div>
-      <div class="flex flex-wrap gap-2 border-b border-blue-900/70 pb-2.5 text-xs font-mono">
-        <button type="button" id="stab-swing" onclick="setStreaksSubTab('SWING')" class="px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold">🌊 SWING (0W / 0L)</button>
-        <button type="button" id="stab-day" onclick="setStreaksSubTab('DAY')" class="px-3.5 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold">⚡ DAY / SCALPING (0W / 0L)</button>
+      <div class="flex flex-wrap gap-2 border-b border-blue-900/70 pb-3 text-xs font-mono">
+        <button type="button" id="stab-swing" onclick="setStreaksSubTab('SWING')" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold">🌊 SWING (0W / 0L)</button>
+        <button type="button" id="stab-day" onclick="setStreaksSubTab('DAY')" class="px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold">⚡ DAY / SCALPING (0W / 0L)</button>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-0.5">0</div></div>
-        <div class="bg-[#061021] border border-red-500/40 rounded-xl p-3"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-0.5">0</div></div>
-        <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><div class="text-[10px] text-amber-400">ACIERTO SEMANAL</div><div id="st-winrate" class="font-hud text-xl font-black text-amber-300 mt-0.5">0%</div></div>
-        <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-0.5">0</div></div>
-        <div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-[10px] text-slate-400">NO CONTADAS</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-0.5">0</div></div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3.5"><div class="text-[10px] text-emerald-400">GANADAS (TP1)</div><div id="st-wins" class="font-hud text-xl font-black text-emerald-300 mt-1">0</div></div>
+        <div class="bg-[#061021] border border-red-500/40 rounded-xl p-3.5"><div class="text-[10px] text-red-400">PERDIDAS (STOP)</div><div id="st-losses" class="font-hud text-xl font-black text-red-300 mt-1">0</div></div>
+        <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3.5"><div class="text-[10px] text-amber-400">ACIERTO SEMANAL</div><div id="st-winrate" class="font-hud text-xl font-black text-amber-300 mt-1">0%</div></div>
+        <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5"><div class="text-[10px] text-cyan-300">MEJOR RACHA</div><div id="st-best" class="font-hud text-xl font-black text-cyan-200 mt-1">0</div></div>
+        <div class="bg-[#061021] border border-blue-800 rounded-xl p-3.5"><div class="text-[10px] text-slate-400">NO CONTADAS</div><div id="st-skipped" class="font-hud text-xl font-black text-slate-300 mt-1">0</div></div>
       </div>
-      <div id="streaks-records-list" class="space-y-2 text-xs"></div>
+      <div id="streaks-records-list" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <section id="ptab-vision" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex items-center justify-between border-b border-blue-900/70 pb-2">
+    <section id="ptab-vision" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-blue-900/70 pb-3">
         <h3 class="font-hud text-sm font-bold text-sky-400">👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
         <span id="vision-dxy-badge" class="text-[10px] font-mono text-amber-300 font-bold">DXY -- · US10Y --</span>
       </div>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
-        <button type="button" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold shrink-0" data-vs="resumen">📊 RESUMEN</button>
-        <button type="button" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE</button>
-        <button type="button" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS / FED</button>
-        <button type="button" onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="tasas">📈 TASAS &amp; DXY</button>
-        <button type="button" onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS &amp; RIESGOS</button>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
+        <button type="button" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0" data-vs="resumen">📊 RESUMEN</button>
+        <button type="button" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE</button>
+        <button type="button" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS / FED</button>
+        <button type="button" onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="tasas">📈 TASAS &amp; DXY</button>
+        <button type="button" onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS &amp; RIESGOS</button>
       </div>
-      <div id="vision-sub-content" class="space-y-3 text-xs"></div>
+      <div id="vision-sub-content" class="space-y-3.5 text-xs"></div>
     </section>
 
-    <section id="ptab-ultron" class="hidden hud-panel rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
-        <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-          <button type="button" id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold">🌊 ULTRÓN SWING</button>
-          <button type="button" id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold">⚡ ULTRÓN DAY (15M/1H)</button>
-          <button type="button" id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded bg-[#061021] border border-purple-500/60 text-purple-300 font-bold">🟣 GIROS 1S</button>
+    <section id="ptab-ultron" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-blue-900/70 pb-3">
+        <div class="flex flex-wrap gap-2 text-xs font-mono">
+          <button type="button" id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">🌊 ULTRÓN SWING</button>
+          <button type="button" id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold">⚡ ULTRÓN DAY (15M/1H)</button>
+          <button type="button" id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/60 text-purple-300 font-bold">🟣 GIROS 1S</button>
         </div>
-        <button type="button" onclick="openUltronZoom()" class="px-3 py-1.5 rounded bg-sky-500/20 border border-sky-400 text-sky-200 font-bold text-xs">⛶ AMPLIAR GRÁFICO</button>
+        <button type="button" onclick="openUltronZoom()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-200 font-bold text-xs">⛶ AMPLIAR GRÁFICO</button>
       </div>
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="panel-ultron-selector"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
+
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+          <span>ESTADO OPERATIVO DE ACTIVOS:</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5 text-emerald-300 font-bold"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>APTO PARA ENTRAR</span>
+            <span class="flex items-center gap-1.5 text-amber-300 font-bold"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>EN ESPERA</span>
+            <span class="flex items-center gap-1.5 text-rose-300/85 font-bold"><span class="w-2 h-2 rounded-full bg-rose-400/80 inline-block"></span>NO ENTRAR</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2" id="panel-ultron-selector"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs">
+        <div class="flex flex-wrap items-center gap-2.5">
           <span id="pu-sym" class="font-hud font-bold text-sky-300 text-base">XAUUSD</span>
           <span id="pu-price" class="font-bold text-amber-300">--</span>
-          <span id="pu-status" class="text-emerald-400">--</span>
+          <span id="pu-status" class="text-emerald-400 font-bold">--</span>
           <span id="pu-created-bo" class="px-2 py-0.5 rounded bg-[#061021] border border-sky-500/40 text-sky-200 text-[10px] font-bold">🕒 --</span>
-          <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
+          <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
         </div>
-        <div class="flex gap-1">
-          <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded bg-[#061021] border border-purple-500/50 text-purple-300 font-bold" data-tf="1w">1S</button>
-          <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold" data-tf="1d">1D</button>
-          <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300" data-tf="4h">4H</button>
-          <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300" data-tf="1h">1H</button>
-          <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300" data-tf="15m">15M</button>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold" data-tf="1w">1S</button>
+          <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold" data-tf="1d">1D</button>
+          <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="4h">4H</button>
+          <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="1h">1H</button>
+          <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="15m">15M</button>
         </div>
       </div>
-      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
-        <div class="bg-[#061021] border border-blue-900/70 rounded-lg p-2.5"><div class="text-[10px] text-slate-400">FUERZA RELATIVA</div><div id="pu-strength" class="font-bold text-white mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-cyan-500/40 rounded-lg p-2.5"><div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div><div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-0.5">--%</div></div>
-        <div class="bg-[#061021] border border-blue-800 rounded-lg p-2.5"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-0.5">--</div></div>
+
+      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">FUERZA RELATIVA</div><div id="pu-strength" class="font-bold text-white mt-1">--</div></div>
+        <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div><div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-1">--%</div></div>
+        <div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-1">--</div></div>
       </div>
-      <div id="ultron-svg-wrap" onclick="openUltronZoom()" title="Toca para abrir en pantalla completa" class="w-full bg-[#061021] border border-blue-900/70 rounded-lg overflow-hidden cursor-zoom-in"></div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#061021] border border-blue-900/70 rounded p-2.5"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded p-2.5"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded p-2.5"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm">--</div></div>
-        <div class="bg-[#061021] border border-sky-500/30 rounded p-2.5"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm">--</div></div>
-        <div class="bg-[#061021] border border-amber-500/30 rounded p-2.5"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm">--</div></div>
+
+      <!-- Contenedor de gráfico con barra de zoom y soporte de rueda/gestos -->
+      <div class="bg-[#061021] border border-blue-900/70 rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-blue-900/60 bg-[#040c1a] text-[11px] font-mono">
+          <div class="flex items-center gap-2 text-slate-300">
+            <span class="text-sky-300 font-bold">ZOOM:</span>
+            <span id="chart-zoom-readout" class="px-2 py-0.5 rounded bg-[#091830] border border-sky-500/35 text-sky-200 font-bold">100%</span>
+            <span class="hidden sm:inline text-[10px] text-slate-400">· Rueda o gesto para acercar/alejar</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustChartZoom(-0.25)" title="Alejar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">−</button>
+            <button type="button" onclick="resetChartZoom()" title="Restablecer zoom" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-sky-200 font-bold text-[10px]">AJUSTAR</button>
+            <button type="button" onclick="adjustChartZoom(0.25)" title="Acercar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">+</button>
+            <button type="button" onclick="openUltronZoom()" title="Pantalla completa" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 font-bold text-[10px]">⛶</button>
+          </div>
+        </div>
+        <div id="ultron-svg-wrap" class="w-full overflow-hidden select-none"></div>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div class="bg-[#061021] border border-blue-900/70 rounded p-2.5"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm">--</div><div id="pu-dist" class="text-[10px] text-slate-400">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded p-2.5"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300">--</div></div>
-        <div class="bg-[#061021] border border-indigo-500/40 rounded p-2.5"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm">--</div><div class="text-[10px] text-slate-400">+1R</div></div>
-        <div class="bg-[#061021] border border-emerald-500/40 rounded p-2.5"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300">--</div></div>
-        <div class="bg-[#061021] border border-teal-500/40 rounded p-2.5"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400">--</div></div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-sky-500/30 rounded-xl p-3"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-amber-500/30 rounded-xl p-3"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm mt-0.5">--</div></div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm mt-0.5">--</div><div id="pu-dist" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm mt-0.5">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300 mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm mt-0.5">--</div><div class="text-[10px] text-slate-400 mt-0.5">+1R</div></div>
+        <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div id="pu-tp1-lbl" class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm mt-0.5">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300 mt-0.5">--</div></div>
+        <div class="bg-[#061021] border border-teal-500/40 rounded-xl p-3"><div id="pu-tp2-lbl" class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm mt-0.5">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400 mt-0.5">--</div></div>
       </div>
     </section>
 
-    <section id="ptab-friday" class="hidden hud-panel rounded-xl p-4 space-y-4">
+    <section id="ptab-friday" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (22 MÓDULOS · PLATAFORMA + SMC + MACRO PRO)</h3>
           <div class="text-[11px] text-slate-400">Tu progreso se sincroniza automáticamente entre celular y PC usando tu clave Nube.</div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold text-xs">☁️ SYNC PC/MÓVIL</button>
-          <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40">0%</span>
+          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold text-xs">☁️ SYNC PC/MÓVIL</button>
+          <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40">0%</span>
         </div>
       </div>
-      <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (22)</button>
-        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded bg-[#061021] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
-        <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded bg-[#061021] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
-        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded bg-[#061021] border border-sky-500/50 text-sky-300 font-bold" data-fc="MACRO">🌐 MACROECONOMÍA PRO (11)</button>
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (22)</button>
+        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
+        <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
+        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-sky-500/50 text-sky-300 font-bold" data-fc="MACRO">🌐 MACROECONOMÍA PRO (11)</button>
       </div>
-      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs"></div>
     </section>
 
-    <section id="ptab-karen" class="hidden hud-panel rounded-xl p-4 space-y-4">
+    <section id="ptab-karen" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-hud text-sm font-bold text-rose-400">🕸️ AUDITORÍA DE KAREN &amp; ESTADÍSTICA H.O.M.E.R.</h3>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="configureCloudToken()" class="px-3 py-1 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold text-xs">🔑 NUBE</button>
+          <button type="button" onclick="configureCloudToken()" class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold text-xs">🔑 NUBE</button>
           <div id="homer-stats-badge" class="text-xs text-lime-400 font-bold">ACIERTO: 0% (+0R)</div>
         </div>
       </div>
-      <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-        <select id="j-pair" class="bg-[#061021] border border-blue-900/70 rounded px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
-        <select id="j-dir" class="bg-[#061021] border border-blue-900/70 rounded px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
-        <select id="j-res" class="bg-[#061021] border border-blue-900/70 rounded px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.0R)</option><option value="LOSS">PERDIDA (-1R)</option></select>
-        <input id="j-note" type="text" placeholder="Nota o emoción..." required class="bg-[#061021] border border-blue-900/70 rounded px-2.5 py-2 text-white" />
-        <button type="submit" class="bg-sky-400 text-slate-950 font-bold rounded px-3 py-2">ANOTAR</button>
+      <form id="journal-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+        <select id="j-pair" class="bg-[#061021] border border-blue-900/70 rounded-lg px-2.5 py-2 text-white"><option value="XAUUSD">XAUUSD</option></select>
+        <select id="j-dir" class="bg-[#061021] border border-blue-900/70 rounded-lg px-2.5 py-2 text-white"><option value="COMPRA">COMPRA</option><option value="VENTA">VENTA</option></select>
+        <select id="j-res" class="bg-[#061021] border border-blue-900/70 rounded-lg px-2.5 py-2 text-white"><option value="WIN">GANADA (+2.0R)</option><option value="LOSS">PERDIDA (-1R)</option></select>
+        <input id="j-note" type="text" placeholder="Nota o emoción..." required class="bg-[#061021] border border-blue-900/70 rounded-lg px-2.5 py-2 text-white" />
+        <button type="submit" class="bg-sky-400 text-slate-950 font-bold rounded-lg px-3 py-2">ANOTAR</button>
       </form>
       <div id="journal-list" class="space-y-2 text-xs"></div>
     </section>
@@ -396,13 +433,13 @@
 
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#061021]/95 border-t border-blue-900/70 overflow-x-auto">
     <div class="flex min-w-max sm:justify-center mx-auto">
-      <button type="button" onclick="selectAgent('jarvis')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-sky-400 text-sky-300" data-ag="jarvis"><span class="text-sm">⚡</span><span class="text-[10px] font-bold">JARVIS</span></button>
-      <button type="button" onclick="selectAgent('vision')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="vision"><span class="text-sm">👁️</span><span class="text-[10px] font-bold">VISIÓN</span></button>
-      <button type="button" onclick="selectAgent('ultron')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="ultron"><span class="text-sm">🎯</span><span class="text-[10px] font-bold">ULTRÓN</span></button>
-      <button type="button" onclick="selectAgent('friday')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="friday"><span class="text-sm">🟣</span><span class="text-[10px] font-bold">F.R.I.D.A.Y.</span></button>
-      <button type="button" onclick="selectAgent('edith')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="edith"><span class="text-sm">⌖</span><span class="text-[10px] font-bold">E.D.I.T.H.</span></button>
-      <button type="button" onclick="selectAgent('karen')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="karen"><span class="text-sm">🕸️</span><span class="text-[10px] font-bold">KAREN</span></button>
-      <button type="button" onclick="selectAgent('homer')" class="ag-tab w-24 py-2 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="homer"><span class="text-sm">📊</span><span class="text-[10px] font-bold">H.O.M.E.R.</span></button>
+      <button type="button" onclick="selectAgent('jarvis')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-sky-400 text-sky-300" data-ag="jarvis"><span class="text-sm">⚡</span><span class="text-[10px] font-bold">JARVIS</span></button>
+      <button type="button" onclick="selectAgent('vision')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="vision"><span class="text-sm">👁️</span><span class="text-[10px] font-bold">VISIÓN</span></button>
+      <button type="button" onclick="selectAgent('ultron')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="ultron"><span class="text-sm">🎯</span><span class="text-[10px] font-bold">ULTRÓN</span></button>
+      <button type="button" onclick="selectAgent('friday')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="friday"><span class="text-sm">🟣</span><span class="text-[10px] font-bold">F.R.I.D.A.Y.</span></button>
+      <button type="button" onclick="selectAgent('edith')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="edith"><span class="text-sm">⌖</span><span class="text-[10px] font-bold">E.D.I.T.H.</span></button>
+      <button type="button" onclick="selectAgent('karen')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="karen"><span class="text-sm">🕸️</span><span class="text-[10px] font-bold">KAREN</span></button>
+      <button type="button" onclick="selectAgent('homer')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-transparent text-slate-400" data-ag="homer"><span class="text-sm">📊</span><span class="text-[10px] font-bold">H.O.M.E.R.</span></button>
     </div>
   </nav>
 
@@ -860,6 +897,9 @@
     let selectedSymbol = 'XAUUSD';
     let selectedTF = '1d';
     let ultronMode = 'SWING';
+    let chartZoom = 1.0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1.0;
     let typeTimer = null;
     let bootTimer = null;
     let bootCountdownTimer = null;
@@ -950,7 +990,7 @@
       const btn = document.getElementById('voice-toggle-btn');
       if (!btn) return;
       btn.textContent = voiceEnabled ? 'VOZ ON' : 'VOZ OFF';
-      btn.className = voiceEnabled ? 'px-2 py-1 rounded border border-emerald-400 bg-emerald-500/15 text-emerald-300 font-bold text-[10px]' : 'px-2 py-1 rounded border border-blue-900 bg-[#091830] text-slate-400 text-[10px]';
+      btn.className = voiceEnabled ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/15 text-emerald-300 font-bold text-[10px]' : 'px-2.5 py-1 rounded-lg border border-blue-900 bg-[#091830] text-slate-400 text-[10px]';
     }
     updateVoiceUI();
 
@@ -986,7 +1026,7 @@
       const btn = document.getElementById('ai-brain-btn');
       if (!btn) return;
       btn.textContent = geminiApiKey ? '🧠 IA ON' : '🧠 IA';
-      btn.className = geminiApiKey ? 'px-2 py-1 rounded border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[10px]' : 'px-2 py-1 rounded border border-blue-900 bg-[#091830] text-purple-300 text-[10px] font-bold';
+      btn.className = geminiApiKey ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[10px]' : 'px-2.5 py-1 rounded-lg border border-blue-900 bg-[#091830] text-purple-300 text-[10px] font-bold';
     }
     updateAiBrainButton();
 
@@ -1085,6 +1125,24 @@
       return { isPinned: false, hasValid: Boolean(a.has_valid_ob), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low, created_bo: getSwingCreatedTime(a) };
     }
 
+    function getAssetReadinessState(a) {
+      if (!a) return 'NO_ENTRY';
+      if (ultronMode === 'DAY') {
+        const dSet = a.intraday_setup;
+        if (dSet && dSet.has_valid) {
+          return a.confluence?.alignment === 'OPPOSED' ? 'WAIT' : 'READY';
+        }
+        if (a.confluence?.alignment === 'ALIGNED' && !a.news_warning?.active) return 'WAIT';
+        return 'NO_ENTRY';
+      }
+      if (a.has_valid_ob) {
+        if (a.is_safe_entry && !a.run_away && a.confluence?.alignment !== 'OPPOSED') return 'READY';
+        return 'WAIT';
+      }
+      if (a.confluence?.alignment === 'ALIGNED' && !a.news_warning?.active) return 'WAIT';
+      return 'NO_ENTRY';
+    }
+
     function getPinnedEntriesList() {
       const entries = [];
       if (!data || !Array.isArray(data.assets)) return entries;
@@ -1126,7 +1184,7 @@
       if (cnt) cnt.textContent = String(list.length);
       if (!box) return;
       if (!list.length) {
-        box.innerHTML = `<div class="col-span-2 text-slate-400 text-[11px] bg-[#061021] border border-blue-900/70 rounded-lg p-3">No tienes operaciones fijadas todavía. Entra a cualquier gráfico en <strong>🎯 GRÁFICO ULTRÓN</strong> y toca <strong>📌 FIJAR OPERACIÓN</strong> para verlas aquí al instante.</div>`;
+        box.innerHTML = `<div class="col-span-2 text-slate-400 text-[11px] bg-[#061021] border border-blue-900/70 rounded-xl p-3.5">No tienes operaciones fijadas todavía. Entra a cualquier gráfico en <strong>🎯 GRÁFICO ULTRÓN</strong> y toca <strong>📌 FIJAR OPERACIÓN</strong> para verlas aquí al instante.</div>`;
         return;
       }
       box.innerHTML = list.map(item => {
@@ -1134,7 +1192,7 @@
         const d = getAssetUnitsDist(item.asset, item.pin.entry);
         const cTime = item.mode === 'DAY' ? getDayCreatedTime(item.asset) : getSwingCreatedTime(item.asset);
         return `
-          <div class="bg-[#061021] border border-emerald-500/50 rounded-xl p-3 space-y-2">
+          <div class="bg-[#061021] border border-emerald-500/50 rounded-xl p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <strong class="font-hud text-sm text-white">${item.symbol}</strong>
@@ -1147,7 +1205,7 @@
               </div>
             </div>
             ${cTime ? `<div class="text-[10px] text-sky-300">🕒 Entrada detectada: <strong>${cTime}</strong></div>` : ''}
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded border border-blue-900/70">
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded-lg border border-blue-900/70">
               <div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${item.pin.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
               <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${item.pin.sl}</div></div>
               <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${item.pin.be}</div></div>
@@ -1271,6 +1329,7 @@
       selectedSymbol = sym;
       ultronMode = mode;
       selectedTF = mode === 'DAY' ? '15m' : '4h';
+      chartZoom = 1.0;
       if (!isPanelMode) toggleViewMode();
       switchPanelTab('ultron');
     }
@@ -1278,7 +1337,7 @@
     function switchPanelTab(tab) {
       document.querySelectorAll('.ptab').forEach(b => {
         const active = b.dataset.pt === tab;
-        b.className = active ? 'ptab px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300';
+        b.className = active ? 'ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300';
       });
       ['jarvis', 'daytrading', 'weekly', 'streaks', 'vision', 'ultron', 'friday', 'karen'].forEach(id => {
         const sec = document.getElementById(`ptab-${id}`);
@@ -1296,8 +1355,8 @@
 
     function setJarvisSubView(mode) {
       jarvisSubView = mode;
-      document.getElementById('jsub-swing').className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded bg-indigo-500 text-white font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
-      document.getElementById('jsub-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#091830] border border-blue-900 text-slate-300 font-bold';
+      document.getElementById('jsub-swing').className = mode === 'SWING_FIRST' ? 'px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300 font-bold';
+      document.getElementById('jsub-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300 font-bold';
       renderPanelJarvis();
     }
 
@@ -1305,7 +1364,7 @@
       panelFilter = f;
       document.querySelectorAll('.pf-btn').forEach(b => {
         const active = b.dataset.pf === f;
-        b.className = active ? 'pf-btn px-2.5 py-1 rounded bg-sky-400 text-slate-950 font-bold' : 'pf-btn px-2.5 py-1 rounded bg-[#091830] border border-blue-900 text-slate-300';
+        b.className = active ? 'pf-btn px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'pf-btn px-3 py-1 rounded-lg bg-[#091830] border border-blue-900 text-slate-300';
       });
       renderPanelJarvis();
     }
@@ -1466,7 +1525,7 @@
       if (banner) {
         if (fp) {
           banner.classList.remove('hidden');
-          banner.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><div class="text-[10px] font-mono tracking-widest text-sky-300 font-bold">⚡ OPORTUNIDAD #1 DEL MOMENTO</div>${fp.created_bo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">🕒 ${fp.created_bo}</span>` : ''}</div><div class="text-xs sm:text-sm font-bold text-white"><span class="font-hud text-sky-300">${fp.symbol}</span> · ${fp.dir_label} (${fp.probability}%) — <span class="text-slate-300 font-normal">${fp.signal_tag}</span></div><div class="text-[11px] text-slate-300">ENT: <strong class="text-white">${fp.entry}</strong> · SL: <strong class="text-red-400">${fp.sl}</strong> · TP1: <strong class="text-emerald-400">${fp.tp1}</strong></div></div><button type="button" onclick="openInPanelChart('${fp.symbol}', 'SWING')" class="px-3 py-2 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">VER GRÁFICO ▸</button>`;
+          banner.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><div class="text-[10px] font-mono tracking-widest text-sky-300 font-bold">⚡ OPORTUNIDAD #1 DEL MOMENTO</div>${fp.created_bo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">🕒 ${fp.created_bo}</span>` : ''}</div><div class="text-xs sm:text-sm font-bold text-white"><span class="font-hud text-sky-300">${fp.symbol}</span> · ${fp.dir_label} (${fp.probability}%) — <span class="text-slate-300 font-normal">${fp.signal_tag}</span></div><div class="text-[11px] text-slate-300">ENT: <strong class="text-white">${fp.entry}</strong> · SL: <strong class="text-red-400">${fp.sl}</strong> · TP1: <strong class="text-emerald-400">${fp.tp1}</strong></div></div><button type="button" onclick="openInPanelChart('${fp.symbol}', 'SWING')" class="px-3.5 py-2 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">VER GRÁFICO ▸</button>`;
         } else banner.classList.add('hidden');
       }
       let list = [...data.assets];
@@ -1493,7 +1552,7 @@
         const isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[a.symbol]);
         const pinBadge = isPinned ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold">📌 FIJADA</span>` : '';
         const timeBadge = (a.has_valid_ob && cTime) ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold" title="Momento en que apareció esta entrada tras iniciar el retroceso">🕒 ${cTime}</span>` : '';
-        return `<div class="hud-panel rounded-xl p-3.5 space-y-2.5 border ${isPinned ? 'border-emerald-400/70' : (a.has_valid_ob ? 'border-sky-500/40' : 'border-blue-900/70')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-xs text-amber-300 font-bold">${a.price}</span>${alignBadge}${cautionBadge}${pinBadge}${timeBadge}</div><div class="flex items-center gap-1.5"><button type="button" onclick="toggleWhyPanel('${a.symbol}')" class="px-2 py-1 rounded bg-[#061021] border border-blue-800 text-sky-300 text-[10px] font-bold">${showWhy ? '▲ Ocultar' : '¿Por qué?'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">Gráfico ▸</button></div></div><div class="text-[11px] font-bold ${a.has_valid_ob ? (isBuy ? 'text-emerald-400' : 'text-red-400') : 'text-slate-400'}">${a.confluence?.verdict_title || '--'} · <span class="text-slate-300 font-normal">${a.economy_short || ''}</span></div>${a.has_valid_ob ? `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#061021] p-2 rounded border border-blue-900/70"><div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${a.setup.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div><div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${a.setup.sl}</div><div class="text-slate-400">${p.sl} ${p.unitLabel}</div></div><div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${p.be}</div><div class="text-slate-400">+1R</div></div><div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div><div class="text-slate-400">+${p.tp1} ${p.unitLabel}</div></div></div>` : ''}${showWhy ? `<div class="bg-[#061021] border border-sky-500/30 rounded-lg p-2.5">${buildEasyWhyExplanation(a)}</div>` : ''}</div>`;
+        return `<div class="hud-panel rounded-xl p-4 space-y-2.5 border ${isPinned ? 'border-emerald-400/70' : (a.has_valid_ob ? 'border-sky-500/40' : 'border-blue-900/70')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="text-xs text-amber-300 font-bold">${a.price}</span>${alignBadge}${cautionBadge}${pinBadge}${timeBadge}</div><div class="flex items-center gap-1.5"><button type="button" onclick="toggleWhyPanel('${a.symbol}')" class="px-2 py-1 rounded-lg bg-[#061021] border border-blue-800 text-sky-300 text-[10px] font-bold">${showWhy ? '▲ Ocultar' : '¿Por qué?'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold text-[10px]">Gráfico ▸</button></div></div><div class="text-[11px] font-bold ${a.has_valid_ob ? (isBuy ? 'text-emerald-400' : 'text-red-400') : 'text-slate-400'}">${a.confluence?.verdict_title || '--'} · <span class="text-slate-300 font-normal">${a.economy_short || ''}</span></div>${a.has_valid_ob ? `<div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#061021] p-2.5 rounded-lg border border-blue-900/70"><div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${a.setup.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div><div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${a.setup.sl}</div><div class="text-slate-400">${p.sl} ${p.unitLabel}</div></div><div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${p.be}</div><div class="text-slate-400">+1R</div></div><div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold">${a.setup.tp1}</div><div class="text-slate-400">+${p.tp1} ${p.unitLabel}</div></div></div>` : ''}${showWhy ? `<div class="bg-[#061021] border border-sky-500/30 rounded-lg p-2.5">${buildEasyWhyExplanation(a)}</div>` : ''}</div>`;
       }).join('');
     }
 
@@ -1514,7 +1573,7 @@
         const pinBadge = isPinned ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold">📌 FIJADA</span>` : '';
         const timeBadge = cTime ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold" title="Momento en que apareció esta entrada tras iniciar el retroceso">🕒 ${cTime}</span>` : '';
         return `
-          <div class="bg-[#061021] border ${isPinned ? 'border-emerald-400/70' : 'border-cyan-500/40'} rounded-xl p-3 space-y-2">
+          <div class="bg-[#061021] border ${isPinned ? 'border-emerald-400/70' : 'border-cyan-500/40'} rounded-xl p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="font-hud text-sm text-white">${a.symbol}</strong>
@@ -1522,12 +1581,12 @@
                 ${pinBadge}${timeBadge}
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleDayWhyPanel('${a.symbol}')" class="px-2 py-1 rounded bg-[#091830] border border-cyan-500/40 text-cyan-200 text-[10px] font-bold">${showDayWhy ? '▲ Ocultar' : '¿Por qué?'}</button>
-                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded bg-cyan-400 text-black font-bold text-[10px]">Ver Gráfico ▸</button>
+                <button type="button" onclick="toggleDayWhyPanel('${a.symbol}')" class="px-2 py-1 rounded-lg bg-[#091830] border border-cyan-500/40 text-cyan-200 text-[10px] font-bold">${showDayWhy ? '▲ Ocultar' : '¿Por qué?'}</button>
+                <button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-black font-bold text-[10px]">Ver Gráfico ▸</button>
               </div>
             </div>
             <div class="text-[11px] font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag}</div>
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded border border-blue-900/70">
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-[#091830] p-2 rounded-lg border border-blue-900/70">
               <div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
               <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${dSet.sl}</div></div>
               <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${dSet.be}</div></div>
@@ -1550,13 +1609,14 @@
       grid.innerHTML = list.map(a => {
         const w = a.weekly_setup;
         const unitLabel = (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts';
-        return `<div class="bg-[#061021] border border-purple-500/50 rounded-xl p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 text-[10px] font-bold">${w.box_label}</span><span class="text-[11px] text-amber-300 font-bold">${a.price}</span></div><button type="button" onclick="openInPanelChartWeekly('${a.symbol}')" class="px-2.5 py-1 rounded bg-purple-500 text-black font-bold text-[10px]">Ver 1S ▸</button></div><div class="grid grid-cols-3 gap-2 text-[10px] bg-[#091830] p-2 rounded border border-purple-500/30"><div><span class="text-purple-300">MECHA EXT.</span><div class="text-white font-bold">${w.outer_wick}</div></div><div><span class="text-purple-300">CUERPO INT.</span><div class="text-white font-bold">${w.inner_body}</div></div><div><span class="text-amber-300">DISTANCIA</span><div class="text-amber-200 font-bold">${w.dist_pips} ${unitLabel}</div></div></div></div>`;
+        return `<div class="bg-[#061021] border border-purple-500/50 rounded-xl p-3.5 space-y-2.5"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 text-[10px] font-bold">${w.box_label}</span><span class="text-[11px] text-amber-300 font-bold">${a.price}</span></div><button type="button" onclick="openInPanelChartWeekly('${a.symbol}')" class="px-2.5 py-1 rounded-lg bg-purple-500 text-black font-bold text-[10px]">Ver 1S ▸</button></div><div class="grid grid-cols-3 gap-2 text-[10px] bg-[#091830] p-2 rounded-lg border border-purple-500/30"><div><span class="text-purple-300">MECHA EXT.</span><div class="text-white font-bold">${w.outer_wick}</div></div><div><span class="text-purple-300">CUERPO INT.</span><div class="text-white font-bold">${w.inner_body}</div></div><div><span class="text-amber-300">DISTANCIA</span><div class="text-amber-200 font-bold">${w.dist_pips} ${unitLabel}</div></div></div></div>`;
       }).join('');
     }
 
     function openInPanelChartWeekly(sym) {
       selectedSymbol = sym;
       selectedTF = '1w';
+      chartZoom = 1.0;
       if (!isPanelMode) toggleViewMode();
       switchPanelTab('ultron');
     }
@@ -1577,14 +1637,14 @@
       if (btnSw) {
         btnSw.textContent = `🌊 SWING (${swSt.wins}W / ${swSt.losses}L)`;
         btnSw.className = streaksSubTab === 'SWING'
-          ? 'px-3.5 py-1.5 rounded bg-indigo-500 text-white font-bold'
-          : 'px-3.5 py-1.5 rounded bg-[#061021] border border-indigo-500/40 text-indigo-300 font-bold';
+          ? 'px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold'
+          : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-indigo-500/40 text-indigo-300 font-bold';
       }
       if (btnDy) {
         btnDy.textContent = `⚡ DAY / SCALPING (${dySt.wins}W / ${dySt.losses}L)`;
         btnDy.className = streaksSubTab === 'DAY'
-          ? 'px-3.5 py-1.5 rounded bg-cyan-400 text-slate-950 font-bold'
-          : 'px-3.5 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+          ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold'
+          : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
       }
 
       const st = streaksSubTab === 'DAY' ? dySt : swSt;
@@ -1602,7 +1662,7 @@
       listEl.innerHTML = recs.length ? recs.map(r => {
         const isWin = r.outcome === 'WIN', isSkip = r.outcome === 'SKIPPED_NO_ENTRY';
         const dateBo = formatBoliviaFromUnix(r.closed_at, r.date);
-        return `<div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : (isSkip ? 'border-blue-900' : 'border-red-500/40')} rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="text-slate-300">${r.direction === 'BUY' ? 'COMPRA' : 'VENTA'}</span> · <span class="text-slate-400">${r.signal_tag || ''}</span><div class="text-[10px] text-slate-400">ENT ${r.entry} · SL ${r.sl} · TP1 ${r.tp1} · ${dateBo}</div></div><span class="px-2 py-0.5 rounded font-bold text-[10px] ${isWin ? 'bg-emerald-500/20 text-emerald-300' : (isSkip ? 'bg-slate-800 text-slate-400' : 'bg-red-500/20 text-red-300')}">${r.status_label}</span></div>`;
+        return `<div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : (isSkip ? 'border-blue-900' : 'border-red-500/40')} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="text-slate-300">${r.direction === 'BUY' ? 'COMPRA' : 'VENTA'}</span> · <span class="text-slate-400">${r.signal_tag || ''}</span><div class="text-[10px] text-slate-400">ENT ${r.entry} · SL ${r.sl} · TP1 ${r.tp1} · ${dateBo}</div></div><span class="px-2 py-0.5 rounded font-bold text-[10px] ${isWin ? 'bg-emerald-500/20 text-emerald-300' : (isSkip ? 'bg-slate-800 text-slate-400' : 'bg-red-500/20 text-red-300')}">${r.status_label}</span></div>`;
       }).join('') : `<div class="text-center py-6 text-slate-400">Aún no hay operaciones cerradas en TP1 o Stop para ${modeLbl} esta semana.</div>`;
     }
 
@@ -1610,7 +1670,7 @@
       visionSubTab = sub;
       document.querySelectorAll('.vsub').forEach(b => {
         const active = b.dataset.vs === sub;
-        b.className = active ? 'vsub px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 shrink-0';
+        b.className = active ? 'vsub px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0' : 'vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0';
       });
       renderPanelVision();
     }
@@ -1621,50 +1681,92 @@
       if (badge) badge.textContent = `DXY ${data.brief?.dxy || '--'} · US10Y ${data.brief?.us10y || '--'}%`;
       const scores = data.currency_strength?.scores || {}, labels = data.currency_strength?.labels || {}, ccys = Object.keys(scores);
       if (visionSubTab === 'resumen') {
-        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-2"><div class="text-sky-300 font-bold">${data.brief?.headline || ''}</div><div class="text-slate-300">${data.brief?.summary || ''}</div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${ccys.map(c => `<div class="bg-[#061021] border border-blue-900/70 rounded-lg p-2.5 flex items-center justify-between"><strong class="text-white">${c}</strong><span class="font-bold ${labels[c] === 'FUERTE' ? 'text-emerald-400' : (labels[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${labels[c]} (${scores[c]})</span></div>`).join('')}</div>`;
+        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2"><div class="text-sky-300 font-bold">${data.brief?.headline || ''}</div><div class="text-slate-300">${data.brief?.summary || ''}</div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${ccys.map(c => `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3 flex items-center justify-between"><strong class="text-white">${c}</strong><span class="font-bold ${labels[c] === 'FUERTE' ? 'text-emerald-400' : (labels[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${labels[c]} (${scores[c]})</span></div>`).join('')}</div>`;
       } else if (visionSubTab === 'cuadrante') {
         const strong = ccys.filter(c => labels[c] === 'FUERTE'), weak = ccys.filter(c => labels[c] === 'DEBIL'), neutral = ccys.filter(c => labels[c] === 'NEUTRAL');
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-emerald-400 font-bold mb-1">🟢 MONEDAS FUERTES</div><div class="text-white">${strong.length ? strong.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-red-500/40 rounded-xl p-3"><div class="text-red-400 font-bold mb-1">🔴 MONEDAS DÉBILES</div><div class="text-white">${weak.length ? weak.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-slate-300 font-bold mb-1">⚪ NEUTRALES</div><div class="text-slate-400">${neutral.length ? neutral.join(', ') : 'Ninguna'}</div></div></div>`;
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3.5"><div class="text-emerald-400 font-bold mb-1">🟢 MONEDAS FUERTES</div><div class="text-white">${strong.length ? strong.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-red-500/40 rounded-xl p-3.5"><div class="text-red-400 font-bold mb-1">🔴 MONEDAS DÉBILES</div><div class="text-white">${weak.length ? weak.join(', ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-blue-800 rounded-xl p-3.5"><div class="text-slate-300 font-bold mb-1">⚪ NEUTRALES</div><div class="text-slate-400">${neutral.length ? neutral.join(', ') : 'Ninguna'}</div></div></div>`;
       } else if (visionSubTab === 'bancos') {
-        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-2 text-slate-200"><div class="text-sky-300 font-bold">🏦 LECTURA DE POLÍTICA MONETARIA</div><p>• <strong>FED (USD):</strong> DXY en <strong>${data.brief?.dxy || '--'}</strong> y Bonos 10Y en <strong>${data.brief?.us10y || '--'}%</strong>. Cuando DXY y US10Y suben juntos, presionan a la baja a XAUUSD y EURUSD.</p><p>• <strong>BoJ (JPY):</strong> Diferencial de tasas sigue siendo el motor principal en cruces JPY (USDJPY, GBPJPY, EURJPY).</p></div>`;
+        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2 text-slate-200"><div class="text-sky-300 font-bold">🏦 LECTURA DE POLÍTICA MONETARIA</div><p>• <strong>FED (USD):</strong> DXY en <strong>${data.brief?.dxy || '--'}</strong> y Bonos 10Y en <strong>${data.brief?.us10y || '--'}%</strong>. Cuando DXY y US10Y suben juntos, presionan a la baja a XAUUSD y EURUSD.</p><p>• <strong>BoJ (JPY):</strong> Diferencial de tasas sigue siendo el motor principal en cruces JPY (USDJPY, GBPJPY, EURJPY).</p></div>`;
       } else if (visionSubTab === 'tasas') {
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3.5"><div class="text-amber-300 font-bold">ÍNDICE DÓLAR (DXY)</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.dxy || '--'}</div><div class="text-slate-400 mt-1">Termómetro global del USD frente a divisas mayores.</div></div><div class="bg-[#061021] border border-sky-500/40 rounded-xl p-3.5"><div class="text-sky-300 font-bold">BONOS TESORO EE.UU. 10 AÑOS</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.us10y || '--'}%</div><div class="text-slate-400 mt-1">Correlación inversa directa con el Oro (XAUUSD).</div></div></div>`;
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#061021] border border-amber-500/40 rounded-xl p-4"><div class="text-amber-300 font-bold">ÍNDICE DÓLAR (DXY)</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.dxy || '--'}</div><div class="text-slate-400 mt-1">Termómetro global del USD frente a divisas mayores.</div></div><div class="bg-[#061021] border border-sky-500/40 rounded-xl p-4"><div class="text-sky-300 font-bold">BONOS TESORO EE.UU. 10 AÑOS</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief?.us10y || '--'}%</div><div class="text-slate-400 mt-1">Correlación inversa directa con el Oro (XAUUSD).</div></div></div>`;
       } else {
         const cal = data.calendar || [], news = data.news || [];
-        box.innerHTML = `<div class="space-y-2"><div class="text-amber-300 font-bold">⚠️ CALENDARIO DE ALTO IMPACTO HOY (${cal.length}) · HORA BOLIVIA</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-lg p-2.5"><strong>${e.currency}</strong> · ${e.title} (${convertFFTimeToBolivia(e.time)})</div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas para hoy.</div>'}<div class="text-sky-300 font-bold pt-2">📰 TITULARES MACRO EN VIVO</div>${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 hover:border-sky-400 rounded-lg p-2.5 text-slate-200">${n.title}</a>`).join('')}</div>`;
+        box.innerHTML = `<div class="space-y-2.5"><div class="text-amber-300 font-bold">⚠️ CALENDARIO DE ALTO IMPACTO HOY (${cal.length}) · HORA BOLIVIA</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><strong>${e.currency}</strong> · ${e.title} (${convertFFTimeToBolivia(e.time)})</div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas para hoy.</div>'}<div class="text-sky-300 font-bold pt-2">📰 TITULARES MACRO EN VIVO</div>${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 hover:border-sky-400 rounded-xl p-3 text-slate-200">${n.title}</a>`).join('')}</div>`;
       }
     }
 
     function setUltronMode(mode) {
       ultronMode = mode;
       selectedTF = mode === 'DAY' ? '15m' : '4h';
+      chartZoom = 1.0;
       renderPanelUltron();
     }
 
     function setChartTF(tf) {
       selectedTF = tf;
+      chartZoom = 1.0;
       renderPanelUltron();
+    }
+
+    function adjustChartZoom(delta) {
+      const next = Math.min(3.0, Math.max(0.65, Number((chartZoom + delta).toFixed(2))));
+      chartZoom = next;
+      updateZoomReadouts();
+      drawUltronChart();
+    }
+
+    function resetChartZoom() {
+      chartZoom = 1.0;
+      updateZoomReadouts();
+      drawUltronChart();
+    }
+
+    function updateZoomReadouts() {
+      const pct = `${Math.round(chartZoom * 100)}%`;
+      const r1 = document.getElementById('chart-zoom-readout');
+      const r2 = document.getElementById('uzoom-level-label');
+      if (r1) r1.textContent = pct;
+      if (r2) r2.textContent = `ZOOM ${pct}`;
     }
 
     function renderPanelUltron() {
       if (!data || !Array.isArray(data.assets) || !data.assets.length) return;
       const selBox = document.getElementById('panel-ultron-selector');
       if (selBox) {
-        selBox.innerHTML = data.assets.map(a => `<button type="button" onclick="selectedSymbol='${a.symbol}';renderPanelUltron();" class="px-2 py-1.5 rounded text-[11px] font-bold ${a.symbol === selectedSymbol ? 'bg-sky-400 text-slate-950' : 'bg-[#061021] border border-blue-900 text-slate-300'}">${a.symbol}</button>`).join('');
+        selBox.innerHTML = data.assets.map(a => {
+          const isSelected = a.symbol === selectedSymbol;
+          const readiness = getAssetReadinessState(a);
+          let stateCls = '';
+          let dotColor = 'bg-rose-400/80';
+          if (isSelected) {
+            stateCls = 'bg-sky-400 text-slate-950 border-2 border-white ring-2 ring-sky-400/40 shadow-md';
+            dotColor = 'bg-slate-950';
+          } else if (readiness === 'READY') {
+            stateCls = 'bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 hover:bg-emerald-500/30';
+            dotColor = 'bg-emerald-400';
+          } else if (readiness === 'WAIT') {
+            stateCls = 'bg-amber-500/15 border border-amber-400/65 text-amber-200 hover:bg-amber-500/25';
+            dotColor = 'bg-amber-400';
+          } else {
+            stateCls = 'bg-rose-950/35 border border-rose-500/30 text-rose-200/80 hover:border-rose-400/60';
+            dotColor = 'bg-rose-400/80';
+          }
+          return `<button type="button" onclick="selectedSymbol='${a.symbol}';chartZoom=1.0;renderPanelUltron();" class="px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition ${stateCls}"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}"></span><span>${a.symbol}</span></button>`;
+        }).join('');
       }
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       selectedSymbol = a.symbol;
 
-      document.getElementById('umode-swing').className = (ultronMode === 'SWING' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300 font-bold';
-      document.getElementById('umode-day').className = (ultronMode === 'DAY' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
-      document.getElementById('umode-weekly').className = selectedTF === '1w' ? 'px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'px-3 py-1.5 rounded bg-[#061021] border border-purple-500/60 text-purple-300 font-bold';
+      document.getElementById('umode-swing').className = (ultronMode === 'SWING' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold';
+      document.getElementById('umode-day').className = (ultronMode === 'DAY' && selectedTF !== '1w') ? 'px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+      document.getElementById('umode-weekly').className = selectedTF === '1w' ? 'px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/60 text-purple-300 font-bold';
 
       document.querySelectorAll('.ctf').forEach(b => {
         const active = b.dataset.tf === selectedTF;
         if (b.dataset.tf === '1w') {
-          b.className = active ? 'ctf px-2.5 py-1 rounded bg-purple-500 text-black font-bold' : 'ctf px-2.5 py-1 rounded bg-[#061021] border border-purple-500/50 text-purple-300 font-bold';
+          b.className = active ? 'ctf px-2.5 py-1 rounded-lg bg-purple-500 text-black font-bold' : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold';
         } else {
-          b.className = active ? 'ctf px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded bg-[#061021] border border-blue-900 text-slate-300';
+          b.className = active ? 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
         }
       });
 
@@ -1689,7 +1791,7 @@
       const pinBtn = document.getElementById('pu-pin-btn');
       if (pinBtn) {
         pinBtn.textContent = eff.isPinned ? '📌 OPERACIÓN FIJADA (QUITAR)' : '📌 FIJAR OPERACIÓN';
-        pinBtn.className = eff.isPinned ? 'px-2.5 py-1 rounded border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold text-[11px]' : 'px-2.5 py-1 rounded border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]';
+        pinBtn.className = eff.isPinned ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold text-[11px]' : 'px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]';
       }
 
       document.getElementById('pu-strength').textContent = a.economy_short || '--';
@@ -1712,19 +1814,25 @@
       document.getElementById('pu-tp2').textContent = eff.tp2;
       document.getElementById('pu-tp2-pips').textContent = `+${eff.tp2Units} ${eff.unitLabel}`;
 
+      updateZoomReadouts();
       drawUltronChart();
     }
 
     function buildChartSVG(a, isZoom = false) {
-      const candles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1d']) || [];
-      const W = isZoom ? 920 : 680, H = isZoom ? 440 : 300;
-      const padL = 16, padR = 96, padT = 20, padB = 24;
+      const rawCandles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1d']) || [];
+      const W = isZoom ? 960 : 720, H = isZoom ? 450 : 320;
+      const padL = 16, padR = 104, padT = 22, padB = 26;
       const chartW = W - padL - padR, chartH = H - padT - padB;
-      if (!candles.length) return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><text x="50%" y="50%" fill="#94a3b8" text-anchor="middle" font-size="13">Sin velas disponibles</text></svg>`;
+      if (!rawCandles.length) return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><text x="50%" y="50%" fill="#94a3b8" text-anchor="middle" font-size="13">Sin velas disponibles</text></svg>`;
+
+      // Aplica zoom horizontal de velas y zoom vertical focalizado alrededor del precio/setup
+      const visibleCount = Math.max(12, Math.min(rawCandles.length, Math.round(rawCandles.length / chartZoom)));
+      const candles = rawCandles.slice(-visibleCount);
 
       const eff = getEffectiveLevels(a);
       const isWeeklyTF = selectedTF === '1w';
       const wTurns = Array.isArray(a.weekly_turns) ? a.weekly_turns : (a.weekly_setup ? [a.weekly_setup] : []);
+      const eq50Val = Number(a.liquidity?.eq50 || 0);
 
       let prices = candles.flatMap(c => [Number(c.h), Number(c.l)]);
       if (isWeeklyTF && wTurns.length) {
@@ -1732,9 +1840,14 @@
       } else if (eff.hasValid) {
         prices.push(eff.entry, eff.sl, eff.tp1);
       }
-      const minP = Math.min(...prices), maxP = Math.max(...prices);
-      const span = Math.max(maxP - minP, Number(a.pip || 0.0001) * 10);
-      const lo = minP - span * 0.08, hi = maxP + span * 0.08;
+
+      const rawMin = Math.min(...prices), rawMax = Math.max(...prices);
+      const anchor = eff.hasValid ? eff.entry : Number(a.price || ((rawMin + rawMax) / 2));
+      const baseSpan = Math.max(rawMax - rawMin, Number(a.pip || 0.0001) * 12);
+      const zoomedSpan = Math.max(baseSpan / Math.sqrt(chartZoom), Number(a.pip || 0.0001) * 6);
+
+      const lo = anchor - zoomedSpan * 0.54;
+      const hi = anchor + zoomedSpan * 0.54;
       const yOf = p => padT + ((hi - p) / (hi - lo)) * chartH;
 
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">`;
@@ -1752,33 +1865,41 @@
         });
       }
 
-      if (!isWeeklyTF && eff.hasValid) {
+      if (!isWeeklyTF && eff.hasValid && eff.ob_high != null && eff.ob_low != null) {
         const yObTop = yOf(Math.max(Number(eff.ob_high), Number(eff.ob_low)));
         const yObBot = yOf(Math.min(Number(eff.ob_high), Number(eff.ob_low)));
-        svg += `<rect x="${padL}" y="${yObTop}" width="${chartW}" height="${Math.max(4, yObBot - yObTop)}" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+        svg += `<rect x="${padL}" y="${yObTop}" width="${chartW}" height="${Math.max(4, yObBot - yObTop)}" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3 3"/>`;
       }
 
       const step = chartW / candles.length;
-      const bodyW = Math.max(2.5, step * 0.62);
+      const bodyW = Math.max(3, Math.min(18, step * 0.64));
       candles.forEach((c, i) => {
         const x = padL + i * step + step / 2;
         const up = Number(c.c) >= Number(c.o);
         const col = up ? '#22c55e' : '#ef4444';
-        svg += `<line x1="${x}" y1="${yOf(c.h)}" x2="${x}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1.2"/>`;
+        svg += `<line x1="${x}" y1="${yOf(c.h)}" x2="${x}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1.3"/>`;
         const yO = yOf(c.o), yC = yOf(c.c);
-        svg += `<rect x="${x - bodyW / 2}" y="${Math.min(yO, yC)}" width="${bodyW}" height="${Math.max(1.5, Math.abs(yC - yO))}" fill="${col}"/>`;
+        svg += `<rect x="${x - bodyW / 2}" y="${Math.min(yO, yC)}" width="${bodyW}" height="${Math.max(1.8, Math.abs(yC - yO))}" fill="${col}"/>`;
       });
 
-      const drawLine = (val, lbl, col, dash = '') => {
-        const y = yOf(val);
-        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-width="1.2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+      const drawLine = (val, lbl, col, dash = '', textCol = '#04101f') => {
+        const num = Number(val);
+        if (!isFinite(num)) return;
+        const y = yOf(num);
+        if (y < padT - 10 || y > padT + chartH + 10) return;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-width="1.25" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
         svg += `<rect x="${W - padR + 4}" y="${y - 8}" width="${padR - 8}" height="16" rx="3" fill="${col}"/>`;
-        svg += `<text x="${W - padR + 8}" y="${y + 3}" fill="#04101f" font-size="9.5" font-weight="bold">${lbl} ${val}</text>`;
+        svg += `<text x="${W - padR + 8}" y="${y + 3}" fill="${textCol}" font-size="9" font-weight="bold">${lbl} ${num}</text>`;
       };
+
+      if (!isWeeklyTF && eq50Val > 0) {
+        drawLine(eq50Val, 'EQ50', '#a855f7', '5 4', '#f3e8ff');
+      }
 
       if (!isWeeklyTF && eff.hasValid) {
         drawLine(eff.entry, 'ENT', '#38bdf8');
         drawLine(eff.sl, 'SL', '#f87171');
+        drawLine(eff.be, 'BE', '#818cf8', '2 2', '#eef2ff');
         drawLine(eff.tp1, 'TP1', '#34d399');
       }
       drawLine(a.price, 'ACT', '#fbbf24', '3 3');
@@ -1786,23 +1907,69 @@
       return svg;
     }
 
+    function attachChartGestures(container) {
+      if (!container || container.dataset.zoomBound === '1') return;
+      container.dataset.zoomBound = '1';
+      container.addEventListener('wheel', e => {
+        if (!data) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.2 : -0.2;
+        adjustChartZoom(step);
+      }, { passive: false });
+
+      container.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartZoom = chartZoom;
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const curDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = curDist / pinchStartDist;
+          chartZoom = Math.min(3.0, Math.max(0.65, Number((pinchStartZoom * ratio).toFixed(2))));
+          updateZoomReadouts();
+          drawUltronChart();
+        }
+      }, { passive: false });
+
+      container.addEventListener('touchend', e => {
+        if (e.touches.length < 2) pinchStartDist = 0;
+      });
+    }
+
     function drawUltronChart() {
       if (!data || !Array.isArray(data.assets)) return;
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       if (!a) return;
       const wrap = document.getElementById('ultron-svg-wrap');
-      if (wrap) wrap.innerHTML = buildChartSVG(a, false);
+      if (wrap) {
+        wrap.innerHTML = buildChartSVG(a, false);
+        attachChartGestures(wrap);
+      }
       const zModal = document.getElementById('ultron-zoom-modal');
       if (zModal && !zModal.classList.contains('hidden')) {
         document.getElementById('uzoom-title').textContent = `${a.symbol} (${selectedTF.toUpperCase()})`;
         document.getElementById('uzoom-price').textContent = a.price;
-        document.getElementById('ultron-zoom-body').innerHTML = buildChartSVG(a, true);
+        const zBody = document.getElementById('ultron-zoom-body');
+        if (zBody) {
+          zBody.innerHTML = buildChartSVG(a, true);
+          attachChartGestures(zBody);
+        }
       }
     }
 
     function openUltronZoom() {
       const m = document.getElementById('ultron-zoom-modal');
-      if (m) { m.classList.remove('hidden'); drawUltronChart(); }
+      if (m) { m.classList.remove('hidden'); updateZoomReadouts(); drawUltronChart(); }
     }
     function closeUltronZoom() {
       const m = document.getElementById('ultron-zoom-modal');
@@ -1813,7 +1980,7 @@
       fridayCatFilter = cat;
       document.querySelectorAll('.fcat').forEach(b => {
         const active = b.dataset.fc === cat;
-        b.className = active ? 'fcat px-3 py-1.5 rounded bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded bg-[#061021] border border-blue-900 text-slate-300';
+        b.className = active ? 'fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
       });
       renderPanelFriday();
     }
@@ -1985,7 +2152,7 @@
       const wr = tot ? Math.round((wins / tot) * 100) : 0;
       const rNet = (wins * 2) - losses;
       if (badge) badge.textContent = `ACIERTO: ${wr}% (${rNet >= 0 ? '+' : ''}${rNet}R)`;
-      list.innerHTML = trades.length ? trades.map(t => `<div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-lg p-2.5 flex items-center justify-between"><div><strong class="text-white">${t.pair}</strong> · ${t.dir} · <span class="text-slate-300">${t.note}</span><div class="text-[10px] text-slate-400">${t.date}</div></div><span class="font-bold ${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'}">${t.res === 'WIN' ? '+2.0R' : '-1.0R'}</span></div>`).join('') : '<div class="text-slate-400 text-center py-4">Sin anotaciones aún.</div>';
+      list.innerHTML = trades.length ? trades.map(t => `<div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between"><div><strong class="text-white">${t.pair}</strong> · ${t.dir} · <span class="text-slate-300">${t.note}</span><div class="text-[10px] text-slate-400">${t.date}</div></div><span class="font-bold ${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'}">${t.res === 'WIN' ? '+2.0R' : '-1.0R'}</span></div>`).join('') : '<div class="text-slate-400 text-center py-4">Sin anotaciones aún.</div>';
     }
 
     function convertFFTimeToBolivia(tmStr) {
@@ -1997,7 +2164,6 @@
       const ap = m[3].toLowerCase();
       if (ap === 'pm' && h < 12) h += 12;
       if (ap === 'am' && h === 12) h = 0;
-      // ForexFactory XML viene en horario NY (ET). En BOT (UTC-4) es igual en verano o +1h en invierno; mostramos formato 24h BOT
       return `${String(h).padStart(2, '0')}:${min} BOT`;
     }
 
