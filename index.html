@@ -310,15 +310,15 @@
 
     <div id="ptab-vision" class="hidden glass-card rounded-2xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <h3 class="font-hud text-sm font-bold text-sky-300">👁️ VISIÓN · INTELIGENCIA MACROECONÓMICA</h3>
+        <h3 class="font-hud text-sm font-bold text-sky-300">👁️ VISIÓN · RADAR MACROECONÓMICO</h3>
         <span id="vision-dxy-badge" class="text-xs font-mono-code text-sky-300 font-bold">DXY -- · US10Y --%</span>
       </div>
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-mono-code">
-        <button onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold shrink-0" data-vs="resumen">📋 RESUMEN</button>
-        <button onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE DIVISAS</button>
-        <button onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS CENTRALES</button>
-        <button onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="tasas">📈 TASAS & BONOS</button>
-        <button onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="noticias">📰 NOTICIAS</button>
+        <button onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold shrink-0" data-vs="resumen">RESUMEN</button>
+        <button onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="cuadrante">CUADRANTE DIVISAS</button>
+        <button onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="bancos">BANCOS CENTRALES</button>
+        <button onclick="setVisionSubTab('tasas')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="tasas">BONOS Y DXY</button>
+        <button onclick="setVisionSubTab('noticias')" class="vsub px-3 py-1.5 rounded-lg glass-sub text-slate-300 shrink-0" data-vs="noticias">NOTICIAS</button>
       </div>
       <div id="vision-sub-content" class="space-y-3 text-xs"></div>
     </div>
@@ -326,9 +326,9 @@
     <div id="ptab-ultron" class="hidden glass-card rounded-2xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono-code">
-          <button id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold">🌊 ULTRÓN SWING</button>
-          <button id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold">⚡ ULTRÓN DAY</button>
-          <button id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold">🟣 GIROS 1S</button>
+          <button id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold">SWING</button>
+          <button id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg glass-sub text-cyan-300 font-bold">DAY</button>
+          <button id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg glass-sub text-indigo-300 font-bold">1S GIROS</button>
         </div>
         <div class="flex items-center gap-2">
           <button id="pu-pin-btn" type="button" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg glass-card text-sky-300 font-mono-code font-bold text-[11px] cursor-pointer">📌 FIJAR OPERACIÓN</button>
@@ -343,11 +343,11 @@
           <span id="pu-pending-note" class="text-xs font-mono-code text-slate-400">Sin zona activa pendiente</span>
         </div>
         <div class="flex gap-1 font-mono-code">
-          <button onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300 font-bold" data-tf="1w">1S</button>
-          <button onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1d">1D</button>
-          <button onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold" data-tf="4h">4H</button>
-          <button onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1h">1H</button>
           <button onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="15m">15M</button>
+          <button onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1h">1H</button>
+          <button onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold" data-tf="4h">4H</button>
+          <button onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-slate-300" data-tf="1d">1D</button>
+          <button onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg glass-sub text-indigo-300 font-bold" data-tf="1w">1S</button>
         </div>
       </div>
 
@@ -438,7 +438,9 @@
       <button onclick="selectAgent('karen')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="karen"><span>📓</span><span class="mt-0.5 font-bold">KAREN</span></button>
       <button onclick="selectAgent('homer')" class="ag-tab flex flex-col items-center py-1 rounded-xl border border-transparent" data-ag="homer"><span>🔥</span><span class="mt-0.5 font-bold">H.O.M.E.R.</span></button>
     </div>
-  </nav><script>
+  </nav>
+
+  <script>
     const GH_OWNER = 'bab9618-hash';
     const GH_REPO = 'ultra';
     const GH_BRANCHES = ['principal', 'main'];
@@ -496,292 +498,28 @@
 
     /* CURRÍCULUM COMPLETO ACADEMIA F.R.I.D.A.Y. (22 MÓDULOS) */
     const FRIDAY_CURRICULUM = [
-      {
-        id: 1, cat: 'PLATFORM',
-        title: '1. Arquitectura LATICCE: Swing First, Day y Giros 1S',
-        summary: 'Cómo se dividen las tres velocidades institucionales dentro de la cabina.',
-        body: 'LATICCE separa el mercado en 3 horizontes claros para que nunca mezcles reglas:\n\n1) **ULTRÓN SWING (4H / 1D / 1S):** Es la prioridad #1. Busca movimientos amplios de varios días a favor de la estructura semanal y diaria.\n2) **ULTRÓN DAY (15M / 1H):** Busca reentradas rápidas y scalping intradía siguiendo exactamente la misma dirección de 1S y 1D.\n3) **OBSERVADOR SEMANAL (1S):** Detecta zonas históricas extremas donde el precio podría girar en contra-tendencia (solo informativo).',
-        example: 'Si EURUSD está alcista en 1S y 1D:\n• **Swing** busca bloque en 4H.\n• **Day** busca retroceso en 15M/1H hacia la misma dirección.\n• **Semanal 1S** vigila si arriba existe un techo histórico semanal.',
-        rule: 'Regla de Oro LATICCE: Opera siempre a favor de la tendencia Semanal (1S) y Diaria (1D).',
-        quiz: [
-          { q: '¿Cuál es la modalidad prioritaria por defecto en LATICCE?', opts: ['Ultrón Swing (4H/1D/1S)', 'Operar sin stop loss', 'Adivinar noticias'], ans: 0 },
-          { q: '¿En qué dirección opera Ultrón Day (15M/1H)?', opts: ['A favor de la tendencia mayor (1S y 1D)', 'Siempre en contra de todo', 'Solo los domingos'], ans: 0 },
-          { q: '¿Qué función cumple el Observador Semanal (1S)?', opts: ['Marcar zonas históricas de posible giro semanal como referencia visual', 'Cerrar la cuenta', 'Cambiar el idioma'], ans: 0 }
-        ]
-      },
-      {
-        id: 2, cat: 'PLATFORM',
-        title: '2. Horario Institucional UTC-4 y Ventanas Killzone',
-        summary: 'Por qué las mejores entradas ocurren en Londres y Nueva York.',
-        body: 'Los bancos y fondos institucionales inyectan el mayor volumen del día en dos ventanas horarias clave (medidas en horario **UTC-4**):\n\n• **Killzone Londres (03:00 a 07:00 UTC-4):** Apertura europea; suele barrer los máximos o mínimos de Asia y marcar el extremo del día.\n• **Killzone Nueva York (08:00 a 12:00 UTC-4):** Cruce con Londres y publicación de datos de EE. UU.; genera la expansión más fuerte.\n• **Sesión Asia (20:00 a 03:00 UTC-4):** Acumulación de liquidez para los pares mayores.',
-        example: 'Si tienes una orden pendiente en **GBPUSD** dentro de un bloque 4H y el precio llega a las **08:45 UTC-4** (Killzone NY), la probabilidad de reacción institucional es mucho mayor que a las 16:30 UTC-4.',
-        rule: 'Regla Horaria: Prioriza tus ejecuciones durante Londres (03-07 UTC-4) y Nueva York (08-12 UTC-4).',
-        quiz: [
-          { q: '¿A qué hora ocurre la Killzone de Nueva York en horario UTC-4?', opts: ['De 08:00 a 12:00 UTC-4', 'De 17:00 a 19:00 UTC-4', 'Los sábados'], ans: 0 },
-          { q: '¿Qué suele hacer la sesión de Londres (03:00-07:00 UTC-4)?', opts: ['Barrer la liquidez de Asia e iniciar el movimiento direccional', 'Cerrar todos los mercados', 'Eliminar el spread'], ans: 0 },
-          { q: '¿Por qué evitamos abrir operaciones nuevas al cierre (16:00-18:00 UTC-4)?', opts: ['Porque baja la liquidez y aumentan los spreads', 'Porque el precio se congela una semana', 'No hay motivo'], ans: 0 }
-        ]
-      },
-      {
-        id: 3, cat: 'PLATFORM',
-        title: '3. Semáforo de Confluencia: APTO, PRECAUCIÓN y ESPERAR',
-        summary: 'Cómo interpretar los estados y etiquetas de cada tarjeta en JARVIS.',
-        body: 'Cada par pasa por un filtro multicapa antes de recibir luz verde:\n\n• **✅ APTO:** Tendencia mayor alineada + zona OB/FVG válida + precio en zona correcta respecto al EQ-50% + respaldo macro.\n• **⚠️ PRECAUCIÓN:** Hay zona técnica válida, pero existe algún factor de cuidado (cerca de noticia de alto impacto o moneda en rango).\n• **⏳ ESPERAR:** No hay zona fresca válida o el precio está caro para comprar / barato para vender.',
-        example: 'Si **XAUUSD** aparece como **ESPERAR**, no persigas el precio; espera a que retroceda al nivel de **EQ-50%** o forme un bloque limpio.',
-        rule: 'Regla de Filtro: Si un par dice ESPERAR, tu mejor operación es no hacer nada.',
-        quiz: [
-          { q: '¿Qué significa cuando un activo marca ESPERAR en JARVIS?', opts: ['Que no cumple con zona válida o precio óptimo para entrar todavía', 'Que debes entrar con doble lote', 'Que el activo fue eliminado'], ans: 0 },
-          { q: '¿Qué indica el estado APTO?', opts: ['Confluencia técnica, estructural y macro alineada', 'Que el mercado está cerrado', 'Que no tiene Stop Loss'], ans: 0 },
-          { q: '¿Qué representa la etiqueta VAN JUNTOS?', opts: ['Que la estructura técnica y la fuerza de divisas apuntan hacia el mismo lado', 'Que dos pares son idénticos', 'Que es fin de semana'], ans: 0 }
-        ]
-      },
-      {
-        id: 4, cat: 'PLATFORM',
-        title: '4. Gestión de Riesgo: Stop Loss, BE (+1R), TP1 y Swing TP',
-        summary: 'Cómo proteger tu capital y asegurar ganancias paso a paso.',
-        body: 'Toda señal en LATICCE entrega 4 niveles exactos:\n\n1) **ENTRADA:** Punto institucional donde esperamos el toque.\n2) **STOP LOSS (SL):** Nivel técnico que invalida la idea si el mercado cambia de dirección. Nunca se mueve en contra.\n3) **BREAK EVEN (BE +1R):** Cuando el precio avanza la misma distancia que tu riesgo, mueves el Stop al punto de entrada para eliminar riesgo.\n4) **TP1 (1:2) y SWING TP (1:3.5):** Objetivos de toma de ganancias.',
-        example: 'Si arriesgas **25 pips** en **EURUSD**:\n• Al ganar **+25 pips**, proteges en **BE**.\n• Al llegar a **+50 pips (TP1)**, cobras parcial o total.\n• El resto corre libre hacia **SWING TP (+87 pips)**.',
-        rule: 'Regla de Capital: Nunca arriesgues más del 1% de tu cuenta en una sola operación.',
-        quiz: [
-          { q: '¿Cuándo se mueve el Stop Loss a Break Even (BE)?', opts: ['Cuando el precio avanza +1R a nuestro favor', 'Apenas abres la operación', 'Cuando va perdiendo'], ans: 0 },
-          { q: '¿Cuál es la relación riesgo/beneficio del TP1 en LATICCE?', opts: ['1:2 (ganas el doble de lo que arriesgas)', '1:0.2', '10:1'], ans: 0 },
-          { q: '¿Qué debes hacer si el precio toca tu Stop Loss?', opts: ['Aceptar la pérdida controlada y respetar el plan sin revancha', 'Quitar el Stop Loss antes que toque', 'Duplicar el lotaje'], ans: 0 }
-        ]
-      },
-      {
-        id: 5, cat: 'PLATFORM',
-        title: '5. Fijar Operaciones y Diario Psicológico KAREN',
-        summary: 'Cómo hacer seguimiento en vivo y auditar tu disciplina mental.',
-        body: 'Dentro de **🎯 GRÁFICO ULTRÓN** puedes pulsar **📌 FIJAR OPERACIÓN** para guardar una entrada activa en tu panel principal de JARVIS.\n\nAdemás, en **📓 DIARIO KAREN** registras cada trade cerrado (Ganada +2R, Perdida -1R o Break Even) junto con tu estado emocional antes de entrar. Puedes vincular tu Token de GitHub para sincronizar tu diario y tu progreso entre PC y celular.',
-        example: 'Entras en **USDJPY** y pulsas **📌 FIJAR OPERACIÓN**. Desde ese momento aparecerá arriba en **OPERACIONES FIJADAS** con acceso directo en 1 clic.',
-        rule: 'Regla de Auditoría: Lo que no se mide no se mejora; registra cada operación en Karen.',
-        quiz: [
-          { q: '¿Para qué sirve el botón 📌 FIJAR OPERACIÓN en Gráfico Ultrón?', opts: ['Para anclar tu trade activo en la parte superior de JARVIS y monitorearlo rápido', 'Para borrar el gráfico', 'Para cerrar el navegador'], ans: 0 },
-          { q: '¿Qué registra el agente KAREN?', opts: ['Tu historial de operaciones y tu disciplina psicológica', 'El clima', 'Las noticias deportivas'], ans: 0 },
-          { q: '¿Cómo sincronizas tu Diario Karen y Academia entre PC y móvil?', opts: ['Configurando tu GitHub Personal Access Token en el botón NUBE/TOKEN', 'No se puede', 'Reiniciando el router'], ans: 0 }
-        ]
-      },
-      {
-        id: 6, cat: 'SMC',
-        title: '6. Estructura de Mercado: BOS y CHOCH Institucional',
-        summary: 'Cómo identificar si el mercado está en tendencia o cambiando de manos.',
-        body: 'El precio no se mueve en línea recta; deja huellas estructurales:\n\n• **BOS (Break of Structure):** Rompimiento de un máximo anterior en tendencia alcista (o mínimo en bajista) con cuerpo de vela. Confirma que la tendencia sigue viva.\n• **CHOCH (Change of Character):** Primer rompimiento en sentido contrario tras una tendencia. Advierte un posible giro institucional.',
-        example: 'Si **GBPUSD** viene haciendo máximos cada vez más altos (BOS alcistas) en 4H, buscamos compras en los retrocesos y evitamos vender solo porque "subió mucho".',
-        rule: 'Regla Estructural: Un rompimiento válido requiere cierre de cuerpo de vela, no solo una mecha.',
-        quiz: [
-          { q: '¿Qué confirma un BOS (Break of Structure)?', opts: ['La continuación de la tendencia vigente', 'El cierre del mercado', 'Un error del bróker'], ans: 0 },
-          { q: '¿Qué significa CHOCH (Change of Character)?', opts: ['La primera señal estructural de un posible cambio de dirección', 'Que no hay volumen', 'Que debemos comprar siempre'], ans: 0 },
-          { q: '¿Cómo se valida un rompimiento estructural limpio?', opts: ['Con cierre de cuerpo de vela por encima/debajo del nivel', 'Con una sola mecha rápida', 'Mirando solo 1 minuto'], ans: 0 }
-        ]
-      },
-      {
-        id: 7, cat: 'SMC',
-        title: '7. Order Blocks (OB): La Huella de los Grandes Bancos',
-        summary: 'Qué es un bloque de órdenes y por qué el precio regresa a tocarlo.',
-        body: 'Cuando un banco institucional necesita comprar millones de dólares, primero vende ligeramente para recoger liquidez y luego dispara el precio con fuerza. Esa **última vela contraria antes del impulso fuerte que rompe estructura (BOS)** es un **Order Block (OB)**.\n\nComo los bancos dejan órdenes pendientes ahí, cuando el precio regresa tiempo después al OB, suele rebotar con precisión.',
-        example: 'En **XAUUSD (4H)** ves una vela roja seguida de 3 velas verdes enormes que rompen el máximo previo. Esa vela roja es tu **Order Block Alcista**.',
-        rule: 'Regla de OB: Un Order Block solo es válido si provocó un rompimiento estructural (BOS) o dejó ineficiencia (FVG).',
-        quiz: [
-          { q: '¿Qué vela define un Order Block Alcista?', opts: ['La última vela bajista antes de un impulso alcista fuerte que rompe estructura', 'Cualquier vela verde pequeña', 'La vela del viernes a las 17:00'], ans: 0 },
-          { q: '¿Por qué el precio suele reaccionar al volver a un Order Block?', opts: ['Porque las instituciones dejaron órdenes pendientes de mitigación en esa zona', 'Por pura casualidad', 'Porque el gráfico se reinicia'], ans: 0 },
-          { q: '¿Qué ocurre si un Order Block ya fue tocado 3 o 4 veces?', opts: ['Pierde fuerza y se vuelve liquidez vulnerable', 'Se vuelve invencible', 'Duplica su tamaño'], ans: 0 }
-        ]
-      },
-      {
-        id: 8, cat: 'SMC',
-        title: '8. Fair Value Gap (FVG): Vacíos de Liquidez e Imbalance',
-        summary: 'Cómo detectar desequilibrios de velocidad donde el precio dejó órdenes sin llenar.',
-        body: 'Un **Fair Value Gap (FVG)** es un hueco de 3 velas donde la vela central fue tan rápida que la mecha de la vela 1 y la mecha de la vela 3 no se llegan a tocar.\n\nEl algoritmo interbancario tiende a regresar para **equilibrar (rellenar)** ese vacío antes de continuar la tendencia. Cuando un **OB + FVG** coinciden en el mismo lugar, tenemos una zona de máxima calidad.',
-        example: 'Observa en **USTEC (1H)** una vela bajista muy larga: el espacio libre entre el mínimo de la vela anterior y el máximo de la vela siguiente es tu FVG de venta.',
-        rule: 'Regla FVG: La combinación OB + FVG es una de las confluencias más sólidas de LATICCE.',
-        quiz: [
-          { q: '¿Cuántas velas forman un Fair Value Gap (FVG)?', opts: ['3 velas consecutivas donde las mechas de la 1ª y 3ª no se solapan', '1 sola vela', '10 velas iguales'], ans: 0 },
-          { q: '¿Qué busca hacer el precio cuando regresa a un FVG?', opts: ['Rebalancear la ineficiencia de liquidez dejada por el impulso', 'Quedarse quieto para siempre', 'Cambiar de divisa'], ans: 0 },
-          { q: '¿Qué etiqueta muestra LATICCE cuando un Order Block tiene además un FVG?', opts: ['OB + FVG', 'SIN ZONA', 'RANGO'], ans: 0 }
-        ]
-      },
-      {
-        id: 9, cat: 'SMC',
-        title: '9. Liquidez Institucional: BSL, SSL y Barridos (Sweeps)',
-        summary: 'Dónde esconden sus Stop Loss los traders minoristas y cómo lo aprovechan los bancos.',
-        body: 'El combustible del mercado es la liquidez:\n\n• **BSL (Buy Side Liquidity):** Liquidez compradora acumulada por encima de máximos iguales o resistencias evidentes (donde están los Stop Loss de los vendedores).\n• **SSL (Sell Side Liquidity):** Liquidez vendedora acumulada por debajo de mínimos iguales o soportes.\n\nLos bancos suelen hacer un **Sweep (barrido)**: rompen brevemente el máximo/mínimo para activar esos stops y luego giran en dirección contraria.',
-        example: 'En el gráfico Ultrón verás las líneas punteadas **BSL** (arriba) y **SSL** (abajo): son los imanes hacia donde viaja el precio.',
-        rule: 'Regla de Liquidez: Si no identificas dónde está la liquidez, tú eres la liquidez.',
-        quiz: [
-          { q: '¿Dónde se ubica la liquidez BSL (Buy Side Liquidity)?', opts: ['Por encima de máximos relevantes o techos iguales', 'Debajo de los mínimos', 'En el centro del gráfico'], ans: 0 },
-          { q: '¿Qué es un Liquidity Sweep (barrido de liquidez)?', opts: ['Un movimiento rápido que saca los stops sobre un máximo/mínimo y luego revierte', 'Una caída de internet', 'Un cierre de año'], ans: 0 },
-          { q: '¿Dónde se ubica la liquidez SSL (Sell Side Liquidity)?', opts: ['Por debajo de mínimos relevantes o soportes iguales', 'Encima de los máximos', 'Solo en el Oro'], ans: 0 }
-        ]
-      },
-      {
-        id: 10, cat: 'SMC',
-        title: '10. Zonas Premium y Discount (El Filtro EQ-50%)',
-        summary: 'El secreto matemático para nunca comprar caro ni vender barato.',
-        body: 'Todo impulso institucional tiene un inicio (0%) y un final (100%). El punto medio exacto se llama **Equilibrio (EQ-50%)**:\n\n• **Zona Discount (debajo del 50%):** Precio barato. Aquí es donde buscamos **COMPRAS**.\n• **Zona Premium (encima del 50%):** Precio caro. Aquí es donde buscamos **VENTAS**.\n\nLATICCE calcula automáticamente el **EQ-50% de 4H** y rechaza cualquier compra que esté por encima del 50% (cara) o venta por debajo del 50% (barata).',
-        example: 'Si el rango 4H de **AUDUSD** va de 0.6500 a 0.6600, su **EQ-50% es 0.6550**. Solo compramos si el bloque está por debajo de 0.6550.',
-        rule: 'Regla EQ-50%: Compra siempre en Discount (<50%) y vende siempre en Premium (>50%).',
-        quiz: [
-          { q: '¿En qué zona respecto al EQ-50% debemos buscar COMPRAS institucionales?', opts: ['En zona Discount (por debajo del 50% del rango)', 'En zona Premium (arriba del 50%)', 'En cualquier parte'], ans: 0 },
-          { q: '¿En qué zona debemos buscar VENTAS institucionales?', opts: ['En zona Premium (por encima del 50% del rango)', 'En zona Discount', 'Nunca se vende'], ans: 0 },
-          { q: '¿Qué hace LATICCE si una compra aparece por encima del EQ-50%?', opts: ['La filtra y marca ESPERAR para evitar comprar caro', 'La ejecuta igual', 'Aumenta el riesgo'], ans: 0 }
-        ]
-      },
-      {
-        id: 11, cat: 'SMC',
-        title: '11. Alineación Multi-Temporalidad (Top-Down 1S · 1D · 4H)',
-        summary: 'Cómo conectar el mapa semanal con el gatillo de 4H o 15M.',
-        body: 'El análisis institucional siempre va de mayor a menor:\n\n1) **Semanal (1S):** Define la marea macro del mes.\n2) **Diario (1D):** Define la dirección de la semana.\n3) **4 Horas (4H):** Define la zona exacta donde entramos en **Swing**.\n4) **15M / 1H:** Define el gatillo fino para **Ultrón Day**.\n\nCuando 1S, 1D y 4H apuntan al mismo lado, la probabilidad de éxito se multiplica.',
-        example: 'Si 1S es Alcista y 1D es Alcista, pero 4H está retrocediendo, no entres en venta: espera a que el retroceso de 4H llegue a un bloque Discount para comprar.',
-        rule: 'Regla Top-Down: Las temporalidades menores obedecen a las mayores, nunca al revés.',
-        quiz: [
-          { q: '¿En qué orden se realiza el análisis Top-Down institucional?', opts: ['De mayor a menor (1S -> 1D -> 4H -> 15M)', 'De 1 minuto hacia arriba', 'Al azar'], ans: 0 },
-          { q: '¿Qué temporalidad usa Ultrón Swing para su zona operativa principal?', opts: ['4H alineada con 1D y 1S', '1 minuto', '5 segundos'], ans: 0 },
-          { q: 'Si 1S y 1D son alcistas y 4H retrocede, ¿qué buscamos?', opts: ['Una zona Discount en 4H para sumarnos en compra', 'Vender contra la tendencia semanal', 'Cerrar la plataforma'], ans: 0 }
-        ]
-      },
-      {
-        id: 12, cat: 'SMC',
-        title: '12. Giros Semanales (1S) vs. Tendencia Principal',
-        summary: 'Cómo usar el Observador Semanal sin caer en trampas contra-tendencia.',
-        body: 'En la pestaña **🟣 SEMANAL (1S)** y en el gráfico **1S**, LATICCE dibuja rectángulos morados sobre velas semanales históricas donde hubo rechazos extremos (mecha externa y cuerpo interno).\n\nSirven como **alerta temprana** de toma de ganancias si llevas un Swing abierto o para observar si el precio muestra un CHOCH claro al tocar esa zona histórica.',
-        example: 'Llevas una compra Swing en **USDJPY** y ves que el precio se acerca a un rectángulo morado en **1S**: es un excelente lugar para asegurar ganancias parciales.',
-        rule: 'Regla 1S: Una zona semanal histórica es un punto de observación, nunca una orden ciega contra tendencia.',
-        quiz: [
-          { q: '¿De qué color se dibujan las zonas de giro en el gráfico Semanal (1S)?', opts: ['Morado / Índigo (rectángulo entre cuerpo interno y mecha externa)', 'Amarillo neón', 'No se dibujan'], ans: 0 },
-          { q: '¿Para qué sirve conocer una zona histórica semanal (1S) cuando llevas un trade Swing?', opts: ['Para saber dónde el precio podría frenar y asegurar ganancias', 'Para quitar el Stop Loss', 'Para operar sin mirar el gráfico'], ans: 0 },
-          { q: '¿El Observador Semanal altera las señales automáticas de Swing o Day?', opts: ['No, es una capa de observación independiente', 'Sí, borra todas las señales', 'Solo los lunes'], ans: 0 }
-        ]
-      },
-      {
-        id: 13, cat: 'MACRO',
-        title: '13. El Índice del Dólar (DXY): El Rey de las Divisas',
-        summary: 'Cómo el movimiento del DXY guía a EURUSD, GBPUSD, USDJPY y XAUUSD.',
-        body: 'El **DXY** mide la fuerza del Dólar estadounidense frente a una cesta de divisas principales (especialmente el Euro). Como el 80% de las transacciones de Forex involucran al USD, el DXY actúa como espejo:\n\n• **Si DXY sube con fuerza:** Caen **EURUSD, GBPUSD, AUDUSD y XAUUSD**, mientras suben **USDJPY, USDCAD y USDCHF**.\n• **Si DXY cae con fuerza:** Suben **EURUSD, GBPUSD y XAUUSD**, mientras bajan **USDJPY y USDCAD**.',
-        example: 'Antes de comprar **EURUSD**, revisa **VISIÓN**: si el DXY está rompiendo máximos al alza, espera confirmación antes de comprar Euros.',
-        rule: 'Regla DXY: Nunca compres EURUSD o XAUUSD si el DXY está en plena expansión alcista.',
-        quiz: [
-          { q: 'Si el índice DXY sube con fuerza, ¿qué suele ocurrir con EURUSD y XAUUSD?', opts: ['Tienden a bajar por correlación inversa', 'Suben al doble de velocidad', 'No se mueven'], ans: 0 },
-          { q: '¿Qué par tiende a subir cuando el DXY se fortalece?', opts: ['USDJPY y USDCAD', 'EURUSD', 'NZDUSD'], ans: 0 },
-          { q: '¿Dónde puedes consultar el valor actual del DXY en LATICCE?', opts: ['En la pestaña 👁️ VISIÓN', 'En la calculadora de Windows', 'No aparece'], ans: 0 }
-        ]
-      },
-      {
-        id: 14, cat: 'MACRO',
-        title: '14. Bancos Centrales y Tasas de Interés (Hawkish vs. Dovish)',
-        summary: 'Por qué las decisiones de la FED, BCE, BoE y BoJ mueven tendencias de meses.',
-        body: 'El capital institucional siempre viaja hacia donde le pagan mejor interés:\n\n• **Postura Hawkish (Halcón):** El banco central sube tasas o las mantiene altas para combatir la inflación. **Fortalece su moneda**.\n• **Postura Dovish (Paloma):** El banco central recorta tasas o imprime dinero para estimular la economía. **Debilita su moneda**.',
-        example: 'Si la **FED (USD)** está Hawkish (tasas al 5%) y el **BoJ (JPY)** está Dovish (tasas al 0.25%), los grandes fondos compran **USDJPY** para cobrar esa diferencia diaria.',
-        rule: 'Regla Central: Compra la moneda del banco central Hawkish frente a la moneda del banco Dovish.',
-        quiz: [
-          { q: '¿Qué significa que un banco central tenga postura "Hawkish"?', opts: ['Que prioriza tasas altas para frenar la inflación, fortaleciendo su moneda', 'Que regala dinero sin interés', 'Que cierra la bolsa'], ans: 0 },
-          { q: '¿Qué efecto tiene una postura "Dovish" (recorte de tasas) sobre una divisa?', opts: ['Tiende a debilitarla frente a monedas con tasas más altas', 'La dispara al alza siempre', 'Ninguno'], ans: 0 },
-          { q: '¿Qué banco central controla las tasas del Dólar estadounidense (USD)?', opts: ['La Reserva Federal (FED)', 'El Banco de Japón (BoJ)', 'El BCE'], ans: 0 }
-        ]
-      },
-      {
-        id: 15, cat: 'MACRO',
-        title: '15. Sentimiento de Mercado: Risk-On vs. Risk-Off',
-        summary: 'Cómo distinguir los días de apetito por riesgo de los días de pánico financiero.',
-        body: 'El humor global del dinero se divide en dos estados:\n\n• **Modo Risk-On (Apetito por Riesgo):** Hay optimismo económico. Suben las bolsas (**US30, USTEC**) y las monedas ligadas a materias primas (**AUD, NZD, CAD**).\n• **Modo Risk-Off (Aversión al Riesgo / Miedo):** Hay tensión geopolítica o datos débiles. Los fondos venden acciones y refugian su dinero en **USD, JPY, CHF y Oro (XAUUSD)**.',
-        example: 'El par **AUDJPY** es el termómetro perfecto: si sube fuerte, hay optimismo (Risk-On); si se desploma, hay miedo (Risk-Off).',
-        rule: 'Regla de Sentimiento: No compres monedas riesgosas (AUD/NZD) en días de pánico Risk-Off.',
-        quiz: [
-          { q: '¿Qué activos refugio suben cuando el mercado entra en pánico (Risk-Off)?', opts: ['Oro (XAUUSD), Yen (JPY), Franco Suizo (CHF) y Dólar (USD)', 'Solo acciones tecnológicas', 'Monedas emergentes'], ans: 0 },
-          { q: '¿Qué monedas suben en entornos de optimismo económico (Risk-On)?', opts: ['AUD, NZD y CAD', 'Solo el Yen', 'Ninguna'], ans: 0 },
-          { q: '¿Qué par actúa como termómetro clásico entre Risk-On y Risk-Off?', opts: ['AUDJPY', 'EURGBP', 'USDCHF'], ans: 0 }
-        ]
-      },
-      {
-        id: 16, cat: 'MACRO',
-        title: '16. Fuerza Relativa: Cómo Elegir el Par Ganador',
-        summary: 'El secreto para enfrentar la moneda más fuerte contra la más débil.',
-        body: 'En Forex siempre operas una moneda contra otra. Si enfrentas dos monedas fuertes, el gráfico queda empatado en rango.\n\nEn **VISIÓN -> CUADRANTE DIVISAS** ves cada moneda clasificada como **FUERTE**, **NEUTRAL** o **DÉBIL**. El par ideal siempre enfrenta **FUERTE vs. DÉBIL**.',
-        example: 'Si **GBP está FUERTE** y **JPY está DÉBIL**, el par **GBPJPY** ofrecerá movimientos limpios y direccionales.',
-        rule: 'Regla de Fuerza: Prioriza siempre pares donde una divisa esté FUERTE y la otra DÉBIL.',
-        quiz: [
-          { q: '¿Cuál es la combinación ideal en el Cuadrante de Divisas?', opts: ['Una moneda FUERTE contra una moneda DÉBIL', 'NEUTRAL contra NEUTRAL', 'FUERTE contra FUERTE'], ans: 0 },
-          { q: '¿Qué suele pasar cuando operas un par donde ambas monedas están NEUTRALES?', opts: ['El precio tiende a quedarse lateral sin tendencia clara', 'Se mueve 500 pips en 1 minuto', 'No abre la orden'], ans: 0 },
-          { q: '¿Dónde ves el Cuadrante de Fuerza de Divisas en LATICCE?', opts: ['En 👁️ VISIÓN -> CUADRANTE DIVISAS', 'En Diario Karen', 'En el botón de voz'], ans: 0 }
-        ]
-      },
-      {
-        id: 17, cat: 'MACRO',
-        title: '17. Curva de Tipos (Yield Curve) e Inversión de Bonos',
-        summary: 'Cómo los bonos de 2 y 10 años anticipan recesiones y cambios de ciclo.',
-        body: 'Normalmente el bono de EE. UU. a **10 años (US10Y)** paga más interés que el de **2 años (US02Y)**. Cuando los grandes fondos temen una desaceleración futura, compran bonos largos y el rendimiento de 2 años supera al de 10 años (**Curva Invertida**).\n\nMeses después, cuando la curva vuelve a empinarse porque la FED empieza a recortar tasas, el **Oro (XAUUSD)** y el **Yen (JPY)** suelen iniciar grandes rallies alcistas.',
-        example: 'Vigila **US10Y** en VISIÓN: caídas rápidas en el rendimiento de los bonos impulsan al alza al Oro y al Euro.',
-        rule: 'Regla de Bonos: El bono de 2 años anticipa a la FED; el de 10 años refleja crecimiento e inflación.',
-        quiz: [
-          { q: '¿Qué ocurre cuando la Curva de Tipos se invierte?', opts: ['El bono de 2 años paga más interés que el de 10 años, alertando desaceleración futura', 'Los bancos cierran', 'El Oro desaparece'], ans: 0 },
-          { q: '¿Qué activo se beneficia cuando caen los rendimientos de los bonos del Tesoro?', opts: ['El Oro (XAUUSD) y divisas frente al Dólar', 'Ninguno', 'Solo el petróleo'], ans: 0 },
-          { q: '¿Qué refleja principalmente el bono de 2 años (US02Y)?', opts: ['Las expectativas próximas de tasas de la Reserva Federal', 'El precio del café', 'La apertura de Asia'], ans: 0 }
-        ]
-      },
-      {
-        id: 18, cat: 'MACRO',
-        title: '18. Tasas Reales vs. Nominales (El Motor del Oro)',
-        summary: 'Por qué XAUUSD sube con fuerza cuando la inflación supera al rendimiento de los bonos.',
-        body: 'Los institucionales calculan la **Tasa Real = Tasa Nominal − Inflación Esperada**:\n\n• Si los bonos pagan 4% pero la inflación sube al 5%, la **Tasa Real es -1% (negativa)**.\n• Nadie quiere perder poder de compra en bonos, así que los grandes capitales huyen hacia el **Oro (XAUUSD)**.',
-        example: 'Si sale un dato de inflación alta pero la FED dice que no subirá más las tasas, las tasas reales caen y **XAUUSD** sube con fuerza.',
-        rule: 'Regla del Oro: XAUUSD mantiene correlación inversa directa con las Tasas Reales de EE. UU.',
-        quiz: [
-          { q: '¿Cómo se obtiene la Tasa Real?', opts: ['Restando la inflación esperada a la tasa nominal de los bonos', 'Sumando DXY + Oro', 'Multiplicando por 2'], ans: 0 },
-          { q: '¿Qué pasa con XAUUSD cuando las Tasas Reales caen o son negativas?', opts: ['Sube con fuerza como refugio de valor', 'Cae a cero', 'No tiene efecto'], ans: 0 },
-          { q: '¿Qué mide la tasa nominal?', opts: ['El interés oficial publicado sin descontar la inflación', 'El spread del bróker', 'El volumen diario'], ans: 0 }
-        ]
-      },
-      {
-        id: 19, cat: 'MACRO',
-        title: '19. Flujos Comerciales, Materias Primas y Repatriación',
-        summary: 'Cómo el petróleo, los metales y la repatriación mueven a CAD, AUD, JPY y CHF.',
-        body: 'El comercio global genera flujos constantes:\n\n• **CAD:** Ligado al **Petróleo** (Canadá es gran exportador).\n• **AUD y NZD:** Ligados a **Metales, Hierro y Agricultura** hacia Asia/China.\n• **JPY y CHF:** Países acreedores; en crisis globales sus bancos **repatrían capital** a casa, disparando el valor del Yen y el Franco.',
-        example: 'Si el petróleo sube fuerte y el Dólar está lateral, buscar ventas en **USDCAD** o compras en **CADCHF** captura ese flujo real.',
-        rule: 'Regla Comercial: Usa cruces directos como CADCHF o AUDNZD cuando el USD esté atrapado en noticias.',
-        quiz: [
-          { q: '¿Qué materia prima impulsa históricamente al Dólar Canadiense (CAD)?', opts: ['El Petróleo', 'El cacao', 'El algodón'], ans: 0 },
-          { q: '¿Por qué suben JPY y CHF durante pánicos financieros mundiales?', opts: ['Porque sus bancos repatrían capital desde el extranjero hacia sus países', 'Porque imprimen más billetes', 'Por azar'], ans: 0 },
-          { q: '¿De qué región depende fuertemente la demanda de exportaciones de Australia (AUD)?', opts: ['De China y Asia', 'De Europa del Este', 'De Sudamérica'], ans: 0 }
-        ]
-      },
-      {
-        id: 20, cat: 'MACRO',
-        title: '20. Triangulación Intermercado (Bonos · DXY · Oro · Yen)',
-        summary: 'Cómo confirmar cualquier entrada cruzando 4 mercados en 20 segundos.',
-        body: 'Antes de ejecutar un Swing, verifica la alineación de 4 piezas:\n\n• **Si US10Y sube + DXY sube** → **USDJPY sube** y **XAUUSD / EURUSD bajan**.\n• **Si US10Y cae + DXY cae** → **USDJPY baja** y **XAUUSD / EURUSD suben**.\n\nSi las 4 piezas coinciden con tu señal técnica en LATICCE, tienes máxima confluencia.',
-        example: 'Tienes compra en **EURUSD**: verificas que **DXY** esté cayendo y **US10Y** retrocediendo. Confirmación total.',
-        rule: 'Regla Intermercado: Nunca operes contra la dirección simultánea de Bonos (US10Y) y DXY.',
-        quiz: [
-          { q: 'Si US10Y y DXY caen al mismo tiempo, ¿qué dirección favorece en XAUUSD y EURUSD?', opts: ['Dirección alcista (compras)', 'Dirección bajista', 'Lateralidad'], ans: 0 },
-          { q: '¿Qué par es más sensible al movimiento de los bonos US10Y?', opts: ['USDJPY', 'EURGBP', 'AUDNZD'], ans: 0 },
-          { q: '¿Para qué sirve la triangulación de 4 mercados?', opts: ['Para confirmar que el flujo de dinero real respalda nuestra entrada técnica', 'Para decorar la pantalla', 'Para aumentar comisiones'], ans: 0 }
-        ]
-      },
-      {
-        id: 21, cat: 'MACRO',
-        title: '21. Las 4 Estaciones del Ciclo Económico',
-        summary: 'Qué activos lideran en Expansión, Sobrecalentamiento, Estanflación y Recesión.',
-        body: 'La economía atraviesa 4 fases:\n\n1) **Expansión:** Crecimiento sube, inflación controlada → Brillan **US30, USTEC, AUD y CAD**.\n2) **Sobrecalentamiento:** Inflación alta, bancos Hawkish → Brillan **USD y materias primas**.\n3) **Estanflación:** Crecimiento cae, inflación sigue alta → El rey absoluto es el **Oro (XAUUSD)** y **CHF**.\n4) **Recesión:** Bancos recortan tasas → Ganan **Bonos, JPY y Oro**.',
-        example: 'En entornos de estanflación (poco crecimiento + precios altos), las bolsas sufren y el **Oro** lidera.',
-        rule: 'Regla de Ciclo: Alinea tu selección de activos con la estación macroeconómica vigente.',
-        quiz: [
-          { q: '¿Qué es la Estanflación?', opts: ['Estancamiento económico combinado con alta inflación', 'Crecimiento rápido sin inflación', 'Caída general de precios'], ans: 0 },
-          { q: '¿Qué activo brilla especialmente durante la Estanflación?', opts: ['El Oro (XAUUSD)', 'Las aerolíneas', 'Ninguno'], ans: 0 },
-          { q: '¿Qué activos lideran durante la fase de Expansión?', opts: ['Índices bursátiles (US30, USTEC) y divisas cíclicas (AUD, CAD)', 'Solo refugios de crisis', 'Solo el Yen'], ans: 0 }
-        ]
-      },
-      {
-        id: 22, cat: 'MACRO',
-        title: '22. Actas FOMC, Dot Plot y Trampas Post-Noticia',
-        summary: 'Cómo operar con calma los días de decisión de tasas de la Reserva Federal.',
-        body: 'Ocho veces al año el **FOMC** decide las tasas de EE. UU. Además del anuncio, publican el **Dot Plot** (mapa donde cada miembro proyecta las tasas futuras).\n\n**La Trampa del Primer Latigazo:** En los primeros 5 minutos tras el comunicado, el precio suele hacer un movimiento falso para barrer stops, y luego durante la rueda de prensa (30 min después) toma su dirección verdadera.',
-        example: 'En día de FOMC, espera a que termine la conferencia de prensa y cierre la vela de 1H antes de buscar entradas.',
-        rule: 'Regla FOMC: No entres en el primer latigazo de la noticia; espera el cierre de la vela horaria.',
-        quiz: [
-          { q: '¿Qué muestra el "Dot Plot" de la Reserva Federal?', opts: ['La proyección de tasas de interés futuras de cada miembro del comité', 'Los soportes del Oro', 'El volumen de Londres'], ans: 0 },
-          { q: '¿Qué ocurre frecuentemente en los primeros 5 minutos tras una decisión del FOMC?', opts: ['Un latigazo falso que barre liquidez antes del movimiento real', 'El mercado cierra por 3 días', 'No hay movimiento'], ans: 0 },
-          { q: '¿Cuál es la conducta profesional en días de decisión de tasas?', opts: ['Esperar a que pase la conferencia y cierre la vela horaria para confirmar', 'Entrar con máximo lotaje al segundo', 'Quitar el Stop Loss'], ans: 0 }
-        ]
-      }
+      { id: 1, cat: 'PLATFORM', title: '1. Arquitectura LATICCE: Swing First, Day y Giros 1S', summary: 'Cómo se dividen las tres velocidades institucionales dentro de la cabina.', body: 'LATICCE separa el mercado en 3 horizontes claros para que nunca mezcles reglas:\n\n1) **ULTRÓN SWING (4H / 1D / 1S):** Es la prioridad #1. Busca movimientos amplios de varios días a favor de la estructura semanal y diaria.\n2) **ULTRÓN DAY (15M / 1H):** Busca reentradas rápidas y scalping intradía siguiendo exactamente la misma dirección de 1S y 1D.\n3) **OBSERVADOR SEMANAL (1S):** Detecta zonas históricas extremas donde el precio podría girar en contra-tendencia (solo informativo).', example: 'Si EURUSD está alcista en 1S y 1D:\n• **Swing** busca bloque en 4H.\n• **Day** busca retroceso en 15M/1H hacia la misma dirección.\n• **Semanal 1S** vigila si arriba existe un techo histórico semanal.', rule: 'Regla de Oro LATICCE: Opera siempre a favor de la tendencia Semanal (1S) y Diaria (1D).', quiz: [ { q: '¿Cuál es la modalidad prioritaria por defecto en LATICCE?', opts: ['Ultrón Swing (4H/1D/1S)', 'Operar sin stop loss', 'Adivinar noticias'], ans: 0 }, { q: '¿En qué dirección opera Ultrón Day (15M/1H)?', opts: ['A favor de la tendencia mayor (1S y 1D)', 'Siempre en contra de todo', 'Solo los domingos'], ans: 0 }, { q: '¿Qué función cumple el Observador Semanal (1S)?', opts: ['Marcar zonas históricas de posible giro semanal como referencia visual', 'Cerrar la cuenta', 'Cambiar el idioma'], ans: 0 } ] },
+      { id: 2, cat: 'PLATFORM', title: '2. Horario Institucional UTC-4 y Ventanas Killzone', summary: 'Por qué las mejores entradas ocurren en Londres y Nueva York.', body: 'Los bancos y fondos institucionales inyectan el mayor volumen del día en dos ventanas horarias clave (medidas en horario **UTC-4**):\n\n• **Killzone Londres (03:00 a 07:00 UTC-4):** Apertura europea; suele barrer los máximos o mínimos de Asia y marcar el extremo del día.\n• **Killzone Nueva York (08:00 a 12:00 UTC-4):** Cruce con Londres y publicación de datos de EE. UU.; genera la expansión más fuerte.\n• **Sesión Asia (20:00 a 03:00 UTC-4):** Acumulación de liquidez para los pares mayores.', example: 'Si tienes una orden pendiente en **GBPUSD** dentro de un bloque 4H y el precio llega a las **08:45 UTC-4** (Killzone NY), la probabilidad de reacción institucional es mucho mayor que a las 16:30 UTC-4.', rule: 'Regla Horaria: Prioriza tus ejecuciones durante Londres (03-07 UTC-4) y Nueva York (08-12 UTC-4).', quiz: [ { q: '¿A qué hora ocurre la Killzone de Nueva York en horario UTC-4?', opts: ['De 08:00 a 12:00 UTC-4', 'De 17:00 a 19:00 UTC-4', 'Los sábados'], ans: 0 }, { q: '¿Qué suele hacer la sesión de Londres (03:00-07:00 UTC-4)?', opts: ['Barrer la liquidez de Asia e iniciar el movimiento direccional', 'Cerrar todos los mercados', 'Eliminar el spread'], ans: 0 }, { q: '¿Por qué evitamos abrir operaciones nuevas al cierre (16:00-18:00 UTC-4)?', opts: ['Porque baja la liquidez y aumentan los spreads', 'Porque el precio se congela una semana', 'No hay motivo'], ans: 0 } ] },
+      { id: 3, cat: 'PLATFORM', title: '3. Semáforo de Confluencia: APTO, PRECAUCIÓN y ESPERAR', summary: 'Cómo interpretar los estados y etiquetas de cada tarjeta en JARVIS.', body: 'Cada par pasa por un filtro multicapa antes de recibir luz verde:\n\n• **✅ APTO:** Tendencia mayor alineada + zona OB/FVG válida + precio en zona correcta respecto al EQ-50% + respaldo macro.\n• **⚠️ PRECAUCIÓN:** Hay zona técnica válida, pero existe algún factor de cuidado (cerca de noticia de alto impacto o moneda en rango).\n• **⏳ ESPERAR:** No hay zona fresca válida o el precio está caro para comprar / barato para vender.', example: 'Si **XAUUSD** aparece como **ESPERAR**, no persigas el precio; espera a que retroceda al nivel de **EQ-50%** o forme un bloque limpio.', rule: 'Regla de Filtro: Si un par dice ESPERAR, tu mejor operación es no hacer nada.', quiz: [ { q: '¿Qué significa cuando un activo marca ESPERAR en JARVIS?', opts: ['Que no cumple con zona válida o precio óptimo para entrar todavía', 'Que debes entrar con doble lote', 'Que el activo fue eliminado'], ans: 0 }, { q: '¿Qué indica el estado APTO?', opts: ['Confluencia técnica, estructural y macro alineada', 'Que el mercado está cerrado', 'Que no tiene Stop Loss'], ans: 0 }, { q: '¿Qué representa la etiqueta VAN JUNTOS?', opts: ['Que la estructura técnica y la fuerza de divisas apuntan hacia el mismo lado', 'Que dos pares son idénticos', 'Que es fin de semana'], ans: 0 } ] },
+      { id: 4, cat: 'PLATFORM', title: '4. Gestión de Riesgo: Stop Loss, BE (+1R), TP1 y Swing TP', summary: 'Cómo proteger tu capital y asegurar ganancias paso a paso.', body: 'Toda señal en LATICCE entrega 4 niveles exactos:\n\n1) **ENTRADA:** Punto institucional donde esperamos el toque.\n2) **STOP LOSS (SL):** Nivel técnico que invalida la idea si el mercado cambia de dirección. Nunca se mueve en contra.\n3) **BREAK EVEN (BE +1R):** Cuando el precio avanza la misma distancia que tu riesgo, mueves el Stop al punto de entrada para eliminar riesgo.\n4) **TP1 (1:2) y SWING TP (1:3.5):** Objetivos de toma de ganancias.', example: 'Si arriesgas **25 pips** en **EURUSD**:\n• Al ganar **+25 pips**, proteges en **BE**.\n• Al llegar a **+50 pips (TP1)**, cobras parcial o total.\n• El resto corre libre hacia **SWING TP (+87 pips)**.', rule: 'Regla de Capital: Nunca arriesgues más del 1% de tu cuenta en una sola operación.', quiz: [ { q: '¿Cuándo se mueve el Stop Loss a Break Even (BE)?', opts: ['Cuando el precio avanza +1R a nuestro favor', 'Apenas abres la operación', 'Cuando va perdiendo'], ans: 0 }, { q: '¿Cuál es la relación riesgo/beneficio del TP1 en LATICCE?', opts: ['1:2 (ganas el doble de lo que arriesgas)', '1:0.2', '10:1'], ans: 0 }, { q: '¿Qué debes hacer si el precio toca tu Stop Loss?', opts: ['Aceptar la pérdida controlada y respetar el plan sin revancha', 'Quitar el Stop Loss antes que toque', 'Duplicar el lotaje'], ans: 0 } ] },
+      { id: 5, cat: 'PLATFORM', title: '5. Fijar Operaciones y Diario Psicológico KAREN', summary: 'Cómo hacer seguimiento en vivo y auditar tu disciplina mental.', body: 'Dentro de **🎯 GRÁFICO ULTRÓN** puedes pulsar **📌 FIJAR OPERACIÓN** para guardar una entrada activa en tu panel principal de JARVIS.\n\nAdemás, en **📓 DIARIO KAREN** registras cada trade cerrado (Ganada +2R, Perdida -1R o Break Even) junto con tu estado emocional antes de entrar. Puedes vincular tu Token de GitHub para sincronizar tu diario y tu progreso entre PC y celular.', example: 'Entras en **USDJPY** y pulsas **📌 FIJAR OPERACIÓN**. Desde ese momento aparecerá arriba en **OPERACIONES FIJADAS** con acceso directo en 1 clic.', rule: 'Regla de Auditoría: Lo que no se mide no se mejora; registra cada operación en Karen.', quiz: [ { q: '¿Para qué sirve el botón 📌 FIJAR OPERACIÓN en Gráfico Ultrón?', opts: ['Para anclar tu trade activo en la parte superior de JARVIS y monitorearlo rápido', 'Para borrar el gráfico', 'Para cerrar el navegador'], ans: 0 }, { q: '¿Qué registra el agente KAREN?', opts: ['Tu historial de operaciones y tu disciplina psicológica', 'El clima', 'Las noticias deportivas'], ans: 0 }, { q: '¿Cómo sincronizas tu Diario Karen y Academia entre PC y móvil?', opts: ['Configurando tu GitHub Personal Access Token en el botón NUBE/TOKEN', 'No se puede', 'Reiniciando el router'], ans: 0 } ] },
+      { id: 6, cat: 'SMC', title: '6. Estructura de Mercado: BOS y CHOCH Institucional', summary: 'Cómo identificar si el mercado está en tendencia o cambiando de manos.', body: 'El precio no se mueve en línea recta; deja huellas estructurales:\n\n• **BOS (Break of Structure):** Rompimiento de un máximo anterior en tendencia alcista (o mínimo en bajista) con cuerpo de vela. Confirma que la tendencia sigue viva.\n• **CHOCH (Change of Character):** Primer rompimiento en sentido contrario tras una tendencia. Advierte un posible giro institucional.', example: 'Si **GBPUSD** viene haciendo máximos cada vez más altos (BOS alcistas) en 4H, buscamos compras en los retrocesos y evitamos vender solo porque "subió mucho".', rule: 'Regla Estructural: Un rompimiento válido requiere cierre de cuerpo de vela, no solo una mecha.', quiz: [ { q: '¿Qué confirma un BOS (Break of Structure)?', opts: ['La continuación de la tendencia vigente', 'El cierre del mercado', 'Un error del bróker'], ans: 0 }, { q: '¿Qué significa CHOCH (Change of Character)?', opts: ['La primera señal estructural de un posible cambio de dirección', 'Que no hay volumen', 'Que debemos comprar siempre'], ans: 0 }, { q: '¿Cómo se valida un rompimiento estructural limpio?', opts: ['Con cierre de cuerpo de vela por encima/debajo del nivel', 'Con una sola mecha rápida', 'Mirando solo 1 minuto'], ans: 0 } ] },
+      { id: 7, cat: 'SMC', title: '7. Order Blocks (OB): La Huella de los Grandes Bancos', summary: 'Qué es un bloque de órdenes y por qué el precio regresa a tocarlo.', body: 'Cuando un banco institucional necesita comprar millones de dólares, primero vende ligeramente para recoger liquidez y luego dispara el precio con fuerza. Esa **última vela contraria antes del impulso fuerte que rompe estructura (BOS)** es un **Order Block (OB)**.\n\nComo los bancos dejan órdenes pendientes ahí, cuando el precio regresa tiempo después al OB, suele rebotar con precisión.', example: 'En **XAUUSD (4H)** ves una vela roja seguida de 3 velas verdes enormes que rompen el máximo previo. Esa vela roja es tu **Order Block Alcista**.', rule: 'Regla de OB: Un Order Block solo es válido si provocó un rompimiento estructural (BOS) o dejó ineficiencia (FVG).', quiz: [ { q: '¿Qué vela define un Order Block Alcista?', opts: ['La última vela bajista antes de un impulso alcista fuerte que rompe estructura', 'Cualquier vela verde pequeña', 'La vela del viernes a las 17:00'], ans: 0 }, { q: '¿Por qué el precio suele reaccionar al volver a un Order Block?', opts: ['Porque las instituciones dejaron órdenes pendientes de mitigación en esa zona', 'Por pura casualidad', 'Porque el gráfico se reinicia'], ans: 0 }, { q: '¿Qué ocurre si un Order Block ya fue tocado 3 o 4 veces?', opts: ['Pierde fuerza y se vuelve liquidez vulnerable', 'Se vuelve invencible', 'Duplica su tamaño'], ans: 0 } ] },
+      { id: 8, cat: 'SMC', title: '8. Fair Value Gap (FVG): Vacíos de Liquidez e Imbalance', summary: 'Cómo detectar desequilibrios de velocidad donde el precio dejó órdenes sin llenar.', body: 'Un **Fair Value Gap (FVG)** es un hueco de 3 velas donde la vela central fue tan rápida que la mecha de la vela 1 y la mecha de la vela 3 no se llegan a tocar.\n\nEl algoritmo interbancario tiende a regresar para **equilibrar (rellenar)** ese vacío antes de continuar la tendencia. Cuando un **OB + FVG** coinciden en el mismo lugar, tenemos una zona de máxima calidad.', example: 'Observa en **USTEC (1H)** una vela bajista muy larga: el espacio libre entre el mínimo de la vela anterior y el máximo de la vela siguiente es tu FVG de venta.', rule: 'Regla FVG: La combinación OB + FVG es una de las confluencias más sólidas de LATICCE.', quiz: [ { q: '¿Cuántas velas forman un Fair Value Gap (FVG)?', opts: ['3 velas consecutivas donde las mechas de la 1ª y 3ª no se solapan', '1 sola vela', '10 velas iguales'], ans: 0 }, { q: '¿Qué busca hacer el precio cuando regresa a un FVG?', opts: ['Rebalancear la ineficiencia de liquidez dejada por el impulso', 'Quedarse quieto para siempre', 'Cambiar de divisa'], ans: 0 }, { q: '¿Qué etiqueta muestra LATICCE cuando un Order Block tiene además un FVG?', opts: ['OB + FVG', 'SIN ZONA', 'RANGO'], ans: 0 } ] },
+      { id: 9, cat: 'SMC', title: '9. Liquidez Institucional: BSL, SSL y Barridos (Sweeps)', summary: 'Dónde esconden sus Stop Loss los traders minoristas y cómo lo aprovechan los bancos.', body: 'El combustible del mercado es la liquidez:\n\n• **BSL (Buy Side Liquidity):** Liquidez compradora acumulada por encima de máximos iguales o resistencias evidentes (donde están los Stop Loss de los vendedores).\n• **SSL (Sell Side Liquidity):** Liquidez vendedora acumulada por debajo de mínimos iguales o soportes.\n\nLos bancos suelen hacer un **Sweep (barrido)**: rompen brevemente el máximo/mínimo para activar esos stops y luego giran en dirección contraria.', example: 'En el gráfico Ultrón verás las líneas punteadas **BSL** (arriba) y **SSL** (abajo): son los imanes hacia donde viaja el precio.', rule: 'Regla de Liquidez: Si no identificas dónde está la liquidez, tú eres la liquidez.', quiz: [ { q: '¿Dónde se ubica la liquidez BSL (Buy Side Liquidity)?', opts: ['Por encima de máximos relevantes o techos iguales', 'Debajo de los mínimos', 'En el centro del gráfico'], ans: 0 }, { q: '¿Qué es un Liquidity Sweep (barrido de liquidez)?', opts: ['Un movimiento rápido que saca los stops sobre un máximo/mínimo y luego revierte', 'Una caída de internet', 'Un cierre de año'], ans: 0 }, { q: '¿Dónde se ubica la liquidez SSL (Sell Side Liquidity)?', opts: ['Por debajo de mínimos relevantes o soportes iguales', 'Encima de los máximos', 'Solo en el Oro'], ans: 0 } ] },
+      { id: 10, cat: 'SMC', title: '10. Zonas Premium y Discount (El Filtro EQ-50%)', summary: 'El secreto matemático para nunca comprar caro ni vender barato.', body: 'Todo impulso institucional tiene un inicio (0%) y un final (100%). El punto medio exacto se llama **Equilibrio (EQ-50%)**:\n\n• **Zona Discount (debajo del 50%):** Precio barato. Aquí es donde buscamos **COMPRAS**.\n• **Zona Premium (encima del 50%):** Precio caro. Aquí es donde buscamos **VENTAS**.\n\nLATICCE calcula automáticamente el **EQ-50% de 4H** y rechaza cualquier compra que esté por encima del 50% (cara) o venta por debajo del 50% (barata).', example: 'Si el rango 4H de **AUDUSD** va de 0.6500 a 0.6600, su **EQ-50% es 0.6550**. Solo compramos si el bloque está por debajo de 0.6550.', rule: 'Regla EQ-50%: Compra siempre en Discount (<50%) y vende siempre en Premium (>50%).', quiz: [ { q: '¿En qué zona respecto al EQ-50% debemos buscar COMPRAS institucionales?', opts: ['En zona Discount (por debajo del 50% del rango)', 'En zona Premium (arriba del 50%)', 'En cualquier parte'], ans: 0 }, { q: '¿En qué zona debemos buscar VENTAS institucionales?', opts: ['En zona Premium (por encima del 50% del rango)', 'En zona Discount', 'Nunca se vende'], ans: 0 }, { q: '¿Qué hace LATICCE si una compra aparece por encima del EQ-50%?', opts: ['La filtra y marca ESPERAR para evitar comprar caro', 'La ejecuta igual', 'Aumenta el riesgo'], ans: 0 } ] },
+      { id: 11, cat: 'SMC', title: '11. Alineación Multi-Temporalidad (Top-Down 1S · 1D · 4H)', summary: 'Cómo conectar el mapa semanal con el gatillo de 4H o 15M.', body: 'El análisis institucional siempre va de mayor a menor:\n\n1) **Semanal (1S):** Define la marea macro del mes.\n2) **Diario (1D):** Define la dirección de la semana.\n3) **4 Horas (4H):** Define la zona exacta donde entramos en **Swing**.\n4) **15M / 1H:** Define el gatillo fino para **Ultrón Day**.\n\nCuando 1S, 1D y 4H apuntan al mismo lado, la probabilidad de éxito se multiplica.', example: 'Si 1S es Alcista y 1D es Alcista, pero 4H está retrocediendo, no entres en venta: espera a que el retroceso de 4H llegue a un bloque Discount para comprar.', rule: 'Regla Top-Down: Las temporalidades menores obedecen a las mayores, nunca al revés.', quiz: [ { q: '¿En qué orden se realiza el análisis Top-Down institucional?', opts: ['De mayor a menor (1S -> 1D -> 4H -> 15M)', 'De 1 minuto hacia arriba', 'Al azar'], ans: 0 }, { q: '¿Qué temporalidad usa Ultrón Swing para su zona operativa principal?', opts: ['4H alineada con 1D y 1S', '1 minuto', '5 segundos'], ans: 0 }, { q: 'Si 1S y 1D son alcistas y 4H retrocede, ¿qué buscamos?', opts: ['Una zona Discount en 4H para sumarnos en compra', 'Vender contra la tendencia semanal', 'Cerrar la plataforma'], ans: 0 } ] },
+      { id: 12, cat: 'SMC', title: '12. Giros Semanales (1S) vs. Tendencia Principal', summary: 'Cómo usar el Observador Semanal sin caer en trampas contra-tendencia.', body: 'En la pestaña **🟣 SEMANAL (1S)** y en el gráfico **1S**, LATICCE dibuja rectángulos morados sobre velas semanales históricas donde hubo rechazos extremos (mecha externa y cuerpo interno).\n\nSirven como **alerta temprana** de toma de ganancias si llevas un Swing abierto o para observar si el precio muestra un CHOCH claro al tocar esa zona histórica.', example: 'Llevas una compra Swing en **USDJPY** y ves que el precio se acerca a un rectángulo morado en **1S**: es un excelente lugar para asegurar ganancias parciales.', rule: 'Regla 1S: Una zona semanal histórica es un punto de observación, nunca una orden ciega contra tendencia.', quiz: [ { q: '¿De qué color se dibujan las zonas de giro en el gráfico Semanal (1S)?', opts: ['Morado / Índigo (rectángulo entre cuerpo interno y mecha externa)', 'Amarillo neón', 'No se dibujan'], ans: 0 }, { q: '¿Para qué sirve conocer una zona histórica semanal (1S) cuando llevas un trade Swing?', opts: ['Para saber dónde el precio podría frenar y asegurar ganancias', 'Para quitar el Stop Loss', 'Para operar sin mirar el gráfico'], ans: 0 }, { q: '¿El Observador Semanal altera las señales automáticas de Swing o Day?', opts: ['No, es una capa de observación independiente', 'Sí, borra todas las señales', 'Solo los lunes'], ans: 0 } ] },
+      { id: 13, cat: 'MACRO', title: '13. El Índice del Dólar (DXY): El Rey de las Divisas', summary: 'Cómo el movimiento del DXY guía a EURUSD, GBPUSD, USDJPY y XAUUSD.', body: 'El **DXY** mide la fuerza del Dólar estadounidense frente a una cesta de divisas principales (especialmente el Euro). Como el 80% de las transacciones de Forex involucran al USD, el DXY actúa como espejo:\n\n• **Si DXY sube con fuerza:** Caen **EURUSD, GBPUSD, AUDUSD y XAUUSD**, mientras suben **USDJPY, USDCAD y USDCHF**.\n• **Si DXY cae con fuerza:** Suben **EURUSD, GBPUSD y XAUUSD**, mientras bajan **USDJPY y USDCAD**.', example: 'Antes de comprar **EURUSD**, revisa **VISIÓN**: si el DXY está rompiendo máximos al alza, espera confirmación antes de comprar Euros.', rule: 'Regla DXY: Nunca compres EURUSD o XAUUSD si el DXY está en plena expansión alcista.', quiz: [ { q: 'Si el índice DXY sube con fuerza, ¿qué suele ocurrir con EURUSD y XAUUSD?', opts: ['Tienden a bajar por correlación inversa', 'Suben al doble de velocidad', 'No se mueven'], ans: 0 }, { q: '¿Qué par tiende a subir cuando el DXY se fortalece?', opts: ['USDJPY y USDCAD', 'EURUSD', 'NZDUSD'], ans: 0 }, { q: '¿Dónde puedes consultar el valor actual del DXY en LATICCE?', opts: ['En la pestaña 👁️ VISIÓN', 'En la calculadora de Windows', 'No aparece'], ans: 0 } ] },
+      { id: 14, cat: 'MACRO', title: '14. Bancos Centrales y Tasas de Interés (Hawkish vs. Dovish)', summary: 'Por qué las decisiones de la FED, BCE, BoE y BoJ mueven tendencias de meses.', body: 'El capital institucional siempre viaja hacia donde le pagan mejor interés:\n\n• **Postura Hawkish (Halcón):** El banco central sube tasas o las mantiene altas para combatir la inflación. **Fortalece su moneda**.\n• **Postura Dovish (Paloma):** El banco central recorta tasas o imprime dinero para estimular la economía. **Debilita su moneda**.', example: 'Si la **FED (USD)** está Hawkish (tasas al 5%) y el **BoJ (JPY)** está Dovish (tasas al 0.25%), los grandes fondos compran **USDJPY** para cobrar esa diferencia diaria.', rule: 'Regla Central: Compra la moneda del banco central Hawkish frente a la moneda del banco Dovish.', quiz: [ { q: '¿Qué significa que un banco central tenga postura "Hawkish"?', opts: ['Que prioriza tasas altas para frenar la inflación, fortaleciendo su moneda', 'Que regala dinero sin interés', 'Que cierra la bolsa'], ans: 0 }, { q: '¿Qué efecto tiene una postura "Dovish" (recorte de tasas) sobre una divisa?', opts: ['Tiende a debilitarla frente a monedas con tasas más altas', 'La dispara al alza siempre', 'Ninguno'], ans: 0 }, { q: '¿Qué banco central controla las tasas del Dólar estadounidense (USD)?', opts: ['La Reserva Federal (FED)', 'El Banco de Japón (BoJ)', 'El BCE'], ans: 0 } ] },
+      { id: 15, cat: 'MACRO', title: '15. Sentimiento de Mercado: Risk-On vs. Risk-Off', summary: 'Cómo distinguir los días de apetito por riesgo de los días de pánico financiero.', body: 'El humor global del dinero se divide en dos estados:\n\n• **Modo Risk-On (Apetito por Riesgo):** Hay optimismo económico. Suben las bolsas (**US30, USTEC**) y las monedas ligadas a materias primas (**AUD, NZD, CAD**).\n• **Modo Risk-Off (Aversión al Riesgo / Miedo):** Hay tensión geopolítica o datos débiles. Los fondos venden acciones y refugian su dinero en **USD, JPY, CHF y Oro (XAUUSD)**.', example: 'El par **AUDJPY** es el termómetro perfecto: si sube fuerte, hay optimismo (Risk-On); si se desploma, hay miedo (Risk-Off).', rule: 'Regla de Sentimiento: No compres monedas riesgosas (AUD/NZD) en días de pánico Risk-Off.', quiz: [ { q: '¿Qué activos refugio suben cuando el mercado entra en pánico (Risk-Off)?', opts: ['Oro (XAUUSD), Yen (JPY), Franco Suizo (CHF) y Dólar (USD)', 'Solo acciones tecnológicas', 'Monedas emergentes'], ans: 0 }, { q: '¿Qué monedas suben en entornos de optimismo económico (Risk-On)?', opts: ['AUD, NZD y CAD', 'Solo el Yen', 'Ninguna'], ans: 0 }, { q: '¿Qué par actúa como termómetro clásico entre Risk-On y Risk-Off?', opts: ['AUDJPY', 'EURGBP', 'USDCHF'], ans: 0 } ] },
+      { id: 16, cat: 'MACRO', title: '16. Fuerza Relativa: Cómo Elegir el Par Ganador', summary: 'El secreto para enfrentar la moneda más fuerte contra la más débil.', body: 'En Forex siempre operas una moneda contra otra. Si enfrentas dos monedas fuertes, el gráfico queda empatado en rango.\n\nEn **VISIÓN -> CUADRANTE DIVISAS** ves cada moneda clasificada como **FUERTE**, **NEUTRAL** o **DÉBIL**. El par ideal siempre enfrenta **FUERTE vs. DÉBIL**.', example: 'Si **GBP está FUERTE** y **JPY está DÉBIL**, el par **GBPJPY** ofrecerá movimientos limpios y direccionales.', rule: 'Regla de Fuerza: Prioriza siempre pares donde una divisa esté FUERTE y la otra DÉBIL.', quiz: [ { q: '¿Cuál es la combinación ideal en el Cuadrante de Divisas?', opts: ['Una moneda FUERTE contra una moneda DÉBIL', 'NEUTRAL contra NEUTRAL', 'FUERTE contra FUERTE'], ans: 0 }, { q: '¿Qué suele pasar cuando operas un par donde ambas monedas están NEUTRALES?', opts: ['El precio tiende a quedarse lateral sin tendencia clara', 'Se mueve 500 pips en 1 minuto', 'No abre la orden'], ans: 0 }, { q: '¿Dónde ves el Cuadrante de Fuerza de Divisas en LATICCE?', opts: ['En 👁️ VISIÓN -> CUADRANTE DIVISAS', 'En Diario Karen', 'En el botón de voz'], ans: 0 } ] },
+      { id: 17, cat: 'MACRO', title: '17. Curva de Tipos (Yield Curve) e Inversión de Bonos', summary: 'Cómo los bonos de 2 y 10 años anticipan recesiones y cambios de ciclo.', body: 'Normalmente el bono de EE. UU. a **10 años (US10Y)** paga más interés que el de **2 años (US02Y)**. Cuando los grandes fondos temen una desaceleración futura, compran bonos largos y el rendimiento de 2 años supera al de 10 años (**Curva Invertida**).\n\nMeses después, cuando la curva vuelve a empinarse porque la FED empieza a recortar tasas, el **Oro (XAUUSD)** y el **Yen (JPY)** suelen iniciar grandes rallies alcistas.', example: 'Vigila **US10Y** en VISIÓN: caídas rápidas en el rendimiento de los bonos impulsan al alza al Oro y al Euro.', rule: 'Regla de Bonos: El bono de 2 años anticipa a la FED; el de 10 años refleja crecimiento e inflación.', quiz: [ { q: '¿Qué ocurre cuando la Curva de Tipos se invierte?', opts: ['El bono de 2 años paga más interés que el de 10 años, alertando desaceleración futura', 'Los bancos cierran', 'El Oro desaparece'], ans: 0 }, { q: '¿Qué activo se beneficia cuando caen los rendimientos de los bonos del Tesoro?', opts: ['El Oro (XAUUSD) y divisas frente al Dólar', 'Ninguno', 'Solo el petróleo'], ans: 0 }, { q: '¿Qué refleja principalmente el bono de 2 años (US02Y)?', opts: ['Las expectativas próximas de tasas de la Reserva Federal', 'El precio del café', 'La apertura de Asia'], ans: 0 } ] },
+      { id: 18, cat: 'MACRO', title: '18. Tasas Reales vs. Nominales (El Motor del Oro)', summary: 'Por qué XAUUSD sube con fuerza cuando la inflación supera al rendimiento de los bonos.', body: 'Los institucionales calculan la **Tasa Real = Tasa Nominal − Inflación Esperada**:\n\n• Si los bonos pagan 4% pero la inflación sube al 5%, la **Tasa Real es -1% (negativa)**.\n• Nadie quiere perder poder de compra en bonos, así que los grandes capitales huyen hacia el **Oro (XAUUSD)**.', example: 'Si sale un dato de inflación alta pero la FED dice que no subirá más las tasas, las tasas reales caen y **XAUUSD** sube con fuerza.', rule: 'Regla del Oro: XAUUSD mantiene correlación inversa directa con las Tasas Reales de EE. UU.', quiz: [ { q: '¿Cómo se obtiene la Tasa Real?', opts: ['Restando la inflación esperada a la tasa nominal de los bonos', 'Sumando DXY + Oro', 'Multiplicando por 2'], ans: 0 }, { q: '¿Qué pasa con XAUUSD cuando las Tasas Reales caen o son negativas?', opts: ['Sube con fuerza como refugio de valor', 'Cae a cero', 'No tiene efecto'], ans: 0 }, { q: '¿Qué mide la tasa nominal?', opts: ['El interés oficial publicado sin descontar la inflación', 'El spread del bróker', 'El volumen diario'], ans: 0 } ] },
+      { id: 19, cat: 'MACRO', title: '19. Flujos Comerciales, Materias Primas y Repatriación', summary: 'Cómo el petróleo, los metales y la repatriación mueven a CAD, AUD, JPY y CHF.', body: 'El comercio global genera flujos constantes:\n\n• **CAD:** Ligado al **Petróleo** (Canadá es gran exportador).\n• **AUD y NZD:** Ligados a **Metales, Hierro y Agricultura** hacia Asia/China.\n• **JPY y CHF:** Países acreedores; en crisis globales sus bancos **repatrían capital** a casa, disparando el valor del Yen y el Franco.', example: 'Si el petróleo sube fuerte y el Dólar está lateral, buscar ventas en **USDCAD** o compras en **CADCHF** captura ese flujo real.', rule: 'Regla Comercial: Usa cruces directos como CADCHF o AUDNZD cuando el USD esté atrapado en noticias.', quiz: [ { q: '¿Qué materia prima impulsa históricamente al Dólar Canadiense (CAD)?', opts: ['El Petróleo', 'El cacao', 'El algodón'], ans: 0 }, { q: '¿Por qué suben JPY y CHF durante pánicos financieros mundiales?', opts: ['Porque sus bancos repatrían capital desde el extranjero hacia sus países', 'Porque imprimen más billetes', 'Por azar'], ans: 0 }, { q: '¿De qué región depende fuertemente la demanda de exportaciones de Australia (AUD)?', opts: ['De China y Asia', 'De Europa del Este', 'De Sudamérica'], ans: 0 } ] },
+      { id: 20, cat: 'MACRO', title: '20. Triangulación Intermercado (Bonos · DXY · Oro · Yen)', summary: 'Cómo confirmar cualquier entrada cruzando 4 mercados en 20 segundos.', body: 'Antes de ejecutar un Swing, verifica la alineación de 4 piezas:\n\n• **Si US10Y sube + DXY sube** → **USDJPY sube** y **XAUUSD / EURUSD bajan**.\n• **Si US10Y cae + DXY cae** → **USDJPY baja** y **XAUUSD / EURUSD suben**.\n\nSi las 4 piezas coinciden con tu señal técnica en LATICCE, tienes máxima confluencia.', example: 'Tienes compra en **EURUSD**: verificas que **DXY** esté cayendo y **US10Y** retrocediendo. Confirmación total.', rule: 'Regla Intermercado: Nunca operes contra la dirección simultánea de Bonos (US10Y) y DXY.', quiz: [ { q: 'Si US10Y y DXY caen al mismo tiempo, ¿qué dirección favorece en XAUUSD y EURUSD?', opts: ['Dirección alcista (compras)', 'Dirección bajista', 'Lateralidad'], ans: 0 }, { q: '¿Qué par es más sensible al movimiento de los bonos US10Y?', opts: ['USDJPY', 'EURGBP', 'AUDNZD'], ans: 0 }, { q: '¿Para qué sirve la triangulación de 4 mercados?', opts: ['Para confirmar que el flujo de dinero real respalda nuestra entrada técnica', 'Para decorar la pantalla', 'Para aumentar comisiones'], ans: 0 } ] },
+      { id: 21, cat: 'MACRO', title: '21. Las 4 Estaciones del Ciclo Económico', summary: 'Qué activos lideran en Expansión, Sobrecalentamiento, Estanflación y Recesión.', body: 'La economía atraviesa 4 fases:\n\n1) **Expansión:** Crecimiento sube, inflación controlada → Brillan **US30, USTEC, AUD y CAD**.\n2) **Sobrecalentamiento:** Inflación alta, bancos Hawkish → Brillan **USD y materias primas**.\n3) **Estanflación:** Crecimiento cae, inflación sigue alta → El rey absoluto es el **Oro (XAUUSD)** y **CHF**.\n4) **Recesión:** Bancos recortan tasas → Ganan **Bonos, JPY y Oro**.', example: 'En entornos de estanflación (poco crecimiento + precios altos), las bolsas sufren y el **Oro** lidera.', rule: 'Regla de Ciclo: Alinea tu selección de activos con la estación macroeconómica vigente.', quiz: [ { q: '¿Qué es la Estanflación?', opts: ['Estancamiento económico combinado con alta inflación', 'Crecimiento rápido sin inflación', 'Caída general de precios'], ans: 0 }, { q: '¿Qué activo brilla especialmente durante la Estanflación?', opts: ['El Oro (XAUUSD)', 'Las aerolíneas', 'Ninguno'], ans: 0 }, { q: '¿Qué activos lideran durante la fase de Expansión?', opts: ['Índices bursátiles (US30, USTEC) y divisas cíclicas (AUD, CAD)', 'Solo refugios de crisis', 'Solo el Yen'], ans: 0 } ] },
+      { id: 22, cat: 'MACRO', title: '22. Actas FOMC, Dot Plot y Trampas Post-Noticia', summary: 'Cómo operar con calma los días de decisión de tasas de la Reserva Federal.', body: 'Ocho veces al año el **FOMC** decide las tasas de EE. UU. Además del anuncio, publican el **Dot Plot** (mapa donde cada miembro proyecta las tasas futuras).\n\n**La Trampa del Primer Latigazo:** En los primeros 5 minutos tras el comunicado, el precio suele hacer un movimiento falso para barrer stops, y luego durante la rueda de prensa (30 min después) toma su dirección verdadera.', example: 'En día de FOMC, espera a que termine la conferencia de prensa y cierre la vela de 1H antes de buscar entradas.', rule: 'Regla FOMC: No entres en el primer latigazo de la noticia; espera el cierre de la vela horaria.', quiz: [ { q: '¿Qué muestra el "Dot Plot" de la Reserva Federal?', opts: ['La proyección de tasas de interés futuras de cada miembro del comité', 'Los soportes del Oro', 'El volumen de Londres'], ans: 0 }, { q: '¿Qué ocurre frecuentemente en los primeros 5 minutos tras una decisión del FOMC?', opts: ['Un latigazo falso que barre liquidez antes del movimiento real', 'El mercado cierra por 3 días', 'No hay movimiento'], ans: 0 }, { q: '¿Cuál es la conducta profesional en días de decisión de tasas?', opts: ['Esperar a que pase la conferencia y cierre la vela horaria para confirmar', 'Entrar con máximo lotaje al segundo', 'Quitar el Stop Loss'], ans: 0 } ] }
     ];
 
     /* PERFILES VOCALES DE LOS 7 AGENTES */
@@ -1016,13 +754,13 @@
     }
 
     function getFocusPick() {
-      if (data && data.focus_pick && data.focus_pick.primary) {
+      if (data?.focus_pick?.primary) {
         const p = data.focus_pick.primary;
         const aObj = Array.isArray(data.assets) ? data.assets.find(x => x.symbol === p.symbol) : null;
         return { symbol: p.symbol, dir_label: p.dir_label || (p.direction === 'BUY' ? 'COMPRA' : 'VENTA'), probability: p.probability || p.win_prob || 80, signal_tag: p.signal_tag || '', entry: p.entry, sl: p.sl, tp1: p.tp1, is_swing: Boolean(p.is_swing), emitted_utc4: getSetupEmittedUtc4(p, aObj) };
       }
       if (!data || !Array.isArray(data.assets)) return null;
-      const valid = data.assets.filter(a => a.has_valid_ob && a.setup?.entry).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
+      const valid = data.assets.filter(a => a?.has_valid_ob && a?.setup?.entry != null).sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0));
       if (!valid.length) return null;
       const top = valid[0];
       return { symbol: top.symbol, dir_label: top.setup?.direction === 'BUY' ? 'COMPRA' : 'VENTA', probability: top.win_prob || 80, signal_tag: top.setup?.signal_tag || '', entry: top.setup?.entry, sl: top.setup?.sl, tp1: top.setup?.tp1, is_swing: Boolean(top.swing_potential?.active), emitted_utc4: getSetupEmittedUtc4(top.setup, top) };
@@ -1031,20 +769,20 @@
     function getAssetUnitsDist(a, customEntry = null) {
       if (!a) return { units: 0, label: 'pips' };
       const s = a.setup || {};
-      const ent = customEntry !== null ? Number(customEntry) : Number(s.entry || a.price || 0);
-      const diff = Math.abs(Number(a.price || 0) - ent);
+      const ent = customEntry != null ? Number(customEntry) : Number(s.entry ?? a.price ?? 0);
+      const diff = Math.abs(Number(a.price ?? 0) - ent);
       const pip = Number(a.pip || 0.0001);
       const u = pip > 0 ? Math.round((diff / pip) * 10) / 10 : diff;
       return { units: u, label: (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts' };
     }
 
     function getSetupPips(a) {
-      if (!a || !a.setup?.entry) return { unitLabel: 'pips', sl: 0, tp1: 0, be: '--', tp2Val: '--' };
+      if (!a || a.setup?.entry == null) return { unitLabel: 'pips', sl: 0, tp1: 0, be: '--', tp2Val: '--' };
       const s = a.setup;
       const pip = Number(a.pip || 0.0001);
       const unitLabel = (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts';
       const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
-      return { unitLabel, sl: toU(Number(s.entry) - Number(s.sl || s.entry)), tp1: toU(Number(s.tp1 || s.entry) - Number(s.entry)), be: s.be || '--', tp2Val: s.tp2 || '--' };
+      return { unitLabel, sl: toU(Number(s.entry) - Number(s.sl ?? s.entry)), tp1: toU(Number(s.tp1 ?? s.entry) - Number(s.entry)), be: s.be ?? '--', tp2Val: s.tp2 ?? '--' };
     }
 
     function getEffectiveLevels(a) {
@@ -1054,26 +792,26 @@
       const unitLabel = (a.type === 'forex' || a.type === 'metal') ? 'pips' : 'pts';
       const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
 
-      if (pin) {
+      if (pin && pin.entry != null && pin.sl != null && pin.tp1 != null) {
         const risk = Math.abs(Number(pin.entry) - Number(pin.sl));
         const trueDir = (pin.tp1 < pin.entry && pin.sl > pin.entry) ? 'SELL' : ((pin.tp1 > pin.entry && pin.sl < pin.entry) ? 'BUY' : pin.direction);
-        return { isPinned: true, hasValid: true, direction: trueDir, entry: Number(pin.entry), sl: Number(pin.sl), be: Number(pin.be), tp1: Number(pin.tp1), tp2: Number(pin.tp2), slUnits: toU(risk), tp1Units: toU(pin.tp1 - pin.entry), tp2Units: toU(pin.tp2 - pin.entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
+        return { isPinned: true, hasValid: true, direction: trueDir, entry: Number(pin.entry), sl: Number(pin.sl), be: Number(pin.be ?? pin.entry), tp1: Number(pin.tp1), tp2: Number(pin.tp2 ?? pin.tp1), slUnits: toU(risk), tp1Units: toU(pin.tp1 - pin.entry), tp2Units: toU((pin.tp2 ?? pin.tp1) - pin.entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
       }
 
       if (ultronMode === 'DAY' && a.intraday_setup) {
         const dSet = a.intraday_setup;
-        const entry = Number(dSet.entry || a.price || 0), sl = Number(dSet.sl || entry), tp1 = Number(dSet.tp1 || entry), tp2 = Number(dSet.tp2 || tp1);
+        const entry = Number(dSet.entry ?? a.price ?? 0), sl = Number(dSet.sl ?? entry), tp1 = Number(dSet.tp1 ?? entry), tp2 = Number(dSet.tp2 ?? tp1);
         const risk = Math.abs(entry - sl);
-        return { isPinned: false, hasValid: Boolean(dSet.has_valid && dSet.entry), direction: dSet.direction || 'BUY', entry, sl, be: Number(dSet.be || entry), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low };
+        return { isPinned: false, hasValid: Boolean(dSet.has_valid && dSet.entry != null), direction: dSet.direction || 'BUY', entry, sl, be: Number(dSet.be ?? entry), tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: dSet.ob_high, ob_low: dSet.ob_low };
       }
 
       const s = a.setup || {};
-      const entry = Number(s.entry || a.price || 0), sl = Number(s.sl || entry), tp1 = Number(s.tp1 || entry);
+      const entry = Number(s.entry ?? a.price ?? 0), sl = Number(s.sl ?? entry), tp1 = Number(s.tp1 ?? entry);
       const trueDir = (tp1 < entry && sl > entry) ? 'SELL' : ((tp1 > entry && sl < entry) ? 'BUY' : (s.direction || 'BUY'));
       const risk = Math.abs(entry - sl);
-      const be = Number(s.be || (trueDir === 'BUY' ? entry + risk : entry - risk));
-      const tp2 = Number(s.tp2 || (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
-      return { isPinned: false, hasValid: Boolean(a.has_valid_ob && s.entry), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
+      const be = Number(s.be ?? (trueDir === 'BUY' ? entry + risk : entry - risk));
+      const tp2 = Number(s.tp2 ?? (trueDir === 'BUY' ? entry + risk * 3.5 : entry - risk * 3.5));
+      return { isPinned: false, hasValid: Boolean(a.has_valid_ob && s.entry != null), direction: trueDir, entry, sl, be, tp1, tp2, slUnits: toU(risk), tp1Units: toU(tp1 - entry), tp2Units: toU(tp2 - entry), unitLabel, ob_high: a.ob_high, ob_low: a.ob_low };
     }
 
     function getPinnedEntriesList() {
@@ -1139,7 +877,7 @@
             <div class="grid grid-cols-4 gap-1.5 text-[10px] bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 font-mono-code">
               <div><span class="text-sky-400">ENT</span><div class="text-white font-bold">${item.pin.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
               <div><span class="text-red-400">SL</span><div class="text-red-400 font-bold">${item.pin.sl}</div></div>
-              <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${item.pin.be}</div></div>
+              <div><span class="text-indigo-400">BE</span><div class="text-indigo-300 font-bold">${item.pin.be ?? '--'}</div></div>
               <div><span class="text-emerald-400">TP1</span><div class="text-emerald-400 font-bold">${item.pin.tp1}</div></div>
             </div>
           </div>`;
@@ -1168,14 +906,14 @@
       const s = a.setup || {};
       const d = getAssetUnitsDist(a), p = getSetupPips(a), isBuy = s.direction === 'BUY';
       const dirWord = isBuy ? 'COMPRA (subida)' : 'VENTA (caída)';
-      const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
+      const lbls = (data?.currency_strength?.labels) || {};
       const bSt = lbls[a.base] || 'NEUTRAL', qSt = lbls[a.quote] || 'NEUTRAL';
       const emittedUtc4 = getSetupEmittedUtc4(s, a);
-      if (!a.has_valid_ob || !s.entry) {
+      if (!a.has_valid_ob || s.entry == null) {
         let motivoEspera = 'el precio todavía no ha formado un bloque o FVG fresco dentro de la zona EQ-50% (4H).';
-        if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') motivoEspera = `tanto ${a.base} como ${a.quote} están neutrales sin fuerza clara.`;
-        else if (a.macro_reason && a.macro_reason.includes('Choque')) motivoEspera = `el sesgo choca con la tendencia Semanal (1S), Diaria (1D) o la fuerza macro (${a.base} ${bSt} vs ${a.quote} ${qSt}).`;
-        return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-200"><strong class="text-sky-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en Swing en ${a.symbol} porque ${motivoEspera}</div><div class="text-slate-300"><strong class="text-cyan-300">🌐 Economía:</strong> ${a.base} está <strong>${bSt}</strong> y ${a.quote} está <strong>${qSt}</strong>.</div><div class="text-slate-400"><strong class="text-slate-200">🎯 Alternativa:</strong> Revisa <strong>⚡ ULTRÓN DAY</strong> para ver si hay reentrada rápida en 15m/1H.</div></div>`;
+        if (bSt === 'NEUTRAL' && qSt === 'NEUTRAL') motivoEspera = `tanto ${a.base || ''} como ${a.quote || ''} están neutrales sin fuerza clara.`;
+        else if (a.macro_reason && a.macro_reason.includes('Choque')) motivoEspera = `el sesgo choca con la tendencia Semanal (1S), Diaria (1D) o la fuerza macro (${a.base || ''} ${bSt} vs ${a.quote || ''} ${qSt}).`;
+        return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-200"><strong class="text-sky-300">💡 En palabras simples:</strong> Hoy NO conviene entrar en Swing en ${a.symbol} porque ${motivoEspera}</div><div class="text-slate-300"><strong class="text-cyan-300">🌐 Economía:</strong> ${a.base || ''} está <strong>${bSt}</strong> y ${a.quote || ''} está <strong>${qSt}</strong>.</div><div class="text-slate-400"><strong class="text-slate-200">🎯 Alternativa:</strong> Revisa <strong>⚡ ULTRÓN DAY</strong> para ver si hay reentrada rápida en 15m/1H.</div></div>`;
       }
       const tipoZona = a.zone_kind === 'OB_FVG' ? 'un Order Block combinado con FVG (OB + FVG)' : (a.zone_kind === 'OB' ? 'un Order Block estructural limpio' : 'un vacío de liquidez (FVG) de retroceso');
       return `<div class="space-y-1.5 text-[11px] leading-relaxed"><div class="text-slate-100"><strong class="text-emerald-300">💡 Por qué hay entrada Swing aquí:</strong> Buscamos <strong>${dirWord}</strong> a favor de Semanal (1S: ${a.tf_bias?.weekly || '--'}) sobre <strong>${tipoZona}</strong> en zona válida respecto a EQ-50% (${a.liquidity?.eq50 || '--'}).</div><div class="text-sky-200"><strong>🕒 Hora de emisión (UTC-4):</strong> ${emittedUtc4}</div><div class="text-slate-200"><strong class="text-cyan-300">🛡️ Plan Swing:</strong> Entrada en <strong>${s.entry}</strong> (a ${d.units} ${d.label}) con Stop en <strong>${s.sl}</strong> (${p.sl} ${p.unitLabel}), BE en <strong>${p.be}</strong> y TP1 en <strong>${s.tp1}</strong> (+${p.tp1} ${p.unitLabel}).</div></div>`;
@@ -1187,31 +925,31 @@
       const d = getAssetUnitsDist(a, dSet.entry);
       const pip = Number(a.pip || 0.0001);
       const toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
-      const slU = toU(dSet.entry - dSet.sl);
-      const tp1U = toU(dSet.tp1 - dSet.entry);
+      const slU = toU(Number(dSet.entry ?? 0) - Number(dSet.sl ?? dSet.entry ?? 0));
+      const tp1U = toU(Number(dSet.tp1 ?? dSet.entry ?? 0) - Number(dSet.entry ?? 0));
       const isBuy = dSet.direction === 'BUY';
       const dirWord = isBuy ? 'COMPRA rápida' : 'VENTA rápida';
-      const lbls = (data && data.currency_strength && data.currency_strength.labels) || {};
+      const lbls = (data?.currency_strength?.labels) || {};
       const bSt = lbls[a.base] || 'NEUTRAL';
       const qSt = lbls[a.quote] || 'NEUTRAL';
       const emittedUtc4 = getSetupEmittedUtc4(dSet, a);
 
       const tipoZona = dSet.zone_kind === 'OB_FVG'
-        ? `un bloque institucional con vacío de liquidez (OB + FVG) en ${dSet.tf}`
+        ? `un bloque institucional con vacío de liquidez (OB + FVG) en ${dSet.tf || '15m'}`
         : (dSet.zone_kind === 'OB'
-          ? `un Order Block de impulso en ${dSet.tf}`
-          : `un Fair Value Gap (FVG) fresco en ${dSet.tf}`);
+          ? `un Order Block de impulso en ${dSet.tf || '15m'}`
+          : `un Fair Value Gap (FVG) fresco en ${dSet.tf || '15m'}`);
 
       const fuerzaTexto = isBuy
-        ? `${a.base} está ${bSt} frente a ${a.quote} (${qSt}), respaldando ${dirWord}.`
-        : `${a.quote} está ${qSt} frente a ${a.base} (${bSt}), respaldando ${dirWord}.`;
+        ? `${a.base || ''} está ${bSt} frente a ${a.quote || ''} (${qSt}), respaldando ${dirWord}.`
+        : `${a.quote || ''} está ${qSt} frente a ${a.base || ''} (${bSt}), respaldando ${dirWord}.`;
 
       return `
         <div class="space-y-1.5 text-[11px] leading-relaxed">
           <div class="text-slate-100"><strong class="text-cyan-300">⚡ Por qué este Scalp / Reentrada:</strong> Va <strong>100% a favor de la tendencia mayor</strong> (1S: <strong>${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong>${a.tf_bias?.daily || '--'}</strong>), aprovechando un retroceso hacia ${tipoZona}.</div>
           <div class="text-sky-200"><strong>🕒 Hora de emisión (UTC-4):</strong> ${emittedUtc4}</div>
           <div class="text-slate-200"><strong class="text-sky-300">🌐 Fuerza de divisas:</strong> ${fuerzaTexto}</div>
-          <div class="text-slate-200"><strong class="text-cyan-300">🎯 Ejecución Intraday:</strong> Esperar retroceso a <strong>${dSet.entry}</strong> (a ${d.units} ${d.label}) con Stop corto en <strong>${dSet.sl}</strong> (${slU} ${d.label}), proteger en BE (<strong>${dSet.be}</strong>) y cobrar TP1 cercano en <strong>${dSet.tp1}</strong> (+${tp1U} ${d.label}).</div>
+          <div class="text-slate-200"><strong class="text-cyan-300">🎯 Ejecución Intraday:</strong> Esperar retroceso a <strong>${dSet.entry}</strong> (a ${d.units} ${d.label}) con Stop corto en <strong>${dSet.sl}</strong> (${slU} ${d.label}), proteger en BE (<strong>${dSet.be ?? '--'}</strong>) y cobrar TP1 cercano en <strong>${dSet.tp1}</strong> (+${tp1U} ${d.label}).</div>
         </div>`;
     }
 
@@ -1223,8 +961,8 @@
     function findAssetInText(qRaw) {
       if (!data || !Array.isArray(data.assets)) return null;
       const clean = qRaw.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      let found = data.assets.find(a => clean.includes(a.symbol));
-      if (!found && (clean.includes('ORO') || clean.includes('GOLD') || clean.includes('XAU'))) found = data.assets.find(a => a.symbol === 'XAUUSD');
+      let found = data.assets.find(a => a?.symbol && clean.includes(a.symbol));
+      if (!found && (clean.includes('ORO') || clean.includes('GOLD') || clean.includes('XAU'))) found = data.assets.find(a => a?.symbol === 'XAUUSD');
       return found;
     }
 
@@ -1237,24 +975,24 @@
       const st = data.streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0, week_id: '' };
       const dst = data.day_streaks || { wins: 0, losses: 0, skipped_no_entry: 0, win_rate: 0 };
       if (q.includes('semanal') || q.includes('giro') || q.includes('1s')) {
-        const wList = data.assets.filter(a => a.weekly_setup);
+        const wList = data.assets.filter(a => a?.weekly_setup || (Array.isArray(a?.weekly_turns) && a.weekly_turns.length));
         return `Observador Semanal (1S): detecté ${wList.length} activos con zonas históricas de posible giro en contra-tendencia (rectángulo morado en el gráfico 1S).`;
       }
       if (q.includes('racha') || q.includes('perdida') || q.includes('ganada') || agKey === 'homer') return `H.O.M.E.R. · Rachas semanales (${st.week_id || 'semana activa'}): En Swing llevas ${st.wins} ganadas y ${st.losses} perdidas (${st.win_rate}%). En Day/Scalping llevas ${dst.wins} ganadas y ${dst.losses} perdidas (${dst.win_rate}%).`;
       if (q.includes('macro') || q.includes('dxy') || q.includes('noticia') || q.includes('tasa') || agKey === 'vision') {
         const lbls = data.currency_strength?.labels || {};
-        return `VISIÓN · DXY en ${data.brief?.dxy || '--'} y bonos US10Y en ${data.brief?.us10y || '--'}%. Fuertes: [${Object.keys(lbls).filter(c => lbls[c] === 'FUERTE').join(', ') || 'equilibradas'}] vs Débiles: [${Object.keys(lbls).filter(c => lbls[c] === 'DEBIL').join(', ') || 'equilibradas'}].`;
+        return `VISIÓN · DXY en ${data.brief?.dxy ?? '--'} y bonos US10Y en ${data.brief?.us10y ?? '--'}%. Fuertes: [${Object.keys(lbls).filter(c => lbls[c] === 'FUERTE').join(', ') || 'equilibradas'}] vs Débiles: [${Object.keys(lbls).filter(c => lbls[c] === 'DEBIL').join(', ') || 'equilibradas'}].`;
       }
       if (agKey === 'friday' || q.includes('explica') || q.includes('curso') || q.includes('leccion') || q.includes('lección')) return `F.R.I.D.A.Y. · Llevas ${completedLessons.length} de ${FRIDAY_CURRICULUM.length} módulos aprobados (${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}%). Tu avance se sincroniza entre celular y PC cuando activas Nube.`;
       if (asset) {
         const s = asset.setup || {};
         const d = getAssetUnitsDist(asset), daySet = asset.intraday_setup || {}, wSet = asset.weekly_setup;
-        const dayTxt = daySet.has_valid ? ` En ULTRÓN DAY (${daySet.tf}) tienes ${daySet.signal_tag} en ${daySet.entry} (botada ${getSetupEmittedUtc4(daySet, asset)}) con TP1 corto en ${daySet.tp1}.` : '';
-        const wTxt = wSet ? ` En Semanal (1S) vigila posible giro a ${wSet.side_label} (${wSet.box_label}) entre ${wSet.inner_body} y ${wSet.outer_wick}.` : '';
-        if (!asset.has_valid_ob || !s.entry) return `Señor, ${asset.symbol} (${asset.price}) está en ESPERAR en Swing.${dayTxt}${wTxt}`;
-        return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence?.verdict_title || 'zona activa'} (${asset.win_prob}% prob) con entrada Swing en ${s.entry} (botada ${getSetupEmittedUtc4(s, asset)}, a ${d.units} ${d.label}), SL ${s.sl} y TP1 ${s.tp1}.${dayTxt}${wTxt}`;
+        const dayTxt = (daySet.has_valid && daySet.entry != null) ? ` En ULTRÓN DAY (${daySet.tf || '15m'}) tienes ${daySet.signal_tag || ''} en ${daySet.entry} (emitida ${getSetupEmittedUtc4(daySet, asset)}) con TP1 corto en ${daySet.tp1 ?? '--'}.` : '';
+        const wTxt = wSet ? ` En Semanal (1S) vigila posible giro a ${wSet.side_label || ''} (${wSet.box_label || ''}) entre ${wSet.inner_body ?? '--'} y ${wSet.outer_wick ?? '--'}.` : '';
+        if (!asset.has_valid_ob || s.entry == null) return `Señor, ${asset.symbol} (${asset.price}) está en ESPERAR en Swing.${dayTxt}${wTxt}`;
+        return `Señor, en ${asset.symbol} (${asset.price}) tenemos ${asset.confluence?.verdict_title || 'zona activa'} (${asset.win_prob || 0}% prob) con entrada Swing en ${s.entry} (emitida ${getSetupEmittedUtc4(s, asset)}, a ${d.units} ${d.label}), SL ${s.sl ?? '--'} y TP1 ${s.tp1 ?? '--'}.${dayTxt}${wTxt}`;
       }
-      if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), botada ${fp.emitted_utc4}, con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
+      if (fp) return `Señor, el Foco Principal #1 es ${fp.symbol} en ${fp.dir_label} (${fp.probability}% prob · ${fp.signal_tag}), emitida ${fp.emitted_utc4}, con entrada en ${fp.entry}, Stop en ${fp.sl} y TP1 en ${fp.tp1}.`;
       return `Señor, red neuronal en línea con horario UTC-4 y sensor de Killzone activo.`;
     }
 
@@ -1336,7 +1074,7 @@
       if (key === 'jarvis') { document.getElementById('agent-hero-metric').textContent = fp ? `🎯 ${fp.symbol} (${fp.probability}%)` : 'ESCANEANDO'; document.getElementById('agent-hero-sub').textContent = fp ? `${fp.dir_label} · ${fp.signal_tag}` : 'SWING FIRST'; }
       else if (key === 'friday') { const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100); document.getElementById('agent-hero-metric').textContent = `🎓 ${pct}% CURSO`; document.getElementById('agent-hero-sub').textContent = `${completedLessons.length}/${FRIDAY_CURRICULUM.length} MÓDULOS APROBADOS`; }
       else if (key === 'homer') { document.getElementById('agent-hero-metric').textContent = `${st.wins}W / ${st.losses}L`; document.getElementById('agent-hero-sub').textContent = `ACIERTO SWING: ${st.win_rate}%`; }
-      else if (key === 'vision') { document.getElementById('agent-hero-metric').textContent = data ? `DXY ${data.brief?.dxy || '--'}` : '--'; document.getElementById('agent-hero-sub').textContent = data ? `US10Y ${data.brief?.us10y || '--'}%` : 'MACRO'; }
+      else if (key === 'vision') { document.getElementById('agent-hero-metric').textContent = data ? `DXY ${data.brief?.dxy ?? '--'}` : '--'; document.getElementById('agent-hero-sub').textContent = data ? `US10Y ${data.brief?.us10y ?? '--'}%` : 'MACRO'; }
       typeAgentDialogue(buildSmartResponse('resumen', key), withIntro);
     }
 
@@ -1441,7 +1179,7 @@
     }
 
     function buildUltronSVGMarkup(a, eff, isZoomed = false) {
-      const candles = (a.candles && (a.candles[selectedTF] || a.candles['4h'] || a.candles['1h'])) || [];
+      const candles = (a.candles && (a.candles[selectedTF] || a.candles['4h'] || a.candles['1h'] || a.candles['1d'])) || [];
       if (!candles.length) return '<div class="p-8 text-center text-xs text-slate-400">Sin velas disponibles para esta temporalidad.</div>';
       const W = isZoomed ? 640 : 500, H = isZoomed ? 560 : 500, padR = isZoomed ? 155 : 142, padL = 8, padT = 24, padB = 24, chartW = W - padL - padR;
       const isWeeklyView = selectedTF === '1w';
@@ -1527,26 +1265,26 @@
           focusCard.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 font-hud font-black text-[10px]">🎯 FOCO PRINCIPAL #1</span><strong class="font-hud text-white text-base">${fp.symbol}</strong><span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">${fp.dir_label} · ${fp.probability}%</span><span class="px-2 py-0.5 rounded-md glass-sub text-sky-200 text-[10px] font-mono-code">🕒 ${fp.emitted_utc4}</span></div><div class="text-[11px] text-slate-300">${fp.signal_tag} · Entrada: <strong class="text-white">${fp.entry}</strong> (a ${d.units} ${d.label}) · SL: <strong class="text-red-400">${fp.sl}</strong> · TP1: <strong class="text-emerald-400">${fp.tp1}</strong></div></div><div class="flex gap-1.5 font-mono-code"><button onclick="openInPanelChart('${fp.symbol}', 'SWING')" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">SWING ▸</button><button onclick="openInPanelChart('${fp.symbol}', 'DAY')" class="px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold text-xs">DAY 15M ▸</button></div>`;
         } else focusCard.classList.add('hidden');
       }
-      let list = [...data.assets].sort((a, b) => ((b.swing_potential?.active ? 200 : 0) + (b.has_valid_ob ? 100 : 0) + (b.win_prob || 0)) - ((a.swing_potential?.active ? 200 : 0) + (a.has_valid_ob ? 100 : 0) + (a.win_prob || 0)));
-      if (jarvisSubView === 'SWING_FIRST') { const swingOnly = list.filter(a => a.has_valid_ob && a.setup?.entry); if (swingOnly.length > 0) list = swingOnly; }
-      if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence?.alignment === 'ALIGNED');
-      if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential?.active);
-      if (panelFilter === 'OBFVG') list = list.filter(a => a.has_valid_ob);
-      if (panelFilter === 'NEAR') list = list.filter(a => a.has_valid_ob && a.near_entry);
-      if (pairSearchTerm) list = list.filter(a => a.symbol.includes(pairSearchTerm));
+      let list = [...data.assets].sort((a, b) => ((b?.swing_potential?.active ? 200 : 0) + (b?.has_valid_ob ? 100 : 0) + (b?.win_prob || 0)) - ((a?.swing_potential?.active ? 200 : 0) + (a?.has_valid_ob ? 100 : 0) + (a?.win_prob || 0)));
+      if (jarvisSubView === 'SWING_FIRST') { const swingOnly = list.filter(a => a?.has_valid_ob && a?.setup?.entry != null); if (swingOnly.length > 0) list = swingOnly; }
+      if (panelFilter === 'ALIGNED') list = list.filter(a => a?.confluence?.alignment === 'ALIGNED');
+      if (panelFilter === 'SWING') list = list.filter(a => a?.swing_potential?.active);
+      if (panelFilter === 'OBFVG') list = list.filter(a => a?.has_valid_ob);
+      if (panelFilter === 'NEAR') list = list.filter(a => a?.has_valid_ob && a?.near_entry);
+      if (pairSearchTerm) list = list.filter(a => (a?.symbol || '').includes(pairSearchTerm));
 
       document.getElementById('panel-jarvis-grid').innerHTML = list.map(a => {
         const s = a.setup || {};
-        const d = getAssetUnitsDist(a), p = getSetupPips(a), isWait = !a.has_valid_ob || !s.entry, isBuy = s.direction === 'BUY', hasSwing = Boolean(a.swing_potential?.active), hasDay = Boolean(a.intraday_setup?.has_valid), isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[`${a.symbol}_DAY`] || pinnedTrades[a.symbol]), al = a.confluence?.alignment;
+        const d = getAssetUnitsDist(a), p = getSetupPips(a), isWait = !a.has_valid_ob || s.entry == null, isBuy = s.direction === 'BUY', hasSwing = Boolean(a.swing_potential?.active), hasDay = Boolean(a.intraday_setup?.has_valid && a.intraday_setup?.entry != null), isPinned = Boolean(pinnedTrades[`${a.symbol}_SWING`] || pinnedTrades[`${a.symbol}_DAY`] || pinnedTrades[a.symbol]), al = a.confluence?.alignment;
         const emittedUtc4 = getSetupEmittedUtc4(s, a);
         const vanJuntos = al === 'ALIGNED' ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">✔ VAN JUNTOS</span>' : (al === 'OPPOSED' ? '<span class="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-500/40 text-red-300 text-[10px] font-bold">⛔ CONTRA MACRO</span>' : '<span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-slate-400 text-[10px]">● NEUTRAL</span>');
-        return `<div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${isWait ? 'opacity-85' : (hasSwing ? 'border-sky-400/50' : 'border-emerald-500/35')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="font-mono-code text-xs font-bold text-sky-300">${a.price}</span><span class="font-mono-code text-xs font-bold text-cyan-300">${a.win_prob || 0}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<button type="button" onclick="jumpToPinnedOperations()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px] font-bold">📌 FIJADA</button>' : ''}</div><div class="flex items-center gap-1 font-mono-code"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded-lg glass-sub text-[10px] text-cyan-300 font-semibold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded-lg glass-sub hover:border-sky-400/50 text-[10px] text-slate-200 font-semibold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-[10px] text-cyan-200 font-semibold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-medium text-slate-300">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${s.signal_tag || 'ESPERAR'}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isWait ? 'bg-slate-800/80 text-slate-400' : (a.is_safe_entry ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-200')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 glass-sub px-3 py-2 rounded-xl flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-mono-code font-bold">EQ-50%: ${a.liquidity?.eq50 || '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] glass-sub p-2.5 rounded-xl font-mono-code"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${s.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${s.sl}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${s.tp1}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-sky-300 font-bold">${p.tp2Val}</div></div></div><div class="text-[10px] font-mono-code text-sky-300 flex items-center justify-between bg-sky-500/10 px-2.5 py-1 rounded-lg"><span>🕒 ${emittedUtc4}</span><span>A <strong>${d.units} ${d.label}</strong></span></div>`}${openWhyPanels[a.symbol] ? `<div class="glass-sub border-cyan-500/30 rounded-xl p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between font-mono-code"><span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily || '--'}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4 || '--'}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50 || '--'}` : `Riesgo: ${p.sl} ${p.unitLabel}`}</span></div></div>`;
+        return `<div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${isWait ? 'opacity-85' : (hasSwing ? 'border-sky-400/50' : 'border-emerald-500/35')}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><strong class="font-hud text-sm text-white">${a.symbol}</strong><span class="font-mono-code text-xs font-bold text-sky-300">${a.price}</span><span class="font-mono-code text-xs font-bold text-cyan-300">${a.win_prob || 0}%</span>${hasSwing ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 text-[9px] font-bold">🌊 SWING</span>' : ''}${hasDay ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 text-[9px] font-bold">⚡ DAY</span>' : ''}${isPinned ? '<button type="button" onclick="jumpToPinnedOperations()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px] font-bold">📌 FIJADA</button>' : ''}</div><div class="flex items-center gap-1 font-mono-code"><button type="button" onclick="toggleWhy('${a.symbol}')" class="px-2 py-1 rounded-lg glass-sub text-[10px] text-cyan-300 font-semibold">¿Por qué? ${openWhyPanels[a.symbol] ? '▴' : '▾'}</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'SWING')" class="px-2 py-1 rounded-lg glass-sub hover:border-sky-400/50 text-[10px] text-slate-200 font-semibold">Swing ▸</button><button type="button" onclick="openInPanelChart('${a.symbol}', 'DAY')" class="px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-[10px] text-cyan-200 font-semibold">Day ▸</button></div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-medium text-slate-300">${a.economy_short || ''}</span>${vanJuntos}</div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="font-bold ${isWait ? 'text-slate-400' : (isBuy ? 'text-emerald-400' : 'text-red-400')}">${s.signal_tag || 'ESPERAR'}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isWait ? 'bg-slate-800/80 text-slate-400' : (a.is_safe_entry ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-200')}">${a.confluence?.verdict_title || ''}</span></div>${isWait ? `<div class="text-[11px] text-slate-400 glass-sub px-3 py-2 rounded-xl flex items-center justify-between"><span>Sin entrada Swing activa</span><span class="text-slate-300 font-mono-code font-bold">EQ-50%: ${a.liquidity?.eq50 ?? '--'}</span></div>` : `<div class="grid grid-cols-4 gap-1.5 text-[10px] glass-sub p-2.5 rounded-xl font-mono-code"><div><span class="text-slate-400">ENTRADA</span><div class="text-white font-bold">${s.entry}</div></div><div><span class="text-slate-400">STOP</span><div class="text-red-400 font-bold">${s.sl ?? '--'}</div></div><div><span class="text-slate-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${s.tp1 ?? '--'}</div></div><div><span class="text-slate-400">SWING TP</span><div class="text-sky-300 font-bold">${p.tp2Val}</div></div></div><div class="text-[10px] font-mono-code text-sky-300 flex items-center justify-between bg-sky-500/10 px-2.5 py-1 rounded-lg"><span>🕒 ${emittedUtc4}</span><span>A <strong>${d.units} ${d.label}</strong></span></div>`}${openWhyPanels[a.symbol] ? `<div class="glass-sub border-cyan-500/30 rounded-xl p-3">${buildEasyWhyExplanation(a)}</div>` : ''}<div class="text-[11px] text-slate-400 flex justify-between font-mono-code"><span>1S: <strong class="text-slate-200">${a.tf_bias?.weekly || '--'}</strong> · 1D: <strong class="text-slate-200">${a.tf_bias?.daily || '--'}</strong> · 4H: <strong class="text-slate-200">${a.tf_bias?.h4 || '--'}</strong></span><span>${isWait ? `EQ-50%: ${a.liquidity?.eq50 ?? '--'}` : `Riesgo: ${p.sl} ${p.unitLabel}`}</span></div></div>`;
       }).join('') || '<div class="col-span-2 text-center text-xs text-slate-400 py-6">Ningún activo coincide con este filtro.</div>';
     }
 
     function renderPanelDayTrading() {
       if (!data || !Array.isArray(data.assets)) return;
-      const dayList = data.assets.filter(a => a.intraday_setup?.has_valid && a.intraday_setup?.entry).sort((a, b) => ((b.intraday_setup?.is_reentry ? 100 : 0) + (b.intraday_setup?.win_prob || 0)) - ((a.intraday_setup?.is_reentry ? 100 : 0) + (a.intraday_setup?.win_prob || 0)));
+      const dayList = data.assets.filter(a => a?.intraday_setup?.has_valid && a?.intraday_setup?.entry != null).sort((a, b) => ((b?.intraday_setup?.is_reentry ? 100 : 0) + (b?.intraday_setup?.win_prob || 0)) - ((a?.intraday_setup?.is_reentry ? 100 : 0) + (a?.intraday_setup?.win_prob || 0)));
       const badge = document.getElementById('daytrading-count-badge');
       if (badge) badge.textContent = `${dayList.length} INTRADAY`;
       const grid = document.getElementById('panel-daytrading-grid');
@@ -1554,7 +1292,7 @@
 
       grid.innerHTML = dayList.map(a => {
         const dSet = a.intraday_setup, d = getAssetUnitsDist(a, dSet.entry), pip = Number(a.pip || 0.0001), toU = v => pip > 0 ? Math.round((Math.abs(v) / pip) * 10) / 10 : 0;
-        const slU = toU(dSet.entry - dSet.sl), tp1U = toU(dSet.tp1 - dSet.entry), tp2U = toU(dSet.tp2 - dSet.entry), isBuy = dSet.direction === 'BUY';
+        const slU = toU(Number(dSet.entry ?? 0) - Number(dSet.sl ?? dSet.entry ?? 0)), tp1U = toU(Number(dSet.tp1 ?? dSet.entry ?? 0) - Number(dSet.entry ?? 0)), tp2U = toU(Number(dSet.tp2 ?? dSet.entry ?? 0) - Number(dSet.entry ?? 0)), isBuy = dSet.direction === 'BUY';
         const emittedUtc4 = getSetupEmittedUtc4(dSet, a);
         const al = a.confluence?.alignment;
         const vanJuntos = al === 'ALIGNED'
@@ -1579,15 +1317,15 @@
               ${vanJuntos}
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-              <span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag} · ${dSet.win_prob}%</span>
+              <span class="font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}">${dSet.signal_tag || ''} · ${dSet.win_prob || 0}%</span>
               <span class="text-sky-300 font-mono-code font-bold">🕒 ${emittedUtc4}</span>
             </div>
             <div class="grid grid-cols-5 gap-1.5 text-[10px] bg-slate-950/70 p-2 rounded-xl border border-slate-800/80 font-mono-code">
               <div><span class="text-sky-400">ENTRADA</span><div class="text-white font-bold">${dSet.entry}</div><div class="text-slate-400">a ${d.units} ${d.label}</div></div>
-              <div><span class="text-red-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl}</div><div class="text-red-300">${slU} ${d.label}</div></div>
-              <div><span class="text-indigo-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be}</div><div class="text-slate-400">+${slU} ${d.label}</div></div>
-              <div><span class="text-emerald-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${dSet.tp1}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div>
-              <div><span class="text-teal-300">TP2 (1:3)</span><div class="text-teal-300 font-bold">${dSet.tp2}</div><div class="text-teal-400">+${tp2U} ${d.label}</div></div>
+              <div><span class="text-red-400">STOP</span><div class="text-red-400 font-bold">${dSet.sl ?? '--'}</div><div class="text-red-300">${slU} ${d.label}</div></div>
+              <div><span class="text-indigo-400">BE (+1R)</span><div class="text-indigo-300 font-bold">${dSet.be ?? '--'}</div><div class="text-slate-400">+${slU} ${d.label}</div></div>
+              <div><span class="text-emerald-400">TP1 (1:2)</span><div class="text-emerald-400 font-bold">${dSet.tp1 ?? '--'}</div><div class="text-emerald-300">+${tp1U} ${d.label}</div></div>
+              <div><span class="text-teal-300">TP2 (1:3)</span><div class="text-teal-300 font-bold">${dSet.tp2 ?? '--'}</div><div class="text-teal-400">+${tp2U} ${d.label}</div></div>
             </div>
             ${openDayWhyPanels[a.symbol] ? `<div class="glass-card border-cyan-500/30 rounded-xl p-3">${buildDayWhyExplanation(a)}</div>` : ''}
             <div class="text-[10px] text-slate-400 flex justify-between font-mono-code">
@@ -1601,15 +1339,15 @@
     function renderPanelWeekly() {
       if (!data || !Array.isArray(data.assets)) return;
       const wList = data.assets
-        .filter(a => a.weekly_setup)
-        .sort((a, b) => (a.weekly_setup?.dist_pips || 99999) - (b.weekly_setup?.dist_pips || 99999));
+        .filter(a => a?.weekly_setup || (Array.isArray(a?.weekly_turns) && a.weekly_turns.length))
+        .map(a => ({ asset: a, ws: a.weekly_setup || a.weekly_turns[0] }))
+        .sort((x, y) => (x.ws?.dist_pips || 99999) - (y.ws?.dist_pips || 99999));
       const badge = document.getElementById('weekly-count-badge');
       if (badge) badge.textContent = `${wList.length} ZONAS 1S`;
       const grid = document.getElementById('panel-weekly-grid');
       if (!grid) return;
 
-      grid.innerHTML = wList.map(a => {
-        const ws = a.weekly_setup;
+      grid.innerHTML = wList.map(({ asset: a, ws }) => {
         const isSell = ws.direction === 'SELL';
         const d = getAssetUnitsDist(a, ws.entry);
         return `
@@ -1618,18 +1356,18 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="font-hud text-sm text-white">${a.symbol}</strong>
                 <span class="font-mono-code text-sky-300 font-bold text-xs">${a.price}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isSell ? 'bg-red-500/15 text-red-300 border border-red-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">GIRO ${ws.side_label}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isSell ? 'bg-red-500/15 text-red-300 border border-red-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">GIRO ${ws.side_label || ''}</span>
               </div>
               <button type="button" onclick="openInPanelChart('${a.symbol}', 'WEEKLY')" class="px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-mono-code font-bold text-[11px]">Ver 1S ▸</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span class="text-indigo-200 font-semibold">🟣 ${ws.box_label} (${ws.date})</span>
+              <span class="text-indigo-200 font-semibold">🟣 ${ws.box_label || 'Zona 1S'} (${ws.date || ''})</span>
               <span class="text-slate-300 font-mono-code">A <strong>${d.units} ${d.label}</strong></span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-[10px] bg-slate-950/70 p-2 rounded-xl border border-indigo-500/25 font-mono-code">
-              <div><span class="text-indigo-300">CUERPO (INTERNO)</span><div class="text-white font-bold">${ws.inner_body}</div></div>
-              <div><span class="text-sky-300">CENTRO ZONA</span><div class="text-sky-200 font-bold">${ws.entry}</div></div>
-              <div><span class="text-cyan-300">MECHA (EXTERNA)</span><div class="text-cyan-200 font-bold">${ws.outer_wick}</div></div>
+              <div><span class="text-indigo-300">CUERPO (INTERNO)</span><div class="text-white font-bold">${ws.inner_body ?? '--'}</div></div>
+              <div><span class="text-sky-300">CENTRO ZONA</span><div class="text-sky-200 font-bold">${ws.entry ?? '--'}</div></div>
+              <div><span class="text-cyan-300">MECHA (EXTERNA)</span><div class="text-cyan-200 font-bold">${ws.outer_wick ?? '--'}</div></div>
             </div>
             <div class="text-[10px] text-slate-400 flex justify-between">
               <span>Sesgo actual: <strong class="text-slate-200">${a.chart_bias || '--'}</strong></span>
@@ -1678,7 +1416,7 @@
       document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
       document.getElementById('streaks-records-list').innerHTML = (st.records || []).filter(r => r.outcome !== 'BE').map(r => {
         const cls = r.outcome === 'WIN' ? 'border-emerald-500/40 text-emerald-300' : (r.outcome === 'LOSS' ? 'border-red-500/40 text-red-300' : 'border-slate-800 text-slate-300');
-        return `<div class="glass-sub ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="font-bold">${r.status_label || r.outcome}</span><div class="text-[11px] text-slate-300 mt-0.5 font-mono-code">Entrada: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · <span class="text-slate-400">${r.signal_tag || ''}</span></div></div><span class="text-[10px] font-mono-code text-slate-400">${formatUtc4Time(r.date) || r.date || ''}</span></div>`;
+        return `<div class="glass-sub ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${r.symbol}</strong> · <span class="font-bold">${r.status_label || r.outcome}</span><div class="text-[11px] text-slate-300 mt-0.5 font-mono-code">Entrada: ${r.entry ?? '--'} · SL: ${r.sl ?? '--'} · TP1: ${r.tp1 ?? '--'} · <span class="text-slate-400">${r.signal_tag || ''}</span></div></div><span class="text-[10px] font-mono-code text-slate-400">${formatUtc4Time(r.date) || r.date || ''}</span></div>`;
       }).join('') || `<div class="text-slate-400 text-center py-6">Aún no hay operaciones ${isDay ? 'de Day / Scalping' : 'Swing'} cerradas en la semana activa.</div>`;
     }
 
@@ -1686,19 +1424,25 @@
     function renderVisionPanel() {
       if (!data) return;
       const b = data.brief || {}, badge = document.getElementById('vision-dxy-badge');
-      if (badge) badge.textContent = `DXY ${b.dxy || '--'} · US10Y ${b.us10y || '--'}%`;
+      if (badge) badge.textContent = `DXY ${b.dxy ?? '--'} · US10Y ${b.us10y ?? '--'}%`;
       const box = document.getElementById('vision-sub-content');
       if (!box) return;
       if (visionSubTab === 'cuadrante') {
         const lbls = data.currency_strength?.labels || {};
         const order = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"].filter(c => lbls[c]);
-        box.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">` + order.map(c => `<div class="glass-sub rounded-xl p-3 text-center"><div class="font-hud font-bold text-white">${c}</div><div class="font-bold mt-1 ${lbls[c] === 'FUERTE' ? 'text-emerald-400' : (lbls[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${lbls[c]}</div></div>`).join('') + `</div>`;
+        box.innerHTML = order.length
+          ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">` + order.map(c => `<div class="glass-sub rounded-xl p-3 text-center"><div class="font-hud font-bold text-white">${c}</div><div class="font-bold mt-1 ${lbls[c] === 'FUERTE' ? 'text-emerald-400' : (lbls[c] === 'DEBIL' ? 'text-red-400' : 'text-slate-400')}">${lbls[c]}</div></div>`).join('') + `</div>`
+          : `<div class="glass-sub rounded-xl p-3.5 text-slate-400">Sin datos de fuerza de divisas en data.json.</div>`;
         return;
       }
-      if (visionSubTab === 'bancos') { const banks = [{ n: 'FED (EE.UU. · USD)', s: 'RESTRICTIVO / NEUTRAL', d: 'Mantiene tasas elevadas vigilando inflación y empleo.' }, { n: 'BCE (Eurozona · EUR)', s: 'CAUTELA', d: 'Evalúa crecimiento moderado frente a estabilidad de precios.' }, { n: 'BoE (Reino Unido · GBP)', s: 'GRADUAL', d: 'Inflación de servicios condiciona el ritmo de recortes.' }, { n: 'BoJ (Japón · JPY)', s: 'NORMALIZACIÓN LENTA', d: 'Diferencial de tasas aún favorece cruces JPY.' }]; box.innerHTML = banks.map(x => `<div class="glass-sub rounded-xl p-3"><div class="flex justify-between"><strong class="text-white">${x.n}</strong><span class="text-sky-300 font-bold">${x.s}</span></div><p class="text-slate-400 mt-1">${x.d}</p></div>`).join(''); return; }
-      if (visionSubTab === 'tasas') { box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="glass-sub border-sky-500/30 rounded-xl p-3.5"><div class="text-[10px] font-mono-code text-sky-400 font-bold">ÍNDICE DEL DÓLAR (DXY)</div><div class="font-hud text-xl font-black text-white mt-1">${b.dxy || '--'}</div></div><div class="glass-sub border-cyan-500/30 rounded-xl p-3.5"><div class="text-[10px] font-mono-code text-cyan-400 font-bold">BONO TESORO 10 AÑOS (US10Y)</div><div class="font-hud text-xl font-black text-white mt-1">${b.us10y || '--'}%</div></div></div>`; return; }
-      if (visionSubTab === 'noticias') { box.innerHTML = (data.news || []).map(n => `<div class="glass-sub rounded-xl p-3"><a href="${n.link}" target="_blank" rel="noopener" class="font-bold text-white hover:text-sky-300">${n.title}</a><div class="text-emerald-300 text-[11px] mt-1">${n.plain_es || ''}</div></div>`).join('') || '<div class="text-slate-400">Sin noticias recientes.</div>'; return; }
-      box.innerHTML = `<div class="glass-sub border-sky-500/30 rounded-xl p-3.5 space-y-1.5"><div class="font-bold text-white">${b.headline || ''}</div><p class="text-slate-300">${b.summary || ''}</p></div>`;
+      if (visionSubTab === 'bancos') {
+        const banks = Array.isArray(data.banks) && data.banks.length ? data.banks.map(x => ({ n: x.bank || x.n, s: x.stance || x.s, d: x.detail || x.d })) : [{ n: 'FED (EE.UU. · USD)', s: 'RESTRICTIVO / NEUTRAL', d: 'Mantiene tasas elevadas vigilando inflación y empleo.' }, { n: 'BCE (Eurozona · EUR)', s: 'CAUTELA', d: 'Evalúa crecimiento moderado frente a estabilidad de precios.' }, { n: 'BoE (Reino Unido · GBP)', s: 'GRADUAL', d: 'Inflación de servicios condiciona el ritmo de recortes.' }, { n: 'BoJ (Japón · JPY)', s: 'NORMALIZACIÓN LENTA', d: 'Diferencial de tasas aún favorece cruces JPY.' }];
+        box.innerHTML = banks.map(x => `<div class="glass-sub rounded-xl p-3"><div class="flex justify-between"><strong class="text-white">${x.n}</strong><span class="text-sky-300 font-bold">${x.s}</span></div><p class="text-slate-400 mt-1">${x.d}</p></div>`).join('');
+        return;
+      }
+      if (visionSubTab === 'tasas') { box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="glass-sub border-sky-500/30 rounded-xl p-3.5"><div class="text-[10px] font-mono-code text-sky-400 font-bold">ÍNDICE DEL DÓLAR (DXY)</div><div class="font-hud text-xl font-black text-white mt-1">${b.dxy ?? '--'}</div></div><div class="glass-sub border-cyan-500/30 rounded-xl p-3.5"><div class="text-[10px] font-mono-code text-cyan-400 font-bold">BONO TESORO 10 AÑOS (US10Y)</div><div class="font-hud text-xl font-black text-white mt-1">${b.us10y ?? '--'}%</div></div></div>`; return; }
+      if (visionSubTab === 'noticias') { box.innerHTML = (data.news || []).map(n => `<div class="glass-sub rounded-xl p-3"><a href="${n.link || '#'}" target="_blank" rel="noopener" class="font-bold text-white hover:text-sky-300">${n.title}</a><div class="text-emerald-300 text-[11px] mt-1">${n.plain_es || n.source || ''}</div></div>`).join('') || '<div class="glass-sub rounded-xl p-3.5 text-slate-400">Sin noticias recientes (fin de semana o feed sin elementos).</div>'; return; }
+      box.innerHTML = `<div class="glass-sub border-sky-500/30 rounded-xl p-3.5 space-y-1.5"><div class="font-bold text-white">${b.headline || 'Radar macroeconómico LATICCE'}</div><p class="text-slate-300">${b.summary || 'Sincronizado con data.json.'}</p></div>`;
     }
 
     function setChartTF(tf) { selectedTF = tf; updateUltronModeButtons(); renderPanelUltron(); }
@@ -1707,15 +1451,15 @@
       const isDay = ultronMode === 'DAY';
       const isWeeklyTF = selectedTF === '1w';
       if (isWeeklyTF) {
-        return item.weekly_setup ? `${item.symbol} (1S GIRO)` : `${item.symbol} (ESPERAR)`;
+        return (item.weekly_setup || (Array.isArray(item.weekly_turns) && item.weekly_turns.length)) ? `${item.symbol} (1S GIRO)` : `${item.symbol} (ESPERAR)`;
       }
       if (isDay) {
         const dSet = item.intraday_setup;
-        if (!dSet?.has_valid) return `${item.symbol} (ESPERAR)`;
+        if (!dSet?.has_valid || dSet?.entry == null) return `${item.symbol} (ESPERAR)`;
         const zk = dSet.zone_kind === 'OB_FVG' ? 'OB + FVG' : (dSet.zone_kind === 'OB' ? 'OB' : 'FVG');
         return `${item.symbol} (${zk})`;
       }
-      if (!item.has_valid_ob) return `${item.symbol} (ESPERAR)`;
+      if (!item.has_valid_ob || item.setup?.entry == null) return `${item.symbol} (ESPERAR)`;
       const zk = item.zone_kind === 'OB_FVG' ? 'OB + FVG' : (item.zone_kind === 'OB' ? 'OB' : 'FVG');
       return `${item.symbol} (${zk})`;
     }
@@ -1735,12 +1479,13 @@
       if (selEl) {
         selEl.innerHTML = data.assets.map(item => {
           const isSelected = item.symbol === selectedSymbol, isDay = ultronMode === 'DAY', isWeeklyTF = selectedTF === '1w';
-          const validItem = isWeeklyTF ? Boolean(item.weekly_setup) : (isDay ? Boolean(item.intraday_setup?.has_valid) : Boolean(item.has_valid_ob));
+          const wObj = item.weekly_setup || (Array.isArray(item.weekly_turns) ? item.weekly_turns[0] : null);
+          const validItem = isWeeklyTF ? Boolean(wObj) : (isDay ? Boolean(item.intraday_setup?.has_valid && item.intraday_setup?.entry != null) : Boolean(item.has_valid_ob && item.setup?.entry != null));
           const probVal = isDay ? (item.intraday_setup?.win_prob || 45) : (item.win_prob || 0);
           let stBadge = '⏳ ESPERAR', stCls = 'glass-sub text-slate-400';
           if (isWeeklyTF) {
-            if (item.weekly_setup) {
-              stBadge = `🟣 ${item.weekly_setup.box_label}`;
+            if (wObj) {
+              stBadge = `🟣 ${wObj.box_label || '1S GIRO'}`;
               stCls = 'bg-indigo-950/45 border-indigo-500/50 text-indigo-200';
             } else {
               stBadge = '1S SIN ZONA';
@@ -1755,7 +1500,7 @@
         }).join('');
       }
 
-      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0], eff = getEffectiveLevels(a), d = getAssetUnitsDist(a, eff.entry), isDay = ultronMode === 'DAY', dSet = a.intraday_setup || {}, wSet = a.weekly_setup;
+      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0], eff = getEffectiveLevels(a), d = getAssetUnitsDist(a, eff.entry), isDay = ultronMode === 'DAY', dSet = a.intraday_setup || {}, wSet = a.weekly_setup || (Array.isArray(a.weekly_turns) ? a.weekly_turns[0] : null);
       const isWeeklyTF = selectedTF === '1w';
       const showNums = !isWeeklyTF && (eff.hasValid || eff.isPinned);
 
@@ -1777,7 +1522,7 @@
 
       document.getElementById('pu-sym').textContent = `${a.symbol}${isWeeklyTF ? ' · 1S GIROS' : (isDay ? ' · DAY' : '')}`;
       document.getElementById('pu-price').textContent = a.price;
-      document.getElementById('pu-status').textContent = isWeeklyTF ? (wSet ? `🟣 ${wSet.box_label} (${wSet.side_label})` : 'OBSERVACIÓN SEMANAL 1S') : (eff.isPinned ? '📌 OPERACIÓN FIJADA' : (isDay ? (dSet.signal_tag || 'ULTRÓN DAY') : (a.confluence?.verdict_title || 'ESPERAR')));
+      document.getElementById('pu-status').textContent = isWeeklyTF ? (wSet ? `🟣 ${wSet.box_label || 'Zona 1S'} (${wSet.side_label || ''})` : 'OBSERVACIÓN SEMANAL 1S') : (eff.isPinned ? '📌 OPERACIÓN FIJADA' : (isDay ? (dSet.signal_tag || 'ULTRÓN DAY') : (a.confluence?.verdict_title || 'ESPERAR')));
       const pinBtn = document.getElementById('pu-pin-btn');
       if (pinBtn) { pinBtn.textContent = eff.isPinned ? '📌 FIJADA · LIBERAR' : '📌 FIJAR OPERACIÓN'; pinBtn.className = eff.isPinned ? 'px-2.5 py-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 font-mono-code font-bold text-[11px]' : 'px-2.5 py-1 rounded-lg glass-card text-sky-300 font-mono-code font-bold text-[11px]'; }
       const lbls = (data.currency_strength && data.currency_strength.labels) || {}, fmtSt = s => s === 'FUERTE' ? `<span class="text-emerald-400 font-bold">FUERTE</span>` : (s === 'DEBIL' ? `<span class="text-red-400 font-bold">DÉBIL</span>` : `<span class="text-slate-400">NEUTRAL</span>`);
@@ -1787,22 +1532,22 @@
       if (isWeeklyTF) {
         advBox.className = 'glass-sub border-indigo-500/40 rounded-xl p-3';
         advEl.className = 'font-bold text-indigo-200 mt-1';
-        advEl.textContent = wSet ? `🟣 GIRO ${wSet.side_label} (${wSet.box_label}) · ${wSet.inner_body} a ${wSet.outer_wick}` : '🟣 MODO OBSERVACIÓN SEMANAL (1S)';
-      } else if (eff.isPinned) { advBox.className = 'glass-sub border-emerald-400/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `📌 FIJADA (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · EQ-50%: ${a.liquidity?.eq50 || '--'}`; }
-      else if (!showNums) { advBox.className = 'glass-sub rounded-xl p-3'; advEl.className = 'font-bold text-slate-300 mt-1'; advEl.textContent = `⛔ ESPERAR · EQ-50% (4H): ${a.liquidity?.eq50 || '--'}`; }
+        advEl.textContent = wSet ? `🟣 GIRO ${wSet.side_label || ''} (${wSet.box_label || ''}) · ${wSet.inner_body ?? '--'} a ${wSet.outer_wick ?? '--'}` : '🟣 MODO OBSERVACIÓN SEMANAL (1S)';
+      } else if (eff.isPinned) { advBox.className = 'glass-sub border-emerald-400/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `📌 FIJADA (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · EQ-50%: ${a.liquidity?.eq50 ?? '--'}`; }
+      else if (!showNums) { advBox.className = 'glass-sub rounded-xl p-3'; advEl.className = 'font-bold text-slate-300 mt-1'; advEl.textContent = `⛔ ESPERAR · EQ-50% (4H): ${a.liquidity?.eq50 ?? '--'}`; }
       else if (isDay) { advBox.className = 'glass-sub border-cyan-500/40 rounded-xl p-3'; advEl.className = 'font-bold text-cyan-300 mt-1'; advEl.textContent = `⚡ ${dSet.is_reentry ? 'REENTRADA A FAVOR DE TENDENCIA' : 'ENTRADA SCALP'} (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
       else if (a.is_safe_entry) { advBox.className = 'glass-sub border-emerald-500/40 rounded-xl p-3'; advEl.className = 'font-bold text-emerald-300 mt-1'; advEl.textContent = `✅ RECOMENDABLE ENTRAR (${eff.direction === 'BUY' ? 'COMPRA' : 'VENTA'})`; }
       else { const motivo = (a.caution_reasons && a.caution_reasons[0]) || 'Precaución activa'; advBox.className = 'glass-sub border-sky-500/40 rounded-xl p-3'; advEl.className = 'font-bold text-sky-200 mt-1'; advEl.textContent = `⚠️ ENTRAR CON PRECAUCIÓN (${motivo})`; }
       document.getElementById('pu-bias-w').textContent = a.tf_bias?.weekly || '--'; document.getElementById('pu-bias-d').textContent = a.tf_bias?.daily || '--'; document.getElementById('pu-bias-4h').textContent = a.tf_bias?.h4 || '--';
-      document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units || '--'} ${d.label}`; document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units || '--'} ${d.label}`;
+      document.getElementById('pu-atr').textContent = `${a.volatility?.atr_units ?? '--'} ${d.label}`; document.getElementById('pu-r20').textContent = `${a.volatility?.range20_units ?? '--'} ${d.label}`;
       const tp1Lbl = document.getElementById('pu-tp1-lbl'), tp2Lbl = document.getElementById('pu-tp2-lbl');
       if (tp1Lbl) tp1Lbl.textContent = isDay ? 'TP1 DAY (1:2)' : 'TP1 SWING (1:2)';
       if (tp2Lbl) tp2Lbl.textContent = isDay ? 'TP2 DAY (1:3)' : 'SWING TP (1:3.5)';
-      document.getElementById('pu-entry').textContent = isWeeklyTF && wSet ? wSet.entry : (showNums ? eff.entry : 'ESPERAR');
-      document.getElementById('pu-dist').textContent = isWeeklyTF && wSet ? `${wSet.box_label}` : (showNums ? `A ${d.units} ${d.label}` : `EQ-50%: ${a.liquidity?.eq50 || '--'}`);
-      document.getElementById('pu-sl').textContent = isWeeklyTF && wSet ? wSet.outer_wick : (showNums ? eff.sl : '--');
+      document.getElementById('pu-entry').textContent = isWeeklyTF && wSet ? (wSet.entry ?? '--') : (showNums ? eff.entry : 'ESPERAR');
+      document.getElementById('pu-dist').textContent = isWeeklyTF && wSet ? `${wSet.box_label || ''}` : (showNums ? `A ${d.units} ${d.label}` : `EQ-50%: ${a.liquidity?.eq50 ?? '--'}`);
+      document.getElementById('pu-sl').textContent = isWeeklyTF && wSet ? (wSet.outer_wick ?? '--') : (showNums ? eff.sl : '--');
       document.getElementById('pu-sl-pips').textContent = isWeeklyTF && wSet ? 'MECHA 1S' : (showNums ? `${eff.slUnits} ${eff.unitLabel}` : '--');
-      document.getElementById('pu-be').textContent = isWeeklyTF && wSet ? wSet.inner_body : (showNums ? eff.be : '--');
+      document.getElementById('pu-be').textContent = isWeeklyTF && wSet ? (wSet.inner_body ?? '--') : (showNums ? eff.be : '--');
       document.getElementById('pu-tp1').textContent = showNums ? eff.tp1 : '--'; document.getElementById('pu-tp1-pips').textContent = showNums ? `+${eff.tp1Units} ${eff.unitLabel}` : '--';
       document.getElementById('pu-tp2').textContent = showNums ? eff.tp2 : '--'; document.getElementById('pu-tp2-pips').textContent = showNums ? `+${eff.tp2Units} ${eff.unitLabel}` : '--';
       drawUltronChart();
@@ -1974,10 +1719,10 @@
           kzPill.className = 'px-2.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-cyan-100 text-[10px] font-semibold kz-lit';
         } else if (h >= 20 || h < 3) {
           kzPill.textContent = '🌏 SESIÓN ASIA (20-03 UTC-4)';
-          kzPill.className = 'px-2 py-0.5 rounded-md bg-indigo-950/70 border border-indigo-500/40 text-indigo-200 text-[10px] font-medium';
+          kzPill.className = 'px-2.5 py-0.5 rounded-md bg-indigo-950/70 border border-indigo-500/40 text-indigo-200 text-[10px] font-medium';
         } else {
           kzPill.textContent = '⏸ FUERA DE KILLZONE';
-          kzPill.className = 'px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 text-[10px] font-medium';
+          kzPill.className = 'px-2.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 text-[10px] font-medium';
         }
       }
     }
@@ -2002,8 +1747,8 @@
       const lu = document.getElementById('last-updated');
       let lastErr = '404';
       const sources = [
-        { url: `data.json?v=${Date.now()}`, br: activeBranch, auth: false },
         { url: `./data.json?v=${Date.now()}`, br: activeBranch, auth: false },
+        { url: `data.json?v=${Date.now()}`, br: activeBranch, auth: false },
         { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/principal/data.json?v=${Date.now()}`, br: 'principal', auth: false },
         { url: `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/data.json?v=${Date.now()}`, br: 'main', auth: false }
       ];
@@ -2027,7 +1772,7 @@
             activeBranch = src.br;
             if (lu) lu.textContent = `Actualizado: ${formatUtc4Time(parsed.last_updated) || parsed.last_updated || '--'} · ${parsed.assets.length} activos`;
             const jPair = document.getElementById('j-pair');
-            if (jPair && jPair.options.length <= 1) jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+            if (jPair && jPair.options.length <= 1) jPair.innerHTML = data.assets.filter(a => a?.symbol).map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
             updateTicker();
             if (!isAuto) selectAgent(currentAgent, false);
             renderPanelAll();
