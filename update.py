@@ -254,14 +254,36 @@ def is_near_entry(asset_type, price, entry, pip):
     return (diff / max(price, 1e-9)) <= 0.008
 
 
+def resolve_strength_direction(b_lbl, q_lbl):
+    """Determina la dirección lógica dictada por fuerza relativa (FUERTE vs DEBIL)."""
+    if b_lbl == "FUERTE" and q_lbl == "DEBIL":
+        return "BUY", "STRICT"
+    if b_lbl == "DEBIL" and q_lbl == "FUERTE":
+        return "SELL", "STRICT"
+    if b_lbl == "FUERTE" and q_lbl == "NEUTRAL":
+        return "BUY", "BIAS"
+    if b_lbl == "NEUTRAL" and q_lbl == "DEBIL":
+        return "BUY", "BIAS"
+    if b_lbl == "DEBIL" and q_lbl == "NEUTRAL":
+        return "SELL", "BIAS"
+    if b_lbl == "NEUTRAL" and q_lbl == "FUERTE":
+        return "SELL", "BIAS"
+    return "NEUTRAL", "NONE"
+
+
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Solo bloquea cuando la fuerza de divisas contradice directamente la dirección; permite NEUTRAL."""
+    """Garantiza coherencia lógica: nunca permite operar en contra de una divisa fuerte o a favor de una débil."""
+    implied_dir, mode = resolve_strength_direction(b_lbl, q_lbl)
     if direction == "BUY":
         if b_lbl == "DEBIL" or q_lbl == "FUERTE":
+            return False
+        if mode in ("STRICT", "BIAS") and implied_dir != "BUY":
             return False
         return True
     if direction == "SELL":
         if b_lbl == "FUERTE" or q_lbl == "DEBIL":
+            return False
+        if mode in ("STRICT", "BIAS") and implied_dir != "SELL":
             return False
         return True
     return False
@@ -574,6 +596,122 @@ def compute_currency_strength(dfs_1d, dfs_4h, dxy_1d=None, dxy_4h=None, us10y_1d
     return {
         "scores": {k: round(scores[k], 2) for k in core_currencies},
         "labels": labels,
+        "all_scores": {k: round(v, 2) for k, v in scores.items()},
+        "drivers": {
+            "dxy_chg": round(dxy_chg, 2),
+            "us10y_chg": round(us10y_chg, 2),
+            "spx_chg": round(spx_chg, 2),
+        },
+    }
+
+
+def compute_institutional_flow(strength, dfs_1d, dfs_4h):
+    """Calcula flujo de inyección/retiro de liquidez, posicionamiento neto de fondos, rotación Risk-On/Off y divergencia SMT."""
+    drivers = strength.get("drivers", {})
+    dxy_chg = float(drivers.get("dxy_chg", 0.0))
+    us10y_chg = float(drivers.get("us10y_chg", 0.0))
+    spx_chg = float(drivers.get("spx_chg", 0.0))
+    scores = strength.get("scores", {})
+    labels = strength.get("labels", {})
+
+    # 1) Flujo de Liquidez (Inyección vs. Retiro)
+    if us10y_chg < -0.35 and dxy_chg <= 0.15:
+        liq_regime = "INYECCIÓN DE LIQUIDEZ"
+        liq_detail = "Caen rendimientos US10Y y cede presión DXY: entra liquidez hacia Oro, índices y divisas frente al USD."
+    elif us10y_chg > 0.35 and dxy_chg >= -0.10:
+        liq_regime = "RETIRO / DRENAJE DE LIQUIDEZ"
+        liq_detail = "Suben bonos US10Y y se absorbe liquidez hacia el Dólar: presión bajista sobre XAUUSD y pares XXX/USD."
+    else:
+        liq_regime = "EQUILIBRIO SELECTIVO DE LIQUIDEZ"
+        liq_detail = "Sin drenaje agresivo de bonos: los fondos rotan de forma selectiva por diferencial de tasas."
+
+    # 2) Posicionamiento Neto de Grandes Fondos (Cesta de divisas)
+    sorted_ccy = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+    long_funds = [f"{c} ({sc:+.2f})" for c, sc in sorted_ccy if sc > 0.22]
+    short_funds = [f"{c} ({sc:+.2f})" for c, sc in reversed(sorted_ccy) if sc < -0.22]
+    net_bias_txt = (
+        f"Acumulación neta en {', '.join(long_funds[:3])}" if long_funds else "Sin acumulación extrema"
+    ) + " · " + (
+        f"Distribución neta en {', '.join(short_funds[:3])}" if short_funds else "Sin liquidación extrema"
+    )
+
+    # 3) Rotación Risk-On vs. Risk-Off
+    audjpy_chg = (_pct_change(dfs_4h.get("AUDJPY"), 6) * 0.5) + (_pct_change(dfs_1d.get("AUDJPY"), 5) * 0.5)
+    risk_score = (spx_chg * 0.6) + (audjpy_chg * 0.4)
+    if risk_score > 0.25:
+        risk_regime = "RISK-ON (APETITO POR RIESGO)"
+        risk_detail = "Bolsas y AUDJPY al alza: los fondos rotan hacia AUD, NZD, CAD e índices."
+    elif risk_score < -0.25:
+        risk_regime = "RISK-OFF (AVERSIÓN / REFUGIO)"
+        risk_detail = "Caída en apetito al riesgo: capitales buscan refugio en USD, JPY, CHF y Oro."
+    else:
+        risk_regime = "ROTACIÓN NEUTRAL / MIXTA"
+        risk_detail = "Mercado sin pánico ni euforia global; priorizar cruces con asimetría FUERTE vs DÉBIL."
+
+    # 4) Divergencia Institucional (SMT) entre correlacionados
+    eur_chg = _pct_change(dfs_4h.get("EURUSD"), 6)
+    gbp_chg = _pct_change(dfs_4h.get("GBPUSD"), 6)
+    xau_chg = _pct_change(dfs_4h.get("XAUUSD"), 6)
+    smt_alerts = []
+    if dxy_chg > 0.25 and xau_chg > 0.25:
+        smt_alerts.append("Divergencia SMT Alcista en XAUUSD: Oro sube pese a DXY fuerte (acumulación institucional).")
+    elif dxy_chg < -0.25 and xau_chg < -0.25:
+        smt_alerts.append("Divergencia SMT Bajista en XAUUSD: Oro no sube pese a DXY débil (distribución).")
+    if (eur_chg > 0.22 and gbp_chg < -0.15) or (gbp_chg > 0.22 and eur_chg < -0.15):
+        smt_alerts.append(f"Divergencia SMT EUR/GBP (EUR {eur_chg:+.2f}% vs GBP {gbp_chg:+.2f}%): flujo selectivo en EURGBP.")
+    if not smt_alerts:
+        smt_alerts.append("Correlaciones intermercado alineadas sin ruptura SMT anómala en 4H.")
+
+    return {
+        "liquidity_regime": liq_regime,
+        "liquidity_detail": liq_detail,
+        "net_positioning": net_bias_txt,
+        "long_currencies": [c for c, lbl in labels.items() if lbl == "FUERTE"],
+        "short_currencies": [c for c, lbl in labels.items() if lbl == "DEBIL"],
+        "risk_regime": risk_regime,
+        "risk_detail": risk_detail,
+        "risk_score": round(risk_score, 2),
+        "smt_alerts": smt_alerts,
+    }
+
+
+def build_asset_institutional_footprint(sym, item, direction, has_valid_ob, zone_kind, price, bsl, ssl, eq50, inst_flow):
+    """Describe la huella institucional en el gráfico del activo + divergencia y flujo de fondos."""
+    base, quote = item["base"], item["quote"]
+    long_ccys = set(inst_flow.get("long_currencies", []))
+    short_ccys = set(inst_flow.get("short_currencies", []))
+
+    if base in long_ccys and quote in short_ccys:
+        fund_flow = f"Flujo neto comprador institucional ({base} acumulado / {quote} distribuido)"
+    elif base in short_ccys and quote in long_ccys:
+        fund_flow = f"Flujo neto vendedor institucional ({base} distribuido / {quote} acumulado)"
+    elif base in long_ccys or quote in short_ccys:
+        fund_flow = f"Sesgo de fondos favorable a compra ({base} sobre {quote})"
+    elif base in short_ccys or quote in long_ccys:
+        fund_flow = f"Sesgo de fondos favorable a venta ({quote} sobre {base})"
+    else:
+        fund_flow = "Posicionamiento de fondos equilibrado en este cruce"
+
+    if has_valid_ob:
+        if zone_kind == "OB_FVG":
+            footprint = "Huella institucional doble: Order Block + Vacío de Liquidez (FVG) con desplazamiento limpio"
+        elif zone_kind == "OB":
+            footprint = "Huella institucional de absorción: Order Block estructural pendiente de mitigación"
+        else:
+            footprint = "Huella de desequilibrio rápido: Fair Value Gap (FVG) sin mitigar"
+    else:
+        footprint = "Sin huella de bloque fresco intacto en ventana actual"
+
+    zone_pos = "Descuento (<EQ50)" if price <= eq50 else "Prima (>EQ50)"
+    smt_note = inst_flow["smt_alerts"][0] if inst_flow.get("smt_alerts") else ""
+
+    return {
+        "liquidity_regime": inst_flow["liquidity_regime"],
+        "risk_regime": inst_flow["risk_regime"],
+        "fund_flow": fund_flow,
+        "chart_footprint": footprint,
+        "equilibrium_zone": zone_pos,
+        "smt_note": smt_note,
     }
 
 
@@ -995,6 +1133,7 @@ def main():
             dfs_4h[sym] = None
 
     strength = compute_currency_strength(dfs_1d, dfs_4h, dxy_1d, dxy_4h, us10y_1d, us10y_4h, spx_1d, spx_4h)
+    inst_flow = compute_institutional_flow(strength, dfs_1d, dfs_4h)
     assets_out = []
 
     for item in ASSETS:
@@ -1020,14 +1159,11 @@ def main():
         q_lbl = strength["labels"].get(item["quote"], "NEUTRAL")
         economy_short = f"{item['base']} {b_lbl} / {item['quote']} {q_lbl}"
 
-        if b_lbl == "FUERTE" and q_lbl != "FUERTE":
+        implied_dir, strength_mode = resolve_strength_direction(b_lbl, q_lbl)
+        if implied_dir == "BUY":
             macro_dir = "SUBE"
-        elif b_lbl == "DEBIL" and q_lbl != "DEBIL":
+        elif implied_dir == "SELL":
             macro_dir = "BAJA"
-        elif q_lbl == "FUERTE" and b_lbl != "FUERTE":
-            macro_dir = "BAJA"
-        elif q_lbl == "DEBIL" and b_lbl != "DEBIL":
-            macro_dir = "SUBE"
         else:
             macro_dir = "NEUTRAL"
 
@@ -1042,11 +1178,21 @@ def main():
         else:
             chart_bias = bias_w
 
+        # Lógica estricta: si hay FUERTE vs DEBIL (o sesgo claro de fuerza), jamás operar en contra
+        if strength_mode == "STRICT":
+            direction = implied_dir
+            logical_conflict = (chart_bias in ("SUBE", "BAJA") and chart_bias != macro_dir)
+        elif strength_mode == "BIAS":
+            direction = implied_dir
+            logical_conflict = (chart_bias in ("SUBE", "BAJA") and chart_bias != macro_dir)
+        else:
+            direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
+            logical_conflict = False
+
         weekly_turns = detect_weekly_turn_zones(w1, chart_bias, price, pip, dec)
         weekly_setup = weekly_turns[0] if weekly_turns else None
 
-        direction = "BUY" if chart_bias == "SUBE" else ("SELL" if chart_bias == "BAJA" else "BUY")
-        strength_ok = is_allowed_by_strength(direction, b_lbl, q_lbl)
+        strength_ok = is_allowed_by_strength(direction, b_lbl, q_lbl) and (not logical_conflict)
 
         atr_val = compute_atr(d1 if d1 is not None else ref_df, 14)
         if atr_val <= 0:
@@ -1073,9 +1219,8 @@ def main():
         ev_today = [e["title"] for e in calendar if e["currency"] in (item["base"], item["quote"])]
         has_news = len(ev_today) > 0
 
-        opposes_d1 = (bias_d != "NEUTRAL" and bias_d != chart_bias)
-        opposes_4h = (bias_4h != "NEUTRAL" and bias_4h != chart_bias)
-        opposes_macro = (macro_dir != "NEUTRAL" and macro_dir != chart_bias)
+        opposes_d1 = (bias_d != "NEUTRAL" and bias_d != macro_dir and macro_dir != "NEUTRAL")
+        opposes_macro = (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias)
         is_pullback_ltf = (bias_4h != chart_bias) or (bias_1h != chart_bias)
 
         saved = active_store.get(sym)
@@ -1185,7 +1330,8 @@ def main():
                 ob_low = round(price - pip * 6, dec)
                 signal_tag = (
                     "BLOQUEADO POR NOTICIA ALTO IMPACTO" if has_news else
-                    ("ENFRIAMIENTO 4H POST-TP1" if swing_cooldown else "SIN ZONA SWING - ESPERAR")
+                    ("ENFRIAMIENTO 4H POST-TP1" if swing_cooldown else
+                    ("CHOQUE FUERZA VS GRÁFICO - ESPERAR" if logical_conflict else "SIN ZONA SWING - ESPERAR"))
                 )
                 zone_kind = "NONE"
                 has_valid_ob = False
@@ -1374,7 +1520,8 @@ def main():
                 no_day_tag = (
                     "BLOQUEADO POR NOTICIA ALTO IMPACTO" if has_news else
                     ("ENFRIAMIENTO 4H POST-TP1" if day_cooldown else
-                    ("ESPERAR · CERCA DE TP1 SWING" if blocked_near_swing_tp1 else "SIN ZONA INTRADAY 1H/15M"))
+                    ("ESPERAR · CERCA DE TP1 SWING" if blocked_near_swing_tp1 else
+                    ("CHOQUE FUERZA VS GRÁFICO - ESPERAR" if logical_conflict else "SIN ZONA INTRADAY 1H/15M")))
                 )
                 intraday_setup = {
                     "has_valid": False,
@@ -1400,7 +1547,8 @@ def main():
             entry_mode = "ESPERAR"
             verdict_title = (
                 "ESPERAR · NOTICIA ALTO IMPACTO" if has_news else
-                ("ESPERAR · ENFRIAMIENTO 4H" if swing_cooldown else "ESPERAR · SIN ZONA / FILTRO")
+                ("ESPERAR · ENFRIAMIENTO 4H" if swing_cooldown else
+                ("ESPERAR · CHOQUE FUERZA/GRÁFICO" if logical_conflict else "ESPERAR · SIN ZONA / FILTRO"))
             )
         elif run_away_info["run_away"]:
             entry_mode = "REENTRADA_EN_DAY"
@@ -1425,20 +1573,30 @@ def main():
             score += 20 if zone_kind == "OB_FVG" else (15 if zone_kind == "OB" else 11)
         if swing_active:
             score += 8
+        if strength_mode == "STRICT" and not logical_conflict:
+            score += 5
         if near_entry:
             score += 4
         if caution_reasons:
             score -= min(14, len(caution_reasons) * 3)
         win_prob = max(35, min(96, score))
 
-        alignment = "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL") else ("OPPOSED" if (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias) else "NEUTRAL")
+        alignment = (
+            "ALIGNED" if (macro_dir == chart_bias and chart_bias != "NEUTRAL" and not logical_conflict) else
+            ("OPPOSED" if (logical_conflict or (macro_dir != "NEUTRAL" and chart_bias != "NEUTRAL" and macro_dir != chart_bias)) else "NEUTRAL")
+        )
+
+        asset_footprint = build_asset_institutional_footprint(
+            sym, item, direction, has_valid_ob, zone_kind, price, bsl, ssl, eq50, inst_flow
+        )
 
         zone_desc = "OB + FVG" if zone_kind == "OB_FVG" else ("FVG limpio" if zone_kind == "FVG" else ("OB estructural" if zone_kind == "OB" else "Sin zona"))
         reason_detail = (
             "Bloqueado por noticia de alto impacto hoy." if has_news else
             ("En enfriamiento obligatorio de 4H tras ganar TP1." if swing_cooldown else
+            ("Choque lógico: la fuerza relativa y el gráfico apuntan en direcciones opuestas." if logical_conflict else
             ("Bloqueado por fuerza relativa o flujo contrario." if (not strength_ok or opposes_d1 or opposes_macro) else
-            "Sin estructura de bloque intacto en ventana actual."))
+            "Sin estructura de bloque intacto en ventana actual.")))
         )
         reentry_hint = (
             f" Entrada Swing ya se alejó {run_away_info['dist_pips']} pips (>40p): ver reentrada limpia 15M/1H en DAY rumbo a {tp1}."
@@ -1447,7 +1605,8 @@ def main():
              if (has_valid_ob and run_away_info["run_away"]) else "")
         )
         macro_reason = (
-            f"{economy_short} | Zona: {zone_desc} | 1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
+            f"{economy_short} | {asset_footprint['fund_flow']} | {asset_footprint['chart_footprint']} | "
+            f"1S:{bias_w}, 1D:{bias_d}, 4H:{bias_4h}, 1H:{bias_1h} | EQ-50% (4H): {eq50}. "
             + (f"Estado: {verdict_title}.{reentry_hint}" if has_valid_ob else f"ESPERAR: {reason_detail}")
         )
 
@@ -1491,6 +1650,7 @@ def main():
             "tf_bias": {"weekly": bias_w, "daily": bias_d, "h4": bias_4h, "h1": bias_1h},
             "volatility": {"atr_units": atr_units, "range20_units": r20_units},
             "liquidity": {"bsl": bsl, "ssl": ssl, "eq50": eq50},
+            "institutional_footprint": asset_footprint,
             "ob_high": ob_high,
             "ob_low": ob_low,
             "created_at": created_at,
@@ -1579,10 +1739,11 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"Radar Swing & Ultrón Day v16.24 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
-            "summary": "Horario Bolivia (BOT UTC-4) + marca temporal de aparición de cada entrada Swing/Day.",
+            "headline": f"Radar Swing & Ultrón Day v16.26 · DXY {dxy_val} · Bonos US10Y {us10y_val}%",
+            "summary": f"{inst_flow['liquidity_regime']} · {inst_flow['risk_regime']} · Horario Bolivia (BOT UTC-4).",
         },
         "currency_strength": strength,
+        "institutional_flow": inst_flow,
         "streaks": streaks_summary,
         "day_streaks": day_streaks_summary,
         "calendar": calendar,
@@ -1592,7 +1753,7 @@ def main():
     }
 
     save_json_atomic("data.json", payload)
-    print(f"Actualizado LATICCE v16.24 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
+    print(f"Actualizado LATICCE v16.26 ({len(assets_out)} activos · Swing {streaks_summary['wins']}W/{streaks_summary['losses']}L · Day {day_streaks_summary['wins']}W/{day_streaks_summary['losses']}L)")
 
 
 if __name__ == "__main__":
