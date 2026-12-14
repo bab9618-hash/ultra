@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.25</title>
+  <title>LATICCE · Red Neuronal v16.26</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -166,10 +166,12 @@
           <div class="flex flex-wrap items-center gap-2 text-[9px] mt-0.5">
             <span id="last-updated" class="text-slate-300">Sincronizando...</span>
             <span id="live-feed-badge" class="text-emerald-400 font-bold">● LIVE</span>
+            <span id="stale-data-badge" class="hidden px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">DESFASADO</span>
           </div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+        <button type="button" onclick="forceRefreshData()" id="refresh-data-btn" title="Forzar actualización de datos" class="px-2.5 py-1 rounded-lg border border-sky-500/50 bg-[#091830] text-sky-200 hover:border-sky-300 text-[10px] font-bold">🔄 ACTUALIZAR</button>
         <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
         <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-cyan-300 hover:border-cyan-400 text-[10px] font-bold">🎙️ TIMBRE</button>
         <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-slate-300 text-[10px]">VOZ ON</button>
@@ -473,6 +475,36 @@
       const hh = String(bo.getUTCHours()).padStart(2, '0');
       const mm = String(bo.getUTCMinutes()).padStart(2, '0');
       return `${hh}:${mm}`;
+    }
+
+    function parseDataTimestampMs(dObj) {
+      if (!dObj) return 0;
+      if (Number(dObj.generated_at) > 0) return Number(dObj.generated_at) * 1000;
+      const raw = String(dObj.last_updated_utc || dObj.last_updated || '');
+      const mUtc = raw.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s+UTC/i);
+      if (mUtc) return Date.UTC(Number(mUtc[1]), Number(mUtc[2]) - 1, Number(mUtc[3]), Number(mUtc[4]), Number(mUtc[5]));
+      const mBo = raw.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s+BOT/i);
+      if (mBo) return Date.UTC(Number(mBo[1]), Number(mBo[2]) - 1, Number(mBo[3]), Number(mBo[4]) + 4, Number(mBo[5]));
+      return 0;
+    }
+
+    function updateStaleIndicator() {
+      const badge = document.getElementById('stale-data-badge');
+      const feedBadge = document.getElementById('live-feed-badge');
+      if (!badge || !data) return;
+      const tsMs = parseDataTimestampMs(data);
+      if (!tsMs) { badge.classList.add('hidden'); return; }
+      const diffMins = Math.floor((Date.now() - tsMs) / 60000);
+      if (diffMins >= 20) {
+        const hrs = Math.floor(diffMins / 60);
+        const rem = diffMins % 60;
+        badge.textContent = hrs > 0 ? `RETRAZO ${hrs}h ${rem}m` : `RETRAZO ${diffMins}m`;
+        badge.classList.remove('hidden');
+        if (feedBadge) { feedBadge.textContent = '● CACHÉ'; feedBadge.className = 'text-amber-400 font-bold'; }
+      } else {
+        badge.classList.add('hidden');
+        if (feedBadge) { feedBadge.textContent = '● LIVE'; feedBadge.className = 'text-emerald-400 font-bold'; }
+      }
     }
 
     (function initBootNeuralNet() {
@@ -1825,7 +1857,6 @@
       const chartW = W - padL - padR, chartH = H - padT - padB;
       if (!rawCandles.length) return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><text x="50%" y="50%" fill="#94a3b8" text-anchor="middle" font-size="13">Sin velas disponibles</text></svg>`;
 
-      // Aplica zoom horizontal de velas y zoom vertical focalizado alrededor del precio/setup
       const visibleCount = Math.max(12, Math.min(rawCandles.length, Math.round(rawCandles.length / chartZoom)));
       const candles = rawCandles.slice(-visibleCount);
 
@@ -2179,6 +2210,7 @@
       else if (hh >= 8 && hh < 12) sessionTag = 'NY';
       else if (hh >= 20 || hh < 2) sessionTag = 'ASIA';
       kz.textContent = `🇧🇴 BOT ${hhStr}:${mi} · ${sessionTag}`;
+      updateStaleIndicator();
     }
     setInterval(updateBoliviaClock, 15000);
     updateBoliviaClock();
@@ -2215,17 +2247,39 @@
       }, 4000);
     }
 
-    async function loadData() {
+    async function forceRefreshData() {
+      const btn = document.getElementById('refresh-data-btn');
+      if (btn) { btn.textContent = '⏳...'; btn.disabled = true; }
       try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+      } catch (_) {}
+      await loadData(true);
+      if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; }
+    }
+
+    async function loadData(isManual = false) {
+      const updEl = document.getElementById('last-updated');
+      if (isManual && updEl) updEl.textContent = 'Actualizando...';
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+        });
         data = await res.json();
-        const updEl = document.getElementById('last-updated');
         if (updEl) {
           const syncBo = (data.last_updated && String(data.last_updated).includes('BOT'))
             ? data.last_updated
             : formatBoliviaFromUnix(0, data.last_updated_utc || data.last_updated);
           updEl.textContent = syncBo ? `ACT. ${syncBo}` : 'ACT. BOT';
         }
+        updateStaleIndicator();
         const track = document.getElementById('live-ticker-track');
         if (track && Array.isArray(data.assets)) {
           const items = data.assets.slice(0, 14).map(a => `<span><strong>${a.symbol}</strong> ${a.price} <span class="${a.chg_day >= 0 ? 'text-emerald-400' : 'text-red-400'}">(${a.chg_day >= 0 ? '+' : ''}${a.chg_day}%)</span></span>`).join('');
@@ -2247,20 +2301,20 @@
           renderPanelUltron();
         }
       } catch (err) {
-        const updEl = document.getElementById('last-updated');
         if (updEl) updEl.textContent = 'Sin conexión';
       }
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
     }
 
     document.getElementById('agent-core-visual').innerHTML = renderAgentCoreSVG('jarvis');
-    startBootAutoTimer();
+    renderQuickReplies('jarvis');
     loadData();
+    setInterval(() => loadData(false), 60000);
     if (ghToken) { syncJournalFromCloud(); syncCourseFromCloud(); }
-    setInterval(loadData, 120000);
+    startBootAutoTimer();
   </script>
 </body>
 </html>
