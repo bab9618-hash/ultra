@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#061021" />
+  <title>F.R.I.D.A.Y. · Academia Institucional LATICCE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #061021; color: #e2e8f0; font-family: 'Inter', sans-serif; margin: 0; }
+    .font-hud { font-family: 'Orbitron', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .card-panel { background: rgba(9, 24, 48, 0.94); border: 1px solid rgba(30, 58, 95, 0.85); }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased selection:bg-purple-400 selection:text-slate-950">
+
+  <header class="sticky top-0 z-30 bg-[#061021]/95 border-b border-blue-900/70 backdrop-blur">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 hover:bg-sky-500 hover:text-slate-950 font-mono-code font-bold text-xs">◂ VOLVER A LATICCE</a>
+        <div>
+          <div class="font-hud text-xs sm:text-sm font-black tracking-wider text-purple-300">🟣 ACADEMIA F.R.I.D.A.Y.</div>
+          <div id="hdr-progress" class="text-[11px] font-mono-code text-slate-400">PROGRESO: 0/28 MÓDULOS</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 font-mono-code text-xs">
+        <button type="button" onclick="configureCloudToken()" id="sync-btn" class="px-2.5 py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold">☁️ SYNC NUBE</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Selector rápido de módulos -->
+    <section class="card-panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-hud text-xs font-bold text-sky-300">📚 CATÁLOGO DE MÓDULOS (28)</span>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono-code">
+          <button type="button" onclick="setCatFilter('ALL')" class="cbtn px-2.5 py-1 rounded bg-purple-500 text-black font-bold" data-c="ALL">TODOS (28)</button>
+          <button type="button" onclick="setCatFilter('EXPERT')" class="cbtn px-2.5 py-1 rounded bg-[#061021] border border-amber-400/60 text-amber-300 font-bold" data-c="EXPERT">🏛️ MACRO EXPERTO (5)</button>
+          <button type="button" onclick="setCatFilter('MACRO')" class="cbtn px-2.5 py-1 rounded bg-[#061021] border border-sky-500/50 text-sky-300" data-c="MACRO">🌐 MACRO PRO (12)</button>
+          <button type="button" onclick="setCatFilter('TECH')" class="cbtn px-2.5 py-1 rounded bg-[#061021] border border-purple-500/50 text-purple-300" data-c="TECH">🎯 SMC (6)</button>
+          <button type="button" onclick="setCatFilter('PLATFORM')" class="cbtn px-2.5 py-1 rounded bg-[#061021] border border-emerald-500/50 text-emerald-300" data-c="PLATFORM">⚡ LATICCE (5)</button>
+        </div>
+      </div>
+      <div id="module-pills" class="flex gap-2 overflow-x-auto pb-1 font-mono-code text-xs"></div>
+    </section>
+
+    <!-- Aula principal -->
+    <article class="card-panel rounded-2xl p-5 sm:p-7 space-y-5 border border-purple-500/40">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="mod-badge" class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono-code text-[11px] font-bold">MACRO EXPERTO</span>
+            <span id="mod-status" class="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-code text-[11px] font-bold">⏳ PENDIENTE</span>
+          </div>
+          <h1 id="mod-title" class="font-hud text-lg sm:text-2xl font-black text-white pt-1">--</h1>
+          <p id="mod-summary" class="text-xs sm:text-sm text-sky-300 font-medium">--</p>
+        </div>
+      </div>
+
+      <!-- Reproductor de Audio F.R.I.D.A.Y. -->
+      <div class="bg-[#040c1a] border border-purple-500/50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🎙️</span>
+          <div>
+            <div class="font-hud text-xs font-bold text-purple-300">NARRADOR DE VOZ F.R.I.D.A.Y.</div>
+            <div id="audio-status" class="text-[11px] font-mono-code text-slate-400">Listo para leer la clase completa en voz alta</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 font-mono-code text-xs">
+          <button type="button" onclick="playLessonAudio()" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold">▶️ ESCUCHAR</button>
+          <button type="button" onclick="togglePauseAudio()" id="pause-btn" class="px-2.5 py-1.5 rounded-lg bg-[#091830] border border-purple-400/50 text-purple-200 font-bold">⏸️ PAUSA</button>
+          <button type="button" onclick="stopLessonAudio()" class="px-2.5 py-1.5 rounded-lg bg-[#091830] border border-red-400/50 text-red-300 font-bold">⏹️ PARAR</button>
+          <select id="speech-rate" onchange="restartIfSpeaking()" class="px-2 py-1.5 rounded-lg bg-[#091830] border border-blue-800 text-sky-200 font-bold">
+            <option value="0.92">0.9x</option>
+            <option value="1.02" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.30">1.3x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Contenido profundo -->
+      <div id="mod-body" class="space-y-4 text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line"></div>
+
+      <!-- Caso práctico institucional -->
+      <div class="bg-[#071833] border border-sky-500/40 rounded-xl p-4 sm:p-5 space-y-2">
+        <div class="font-hud text-xs font-bold text-sky-300 tracking-wider">📊 CASO PRÁCTICO DE MESA INSTITUCIONAL</div>
+        <div id="mod-example" class="text-xs sm:text-sm text-sky-100 leading-relaxed whitespace-pre-line"></div>
+      </div>
+
+      <!-- Regla de oro -->
+      <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl p-4 text-xs sm:text-sm text-amber-200 font-bold" id="mod-rule"></div>
+
+      <!-- Navegación entre lecciones -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-blue-900/70 font-mono-code text-xs">
+        <button type="button" onclick="navigateModule(-1)" class="px-3.5 py-2 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 hover:border-sky-400">◂ MÓDULO ANTERIOR</button>
+        <button type="button" onclick="navigateModule(1)" class="px-3.5 py-2 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 hover:border-sky-400">SIGUIENTE MÓDULO ▸</button>
+      </div>
+    </article>
+
+    <!-- Examen de certificación -->
+    <section class="card-panel rounded-2xl p-5 sm:p-7 space-y-4 border border-emerald-500/40">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
+        <div>
+          <h2 class="font-hud text-sm sm:text-base font-bold text-emerald-300">📝 EXAMEN DE CERTIFICACIÓN DEL MÓDULO</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Al aprobar, el módulo se marcará automáticamente como completado en LATICCE.</p>
+        </div>
+        <button type="button" onclick="reshuffleCurrentQuiz()" class="px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 font-mono-code text-[11px]">🔀 MEZCLAR OPCIONES</button>
+      </div>
+
+      <div id="quiz-container" class="space-y-3.5 text-xs sm:text-sm"></div>
+      <div id="quiz-feedback" class="hidden rounded-xl p-4 text-xs sm:text-sm font-bold"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button type="button" onclick="submitExam()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-code font-bold text-xs">✔ ENVIAR EXAMEN Y REGISTRAR EN LATICCE</button>
+        <a href="./index.html" class="px-4 py-2.5 rounded-xl bg-[#061021] border border-sky-400/50 text-sky-200 font-mono-code font-bold text-xs">VOLVER AL PANEL ▸</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GH_OWNER = 'bab9618-hash';
+    const GH_REPO = 'ultra';
+    const GH_BRANCH = 'principal';
+    const GH_COURSE_PATH = 'course_progress.json';
+
+    const LESSONS = [
+      {
+        id: 1, cat: 'PLATFORM',
+        title: '1. Cabina Neuronal y Roles de los 7 Agentes',
+        summary: 'Arquitectura completa de LATICCE y cómo cruzar cada filtro antes de ejecutar.',
+        body: 'LATICCE funciona como una mesa de dinero institucional dividida en 7 especialistas que auditan cada activo desde un ángulo distinto antes de arriesgar capital:\n\n1. JARVIS (Director de Operaciones): Ordena los 28 activos por probabilidad matemática y confluencia macro-técnica.\n2. VISIÓN (Economía, Tasas y Flujo Institucional): Analiza el índice DXY, los bonos US10Y, la fuerza relativa de cada divisa, la inyección/retiro de liquidez y los eventos de calendario.\n3. ULTRÓN (Estructura y Liquidez): Identifica Order Blocks (OB), Fair Value Gaps (FVG), liquidez externa (BSL/SSL), el equilibrio EQ-50% y las entradas rápidas en 15M/1H (Ultrón Day).\n4. E.D.I.T.H. (Matemática y Gestión de Riesgo): Calcula distancia en pips, Stop Loss estructural, Gatillo Break Even (+1R) y objetivos TP1 / TP2.\n5. F.R.I.D.A.Y. (Academia Institucional): Tu aula de formación continua con certificación automática.\n6. KAREN y H.O.M.E.R. (Auditoría y Estadística): Registran tu bitácora y miden la tasa real de acierto semanal en Swing y Day.',
+        example: 'Flujo profesional antes de abrir orden:\n• Paso 1: Revisa en JARVIS el activo con mayor confluencia.\n• Paso 2: Confirma en VISIÓN que no exista noticia roja en los próximos 15 minutos.\n• Paso 3: Copia en ULTRÓN los niveles exactos de Entrada, Stop Loss, Gatillo BE y TP1.',
+        rule: 'Regla LATICCE: Jamás abras una orden sin validar estructura + fuerza relativa + riesgo fijo.',
+        quiz: [
+          { q: '¿Qué agente audita la fuerza de divisas, bonos US10Y y flujo de liquidez?', opts: ['VISIÓN', 'H.O.M.E.R.', 'KAREN'], ans: 0 },
+          { q: '¿Qué representa el Gatillo BE (+1R) calculado por E.D.I.T.H.?', opts: ['El punto donde mueves el Stop Loss al precio de entrada para eliminar riesgo', 'El cierre total de la cuenta', 'La comisión del broker'], ans: 0 },
+          { q: '¿Qué temporalidades analiza ULTRÓN DAY?', opts: ['15 minutos (15M) y 1 hora (1H) a favor de la tendencia mayor', 'Gráfico mensual', 'Gráfico anual'], ans: 0 }
+        ]
+      },
+      {
+        id: 2, cat: 'PLATFORM',
+        title: '2. Operativa Swing vs. Ultrón Day (Scalping a Favor)',
+        summary: 'Diferencia estructural entre recorridos multi-día y reentradas intradía de alta precisión.',
+        body: 'LATICCE separa el análisis en dos motores complementarios que comparten una regla inviolable: nunca operar en contra de la corriente semanal y diaria.\n\n• MOTOR SWING (4H / 1D): Busca bloques institucionales profundos en zona Descuento (<EQ50) o Prima (>EQ50) con objetivos amplios (TP1 a 1:2.0 y TP2 Swing a 1:3.5).\n• MOTOR ULTRÓN DAY (15M / 1H): Cuando un activo ya arrancó con fuerza en Swing y dejó atrás su bloque diario, Ultrón Day busca retrocesos frescos en 15M/1H dentro de la misma tendencia para capturar impulsos intradía rápidos.',
+        example: 'Si USDJPY tiene tendencia Semanal y Diaria alcista, pero el precio ya subió lejos del bloque 4H:\n• JARVIS marcará el par para reentrada.\n• ULTRÓN DAY detectará un FVG o Order Block limpio en 15M para incorporar compras con Stop corto.',
+        rule: 'Regla LATICCE: Usa Ultrón Day para subirte a tendencias vivas en retroceso, nunca para intentar adivinar techos o pisos en contra.',
+        quiz: [
+          { q: '¿Cuál es la regla común entre Ultrón Swing y Ultrón Day?', opts: ['Ambos operan estrictamente a favor de la tendencia mayor (Semanal y Diaria)', 'Ultrón Day opera en contra de la tendencia', 'Ninguno usa Stop Loss'], ans: 0 },
+          { q: '¿Qué objetivo matemático tiene TP2 / SWING en LATICCE?', opts: ['Ratio 1:3.5 respecto al riesgo inicial', 'Ratio 1:0.5', 'Sin objetivo'], ans: 0 },
+          { q: '¿Cuándo es ideal usar Ultrón Day?', opts: ['Cuando la tendencia mayor ya arrancó y buscamos una reentrada precisa en 15M/1H', 'Durante noticias rojas', 'Los domingos por la tarde'], ans: 0 }
+        ]
+      },
+      {
+        id: 3, cat: 'PLATFORM',
+        title: '3. Lectura de Tarjetas: Van Juntos, Precaución y ¿Por qué?',
+        summary: 'Cómo interpretar en segundos las alertas visuales y filtros de riesgo.',
+        body: 'Cada tarjeta de activo resume múltiples capas de datos:\n\n• ✔ VAN JUNTOS: La dirección del gráfico y la fuerza relativa de las monedas coinciden plenamente.\n• ⚠️ CON PRECAUCIÓN: La estructura es válida, pero existe un factor de riesgo adicional (noticia de alto impacto hoy, retroceso en curso o semana lateral). En ese caso se recomienda reducir el lotaje a la mitad.\n• Botón ¿Por qué?: Despliega la explicación en lenguaje claro, el flujo de fondos, la huella en el gráfico y si existe divergencia SMT.',
+        example: 'Si EURUSD marca VENTA con ✔ VAN JUNTOS pero tiene aviso ⚠️ CON PRECAUCIÓN por dato CPI de EE. UU.:\n• Significa que la dirección es correcta, pero debes evitar entrar 15 minutos antes de la noticia o usar medio riesgo.',
+        rule: 'Regla LATICCE: Ante cualquier etiqueta ⚠️ CON PRECAUCIÓN, reduce tu riesgo operativo al 50% de tu plan habitual.',
+        quiz: [
+          { q: '¿Qué indica la etiqueta ✔ VAN JUNTOS?', opts: ['Alineación total entre la dirección técnica del gráfico y la fuerza económica de las divisas', 'Que el mercado está cerrado', 'Que debes cerrar la operación'], ans: 0 },
+          { q: '¿Qué acción debes tomar ante una tarjeta con ⚠️ CON PRECAUCIÓN?', opts: ['Reducir el tamaño de posición a la mitad o esperar a que pase la noticia', 'Duplicar el riesgo', 'Eliminar el Stop Loss'], ans: 0 },
+          { q: '¿Qué información muestra el desplegable ¿Por qué??', opts: ['La razón macro-técnica, huella institucional y posibles divergencias SMT', 'El saldo de tu banco', 'Noticias deportivas'], ans: 0 }
+        ]
+      },
+      {
+        id: 4, cat: 'PLATFORM',
+        title: '4. Gestión de Capital, Gatillo BE (+1R) y Piramidación',
+        summary: 'Matemática de supervivencia institucional para proteger el capital.',
+        body: 'La rentabilidad sostenida depende de controlar las pérdidas cuando el mercado gira:\n\n1. Riesgo Fijo: Arriesga entre 0.5% y 1.0% por operación calculando el lotaje según la distancia en pips al Stop Loss.\n2. Gatillo BE (+1R): Cuando el precio avanza a favor exactamente la misma distancia del Stop Loss, mueve tu Stop al punto de entrada (Break Even).\n3. Piramidación Swing: Solo puedes añadir una segunda entrada si la operación base ya está protegida en Break Even y la estructura 1D/4H sigue intacta.',
+        example: 'Cuenta de $2,000 USD con 1% de riesgo ($20 USD):\n• Entrada 1.1000, Stop 1.0980 (20 pips = $20).\n• Al llegar a 1.1020 (+20 pips = +1R), mueves Stop a 1.1000. Tu riesgo pasa a $0.',
+        rule: 'Regla LATICCE: Ninguna operación que haya alcanzado +1R debe convertirse en pérdida.',
+        quiz: [
+          { q: '¿Cuándo se activa el movimiento de Stop Loss a Break Even?', opts: ['Cuando el precio alcanza el Gatillo BE (+1R)', 'Apenas abres la orden', 'Después de tocar Stop Loss'], ans: 0 },
+          { q: '¿Cuál es el requisito obligatorio antes de piramidar (añadir) una segunda entrada Swing?', opts: ['Que la primera orden ya esté protegida en Break Even', 'Que la primera orden esté en pérdida', 'Que no haya Stop Loss'], ans: 0 },
+          { q: '¿Por qué el lotaje debe variar según los pips de Stop Loss?', opts: ['Para mantener siempre el mismo porcentaje de riesgo monetario en cada trade', 'Para ganar siempre lo mismo sin importar el par', 'No debe variar'], ans: 0 }
+        ]
+      },
+      {
+        id: 5, cat: 'PLATFORM',
+        title: '5. Auditoría de Rachas Binarias (SWING y DAY)',
+        summary: 'Metodología de evaluación transparente sin maquillaje estadístico.',
+        body: 'En 🔥 RACHAS, LATICCE evalúa por separado el rendimiento semanal de Swing y de Ultrón Day:\n\n• Solo se contabilizan operaciones donde el precio tocó realmente el precio de Entrada.\n• Si tras tocar Entrada llega a TP1 -> +1 GANADA (WIN).\n• Si tras tocar Entrada llega a Stop Loss -> +1 PERDIDA (LOSS).\n• Si el precio se escapa sin tocar Entrada -> pasa a NO CONTADAS.\n• El contador se reinicia cada lunes a las 07:00 AM hora Bolivia (apertura de Nueva York).',
+        example: 'De 12 señales generadas: 8 tocaron Entrada (6 llegaron a TP1, 2 tocaron Stop) y 4 nunca tocaron Entrada.\n• Efectividad auditada = 6 / 8 = 75%.',
+        rule: 'Regla LATICCE: Evalúa tu desempeño por bloques semanales completos, nunca por una sola operación aislada.',
+        quiz: [
+          { q: '¿Qué condición debe cumplirse para que una señal cuente como Ganada o Perdida en Rachas?', opts: ['El precio debe haber tocado primero el nivel de Entrada antes de alcanzar TP1 o Stop', 'Basta con que el precio se acerque', 'Todas cuentan automáticamente'], ans: 0 },
+          { q: '¿Cuándo se reinician los marcadores semanales?', opts: ['Cada lunes a las 07:00 AM hora Bolivia (BOT)', 'Cada 2 horas', 'Una vez al año'], ans: 0 },
+          { q: '¿Por qué se separan las rachas de Swing y Ultrón Day?', opts: ['Para medir con precisión la efectividad independiente de cada temporalidad', 'Por estética', 'Porque usan monedas distintas'], ans: 0 }
+        ]
+      },
+      {
+        id: 6, cat: 'TECH',
+        title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real',
+        summary: 'Lectura institucional de máximos, mínimos y cambios reales de flujo.',
+        body: 'La estructura de mercado mide quién controla la liquidez:\n\n• BOS (Break of Structure): Cierre de vela con cuerpo más allá del máximo anterior (tendencia alcista) o mínimo anterior (tendencia bajista). Confirma continuidad.\n• CHoCH (Change of Character): Primera ruptura con cuerpo del último mínimo válido en tendencia alcista (o último máximo válido en bajista). Señala cambio de intención institucional.',
+        example: 'En tendencia bajista, el precio marca un mínimo y luego cierra con cuerpo por encima del último máximo que originó ese mínimo: ese CHoCH alcista autoriza buscar compras en el bloque de origen.',
+        rule: 'Regla SMC: Un pinchazo con mecha sin cierre de cuerpo es una toma de liquidez, NO una ruptura de estructura.',
+        quiz: [
+          { q: '¿Qué diferencia a un BOS de un CHoCH?', opts: ['BOS confirma continuidad de tendencia; CHoCH marca el primer giro de dirección', 'Son exactamente lo mismo', 'BOS solo ocurre en Oro'], ans: 0 },
+          { q: '¿Qué se exige para validar una ruptura de estructura?', opts: ['Cierre de vela con cuerpo más allá del nivel estructural', 'Solo una mecha rápida', 'Un gap de fin de semana'], ans: 0 },
+          { q: 'Si una mecha perfora un mínimo y cierra dentro del rango, ¿qué ocurrió?', opts: ['Una barrida de liquidez (Sweep), no un BOS bajista', 'Un BOS confirmado', 'Fin de la tendencia'], ans: 0 }
+        ]
+      },
+      {
+        id: 7, cat: 'TECH',
+        title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)',
+        summary: 'Identificación de zonas de acumulación y desequilibrio bancario.',
+        body: 'Los algoritmos institucionales dejan dos huellas al ejecutar órdenes grandes:\n\n• Order Block (OB): Última vela contraria antes de un desplazamiento fuerte que rompe estructura.\n• Fair Value Gap (FVG): Desequilibrio de 3 velas donde no existe solapamiento entre la mecha de la vela 1 y la mecha de la vela 3.\n• Confluencia OB + FVG: Cuando el impulso que nace del OB deja un FVG pegado, la probabilidad de reacción en el retesteo es máxima.',
+        example: 'Vela bajista en 4H seguida de expansión alcista con FVG que rompe un máximo anterior: al regresar el precio al 50% del conjunto OB + FVG, se activa la compra institucional.',
+        rule: 'Regla SMC: Prioriza siempre bloques con desplazamiento fuerte y FVG asociado frente a velas aisladas sin impulso.',
+        quiz: [
+          { q: '¿Qué define un Fair Value Gap (FVG)?', opts: ['Un vacío entre la mecha de la 1.ª vela y la 3.ª vela generado por un movimiento rápido', 'Tres velas iguales', 'Un cierre de mercado'], ans: 0 },
+          { q: '¿Cuál es la zona de mayor prioridad en LATICCE?', opts: ['Confluencia OB + FVG con ruptura de estructura', 'Cualquier soporte horizontal antiguo', 'Un cruce de medias móviles'], ans: 0 },
+          { q: '¿Dónde se ubica el Stop Loss en un Order Block?', opts: ['Detrás del extremo del bloque más margen de volatilidad (ATR)', 'En la mitad del bloque', 'Sin Stop Loss'], ans: 0 }
+        ]
+      },
+      {
+        id: 8, cat: 'TECH',
+        title: '8. Liquidez Externa (BSL / SSL) e Ingeniería de Trampas',
+        summary: 'Por qué el precio barre máximos y mínimos antes de iniciar el movimiento real.',
+        body: 'El mercado busca liquidez para emparejar órdenes institucionales:\n\n• BSL (Buy-Side Liquidity): Concentración de Stop Loss de vendedores encima de máximos iguales o techos evidentes.\n• SSL (Sell-Side Liquidity): Concentración de Stop Loss de compradores debajo de mínimos iguales o pisos evidentes.\n• El ciclo institucional típico es: Acumulación -> Manipulación (barrida de BSL o SSL) -> Expansión.',
+        example: 'Doble piso obvio en 1.0850 (SSL): el precio cae a 1.0842 barriendo stops y revierte con vela envolvente alcista hacia BSL.',
+        rule: 'Regla SMC: Nunca compres ni vendas en la ruptura inicial de un doble techo/piso sin esperar la reacción tras la barrida.',
+        quiz: [
+          { q: '¿Qué representan las siglas SSL?', opts: ['Sell-Side Liquidity: liquidez y stops acumulados debajo de mínimos', 'Stop Loss automático', 'Sesión de Londres'], ans: 0 },
+          { q: '¿Qué fase sigue habitualmente tras una barrida limpia de liquidez?', opts: ['Expansión en dirección contraria hacia la liquidez opuesta', 'Lateralidad eterna', 'Cierre del broker'], ans: 0 },
+          { q: '¿Por qué fallan las entradas en rupturas de soportes obvios?', opts: ['Porque suelen ser trampas de liquidez para capturar stops antes de revertir', 'Por error de plataforma', 'Porque el spread es cero'], ans: 0 }
+        ]
+      },
+      {
+        id: 9, cat: 'TECH',
+        title: '9. Equilibrio EQ-50%: Descuento vs. Prima',
+        summary: 'Filtro de valoración para comprar barato y vender caro.',
+        body: 'Dado un impulso institucional desde un mínimo (SSL) hasta un máximo (BSL):\n\n• El 50% exacto del rango se denomina Equilibrio (EQ-50%).\n• Debajo de EQ-50% = Zona Descuento (apta únicamente para COMPRAS).\n• Encima de EQ-50% = Zona Prima (apta únicamente para VENTAS).',
+        example: 'Rango 4H entre 2600 y 2700 en Oro: EQ-50% = 2650. Solo validamos compras en bloques ubicados debajo de 2650.',
+        rule: 'Regla SMC: Nunca compres en Zona Prima ni vendas en Zona Descuento en Swing Trading.',
+        quiz: [
+          { q: '¿Dónde debe ubicarse una compra institucional respecto a la línea EQ-50%?', opts: ['Por debajo de EQ-50% (Zona Descuento)', 'Por encima de EQ-50%', 'Exactamente en el techo'], ans: 0 },
+          { q: '¿Cómo se llama la mitad superior de un rango de precios?', opts: ['Zona Prima (Premium)', 'Zona Descuento', 'Zona Muerta'], ans: 0 },
+          { q: '¿Qué pasa si compras por encima de EQ-50%?', opts: ['Compras caro con recorrido limitado y mayor riesgo de retroceso', 'Aumenta la probabilidad de éxito', 'No afecta en nada'], ans: 0 }
+        ]
+      },
+      {
+        id: 10, cat: 'TECH',
+        title: '10. Killzones Horarias (Londres y Nueva York en BOT)',
+        summary: 'Sincronización con las ventanas de inyección de volumen bancario.',
+        body: 'El volumen institucional se concentra en ventanas horarias precisas (hora Bolivia BOT, UTC-4):\n\n• Asia (20:00 – 02:00 BOT): Acumulación y creación de rango.\n• Londres (03:00 – 07:00 BOT): Manipulación del rango asiático y expansión inicial.\n• Nueva York (08:00 – 12:00 BOT): Solapamiento con Europa, publicación de datos EE. UU. y mayor liquidez del día.',
+        example: 'Un bloque formado en Londres que es retesteado entre las 08:30 y 10:30 BOT tiene altísima tasa de ejecución.',
+        rule: 'Regla Horaria: Evita abrir operaciones nuevas después de las 15:00 BOT cuando cae la liquidez interbancaria.',
+        quiz: [
+          { q: '¿Qué ventana horaria corresponde a la Killzone de Nueva York en hora Bolivia?', opts: ['08:00 a 12:00 BOT', '21:00 a 23:00 BOT', '16:00 a 18:00 BOT'], ans: 0 },
+          { q: '¿Qué función cumple habitualmente la sesión de Asia?', opts: ['Acumular liquidez en un rango estrecho que será barrido en Londres', 'Generar el movimiento más grande del mes', 'Cerrar el mercado'], ans: 0 },
+          { q: '¿Por qué se evitan las últimas horas de la tarde?', opts: ['Baja liquidez, movimientos erráticos y ampliación de spreads', 'Demasiada volatilidad', 'Falta de gráficos'], ans: 0 }
+        ]
+      },
+      {
+        id: 11, cat: 'TECH',
+        title: '11. Confirmación en 15m y Disciplina Anti-FOMO',
+        summary: 'Ejecución paciente en bloques y uso de operaciones fijadas.',
+        body: 'El FOMO destruye cuentas al entrar tarde cuando el impulso ya ocurrió.\n\n1. Espera el retroceso a la zona marcada (ENT).\n2. En 15M observa absorción por mecha o envolvente a favor.\n3. Usa 📌 FIJAR OPERACIÓN en Ultrón para mantener tus niveles estables.',
+        example: 'Si el precio ya avanzó 60% hacia TP1 sin ti, deja pasar la oportunidad y espera el siguiente bloque.',
+        rule: 'Regla de Ejecución: El mercado siempre ofrece nuevas oportunidades; proteger tu capital es la prioridad #1.',
+        quiz: [
+          { q: '¿Cuál es el síntoma principal del FOMO?', opts: ['Entrar tarde persiguiendo una vela grande por miedo a perder el movimiento', 'Esperar con orden límite en el bloque', 'Mover el Stop a Break Even'], ans: 0 },
+          { q: '¿Qué confirma en 15M que un bloque está defendiendo el precio?', opts: ['Mecha de rechazo o vela envolvente en dirección del setup', 'Ruptura con cuerpo en contra', 'Ausencia total de movimiento'], ans: 0 },
+          { q: '¿Para qué sirve 📌 FIJAR OPERACIÓN?', opts: ['Congelar en pantalla tus niveles de Entrada, Stop y TP mientras gestionas el trade', 'Cancelar el Stop Loss', 'Cambiar de cuenta'], ans: 0 }
+        ]
+      },
+      {
+        id: 12, cat: 'MACRO',
+        title: '12. Bancos Centrales: Hawkish vs. Dovish',
+        summary: 'Política monetaria y flujos de capital hacia divisas con mayor rendimiento.',
+        body: 'Los bancos centrales controlan el precio del dinero mediante tasas de interés:\n\n• Hawkish (Restrictivo): Prioriza combatir la inflación subiendo o sosteniendo tasas altas -> Fortalece la divisa.\n• Dovish (Acomodaticio): Prioriza estimular el crecimiento bajando tasas -> Debilita la divisa.',
+        example: 'Fed Hawkish (4.25%) vs. BoJ Dovish (0.25%) genera flujo estructural alcista en USDJPY.',
+        rule: 'Regla Macro: El capital institucional siempre migra hacia la divisa con mayor tasa real y postura más restrictiva.',
+        quiz: [
+          { q: '¿Qué postura adopta un banco central que sube tasas para frenar inflación?', opts: ['Hawkish (restrictiva), fortaleciendo su moneda', 'Dovish', 'Neutral'], ans: 0 },
+          { q: '¿Qué efecto tiene un recorte inesperado de tasas sobre una divisa?', opts: ['La debilita al reducir su atractivo de rendimiento', 'La fortalece de inmediato', 'No tiene impacto'], ans: 0 },
+          { q: '¿Qué banco central dirige la política monetaria del USD?', opts: ['La Reserva Federal (Fed / FOMC)', 'El BCE', 'El BoJ'], ans: 0 }
+        ]
+      },
+      {
+        id: 13, cat: 'MACRO',
+        title: '13. Índice DXY y Bonos US10Y: La Brújula del Dólar',
+        summary: 'Correlación directa con Oro (XAUUSD) y pares mayores.',
+        body: 'El DXY mide la fuerza del USD frente a 6 divisas principales (EUR pesa 57.6%).\n\n• DXY subiendo + US10Y subiendo = Fortaleza del Dólar -> Presión bajista en XAUUSD, EURUSD, GBPUSD y alcista en USDJPY.\n• DXY cayendo + US10Y cayendo = Debilidad del Dólar -> Impulso alcista en Oro y pares XXX/USD.',
+        example: 'Cuando DXY alcanza máximos de varios meses (ej. 105.70) impulsado por la Fed, las compras en Oro contra tendencia tienen altísimo riesgo.',
+        rule: 'Regla Macro: Jamás compres Oro ni EURUSD si DXY y US10Y están rompiendo resistencias al alza simultáneamente.',
+        quiz: [
+          { q: '¿Qué divisa tiene mayor peso dentro del cálculo del índice DXY?', opts: ['El Euro (EUR, ~57.6%)', 'El Peso Mexicano', 'El Dólar Australiano'], ans: 0 },
+          { q: '¿Qué suele ocurrir con XAUUSD cuando suben con fuerza el DXY y los bonos US10Y?', opts: ['Sufre presión bajista', 'Sube sin límite', 'No reacciona'], ans: 0 },
+          { q: '¿Qué par tiende a subir junto con los bonos US10Y?', opts: ['USDJPY', 'EURUSD', 'AUDUSD'], ans: 0 }
+        ]
+      },
+      {
+        id: 14, cat: 'MACRO',
+        title: '14. Noticias Rojas: CPI, NFP y Gestión de Volatilidad',
+        summary: 'Protocolo institucional ante datos de inflación y empleo.',
+        body: 'Los datos de alto impacto reajustan en segundos las expectativas de tasas:\n\n• CPI (Inflación): Si supera lo esperado, sube DXY y caen índices/Oro.\n• NFP (Empleo EE. UU.): Primer viernes de cada mes; genera barridas de liquidez en ambos sentidos.\n• Protocolo: No abrir órdenes 15 minutos antes ni durante los primeros 15 minutos posteriores.',
+        example: 'Si tienes una posición abierta con +0.8R antes del CPI, asegúrala o reduce exposición.',
+        rule: 'Regla Macro: Las noticias rojas son catalizadores para el precio, no momentos para apostar sin confirmación.',
+        quiz: [
+          { q: '¿Qué mide el indicador CPI?', opts: ['La inflación al consumidor', 'El desempleo agrícola', 'Las reservas de petróleo'], ans: 0 },
+          { q: '¿Qué ventana de seguridad se aplica alrededor de una noticia roja?', opts: ['Evitar entradas 15 minutos antes y 15 minutos después del dato', 'Entrar 1 minuto antes', 'Quitar el Stop Loss'], ans: 0 },
+          { q: '¿Qué ocurre con el spread durante el NFP?', opts: ['Se amplía drásticamente por retiro momentáneo de liquidez', 'Baja a cero', 'Permanece fijo'], ans: 0 }
+        ]
+      },
+      {
+        id: 15, cat: 'MACRO',
+        title: '15. Sentimiento Global: Risk-On vs. Risk-Off',
+        summary: 'Rotación intermercado entre activos de crecimiento y refugios.',
+        body: 'El apetito global divide los activos en dos bloques:\n\n• Risk-On (Optimismo): Suben S&P 500, Nasdaq (USTEC), AUD, NZD y CAD.\n• Risk-Off (Miedo / Aversión): Suben USD, JPY, CHF y Oro (XAUUSD).',
+        example: 'Si el S&P 500 cae -3% en la semana y sube la volatilidad, estamos en Risk-Off: prioriza ventas en cruces con AUD/NZD.',
+        rule: 'Regla Macro: AUDJPY es el termómetro más rápido del sentimiento Risk-On/Risk-Off.',
+        quiz: [
+          { q: '¿Qué activos lideran en un entorno Risk-Off?', opts: ['Refugios: USD, JPY, CHF y Oro', 'Índices tecnológicos y AUD', 'Criptomonedas pequeñas'], ans: 0 },
+          { q: '¿Qué par actúa como termómetro directo entre apetito de riesgo y refugio?', opts: ['AUDJPY', 'EURGBP', 'USDCAD'], ans: 0 },
+          { q: '¿Qué ocurre con AUD y NZD cuando las bolsas mundiales caen fuerte?', opts: ['Tienden a debilitarse por aversión al riesgo', 'Suben con fuerza', 'No cambian'], ans: 0 }
+        ]
+      },
+      {
+        id: 16, cat: 'MACRO',
+        title: '16. Fuerza Relativa: Emparejamiento Asimétrico',
+        summary: 'Cómo enfrentar la moneda más fuerte contra la más débil.',
+        body: 'El secreto de las tendencias limpias es evitar pares empatados (Fuerte vs. Fuerte o Neutral vs. Neutral) y seleccionar siempre asimetría máxima: FUERTE contra DÉBIL.',
+        example: 'Si CAD está FUERTE y CHF está DÉBIL, CADCHF ofrece recorrido limpio sin depender del ruido del Dólar.',
+        rule: 'Regla Macro: Exige siempre coherencia entre fuerza relativa y dirección técnica.',
+        quiz: [
+          { q: '¿Qué combinación ofrece tendencias más limpias?', opts: ['Divisa FUERTE frente a divisa DÉBIL', 'NEUTRAL frente a NEUTRAL', 'FUERTE frente a FUERTE'], ans: 0 },
+          { q: '¿Qué suele ocurrir cuando operas Fuerte contra Fuerte?', opts: ['Consolidación o rango lateral con falsas rupturas', 'Tendencia explosiva', 'Cero volatilidad'], ans: 0 },
+          { q: '¿Dónde consultas la tabla de fuerza relativa en LATICCE?', opts: ['En VISIÓN -> Resumen y Cuadrante', 'En el diario de Karen', 'En el reloj BOT'], ans: 0 }
+        ]
+      },
+      {
+        id: 17, cat: 'MACRO',
+        title: '17. Curva de Tipos (Yield Curve) e Inversión 2s10s',
+        summary: 'Señales tempranas de ciclo económico en el mercado de bonos.',
+        body: 'Comparar el bono de 2 años (US02Y, expectativas Fed) frente al de 10 años (US10Y, crecimiento futuro) revela la salud del ciclo.\n\n• Curva Invertida (US02Y > US10Y): Anticipa desaceleración.\n• Desinversión (caída rápida de US02Y): Anticipa recortes de tasas y debilidad futura del USD.',
+        example: 'Cuando US02Y cae más rápido que US10Y, los fondos comienzan a rotar hacia Oro y divisas frente al USD.',
+        rule: 'Regla Macro Pro: US02Y manda sobre el corto plazo de la Fed; US10Y sobre el crecimiento a largo plazo.',
+        quiz: [
+          { q: '¿Qué significa una inversión de la curva 2s10s?', opts: ['El rendimiento a 2 años supera al de 10 años, señalando tensión monetaria', 'El Oro vale más que el Dólar', 'La Fed cerró'], ans: 0 },
+          { q: '¿Qué bono refleja más directamente los próximos movimientos de la Fed?', opts: ['El bono a 2 años (US02Y)', 'El bono a 30 años', 'Ninguno'], ans: 0 },
+          { q: '¿Qué ocurre cuando US02Y cae con fuerza por expectativa de recortes?', opts: ['El Dólar pierde soporte de tasas', 'El Dólar se dispara', 'Sube la inflación al instante'], ans: 0 }
+        ]
+      },
+      {
+        id: 18, cat: 'MACRO',
+        title: '18. Tasas Reales vs. Tasas Nominales (Motor del Oro)',
+        summary: 'Por qué el rendimiento descontando inflación gobierna al XAUUSD.',
+        body: 'Tasa Real = Rendimiento Nominal (Bonos) − Inflación Esperada.\n\n• Si las Tasas Reales suben (tasas altas con inflación controlada), mantener Oro tiene alto costo de oportunidad -> XAUUSD cae.\n• Si las Tasas Reales caen o son negativas, el Oro actúa como reserva de valor y sube.',
+        example: 'Cuando la Fed sube tasas al 4.25% con proyección restrictiva y la inflación cede, las tasas reales suben y presionan al Oro.',
+        rule: 'Regla Macro Pro: El Oro responde a las Tasas Reales, no solo al titular de tasas nominales.',
+        quiz: [
+          { q: '¿Cómo se obtiene la Tasa Real?', opts: ['Restando la inflación esperada a la tasa nominal de los bonos', 'Sumando DXY y S&P 500', 'Dividiendo el precio del Oro entre 10'], ans: 0 },
+          { q: '¿Qué pasa con XAUUSD cuando suben las Tasas Reales?', opts: ['Tiende a caer porque los bonos ofrecen rendimiento real atractivo frente al metal', 'Sube verticalmente', 'No cambia'], ans: 0 },
+          { q: '¿Qué instrumento mide los bonos protegidos contra inflación en EE. UU.?', opts: ['TIPS', 'NFP', 'COT'], ans: 0 }
+        ]
+      },
+      {
+        id: 19, cat: 'MACRO',
+        title: '19. Flujos Comerciales, Materias Primas y Repatriación',
+        summary: 'Fundamentos estructurales detrás de CAD, AUD, NZD, JPY y CHF.',
+        body: '• CAD sigue el pulso del petróleo y energía.\n• AUD y NZD dependen de demanda industrial/agrícola de China y Asia.\n• JPY y CHF son divisas acreedoras: en crisis globales sus instituciones repatrían capital, fortaleciendo ambas monedas.',
+        example: 'Caída fuerte del petróleo + aversión al riesgo debilita al CAD frente al CHF y JPY.',
+        rule: 'Regla Macro Pro: Usa cruces sin USD (como CADCHF o AUDNZD) cuando el Dólar esté en consolidación.',
+        quiz: [
+          { q: '¿Por qué se fortalecen JPY y CHF en pánicos financieros?', opts: ['Por repatriación de capitales de países acreedores y búsqueda de refugio', 'Porque exportan petróleo', 'Por tener las tasas más altas'], ans: 0 },
+          { q: '¿Qué activo correlaciona positivamente con el CAD?', opts: ['El Petróleo', 'El cacao', 'El litio'], ans: 0 },
+          { q: '¿Qué economía asiática impacta más al AUD?', opts: ['China', 'India', 'Corea del Norte'], ans: 0 }
+        ]
+      },
+      {
+        id: 20, cat: 'MACRO',
+        title: '20. Triangulación Intermercado (Bonos · DXY · Oro · Yen)',
+        summary: 'Validación cruzada de 4 mercados en 20 segundos.',
+        body: 'Antes de ejecutar un trade Swing, verifica la alineación entre:\n1. US10Y\n2. DXY\n3. XAUUSD\n4. USDJPY\n\nSi US10Y y DXY suben juntos, USDJPY debe subir y XAUUSD/EURUSD deben ceder. Si uno diverge sin noticia, existe acumulación institucional oculta.',
+        example: 'Compra en USDJPY respaldada por ruptura alcista en US10Y y DXY = máxima confluencia.',
+        rule: 'Regla Macro Pro: Nunca ignores una divergencia clara entre bonos US10Y y el par que vas a operar.',
+        quiz: [
+          { q: 'En triangulación limpia, si US10Y y DXY suben, ¿cómo debe reaccionar USDJPY?', opts: ['Al alza', 'A la baja', 'Sin movimiento'], ans: 0 },
+          { q: '¿Qué 4 activos componen la triangulación base?', opts: ['US10Y, DXY, XAUUSD y USDJPY', 'BTC, ETH, SOL y XRP', 'Solo EURUSD'], ans: 0 },
+          { q: '¿Qué indica si DXY sube pero EURUSD se niega a caer?', opts: ['Divergencia institucional (SMT) que sugiere acumulación en EUR', 'Error de Internet', 'Cierre de mercado'], ans: 0 }
+        ]
+      },
+      {
+        id: 21, cat: 'MACRO',
+        title: '21. Las 4 Estaciones del Ciclo Económico',
+        summary: 'Asignación institucional de capital según crecimiento e inflación.',
+        body: '1. Expansión (Crecimiento sube, Inflación baja): Lideran bolsas (US30, USTEC) y divisas cíclicas (AUD, CAD).\n2. Sobrecalentamiento (Crecimiento alto, Inflación sube): Bancos centrales Hawkish -> Lidera USD y materias primas.\n3. Estanflación (Crecimiento cae, Inflación alta): Caen bolsas -> Lidera Oro (XAUUSD) y CHF.\n4. Recesión (Crecimiento cae, Inflación cae): Recortes de tasas -> Lideran Bonos, JPY y luego Oro.',
+        example: 'Cuando la inflación obliga a mantener tasas restrictivas mientras se enfrían los índices, entramos en transición entre Sobrecalentamiento y Estanflación.',
+        rule: 'Regla Macro Pro: Ajusta tus activos favoritos a la estación económica vigente.',
+        quiz: [
+          { q: '¿Qué caracteriza a la Estanflación?', opts: ['Estancamiento económico combinado con alta inflación', 'Crecimiento rápido y precios bajos', 'Deflación'], ans: 0 },
+          { q: '¿Qué activos destacan en Expansión?', opts: ['Índices bursátiles y divisas ligadas a materias primas', 'Solo refugios', 'Ninguno'], ans: 0 },
+          { q: '¿Qué hacen los bancos centrales en Recesión?', opts: ['Recortan tasas de interés para reactivar la economía', 'Suben tasas al 20%', 'Cierran las bolsas'], ans: 0 }
+        ]
+      },
+      {
+        id: 22, cat: 'MACRO',
+        title: '22. Actas FOMC, Dot Plot y Trampas Post-Noticia',
+        summary: 'Cómo interpretar la guía futura de la Reserva Federal.',
+        body: 'El comunicado del FOMC mueve el mercado por el Dot Plot (proyección de tasas futuras de los miembros de la Fed) y la conferencia de prensa.\n\n• Trampa inicial: El primer latigazo de los primeros 5 minutos barre liquidez en un sentido; la tendencia real suele consolidarse tras la conferencia de prensa y el cierre de la vela de 1H.',
+        example: 'Si la Fed sube tasas pero el Dot Plot proyecta dos subidas más para el año siguiente, el mensaje es doblemente Hawkish y fortalece al DXY durante semanas.',
+        rule: 'Regla Macro Pro: El Dot Plot importa más que la decisión de tasas del día.',
+        quiz: [
+          { q: '¿Qué muestra el Dot Plot de la Fed?', opts: ['Dónde proyectan los miembros del comité que estarán las tasas en los próximos años', 'Los niveles de soporte del Oro', 'El volumen diario'], ans: 0 },
+          { q: '¿Por qué es arriesgado operar el primer minuto del comunicado FOMC?', opts: ['Porque suele ser una barrida de liquidez que revierte durante la conferencia de prensa', 'Porque no hay movimiento', 'Porque los gráficos se apagan'], ans: 0 },
+          { q: '¿Qué significa Forward Guidance?', opts: ['La comunicación estratégica del banco central sobre sus futuros pasos', 'Una orden limit', 'Un indicador técnico'], ans: 0 }
+        ]
+      },
+      {
+        id: 23, cat: 'MACRO',
+        title: '23. Flujo de Liquidez, Fondos y Divergencia SMT',
+        summary: 'Integración de las 4 capas institucionales dentro de LATICCE.',
+        body: 'LATICCE cruza:\n1. Inyección vs. Retiro de Liquidez (US10Y + DXY).\n2. Posicionamiento Neto de Fondos (FUERTE vs. DÉBIL).\n3. Rotación Risk-On / Risk-Off (SPX + AUDJPY vs. JPY/CHF/XAU).\n4. Divergencia SMT + Huella OB/FVG en el gráfico.',
+        example: 'Si DXY hace un máximo más alto pero GBPUSD hace un mínimo más alto, esa divergencia SMT delata acumulación institucional en la Libra.',
+        rule: 'Regla Macro Pro: La Divergencia SMT + OB/FVG en zona Descuento/Prima es la confirmación más limpia de giro.',
+        quiz: [
+          { q: '¿Qué es una Divergencia SMT?', opts: ['Una grieta de correlación entre dos activos hermanos que revela acumulación o distribución institucional', 'Un promedio móvil', 'Una noticia de empleo'], ans: 0 },
+          { q: '¿Dónde ves estas 4 capas en LATICCE?', opts: ['En VISIÓN -> Flujo Institucional y en el botón ¿Por qué? de cada tarjeta', 'En la pantalla de arranque', 'En el reloj'], ans: 0 },
+          { q: '¿Qué ocurre cuando US10Y baja y DXY cede presión?', opts: ['Inyección de liquidez favorable a índices, Oro y divisas frente al USD', 'Retiro de liquidez', 'Pánico bancario'], ans: 0 }
+        ]
+      },
+
+      /* ================= NUEVOS MÓDULOS MACRO EXPERTO (24 AL 28) ================= */
+      {
+        id: 24, cat: 'EXPERT',
+        title: '24. Consenso del Mercado, Sorpresas Macro y Fed Funds Futures',
+        summary: 'Por qué los institucionales operan la diferencia entre lo esperado y lo publicado, nunca el dato aislado.',
+        body: 'En las mesas institucionales de Wall Street y Londres existe una ley fundamental: el precio actual ya tiene descontado lo que la mayoría espera que ocurra. Por eso, muchas veces ves que sale una noticia aparentemente "buena" y el activo cae con violencia. Ese fenómeno se llama "Comprar el rumor, vender la noticia" (Buy the Rumor, Sell the Fact).\n\n1. LOS TRES NÚMEROS DE TODA NOTICIA MACROECONÓMICA:\n• Dato Anterior (Previous): Lo que ocurrió el mes pasado.\n• Consenso / Previsión (Forecast): El promedio exacto que esperan los grandes bancos antes de la publicación. Este número ya está incorporado en el precio.\n• Dato Real (Actual): El número que se publica en el segundo exacto.\n\nEl movimiento explosivo no depende de si el dato fue alto o bajo, sino de la SORPRESA frente al Consenso (Actual menos Forecast).\n\n2. FUTUROS DE FONDOS FEDERALES (FED FUNDS FUTURES - CME FEDWATCH):\nAntes de cada reunión de la Reserva Federal, los bancos negocian contratos de futuros que reflejan la probabilidad exacta (de 0% a 100%) de que la Fed suba, mantenga o baje tasas.\n• Si el mercado descontaba con 90% de probabilidad una pausa, y la Fed sube tasas o proyecta en su Dot Plot dos subidas adicionales para el próximo año, se produce una revalorización violenta (Repricing): el DXY se dispara y los índices bursátiles (S&P 500, Nasdaq) caen.\n\n3. EL TONO DEL COMUNICADO (HAWKISH HIKE VS. DOVISH HIKE):\n• Hawkish Hike: Suben tasas hoy y avisan que seguirán subiendo -> Máxima fortaleza para la moneda.\n• Dovish Hike: Suben tasas hoy pero avisan que ya terminaron de subir -> La moneda puede caer pese a la subida porque el mercado mira hacia adelante.',
+        example: 'Caso real de mesa institucional (Escenario Fed restrictiva):\n• La Fed lleva la tasa al rango 4.00% - 4.25% y proyecta dos alzas más para el año siguiente para contener la inflación.\n• Aunque muchos traders esperaban el fin del ciclo de subidas, la sorpresa Hawkish obliga a los fondos a recalibrar sus modelos:\n  1) El índice DXY salta a máximos de 21 meses (105.76).\n  2) El Oro (XAUUSD) pierde soporte por el aumento en el rendimiento esperado del dólar.\n  3) El S&P 500 retrocede más de 3% mientras el mercado descuenta dinero más caro durante más tiempo.',
+        rule: 'Regla Experta #24: Nunca operes el titular; compara siempre el Dato Real contra el Consenso y observa si el comunicado cambia la trayectoria futura de tasas.',
+        quiz: [
+          { q: '¿Qué factor provoca realmente el movimiento explosivo tras un dato económico importante?', opts: ['La sorpresa o desviación entre el Dato Real (Actual) y lo que descontaba el Consenso (Forecast)', 'El dato del año pasado únicamente', 'El color del calendario'], ans: 0 },
+          { q: '¿Qué es un "Dovish Hike" (Subida Blanda) en política monetaria?', opts: ['Cuando un banco central sube tasas hoy pero comunica que ya terminó su ciclo de alzas, debilitando la moneda', 'Cuando baja tasas a cero', 'Cuando no hay reunión'], ans: 0 },
+          { q: '¿Qué reflejan los contratos Fed Funds Futures (CME FedWatch)?', opts: ['La probabilidad implícita descontada por los institucionales sobre las próximas decisiones de tasas de la Fed', 'El precio físico del petróleo', 'El volumen minorista de Forex'], ans: 0 },
+          { q: 'Si la Fed sube tasas y además proyecta dos subidas extra para el próximo año, ¿qué reacción institucional se espera en DXY y S&P 500?', opts: ['DXY sube con fuerza y el S&P 500 sufre presión bajista por condiciones financieras más estrictas', 'DXY cae a mínimos históricos', 'No afecta a ninguno'], ans: 0 }
+        ]
+      },
+      {
+        id: 25, cat: 'EXPERT',
+        title: '25. Temporada de Resultados (Earnings), Crédito Corporativo y Pulso IA en Índices',
+        summary: 'Cómo los reportes trimestrales de empresas ancla y el costo de la deuda mueven al USTEC (Nasdaq) y US30.',
+        body: 'Cuando operas índices como USTEC (Nasdaq 100) o US30 (Dow Jones), estás operando el valor presente de las ganancias futuras de las mayores corporaciones del mundo. Cuatro veces al año ocurre la Temporada de Resultados (Earnings Season), donde las empresas líderes actúan como termómetros macroeconómicos de toda la economía.\n\n1. EMPRESAS ANCLA Y CONTAGIO SECTORIAL:\nEn tecnología e Inteligencia Artificial, compañías clave de infraestructura en la nube, semiconductores y centros de datos (como Oracle, Micron, Nvidia o Microsoft) marcan el pulso de todo el sector:\n• Si una empresa ancla supera ingresos y eleva su guía futura (Guidance), arrastra al alza a todo el Nasdaq (USTEC) y activa el modo Risk-On en divisas como AUD y CAD.\n• Si decepciona en márgenes o guía futura, provoca rotación defensiva hacia bonos, USD y CHF.\n\n2. EL FACTOR OCULTO DE LA DEUDA Y EL CRÉDITO CORPORATIVO (APALANCAMIENTO):\nEn ciclos donde las tasas de interés están altas (4% o más), los institucionales vigilan con lupa cómo financian las empresas su expansión:\n• Construir centros de datos de Inteligencia Artificial exige decenas de miles de millones de dólares (CAPEX).\n• Si una empresa financia esa expansión emitiendo deuda cara en un entorno de tasas altas, los analistas de crédito vigilan el riesgo de apalancamiento y el flujo de caja libre (Free Cash Flow).\n• Cuando los diferenciales de crédito corporativo (Credit Spreads) se amplían por miedo a exceso de deuda, los índices bursátiles sufren caídas bruscas incluso si las ventas crecen.\n\n3. LECTURA DE SOPORTE INSTITUCIONAL EN ÍNDICES:\nDurante correcciones macro por tasas altas, los gestores alcistas buscan si los líderes tecnológicos logran defender sus zonas de demanda institucional (OB + FVG en 1D/4H) tras presentar resultados.',
+        example: 'Caso práctico en USTEC (Nasdaq 100) durante reportes clave:\n• Semana con el S&P 500 cayendo -3.2% por tono restrictivo de la Fed y reportes críticos de empresas de infraestructura IA (como Oracle y Micron).\n• Escenario A (Guía sólida + control de deuda): El sector tecnológico absorbe la liquidez bajista en 4H y lidera el rebote del USTEC.\n• Escenario B (Guía débil + alerta de apalancamiento): Se acelera la liquidación en índices y se fortalecen los refugios (USD, JPY, CHF).',
+        rule: 'Regla Experta #25: Antes de operar USTEC o US30, revisa si hay reportes trimestrales de gigantes tecnológicos esa tarde y vigila el costo de financiación (US10Y).',
+        quiz: [
+          { q: '¿Por qué los resultados de empresas de infraestructura y semiconductores (como Oracle o Micron) mueven todo el índice USTEC?', opts: ['Porque funcionan como termómetro del gasto empresarial en Inteligencia Artificial y marcan la guía del sector', 'Porque son bancos centrales', 'Porque fijan el precio del Oro'], ans: 0 },
+          { q: '¿Qué riesgo vigilan los analistas institucionales cuando las empresas piden mucha deuda (apalancamiento) con tasas altas?', opts: ['Que el costo de los intereses reduzca su flujo de caja libre y amplíe los diferenciales de crédito, presionando a la baja las acciones', 'Que ganen demasiado dinero', 'Que baje el precio del dólar'], ans: 0 },
+          { q: '¿Qué significa la "Guía Futura" (Guidance) en un reporte corporativo?', opts: ['La proyección oficial de ventas y beneficios que la empresa espera lograr en los próximos trimestres', 'El precio de cierre del año pasado', 'Una orden Stop Loss'], ans: 0 },
+          { q: 'Si los diferenciales de crédito corporativo se amplían por miedo financiero, ¿qué sentimiento domina el mercado?', opts: ['Risk-Off (aversión al riesgo, caída en índices y búsqueda de refugios)', 'Risk-On extremo', 'Neutralidad absoluta'], ans: 0 }
+        ]
+      },
+      {
+        id: 26, cat: 'EXPERT',
+        title: '26. Diferenciales de Tasas Soberanas (Yield Spreads 2Y) y Carry Trade',
+        summary: 'La fórmula matemática exacta que usan los fondos de cobertura para predecir tendencias de divisas.',
+        body: 'El tipo de cambio entre dos monedas (por ejemplo EURUSD o USDJPY) no se mueve por la tasa de un solo país, sino por la RESTA (el diferencial) entre las tasas de los dos países involucrados.\n\n1. EL DIFERENCIAL DE BONOS A 2 AÑOS (2Y YIELD SPREAD):\nLos bancos de inversión grafican constantemente la diferencia entre el bono a 2 años de la moneda base y el de la moneda cotizada:\n• Para EURUSD: Bono Alemán a 2 años (DE02Y) menos Bono EE. UU. a 2 años (US02Y).\n• Para USDJPY: Bono EE. UU. a 2 años (US02Y) menos Bono Japonés a 2 años (JP02Y).\n\nCuando esa línea de diferencial sube, el par de divisas sigue exactamente esa misma dirección con una correlación superior al 80% en temporalidades Diarias y Semanales.\n\n2. MECÁNICA DEL CARRY TRADE INSTITUCIONAL:\nEl Carry Trade consiste en pedir prestado capital en una divisa con tasa muy baja (moneda de fondeo, históricamente JPY o CHF) para comprar bonos o activos en una divisa con tasa alta (moneda de rendimiento, como USD o GBP).\n• Mientras la volatilidad global sea baja y el diferencial de tasas sea amplio, el Carry Trade alimenta tendencias alcistas constantes en USDJPY, GBPJPY y AUDJPY.\n• Peligro de desarme (Unwind): Cuando estalla un pánico financiero o el banco de fondeo (BoJ) amenaza con subir tasas, los fondos cierran sus Carry Trades de golpe, provocando caídas violentas de cientos de pips en cuestión de horas.',
+        example: 'Cómo aplicar el Diferencial 2Y en GBPUSD:\n• Supongamos que la inflación en Reino Unido obliga al Banco de Inglaterra (BoE) a mantener el bono británico (UK02Y) en 4.40%, mientras el bono estadounidense (US02Y) cae de 4.30% a 3.95%.\n• El diferencial (UK02Y − US02Y) pasa de +0.10% a +0.45% a favor de la Libra.\n• Resultado: Los fondos compran GBPUSD de forma sostenida; en LATICCE verás GBP FUERTE / USD DÉBIL y bloques alcistas de alta eficacia.',
+        rule: 'Regla Experta #26: Detrás de toda tendencia de varias semanas en Forex existe un diferencial de tasas a 2 años ampliándose a favor de la divisa fuerte.',
+        quiz: [
+          { q: '¿Qué variable explica con mayor precisión las tendencias de mediano plazo en un par de divisas?', opts: ['El diferencial (resta) entre los rendimientos de bonos a 2 años de ambos países', 'El color de las velas de 1 minuto', 'El nombre del broker'], ans: 0 },
+          { q: '¿Cómo funciona un Carry Trade institucional?', opts: ['Se toma financiamiento en una moneda de tasa baja (como JPY) para invertir en una moneda de tasa alta (como USD)', 'Se compra y vende el mismo par al mismo tiempo', 'Se opera únicamente los viernes'], ans: 0 },
+          { q: '¿Qué provoca un "Carry Trade Unwind" (desarme violento)?', opts: ['Un aumento brusco de volatilidad global o una subida de tasas del banco emisor de la moneda barata (ej. BoJ)', 'Un día festivo sin noticias', 'Un cierre de vela en 5 minutos'], ans: 0 },
+          { q: 'Si el bono alemán DE02Y cae mientras el estadounidense US02Y sube, ¿qué dirección favorece en EURUSD?', opts: ['Bajista (VENTA), porque el diferencial se inclina a favor del Dólar', 'Alcista (COMPRA)', 'Lateralidad'], ans: 0 }
+        ]
+      },
+      {
+        id: 27, cat: 'EXPERT',
+        title: '27. Reporte COT (Commitment of Traders) y Posicionamiento Institucional',
+        summary: 'Cómo auditar las posiciones reales de los grandes fondos en futuros antes de que agoten la tendencia.',
+        body: 'Cada viernes, la Comisión de Comercio de Futuros de Materias Primas de EE. UU. (CFTC) publica el Reporte COT, que desglosa exactamente cuántos contratos largos (compras) y cortos (ventas) tienen abiertos los grandes participantes en Chicago (CME).\n\n1. LOS TRES ACTORES DEL REPORTE COT:\n• Commercials (Coberturas / Productores): Empresas reales (mineras de oro, aerolíneas, exportadores) que cubren su riesgo comercial. Suelen posicionarse en contra de los extremos porque venden caro cuando el precio sube demasiado y compran barato cuando cae mucho.\n• Non-Commercials / Large Speculators (Fondos de Cobertura y Gestores): Son los grandes fondos que buscan ganancia direccional y crean las tendencias.\n• Non-Reportables (Minoristas): Traders pequeños con bajo impacto.\n\n2. DETECCIÓN DE AGOTAMIENTO EN EXTREMOS (CROWDED TRADE):\n• Cuando los Large Speculators acumulan una posición neta larga en máximos históricos (95% comprados), significa que casi todo el dinero comprador ya entró al mercado.\n• Si el precio llega a una resistencia mensual o semanal (como los giros 1S de LATICCE) con posicionamiento COT extremo, falta combustible nuevo para seguir subiendo y se prepara una reversión institucional.\n\n3. CONFLUENCIA COT + LATICCE:\nCuando el reporte COT muestra acumulación creciente de fondos en una divisa y en LATICCE aparece una huella OB + FVG en zona Descuento, tienes el respaldo real del capital institucional.',
+        example: 'Ejemplo en Oro (XAUUSD):\n• Durante 3 meses los fondos aumentaron compras netas hasta niveles extremos.\n• La Fed adopta un tono Hawkish, el DXY sube a máximos y el precio del Oro forma un CHoCH bajista en 4H.\n• Al estar todos los fondos sobre-comprados (Crowded Trade), la liquidación de sus contratos largos acelera la caída hacia los bloques inferiores.',
+        rule: 'Regla Experta #27: Cuando todos los fondos ya están comprados en un extremo histórico, cualquier sorpresa macro en contra desencadena una caída rápida por cierre masivo de posiciones.',
+        quiz: [
+          { q: '¿Qué organismo publica semanalmente el Reporte COT con las posiciones de futuros?', opts: ['La CFTC de Estados Unidos', 'La NASA', 'El Banco Mundial'], ans: 0 },
+          { q: '¿Qué grupo del reporte COT representa a los grandes fondos especulativos que impulsan tendencias?', opts: ['Large Speculators / Non-Commercials', 'Non-Reportables', 'Minoristas de fin de semana'], ans: 0 },
+          { q: '¿Qué riesgo existe cuando el posicionamiento largo de los fondos alcanza un extremo histórico (Crowded Trade)?', opts: ['Agotamiento comprador: ya queda poco capital nuevo para empujar el precio y aumenta el riesgo de giro violento', 'Que el precio subirá eternamente sin retrocesos', 'Que el mercado cerrará'], ans: 0 },
+          { q: '¿Qué hacen habitualmente los "Commercials" en el mercado de futuros?', opts: ['Cubren su actividad comercial real comprando en pisos baratos y vendiendo en techos caros', 'Hacen scalping en 1 minuto', 'Operan sin análisis'], ans: 0 }
+        ]
+      },
+      {
+        id: 28, cat: 'EXPERT',
+        title: '28. Liquidez Neta de la Fed (Balance, TGA, RRP) y Muros Gamma',
+        summary: 'La fontanería oculta del sistema financiero y cómo los creadores de mercado anclan el precio.',
+        body: 'Más allá de las tasas de interés, los mercados financieros dependen de la cantidad real de dólares circulando en el sistema bancario estadounidense (Liquidez Neta).\n\n1. LA ECUACIÓN DE LIQUIDEZ NETA DE LA FED:\nLiquidez Neta = Balance de la Reserva Federal − Cuenta General del Tesoro (TGA) − Reverse Repo (RRP).\n• Si la Fed expande su balance o el Tesoro gasta dinero desde la TGA -> Entra liquidez neta al sistema -> Suben índices (USTEC, US30) y Oro (XAUUSD).\n• Si el Tesoro emite muchos bonos llenando la TGA o la Fed reduce su balance (Quantitative Tightening - QT) -> Se drena liquidez -> Presión bajista en activos de riesgo y fortaleza del USD.\n\n2. ESTRUCTURA DE OPCIONES Y GAMMA EXPOSURE (GEX):\nEn índices (S&P 500, Nasdaq) y pares mayores, los grandes bancos actúan como creadores de mercado (Market Makers) vendiendo opciones a fondos.\n• Gamma Positiva (+GEX): Cuando el precio cotiza por encima del punto de equilibrio Gamma (Gamma Flip), los Market Makers venden cuando el precio sube y compran cuando baja para cubrir su riesgo. Esto comprime la volatilidad y hace que el precio respete con precisión milimétrica los bloques institucionales.\n• Gamma Negativa (-GEX): Cuando el precio cae por debajo del Gamma Flip, los Market Makers se ven obligados a vender cuando el precio cae y comprar cuando sube, amplificando los movimientos y generando caídas rápidas.',
+        example: 'Cómo explicar una caída acelerada en S&P 500 / USTEC:\n• La Fed mantiene reducción de balance (QT) drenando liquidez mientras el mercado pierde el nivel clave de Gamma Flip.\n• Al entrar en Gamma Negativa, cada caída obliga a los algoritmos de cobertura a vender más futuros, acelerando el descenso hasta alcanzar un muro institucional de opciones Put (soporte mayor).',
+        rule: 'Regla Experta #28: En entornos de drenaje de liquidez y Gamma Negativa, respeta estrictamente tus Stop Loss y evita promediar pérdidas en índices.',
+        quiz: [
+          { q: '¿Qué ocurre con la Liquidez Neta cuando el Tesoro de EE. UU. vacía su cuenta (TGA) inyectando dinero en la economía?', opts: ['Aumenta la liquidez neta disponible, favoreciendo a índices bursátiles y Oro', 'Se destruye toda la liquidez', 'No tiene ningún impacto'], ans: 0 },
+          { q: '¿Qué significa QT (Quantitative Tightening)?', opts: ['Reducción del balance de la Reserva Federal que retira liquidez del sistema financiero', 'Impresión masiva de billetes', 'Un tipo de vela japonesa'], ans: 0 },
+          { q: '¿Cómo se comporta el mercado en un régimen de Gamma Positiva (+GEX)?', opts: ['Con baja volatilidad y movimientos ordenados porque los creadores de mercado amortiguan las subidas y bajadas', 'Con caídas descontroladas del 10% diario', 'Sin volumen'], ans: 0 },
+          { q: '¿Qué ocurre cuando un índice cae hacia zona de Gamma Negativa (-GEX)?', opts: ['La cobertura de los creadores de mercado amplifica la volatilidad y acelera los movimientos direccionales', 'El precio se congela por completo', 'Desaparecen los spreads'], ans: 0 }
+        ]
+      }
+    ];
+
+    let completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
+    let ghToken = localStorage.getItem('oraculo_gh_token') || '';
+    let currentIndex = 0;
+    let currentCat = 'ALL';
+    let currentQuiz = [];
+    let isPaused = false;
+
+    function updateProgressHeader() {
+      const el = document.getElementById('hdr-progress');
+      if (el) {
+        const pct = Math.round((completedLessons.length / LESSONS.length) * 100);
+        el.textContent = `PROGRESO: ${completedLessons.length}/${LESSONS.length} MÓDULOS (${pct}%)`;
+      }
+      const sb = document.getElementById('sync-btn');
+      if (sb) sb.textContent = ghToken ? '☁️ NUBE ACTIVA' : '☁️ SYNC NUBE';
+    }
+
+    function setCatFilter(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cbtn').forEach(b => {
+        const active = b.dataset.c === cat;
+        b.className = active
+          ? 'cbtn px-2.5 py-1 rounded bg-purple-500 text-black font-bold'
+          : 'cbtn px-2.5 py-1 rounded bg-[#061021] border border-blue-800 text-slate-300';
+      });
+      renderModulePills();
+    }
+
+    function renderModulePills() {
+      const box = document.getElementById('module-pills');
+      if (!box) return;
+      const list = LESSONS.map((l, idx) => ({ ...l, idx })).filter(l => currentCat === 'ALL' || l.cat === currentCat);
+      box.innerHTML = list.map(l => {
+        const active = l.idx === currentIndex;
+        const done = completedLessons.includes(l.id);
+        let cls = 'bg-[#061021] border border-blue-900 text-slate-300';
+        if (active) cls = 'bg-sky-400 text-slate-950 font-bold ring-2 ring-sky-200';
+        else if (done) cls = 'bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-bold';
+        else if (l.cat === 'EXPERT') cls = 'bg-[#061021] border border-amber-400/50 text-amber-200';
+        return `<button type="button" onclick="selectModule(${l.idx})" class="px-3 py-1.5 rounded-lg shrink-0 ${cls}">
+          ${done ? '✅' : (l.cat === 'EXPERT' ? '🏛️' : '📘')} M${l.id}
+        </button>`;
+      }).join('');
+    }
+
+    function buildShuffledQuiz(lesson) {
+      return (lesson.quiz || []).map(item => {
+        const mapped = item.opts.map((text, i) => ({ text, ok: i === item.ans }));
+        for (let i = mapped.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+        }
+        return { q: item.q, opts: mapped.map(x => x.text), ans: mapped.findIndex(x => x.ok) };
+      });
+    }
+
+    function selectModule(idx) {
+      stopLessonAudio();
+      currentIndex = Math.max(0, Math.min(LESSONS.length - 1, idx));
+      const l = LESSONS[currentIndex];
+      const done = completedLessons.includes(l.id);
+
+      const catNames = { EXPERT: '🏛️ MACRO EXPERTO', MACRO: '🌐 MACRO PRO', TECH: '🎯 ESTRUCTURA SMC', PLATFORM: '⚡ DOMINIO LATICCE' };
+      document.getElementById('mod-badge').textContent = catNames[l.cat] || l.cat;
+      document.getElementById('mod-status').textContent = done ? '✅ MÓDULO APROBADO' : '⏳ PENDIENTE DE EXAMEN';
+      document.getElementById('mod-status').className = done
+        ? 'px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono-code text-[11px] font-bold'
+        : 'px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-code text-[11px] font-bold';
+
+      document.getElementById('mod-title').textContent = l.title;
+      document.getElementById('mod-summary').textContent = l.summary;
+      document.getElementById('mod-body').textContent = l.body;
+      document.getElementById('mod-example').textContent = l.example;
+      document.getElementById('mod-rule').textContent = l.rule;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('mod', String(l.id));
+      window.history.replaceState({}, '', url);
+
+      reshuffleCurrentQuiz();
+      renderModulePills();
+      updateProgressHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateModule(step) {
+      selectModule(currentIndex + step);
+    }
+
+    function reshuffleCurrentQuiz() {
+      const l = LESSONS[currentIndex];
+      currentQuiz = buildShuffledQuiz(l);
+      const qBox = document.getElementById('quiz-container');
+      qBox.innerHTML = currentQuiz.map((qObj, qi) => `
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2.5">
+          <div class="font-bold text-white">${qi + 1}. ${qObj.q}</div>
+          ${qObj.opts.map((opt, oi) => `
+            <label class="flex items-start gap-2.5 text-slate-300 hover:text-white cursor-pointer">
+              <input type="radio" name="ex_${qi}" value="${oi}" class="mt-1 accent-emerald-400" />
+              <span>${opt}</span>
+            </label>`).join('')}
+        </div>`).join('');
+      document.getElementById('quiz-feedback').classList.add('hidden');
+    }
+
+    async function submitExam() {
+      const l = LESSONS[currentIndex];
+      let score = 0;
+      currentQuiz.forEach((qObj, qi) => {
+        const sel = document.querySelector(`input[name="ex_${qi}"]:checked`);
+        if (sel && Number(sel.value) === qObj.ans) score++;
+      });
+
+      const minPass = Math.ceil(currentQuiz.length * 0.66);
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      if (score >= minPass) {
+        if (!completedLessons.includes(l.id)) {
+          completedLessons.push(l.id);
+          localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
+        }
+        fb.className = 'rounded-xl p-4 text-xs sm:text-sm bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold';
+        fb.textContent = `🎉 ¡APROBADO CON ${score}/${currentQuiz.length}! El Módulo ${l.id} ya quedó marcado como completado en LATICCE.`;
+        selectModule(currentIndex);
+        await syncCourseToGithub();
+      } else {
+        fb.className = 'rounded-xl p-4 text-xs sm:text-sm bg-red-500/20 border border-red-400 text-red-200 font-bold';
+        fb.textContent = `Obtuviste ${score}/${currentQuiz.length} (necesitas mínimo ${minPass}). Repasa la lectura o escúchala con voz y vuelve a intentarlo.`;
+      }
+    }
+
+    /* ================= NARRADOR DE VOZ F.R.I.D.A.Y. ================= */
+    function getFridayVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const es = voices.filter(v => (v.lang || '').toLowerCase().startsWith('es'));
+      const pool = es.length ? es : voices;
+      const prefs = ['dalia', 'elvira', 'elena', 'paulina', 'sabina', 'es-us-x-sfb', 'es-es-x-eec'];
+      for (const p of prefs) {
+        const m = pool.find(v => `${v.name} ${v.voiceURI}`.toLowerCase().includes(p));
+        if (m) return m;
+      }
+      return pool[0] || null;
+    }
+
+    function cleanSpeechText(txt) {
+      return String(txt || '')
+        .replace(/[•📊🏛️🌐🎯⚡✅⏳📖📝🎙️]/g, '')
+        .replace(/XAUUSD/g, 'Oro Dólar')
+        .replace(/EURUSD/g, 'Euro Dólar')
+        .replace(/USDJPY/g, 'Dólar Yen')
+        .replace(/GBPUSD/g, 'Libra Dólar')
+        .replace(/USTEC/g, 'Nasdaq cien')
+        .replace(/US10Y/g, 'bonos a diez años')
+        .replace(/US02Y/g, 'bonos a dos años');
+    }
+
+    function playLessonAudio() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('audio-status').textContent = 'Tu navegador no soporta síntesis de voz.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      isPaused = false;
+      const l = LESSONS[currentIndex];
+      const fullText = cleanSpeechText(`${l.title}. ${l.summary}. ${l.body}. Caso práctico: ${l.example}. ${l.rule}`);
+      const rate = Number(document.getElementById('speech-rate')?.value || 1.02);
+
+      // Dividir en párrafos para evitar cortes en navegadores móviles
+      const chunks = fullText.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const voice = getFridayVoice();
+      const statusEl = document.getElementById('audio-status');
+      statusEl.textContent = `🔊 Leyendo Módulo ${l.id} (${rate}x)...`;
+
+      chunks.forEach((chunk, i) => {
+        const u = new SpeechSynthesisUtterance(chunk);
+        if (voice) u.voice = voice;
+        u.lang = (voice && voice.lang) ? voice.lang : 'es-MX';
+        u.pitch = 1.06;
+        u.rate = rate;
+        if (i === chunks.length - 1) {
+          u.onend = () => { statusEl.textContent = '✅ Lectura finalizada.'; };
+        }
+        window.speechSynthesis.speak(u);
+      });
+    }
+
+    function togglePauseAudio() {
+      if (!('speechSynthesis' in window)) return;
+      const statusEl = document.getElementById('audio-status');
+      const btn = document.getElementById('pause-btn');
+      if (window.speechSynthesis.speaking && !isPaused) {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        if (btn) btn.textContent = '▶️ REANUDAR';
+        if (statusEl) statusEl.textContent = '⏸️ Lectura en pausa';
+      } else if (isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        if (btn) btn.textContent = '⏸️ PAUSA';
+        if (statusEl) statusEl.textContent = '🔊 Reanudando lectura...';
+      }
+    }
+
+    function stopLessonAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isPaused = false;
+      const btn = document.getElementById('pause-btn');
+      if (btn) btn.textContent = '⏸️ PAUSA';
+      const statusEl = document.getElementById('audio-status');
+      if (statusEl) statusEl.textContent = 'Listo para leer la clase completa en voz alta';
+    }
+
+    function restartIfSpeaking() {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        playLessonAudio();
+      }
+    }
+
+    /* ================= SINCRONIZACIÓN GITHUB ================= */
+    function configureCloudToken() {
+      const tk = prompt('Ingresa tu GitHub Personal Access Token (permiso repo) para sincronizar tu progreso de Academia entre PC y Móvil:', ghToken);
+      if (tk !== null) {
+        ghToken = tk.trim();
+        localStorage.setItem('oraculo_gh_token', ghToken);
+        updateProgressHeader();
+        if (ghToken) pullAndSyncCloud();
+      }
+    }
+
+    async function pullAndSyncCloud() {
+      if (!ghToken) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}?ref=${GH_BRANCH}`, {
+          headers: { Authorization: `token ${ghToken}` }
+        });
+        if (res.ok) {
+          const j = await res.json();
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+          if (Array.isArray(parsed.completed)) {
+            completedLessons = Array.from(new Set([...completedLessons, ...parsed.completed]));
+            localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
+            selectModule(currentIndex);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function syncCourseToGithub() {
+      if (!ghToken) return;
+      try {
+        let sha = null;
+        const getRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}?ref=${GH_BRANCH}`, {
+          headers: { Authorization: `token ${ghToken}` }
+        });
+        if (getRes.ok) {
+          const j = await getRes.json();
+          sha = j.sha;
+        }
+        const payload = { completed: completedLessons, updated: new Date().toISOString() };
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+        await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}`, {
+          method: 'PUT',
+          headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'Sync progreso Academia F.R.I.D.A.Y.', content: b64, branch: GH_BRANCH, ...(sha ? { sha } : {}) })
+        });
+      } catch (_) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => getFridayVoice();
+    }
+
+    (function initAcademy() {
+      const params = new URLSearchParams(window.location.search);
+      const reqMod = Number(params.get('mod') || 24);
+      const foundIdx = LESSONS.findIndex(x => x.id === reqMod);
+      selectModule(foundIdx >= 0 ? foundIdx : 23);
+      pullAndSyncCloud();
+    })();
+  </script>
+</body>
+</html>
