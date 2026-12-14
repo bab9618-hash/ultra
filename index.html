@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.26</title>
+  <title>LATICCE · Red Neuronal v16.27</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -79,9 +79,9 @@
     </div>
   </div>
 
-  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/98 flex flex-col justify-between p-3 sm:p-5 gap-3">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
-      <div class="flex items-center gap-2.5 text-xs font-mono">
+  <div id="ultron-zoom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/98 flex flex-col justify-between p-2.5 sm:p-5 gap-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2">
+      <div class="flex items-center gap-2 text-xs font-mono">
         <span id="uzoom-title" class="font-hud font-bold text-sky-300 text-sm">XAUUSD</span>
         <span id="uzoom-price" class="text-amber-300 font-bold">--</span>
         <span id="uzoom-level-label" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">ZOOM 100%</span>
@@ -95,10 +95,11 @@
         <button type="button" onclick="setChartTF('4h');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">4H</button>
         <button type="button" onclick="setChartTF('1h');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1H</button>
         <button type="button" onclick="setChartTF('15m');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">15M</button>
+        <button type="button" onclick="triggerGithubWorkflowUpdate()" class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-bold">🔄</button>
         <button type="button" onclick="closeUltronZoom()" class="px-3 py-1 rounded bg-sky-500 text-slate-950 font-bold">✕ CERRAR</button>
       </div>
     </div>
-    <div id="ultron-zoom-body" class="flex-1 flex items-center justify-center overflow-auto py-2"></div>
+    <div id="ultron-zoom-body" class="flex-1 w-full flex items-center justify-center overflow-hidden"></div>
   </div>
 
   <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/95 overflow-y-auto p-3 sm:p-6">
@@ -169,6 +170,7 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+        <button type="button" onclick="triggerGithubWorkflowUpdate()" id="gh-refresh-btn" title="Ejecutar actualización automática en GitHub Actions" class="px-2.5 py-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500 hover:text-slate-950 text-[10px] font-bold">🔄 ACTUALIZAR</button>
         <button type="button" onclick="configureGeminiApiKey()" id="ai-brain-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-purple-300 hover:border-purple-400 text-[10px] font-bold">🧠 IA</button>
         <button type="button" onclick="cycleAgentVoice()" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-cyan-300 hover:border-cyan-400 text-[10px] font-bold">🎙️ TIMBRE</button>
         <button type="button" onclick="toggleVoice()" id="voice-toggle-btn" class="px-2.5 py-1 rounded-lg border border-blue-800 bg-[#091830] text-slate-300 text-[10px]">VOZ ON</button>
@@ -556,6 +558,7 @@
     const GH_OWNER = 'bab9618-hash';
     const GH_REPO = 'ultra';
     const GH_BRANCH = 'principal';
+    const GH_WORKFLOW_FILE = 'update.yml';
     const GH_JOURNAL_PATH = 'journal.json';
     const GH_COURSE_PATH = 'course_progress.json';
 
@@ -926,6 +929,7 @@
     let activeFridayIdx = 0;
     let activeFridayQuiz = [];
     let fridayCatFilter = 'ALL';
+    let isTriggeringWorkflow = false;
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
     let trades = JSON.parse(localStorage.getItem('oraculo_trades_v6') || '[]');
     let completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
@@ -1550,7 +1554,7 @@
       });
       if (tabName === 'ultron') {
         renderUltronSelector();
-        drawUltronChart();
+        requestAnimationFrame(() => drawUltronChart());
       } else if (tabName === 'vision') {
         renderVisionSubTab();
       } else if (tabName === 'weekly') {
@@ -2099,7 +2103,7 @@
     function openUltronZoom() {
       const m = document.getElementById('ultron-zoom-modal');
       if (m) m.classList.remove('hidden');
-      drawUltronChart();
+      requestAnimationFrame(() => drawUltronChart());
     }
 
     function closeUltronZoom() {
@@ -2174,6 +2178,7 @@
       prices.push(a.price);
       if (selectedTF !== '1w' && eff.has_zone) {
         prices.push(eff.entry, eff.sl, eff.tp1);
+        if (eff.tp2) prices.push(eff.tp2);
       }
       if (selectedTF === '1w' && a.weekly_turns) {
         a.weekly_turns.forEach(t => prices.push(t.outer_wick, t.inner_body));
@@ -2185,64 +2190,150 @@
       const lo = minP - pad;
       const hi = maxP + pad;
 
-      const buildChartSVG = (isExpanded) => {
-        const W = isExpanded ? 1160 : 940;
-        const H = isExpanded ? 540 : 410;
-        const padL = 16;
-        const padR = isExpanded ? 148 : 134;
-        const padT = 22;
-        const padB = 26;
-        const plotW = W - padL - padR;
+      const resolveLabelOverlaps = (items, minTop, maxBottom, minGap) => {
+        if (!items.length) return [];
+        const sorted = items.map(it => ({ ...it })).sort((x, y) => x.targetY - y.targetY);
+        sorted[0].finalY = Math.max(minTop, Math.min(maxBottom, sorted[0].targetY));
+        for (let i = 1; i < sorted.length; i++) {
+          sorted[i].finalY = Math.max(sorted[i].targetY, sorted[i - 1].finalY + minGap);
+        }
+        const overflow = sorted[sorted.length - 1].finalY - maxBottom;
+        if (overflow > 0) {
+          sorted[sorted.length - 1].finalY = maxBottom;
+          for (let i = sorted.length - 2; i >= 0; i--) {
+            sorted[i].finalY = Math.min(sorted[i].finalY, sorted[i + 1].finalY - minGap);
+            if (sorted[i].finalY < minTop) sorted[i].finalY = minTop;
+          }
+          for (let i = 1; i < sorted.length; i++) {
+            sorted[i].finalY = Math.max(sorted[i].finalY, sorted[i - 1].finalY + minGap);
+          }
+        }
+        return sorted;
+      };
+
+      const renderNativeCanvas = (containerEl, isExpanded) => {
+        if (!containerEl) return;
+        const measuredW = containerEl.clientWidth || (window.innerWidth - (isExpanded ? 24 : 44));
+        const W = Math.max(300, Math.floor(measuredW));
+        const H = isExpanded
+          ? Math.max(420, Math.min(620, Math.floor(window.innerHeight - 96)))
+          : (W < 520 ? 395 : 420);
+
+        let canvas = containerEl.querySelector('canvas');
+        if (!canvas) {
+          containerEl.innerHTML = '';
+          canvas = document.createElement('canvas');
+          canvas.className = 'block w-full bg-[#040c1a]';
+          containerEl.appendChild(canvas);
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = `${W}px`;
+        canvas.style.height = `${H}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const fz = isExpanded ? 13 : 12;
+        const fontSpec = `800 ${fz}px "JetBrains Mono", monospace`;
+        ctx.font = fontSpec;
+        const samplePriceTxt = `TP2 ${Number(hi).toFixed(dec)}`;
+        const measuredPillW = Math.ceil(ctx.measureText(samplePriceTxt).width) + 18;
+        const padR = Math.max(isExpanded ? 132 : 122, Math.min(Math.floor(W * 0.44), measuredPillW + 14));
+        const padL = 10;
+        const padT = 18;
+        const padB = 20;
+        const plotW = Math.max(120, W - padL - padR);
         const plotH = H - padT - padB;
-        const fz = isExpanded ? 13 : 11.5;
-        const pillH = isExpanded ? 21 : 18;
+        const pillH = isExpanded ? 24 : 22;
         const pillW = padR - 10;
+
+        ctx.fillStyle = '#040c1a';
+        ctx.fillRect(0, 0, W, H);
 
         const yOf = p => padT + ((hi - p) / (hi - lo)) * plotH;
         const step = plotW / Math.max(candles.length, 1);
 
-        let gridSvg = '';
+        // Cuadrícula de referencia
+        ctx.font = `600 ${fz - 1}px "JetBrains Mono", monospace`;
+        ctx.textBaseline = 'middle';
         for (let g = 0; g <= 4; g++) {
           const gp = lo + ((hi - lo) * g) / 4;
-          const gy = yOf(gp).toFixed(1);
-          gridSvg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#12274a" stroke-width="1"/>`;
-          gridSvg += `<text x="${W - padR + 8}" y="${Number(gy) + 4}" fill="#7dd3fc" font-size="${fz - 0.5}" font-family="JetBrains Mono" font-weight="600">${gp.toFixed(dec)}</text>`;
+          const gy = Math.round(yOf(gp)) + 0.5;
+          ctx.strokeStyle = '#12274a';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(W - padR, gy);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.52)';
+          ctx.fillText(gp.toFixed(dec), W - padR + 8, gy);
         }
 
-        let overlaySvg = '';
+        // Fondo divisor del eje de precios derecho
+        ctx.strokeStyle = 'rgba(30, 58, 95, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(W - padR, 0);
+        ctx.lineTo(W - padR, H);
+        ctx.stroke();
+
+        // Zona OB/FVG o Giros Semanales 1S
         if (selectedTF === '1w' && a.weekly_turns && a.weekly_turns.length) {
           a.weekly_turns.forEach(t => {
             const yTop = yOf(Math.max(t.outer_wick, t.inner_body));
             const yBot = yOf(Math.min(t.outer_wick, t.inner_body));
-            const hBox = Math.max(5, yBot - yTop);
-            overlaySvg += `<rect x="${padL}" y="${yTop.toFixed(1)}" width="${plotW}" height="${hBox.toFixed(1)}" fill="rgba(168,85,247,0.22)" stroke="#c084fc" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-            overlaySvg += `<rect x="${padL + 6}" y="${(yTop - 16).toFixed(1)}" width="128" height="16" rx="4" fill="#3b0764" stroke="#c084fc" stroke-width="1"/>`;
-            overlaySvg += `<text x="${padL + 12}" y="${(yTop - 4).toFixed(1)}" fill="#f3e8ff" font-size="${fz}" font-weight="bold" font-family="JetBrains Mono">${t.box_label}</text>`;
+            const hBox = Math.max(6, yBot - yTop);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+            ctx.fillRect(padL, yTop, plotW, hBox);
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(padL, yTop, plotW, hBox);
+            ctx.setLineDash([]);
+
+            const boxLblY = Math.max(4, yTop - 20);
+            ctx.fillStyle = '#3b0764';
+            ctx.beginPath();
+            ctx.roundRect(padL + 6, boxLblY, 132, 18, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#f3e8ff';
+            ctx.font = `700 ${fz - 0.5}px "JetBrains Mono", monospace`;
+            ctx.fillText(t.box_label, padL + 12, boxLblY + 9);
           });
         } else if (eff.has_zone) {
           const zTop = yOf(Math.max(eff.ob_high || eff.entry, eff.ob_low || eff.entry));
           const zBot = yOf(Math.min(eff.ob_high || eff.entry, eff.ob_low || eff.entry));
           const zH = Math.max(6, zBot - zTop);
-          overlaySvg += `<rect x="${padL}" y="${zTop.toFixed(1)}" width="${plotW}" height="${zH.toFixed(1)}" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.3"/>`;
-
-          const drawLevel = (lvl, col, textCol, lbl) => {
-            const y = yOf(lvl);
-            const py = Math.max(2, Math.min(H - pillH - 2, y - pillH / 2));
-            overlaySvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
-            overlaySvg += `<rect x="${W - padR + 5}" y="${py.toFixed(1)}" width="${pillW}" height="${pillH}" rx="4" fill="${col}"/>`;
-            overlaySvg += `<text x="${W - padR + 10}" y="${(py + pillH - 4.5).toFixed(1)}" fill="${textCol}" font-size="${fz}" font-weight="800" font-family="JetBrains Mono">${lbl} ${Number(lvl).toFixed(dec)}</text>`;
-          };
-          drawLevel(eff.tp1, '#10b981', '#022c22', 'TP1');
-          drawLevel(eff.be, '#818cf8', '#0f172a', 'BE');
-          drawLevel(eff.entry, '#38bdf8', '#082f49', 'ENT');
-          drawLevel(eff.sl, '#ef4444', '#ffffff', 'SL');
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+          ctx.fillRect(padL, zTop, plotW, zH);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([]);
+          ctx.strokeRect(padL, zTop, plotW, zH);
         }
 
+        // Línea EQ-50%
         const eqY = yOf(a.liquidity.eq50);
-        overlaySvg += `<line x1="${padL}" y1="${eqY.toFixed(1)}" x2="${W - padR}" y2="${eqY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="2 4"/>`;
-        overlaySvg += `<text x="${padL + 6}" y="${(eqY - 5).toFixed(1)}" fill="#fcd34d" font-size="${fz - 0.5}" font-weight="700" font-family="JetBrains Mono">EQ-50% ${Number(a.liquidity.eq50).toFixed(dec)}</text>`;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, eqY);
+        ctx.lineTo(W - padR, eqY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = `700 ${fz - 0.5}px "JetBrains Mono", monospace`;
+        ctx.fillText(`EQ-50% ${Number(a.liquidity.eq50).toFixed(dec)}`, padL + 6, Math.max(12, eqY - 8));
 
-        let candlesSvg = '';
+        // Velas japonesas nítidas
         candles.forEach((c, idx) => {
           const x = padL + idx * step + step * 0.5;
           const up = c.c >= c.o;
@@ -2252,24 +2343,92 @@
           const yO = yOf(c.o);
           const yC = yOf(c.c);
           const bodyTop = Math.min(yO, yC);
-          const bodyH = Math.max(2, Math.abs(yC - yO));
-          const bw = Math.max(3, step * 0.66);
-          candlesSvg += `<line x1="${x.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.4"/>`;
-          candlesSvg += `<rect x="${(x - bw / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${bodyH.toFixed(1)}" fill="${col}" rx="1"/>`;
+          const bodyH = Math.max(2.2, Math.abs(yC - yO));
+          const bw = Math.max(3.2, step * 0.68);
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, yH);
+          ctx.lineTo(x, yL);
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.roundRect(x - bw / 2, bodyTop, bw, bodyH, 1.2);
+          ctx.fill();
         });
 
-        const curY = yOf(a.price);
-        const curPy = Math.max(2, Math.min(H - pillH - 2, curY - pillH / 2));
-        overlaySvg += `<line x1="${padL}" y1="${curY.toFixed(1)}" x2="${W - padR}" y2="${curY.toFixed(1)}" stroke="#fbbf24" stroke-width="1.5"/>`;
-        overlaySvg += `<rect x="${W - padR + 5}" y="${curPy.toFixed(1)}" width="${pillW}" height="${pillH}" rx="4" fill="#fbbf24"/>`;
-        overlaySvg += `<text x="${W - padR + 10}" y="${(curPy + pillH - 4.5).toFixed(1)}" fill="#061021" font-size="${fz}" font-weight="900" font-family="JetBrains Mono">ACT ${Number(a.price).toFixed(dec)}</text>`;
+        // Niveles horizontales y etiquetas antisolapamiento en el eje derecho
+        const labelQueue = [];
+        if (selectedTF !== '1w' && eff.has_zone) {
+          if (eff.tp2) {
+            labelQueue.push({ lvl: eff.tp2, col: '#2dd4bf', textCol: '#042f2e', lbl: 'TP2', dashed: true });
+          }
+          labelQueue.push(
+            { lvl: eff.tp1, col: '#10b981', textCol: '#022c22', lbl: 'TP1', dashed: true },
+            { lvl: eff.be, col: '#818cf8', textCol: '#0f172a', lbl: 'BE', dashed: true },
+            { lvl: eff.entry, col: '#38bdf8', textCol: '#082f49', lbl: 'ENT', dashed: true },
+            { lvl: eff.sl, col: '#ef4444', textCol: '#ffffff', lbl: 'SL', dashed: true }
+          );
+        }
+        labelQueue.push({ lvl: a.price, col: '#fbbf24', textCol: '#061021', lbl: 'ACT', dashed: false });
 
-        return `<svg viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision" class="w-full h-auto block bg-[#040c1a]"><rect x="0" y="0" width="${W}" height="${H}" fill="#040c1a"/>${gridSvg}${overlaySvg}${candlesSvg}</svg>`;
+        labelQueue.forEach(item => {
+          const lineY = yOf(item.lvl);
+          item.lineY = lineY;
+          item.targetY = Math.max(2, Math.min(H - pillH - 2, lineY - pillH / 2));
+
+          ctx.strokeStyle = item.col;
+          ctx.lineWidth = item.dashed ? 1.5 : 1.7;
+          ctx.setLineDash(item.dashed ? [5, 3] : []);
+          ctx.beginPath();
+          ctx.moveTo(padL, lineY);
+          ctx.lineTo(W - padR, lineY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        const resolvedLabels = resolveLabelOverlaps(labelQueue, 2, H - pillH - 2, pillH + 4);
+        ctx.font = fontSpec;
+        ctx.textBaseline = 'middle';
+
+        resolvedLabels.forEach(item => {
+          const pillX = W - padR + 6;
+          const pillCenterY = item.finalY + pillH / 2;
+
+          // Línea conectora si la etiqueta se desplazó para evitar solapamiento
+          if (Math.abs(pillCenterY - item.lineY) > 1.5) {
+            ctx.strokeStyle = item.col;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(W - padR, item.lineY);
+            ctx.lineTo(pillX, pillCenterY);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = item.col;
+          ctx.beginPath();
+          ctx.roundRect(pillX, item.finalY, pillW, pillH, 5);
+          ctx.fill();
+
+          ctx.fillStyle = item.textCol;
+          ctx.fillText(`${item.lbl} ${Number(item.lvl).toFixed(dec)}`, pillX + 6, pillCenterY + 0.5);
+        });
       };
 
-      if (wrap) wrap.innerHTML = buildChartSVG(false);
-      if (zbody) zbody.innerHTML = buildChartSVG(true);
+      renderNativeCanvas(wrap, false);
+      const zoomModal = document.getElementById('ultron-zoom-modal');
+      if (zoomModal && !zoomModal.classList.contains('hidden')) {
+        renderNativeCanvas(zbody, true);
+      }
     }
+
+    window.addEventListener('resize', () => {
+      if (isPanelMode && !document.getElementById('ptab-ultron')?.classList.contains('hidden')) {
+        drawUltronChart();
+      }
+    });
 
     function setFridayCategory(cat) {
       fridayCatFilter = cat;
@@ -2399,8 +2558,83 @@
       }
     }
 
+    function setRefreshBtnState(label, mode = 'idle') {
+      const btn = document.getElementById('gh-refresh-btn');
+      if (!btn) return;
+      btn.textContent = label;
+      if (mode === 'busy') {
+        btn.className = 'px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-500/20 text-amber-200 text-[10px] font-bold';
+      } else if (mode === 'ok') {
+        btn.className = 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500 text-slate-950 text-[10px] font-bold';
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500 hover:text-slate-950 text-[10px] font-bold';
+      }
+    }
+
+    async function triggerGithubWorkflowUpdate() {
+      if (isTriggeringWorkflow) return;
+      if (!ghToken) {
+        const tk = prompt('Ingresa tu GitHub Personal Access Token (permisos repo + workflow) para lanzar la actualización automática desde LATICCE:', '');
+        if (!tk || !tk.trim()) return;
+        ghToken = tk.trim();
+        localStorage.setItem('oraculo_gh_token', ghToken);
+      }
+
+      isTriggeringWorkflow = true;
+      const prevUpdated = data && (data.last_updated_utc || data.last_updated || '');
+      setRefreshBtnState('⏳ ENVIANDO...', 'busy');
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: GH_BRANCH })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          isTriggeringWorkflow = false;
+          setRefreshBtnState('🔄 ACTUALIZAR', 'idle');
+          const retry = prompt('El token de GitHub no tiene permiso "workflow" o expiró. Pega uno nuevo:', ghToken);
+          if (retry && retry.trim()) {
+            ghToken = retry.trim();
+            localStorage.setItem('oraculo_gh_token', ghToken);
+            triggerGithubWorkflowUpdate();
+          }
+          return;
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        typeDialogue('Orden enviada a GitHub Actions, señor. Escaneando los 28 activos y actualizando señales en vivo...', true);
+
+        let attempts = 0;
+        const maxAttempts = 18;
+        const pollTimer = setInterval(async () => {
+          attempts++;
+          setRefreshBtnState(`⏳ ESCANEANDO (${attempts * 5}s)`, 'busy');
+          await loadMarketData();
+          const curUpdated = data && (data.last_updated_utc || data.last_updated || '');
+          if ((curUpdated && curUpdated !== prevUpdated) || attempts >= maxAttempts) {
+            clearInterval(pollTimer);
+            isTriggeringWorkflow = false;
+            setRefreshBtnState('✅ ACTUALIZADO', 'ok');
+            typeDialogue(`Mercado actualizado en vivo (${data ? data.last_updated : 'BOT'}), señor.`, true);
+            setTimeout(() => setRefreshBtnState('🔄 ACTUALIZAR', 'idle'), 3500);
+          }
+        }, 5000);
+      } catch (err) {
+        isTriggeringWorkflow = false;
+        await loadMarketData();
+        setRefreshBtnState('🔄 ACTUALIZAR', 'idle');
+      }
+    }
+
     function configureCloudToken() {
-      const tk = prompt('Ingresa tu GitHub Personal Access Token (repo) para sincronizar Diario y Academia entre PC y Móvil:', ghToken);
+      const tk = prompt('Ingresa tu GitHub Personal Access Token (repo + workflow) para sincronizar Diario, Academia y actualización automática entre PC y Móvil:', ghToken);
       if (tk !== null) {
         ghToken = tk.trim();
         localStorage.setItem('oraculo_gh_token', ghToken);
@@ -2450,34 +2684,33 @@
           headers: { Authorization: `token ${ghToken}` }
         });
         if (getRes.ok) {
-          const meta = await getRes.json();
-          sha = meta.sha;
+          const j = await getRes.json();
+          sha = j.sha;
         }
-        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
         await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
           method: 'PUT',
           headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: msg, content: contentB64, branch: GH_BRANCH, ...(sha ? { sha } : {}) })
+          body: JSON.stringify({ message: msg, content: b64, branch: GH_BRANCH, ...(sha ? { sha } : {}) })
         });
       } catch (_) {}
     }
 
     function syncCourseToGithub() {
-      pushGithubFile(GH_COURSE_PATH, { completed: completedLessons, updated: new Date().toISOString() }, 'Sync progreso academia LATICCE');
+      pushGithubFile(GH_COURSE_PATH, { completed: completedLessons, updated: new Date().toISOString() }, 'Sync progreso academia F.R.I.D.A.Y.');
     }
 
     function syncJournalToGithub() {
-      pushGithubFile(GH_JOURNAL_PATH, trades, 'Sync diario trading LATICCE');
+      pushGithubFile(GH_JOURNAL_PATH, trades, 'Sync diario Karen LATICCE');
     }
 
     function renderJournal() {
-      const wins = trades.filter(t => t.res === 'WIN').length;
-      const losses = trades.filter(t => t.res === 'LOSS').length;
-      const total = wins + losses;
-      const wr = total ? Math.round((wins / total) * 100) : 0;
-      const netR = (wins * 2.0) - losses;
       const badge = document.getElementById('homer-stats-badge');
-      if (badge) badge.textContent = `ACIERTO: ${wr}% (${netR >= 0 ? '+' : ''}${netR.toFixed(1)}R)`;
+      const wins = trades.filter(t => t.res === 'WIN').length;
+      const total = trades.length;
+      const wr = total ? Math.round((wins / total) * 100) : 0;
+      const netR = trades.reduce((acc, t) => acc + (t.res === 'WIN' ? 2.0 : -1.0), 0).toFixed(1);
+      if (badge) badge.textContent = `ACIERTO: ${wr}% (${netR >= 0 ? '+' : ''}${netR}R)`;
 
       const listEl = document.getElementById('journal-list');
       if (!listEl) return;
@@ -2488,14 +2721,14 @@
       listEl.innerHTML = trades.map((t, i) => `
         <div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between gap-2">
           <div>
-            <strong class="text-white">${t.pair}</strong> · <span class="text-sky-300">${t.dir}</span> · <span class="${t.res === 'WIN' ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}">${t.res === 'WIN' ? 'GANADA (+2R)' : 'PERDIDA (-1R)'}</span>
+            <strong>${t.pair}</strong> · <span class="${t.dir === 'COMPRA' ? 'text-emerald-400' : 'text-red-400'}">${t.dir}</span> · <strong>${t.res === 'WIN' ? 'GANADA (+2R)' : 'PERDIDA (-1R)'}</strong>
             <div class="text-slate-400 text-[11px]">${t.note} · ${t.date}</div>
           </div>
-          <button type="button" onclick="deleteJournalEntry(${i})" class="text-slate-400 hover:text-red-400 px-2">✕</button>
+          <button type="button" onclick="deleteTrade(${i})" class="text-slate-400 hover:text-red-400 font-bold px-2">✕</button>
         </div>`).join('');
     }
 
-    function deleteJournalEntry(idx) {
+    function deleteTrade(idx) {
       trades.splice(idx, 1);
       localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
       renderJournal();
@@ -2515,97 +2748,71 @@
       syncJournalToGithub();
     });
 
-    function populateJournalPairs() {
-      if (!data || !data.assets) return;
-      const sel = document.getElementById('j-pair');
-      if (!sel) return;
-      sel.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
-    }
-
-    async function handleCockpitChat(e) {
+    function handleCockpitChat(e) {
       e.preventDefault();
       const inp = document.getElementById('cockpit-input');
-      if (!inp) return;
-      const q = inp.value.trim();
-      if (!q) return;
+      if (!inp || !inp.value.trim()) return;
+      const msg = inp.value.trim();
       inp.value = '';
-      await processUserMessage(q);
+      processUserMessage(msg);
     }
 
-    async function processUserMessage(rawQ) {
-      const q = rawQ.trim();
-      const up = q.toUpperCase();
+    async function processUserMessage(msg) {
+      const low = msg.toLowerCase();
+      if (low.includes('lecci') || low.includes('módulo') || low.includes('modulo') || low.includes('academia')) {
+        if (!isPanelMode) toggleViewMode();
+        switchPanelTab('friday');
+        if (low.includes('flujo') || low.includes('23') || low.includes('smt')) openFridayClassroom(22);
+        else if (low.includes('plataforma') || low.includes('1')) openFridayClassroom(0);
+        return;
+      }
+      if (low.includes('racha')) {
+        if (!isPanelMode) toggleViewMode();
+        switchPanelTab('streaks');
+        return;
+      }
+      if (low.includes('diario')) {
+        if (!isPanelMode) toggleViewMode();
+        switchPanelTab('karen');
+        return;
+      }
+      if (low.includes('day') || low.includes('scalping')) {
+        if (!isPanelMode) toggleViewMode();
+        switchPanelTab('daytrading');
+        return;
+      }
+      if (low.includes('flujo') || low.includes('liquidez') || low.includes('fondos') || low.includes('macro')) {
+        if (!isPanelMode) toggleViewMode();
+        switchPanelTab('vision');
+        setVisionSubTab('flujo');
+        return;
+      }
 
       if (data && data.assets) {
-        const found = data.assets.find(a => up.includes(a.symbol));
+        const found = data.assets.find(a => low.includes(a.symbol.toLowerCase()));
         if (found) {
           selectedSymbol = found.symbol;
           const fp = found.institutional_footprint || {};
-          if (up.includes('GRÁFICO') || up.includes('GRAFICO') || up.includes('ULTRÓN') || up.includes('ULTRON')) {
-            openAssetInUltron(found.symbol);
-          }
-          const boTxt = found.created_bo || formatBoliviaFromUnix(found.created_at, '');
-          const reply = `${found.symbol} en ${found.price} (${found.economy_short}). ${found.confluence.verdict_title}: ${found.setup.signal_tag}. ${fp.chart_footprint || ''} (${fp.fund_flow || ''}). Entrada ${found.setup.entry}, Stop ${found.setup.sl}, BE ${found.setup.be}, TP1 ${found.setup.tp1}.${boTxt ? ` Detectada: ${boTxt}.` : ''}`;
+          const reply = `${found.symbol} está en ${found.price} (${found.economy_short}). ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. ${found.confluence.verdict_title}. Entrada ${found.setup.entry}, Stop ${found.setup.sl}, BE ${found.setup.be}, TP1 ${found.setup.tp1}.`;
           typeDialogue(reply, true);
+          if (low.includes('gráfico') || low.includes('grafico') || low.includes('abre')) {
+            if (!isPanelMode) toggleViewMode();
+            switchPanelTab('ultron');
+          }
           return;
         }
-      }
-
-      if (up.includes('FLUJO') || up.includes('LIQUIDEZ') || up.includes('FONDOS') || up.includes('RISK') || up.includes('DIVERGENCIA') || up.includes('SMT')) {
-        const fl = (data && data.institutional_flow) || {};
-        const smt = (fl.smt_alerts || []).join(' ');
-        typeDialogue(`Flujo institucional actual: ${fl.liquidity_regime || 'Equilibrio'}. ${fl.liquidity_detail || ''} Posicionamiento: ${fl.net_positioning || ''}. Rotación: ${fl.risk_regime || ''}. ${smt}`, true);
-        return;
-      }
-
-      if (up.includes('DAY') || up.includes('SCALP')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('daytrading');
-        typeDialogue('Abriendo radar Ultrón Day con entradas rápidas alineadas a tendencia mayor, señor.', true);
-        return;
-      }
-
-      if (up.includes('SEMANAL') || up.includes('1S') || up.includes('GIRO')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('weekly');
-        typeDialogue('Abriendo observador Semanal (1S) de zonas históricas.', true);
-        return;
-      }
-
-      if (up.includes('RACHA')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('streaks');
-        typeDialogue(buildAgentSpeech('homer'), true);
-        return;
-      }
-
-      if (up.includes('LECCIÓN') || up.includes('LECCION') || up.includes('ACADEMIA') || up.includes('MÓDULO') || up.includes('MODULO')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('friday');
-        if (up.includes('23')) openFridayClassroom(22);
-        else openFridayClassroom(0);
-        typeDialogue('Aula interactiva de F.R.I.D.A.Y. abierta, señor.', true);
-        return;
-      }
-
-      if (up.includes('DIARIO')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('karen');
-        typeDialogue(buildAgentSpeech('karen'), true);
-        return;
       }
 
       if (geminiApiKey) {
         try {
           setStateLabel('ANALIZANDO');
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+          const context = data ? JSON.stringify({ focus: data.focus_pick, flow: data.institutional_flow, brief: data.brief, top: data.assets.slice(0, 6).map(x => ({ s: x.symbol, p: x.price, tag: x.setup.signal_tag, prob: x.win_prob, fp: x.institutional_footprint })) }) : '';
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `${AGENTS[currentAgent].personaPrompt} Responde breve y directo en español. Contexto: ${JSON.stringify(data ? data.brief : {})}. Flujo: ${JSON.stringify(data ? data.institutional_flow : {})}. Pregunta: ${q}` }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${AGENTS[currentAgent].personaPrompt} Responde breve, claro y profesional en español. Datos en vivo: ${context}. Pregunta del usuario: ${msg}` }] }] })
           });
-          const j = await res.json();
+          const j = await r.json();
           const ans = j.candidates?.[0]?.content?.parts?.[0]?.text;
           if (ans) { typeDialogue(ans, true); return; }
         } catch (_) {}
@@ -2632,23 +2839,27 @@
         const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         data = await res.json();
+
         const lu = document.getElementById('last-updated');
-        if (lu) {
-          const boUpdated = data.last_updated && String(data.last_updated).includes('BOT')
-            ? data.last_updated
-            : formatBoliviaFromUnix(0, data.last_updated_utc || data.last_updated || '');
-          lu.textContent = `Actualizado: ${boUpdated}`;
+        if (lu) lu.textContent = data.last_updated || 'Actualizado';
+
+        const jPair = document.getElementById('j-pair');
+        if (jPair && data.assets && jPair.options.length <= 1) {
+          jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
         }
-        populateJournalPairs();
+
+        const sw = data.streaks || { wins: 0, losses: 0 };
+        const dy = data.day_streaks || { wins: 0, losses: 0 };
+        const stBtn = document.querySelector('.ptab[data-pt="streaks"]');
+        if (stBtn) stBtn.textContent = `🔥 RACHAS (${sw.wins + dy.wins}W/${sw.losses + dy.losses}L)`;
+
         updateHeroMetric(currentAgent);
-        renderAllPanels();
-        const box = document.getElementById('agent-dialogue-box');
-        if (box && box.textContent.includes('Conectando red neuronal')) {
-          typeDialogue(buildAgentSpeech(currentAgent), false);
-        }
-      } catch (err) {
+        buildQuickReplies(currentAgent);
+        renderTicker();
+        if (isPanelMode) renderAllPanels();
+      } catch (e) {
         const lu = document.getElementById('last-updated');
-        if (lu) lu.textContent = 'Reintentando data.json...';
+        if (lu) lu.textContent = 'Sin conexión data.json';
       }
     }
 
@@ -2656,8 +2867,8 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    loadMarketData();
     pullCloudProgress();
+    loadMarketData();
     setInterval(loadMarketData, 30000);
   </script>
 </body>
