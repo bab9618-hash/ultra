@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.27</title>
+  <title>LATICCE · Red Neuronal v16.30</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -102,53 +102,6 @@
     <div id="ultron-zoom-body" class="flex-1 w-full flex items-center justify-center overflow-hidden"></div>
   </div>
 
-  <div id="friday-classroom-modal" class="hidden fixed inset-0 z-50 bg-[#061021]/95 overflow-y-auto p-3 sm:p-6">
-    <div class="max-w-3xl mx-auto hud-panel border border-sky-500/40 rounded-2xl p-4 sm:p-6 space-y-4 my-2">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
-        <div>
-          <div class="text-[10px] font-mono tracking-[0.25em] text-purple-300">🟣 AULA INTERACTIVA F.R.I.D.A.Y.</div>
-          <h3 id="fmodal-title" class="font-hud text-base sm:text-lg font-bold text-white mt-0.5">--</h3>
-        </div>
-        <button type="button" onclick="closeFridayClassroom()" class="px-3 py-1.5 rounded-lg bg-[#0c2142] hover:bg-[#122e5c] text-xs font-bold text-slate-200">✕ CERRAR AULA</button>
-      </div>
-      <div class="flex gap-2 border-b border-blue-900/70 pb-2 text-xs font-mono">
-        <button type="button" id="ftab-study" onclick="switchFridayModalStep('STUDY')" class="px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold">📖 1. ESTUDIAR LECCIÓN</button>
-        <button type="button" id="ftab-quiz" onclick="switchFridayModalStep('QUIZ')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-200 font-bold">📝 2. EXAMEN (3 PREGUNTAS)</button>
-      </div>
-      <div id="fstep-study" class="space-y-3 text-xs sm:text-sm leading-relaxed">
-        <div id="fmodal-cat-badge" class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold"></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-3 text-slate-200">
-          <div id="fmodal-body" class="whitespace-pre-line"></div>
-          <div class="bg-[#0b1f3d] border border-sky-500/30 rounded-lg p-3 text-sky-100">
-            <strong class="text-sky-300">📊 Ejemplo práctico paso a paso:</strong>
-            <div id="fmodal-example" class="mt-1 whitespace-pre-line"></div>
-          </div>
-          <div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-3 text-amber-200 font-bold" id="fmodal-rule"></div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="askFridayAboutCurrentLesson()" class="px-3 py-2 rounded-lg bg-[#061021] border border-purple-400/50 text-purple-200 text-xs font-bold">🎙️ ESCUCHAR EXPLICACIÓN DE F.R.I.D.A.Y.</button>
-          <button type="button" onclick="switchFridayModalStep('QUIZ')" class="px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-black font-bold text-xs">IR AL EXAMEN DE 3 PREGUNTAS ▸</button>
-        </div>
-      </div>
-      <div id="fstep-quiz" class="hidden space-y-4 text-xs">
-        <div class="text-slate-300">Responde las <strong>3 preguntas</strong> (las opciones cambian de orden en cada intento; necesitas al menos <strong>2/3</strong> para aprobar):</div>
-        <div id="fmodal-quiz-questions" class="space-y-3"></div>
-        <div id="fmodal-quiz-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="switchFridayModalStep('STUDY')" class="px-3 py-2 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 font-bold">◂ VOLVER A LEER</button>
-          <button type="button" onclick="submitFridayQuiz()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold">✔ ENVIAR EXAMEN A F.R.I.D.A.Y.</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="agent-intro-overlay" class="hidden fixed inset-0 z-40 bg-[#061021]/90 flex items-center justify-center pointer-events-none">
-    <div class="hud-brackets px-10 py-6 text-center space-y-2 bg-[#091830]">
-      <div id="intro-title" class="font-hud text-3xl font-black tracking-[0.28em] text-white">JARVIS</div>
-      <div id="intro-sub" class="text-[11px] font-mono tracking-[0.32em] text-sky-200">DIRECTOR DE MESA</div>
-    </div>
-  </div>
-
   <header class="relative z-30 border-b border-blue-900/70 bg-[#061021]/95 sticky top-0">
     <div class="overflow-hidden py-1.5 border-b border-blue-900/60 bg-[#040b17]">
       <div id="live-ticker-track" class="ticker-track text-[11px] font-mono text-slate-300 gap-6 px-4">
@@ -214,7 +167,7 @@
         <button type="button" onclick="switchPanelTab('streaks')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-orange-300 font-bold" data-pt="streaks">🔥 RACHAS</button>
         <button type="button" onclick="switchPanelTab('vision')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-sky-300" data-pt="vision">👁️ VISIÓN</button>
         <button type="button" onclick="switchPanelTab('ultron')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300" data-pt="ultron">🎯 GRÁFICO ULTRÓN</button>
-        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (23)</button>
+        <button type="button" onclick="switchPanelTab('friday')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-purple-300" data-pt="friday">🟣 F.R.I.D.A.Y. (28)</button>
         <button type="button" onclick="switchPanelTab('karen')" class="ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300" data-pt="karen">🕸️ DIARIO KAREN</button>
       </div>
       <button type="button" onclick="toggleViewMode()" class="px-3 py-1.5 rounded-lg border border-blue-800 bg-[#091830] text-xs font-mono text-slate-300 hover:text-white">◂ CABINA</button>
@@ -401,19 +354,20 @@
     <section id="ptab-friday" class="hidden hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
-          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (23 MÓDULOS · PLATAFORMA + SMC + MACRO PRO)</h3>
-          <div class="text-[11px] text-slate-400">Tu progreso se sincroniza automáticamente entre celular y PC usando tu clave Nube.</div>
+          <h3 class="font-hud text-sm font-bold text-purple-400">🟣 ACADEMIA F.R.I.D.A.Y. (28 MÓDULOS · AULA EXTERNA + VOZ + EXAMEN)</h3>
+          <div class="text-[11px] text-slate-400">Al abrir un módulo pasas al aula externa con narración de voz y certificación automática en LATICCE.</div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="configureCloudToken()" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/60 text-purple-200 font-bold text-xs">☁️ SYNC PC/MÓVIL</button>
+          <a href="./academia.html?mod=24" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">🏛️ IR AL AULA EXTERNA ▸</a>
           <span id="panel-course-pct" class="text-xs font-bold text-purple-300 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40">0%</span>
         </div>
       </div>
       <div class="flex flex-wrap gap-2 text-xs font-mono">
-        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (23)</button>
-        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-amber-500/50 text-amber-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
+        <button type="button" onclick="setFridayCategory('ALL')" class="fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold" data-fc="ALL">TODOS (28)</button>
+        <button type="button" onclick="setFridayCategory('EXPERT')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-amber-400/60 text-amber-300 font-bold" data-fc="EXPERT">🏛️ MACRO EXPERTO (5)</button>
+        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-sky-500/50 text-sky-300 font-bold" data-fc="MACRO">🌐 MACRO PRO (12)</button>
         <button type="button" onclick="setFridayCategory('TECH')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300" data-fc="TECH">🎯 ESTRUCTURA SMC (6)</button>
-        <button type="button" onclick="setFridayCategory('MACRO')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-sky-500/50 text-sky-300 font-bold" data-fc="MACRO">🌐 MACROECONOMÍA PRO (12)</button>
+        <button type="button" onclick="setFridayCategory('PLATFORM')" class="fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-emerald-500/50 text-emerald-300 font-bold" data-fc="PLATFORM">⚡ DOMINIO LATICCE (5)</button>
       </div>
       <div id="panel-lessons-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs"></div>
     </section>
@@ -562,329 +516,36 @@
     const GH_JOURNAL_PATH = 'journal.json';
     const GH_COURSE_PATH = 'course_progress.json';
 
+    /* Catálogo compacto (el contenido profundo + voz + examen vive en academia.html) */
     const FRIDAY_CURRICULUM = [
-      {
-        id: 1,
-        cat: 'PLATFORM',
-        title: '1. Cabina Neuronal y Roles de los 7 Agentes',
-        summary: 'Conoce qué hace cada asistente de LATICCE para tomar decisiones sin confundirte.',
-        body: 'LATICCE está dividido en 7 especialistas que revisan cada moneda o activo desde un ángulo distinto antes de que arriesgues tu dinero:\n\n• JARVIS (Director): Ordena los 28 activos del mejor al peor y te señala cuál es la oportunidad #1 del momento.\n• VISIÓN (Economía y Noticias): Revisa si el dólar (DXY) sube o baja, qué divisa está fuerte o débil, el flujo de liquidez institucional y si hoy hay noticias económicas peligrosas.\n• ULTRÓN (Gráfico y Zonas): Dibuja las velas y marca exactamente dónde entrar (ENT), dónde poner el freno de seguridad (SL) y dónde cobrar ganancias (TP1).\n• E.D.I.T.H. (Matemática y Riesgo): Calcula cuántos pips hay de distancia y en qué punto debes proteger tu operación sin riesgo.\n• F.R.I.D.A.Y. (Profesora): Te enseña paso a paso cómo funciona el mercado y la plataforma.\n• KAREN y H.O.M.E.R. (Auditores): Guardan tu historial y llevan el marcador real de ganadas y perdidas de la semana.\n\n📖 Glosario fácil:\n• Activo / Par: Es el enfrentamiento entre dos monedas (por ejemplo EURUSD = Euro contra Dólar) o un metal/índice como el Oro (XAUUSD).\n• Pip: Es la unidad mínima con la que medimos cuánto se mueve el precio en divisas (como medir centímetros en una regla).',
-        example: 'Antes de abrir una operación en tu broker:\n1) Miras en JARVIS qué par tiene alta probabilidad.\n2) Revisas en VISIÓN que no haya noticia roja en 15 minutos.\n3) Abres ULTRÓN para copiar los precios exactos de Entrada, Stop y TP1.',
-        rule: 'Regla LATICCE: Nunca entres por corazonada; cruza siempre dirección del gráfico + fuerza económica + riesgo controlado.',
-        quiz: [
-          { q: '¿Qué agente calcula pips y el punto para proteger la operación?', opts: ['E.D.I.T.H.', 'H.O.M.E.R.', 'KAREN'], ans: 0 },
-          { q: '¿Para qué sirve la pestaña ULTRÓN DAY?', opts: ['Buscar entradas rápidas en gráficos de 15 minutos y 1 hora a favor de la tendencia', 'Operar sin Stop Loss', 'Borrar el historial'], ans: 0 },
-          { q: '¿Qué es un Pip en palabras sencillas?', opts: ['La unidad mínima con la que se mide cuánto sube o baja el precio de una divisa', 'Un impuesto del banco', 'Una noticia económica'], ans: 0 }
-        ]
-      },
-      {
-        id: 2,
-        cat: 'PLATFORM',
-        title: '2. Operativa Swing vs. Ultrón Day (Scalping a Favor)',
-        summary: 'Aprende la diferencia entre operaciones largas de varios días y entradas rápidas del día.',
-        body: 'En LATICCE tienes dos formas de operar, ambas respetando siempre la tendencia principal:\n\n1) ULTRÓN SWING (Operaciones de mediano recorrido):\n• Mira el mapa grande: primero revisa la semana (1S) y el día (1D) para saber hacia dónde va la corriente principal.\n• Si la semana y el día bajan, LATICCE jamás te mandará compras aunque el precio suba un poquito en las primeras horas del día.\n• Busca ganancias amplias (ganar el doble o el triple de lo que arriesgas).\n\n2) ULTRÓN DAY (Scalping / Entradas rápidas del día):\n• Usa gráficos más rápidos (15 minutos y 1 hora) para aprovechar pequeños retrocesos dentro de esa misma tendencia grande.\n• Tiene objetivos más cercanos (TP1 a 1:2.0) para entrar y salir el mismo día.\n\n📖 Glosario fácil:\n• Swing Trading: Operación paciente que busca movimientos grandes y puede durar desde varias horas hasta 2 o 3 días.\n• Scalping / Day Trading: Operación rápida dentro del mismo día que busca movimientos cortos y precisos.\n• Retroceso: Es una pausa o descanso temporal del precio en dirección contraria antes de seguir su camino principal (como tomar aire antes de seguir corriendo).',
-        example: 'Imagina que el Oro (XAUUSD) lleva toda la semana subiendo (1S SUBE y 1D SUBE), pero hoy por la mañana bajó un poco a descansar:\n• Ese descanso NO es para vender en contra de la semana.\n• LATICCE lo usa como "Reentrada" para comprar más barato en cuanto el precio toca una zona de apoyo en 1H o 15M.',
-        rule: 'Regla LATICCE: Opera siempre a favor de la corriente semanal y diaria; usa los retrocesos para entrar mejor, nunca para ir en contra.',
-        quiz: [
-          { q: '¿Qué gráficos utiliza ULTRÓN DAY para buscar entradas rápidas?', opts: ['15 minutos (15M) y 1 hora (1H)', 'Gráfico mensual', 'Gráfico anual'], ans: 0 },
-          { q: '¿Qué significa un "retroceso" en el precio?', opts: ['Un descanso temporal en dirección contraria antes de continuar la tendencia principal', 'Que el mercado cerró para siempre', 'Un error de conexión'], ans: 0 },
-          { q: '¿Las entradas rápidas de Ultrón Day van a favor o en contra de la tendencia semanal?', opts: ['Siempre a favor de la tendencia mayor', 'Siempre en contra de la semana', 'Al azar'], ans: 0 }
-        ]
-      },
-      {
-        id: 3,
-        cat: 'PLATFORM',
-        title: '3. Cómo Leer Tarjetas: Van Juntos, ¿Por qué? y Precaución',
-        summary: 'Entiende en 10 segundos si una señal es limpia o requiere bajar el riesgo.',
-        body: 'Cada tarjeta de moneda en JARVIS y en ULTRÓN DAY te resume toda la situación con etiquetas visuales muy claras:\n\n• ✔ VAN JUNTOS: Significa que el dibujo del gráfico (velas) y la economía real de las dos monedas empujan hacia el mismo lado. Es la señal más confiable.\n• ● NEUTRAL: Significa que una de las dos monedas está en pausa o sin fuerza clara todavía.\n• ⚠️ CON PRECAUCIÓN: La entrada es válida, pero existe algún detalle para tener cuidado (por ejemplo: hoy hay noticia económica importante, la semana está lateral o el precio está en un retroceso).\n• Botón "¿Por qué?": Si lo tocas, LATICCE te explica en español sencillo exactamente qué vio en el gráfico y por qué conviene entrar o esperar.\n\n📖 Glosario fácil:\n• Fuerza Relativa: Es comparar cuál de las dos monedas del par está ganando fuerza hoy y cuál está perdiendo valor.\n• Lateral / Rango: Cuando el precio rebota arriba y abajo entre dos paredes sin decidirse a subir ni a bajar.',
-        example: 'Si ves GBPUSD con "GBP DÉBIL / USD FUERTE" y la etiqueta "✔ VAN JUNTOS":\n• Como la Libra esterlina (GBP) está débil y el Dólar (USD) está fuerte, lo lógico es que GBPUSD baje.\n• Si además dice "⚠️ CON PRECAUCIÓN (Noticia roja hoy)", puedes entrar pero usando la mitad del tamaño de lote habitual.',
-        rule: 'Regla LATICCE: Cuando una tarjeta marque ⚠️ CON PRECAUCIÓN, reduce tu riesgo a la mitad; cuando marque ESPERAR, no abras ninguna orden.',
-        quiz: [
-          { q: '¿Qué significa la etiqueta verde ✔ VAN JUNTOS?', opts: ['Que el gráfico y la fuerza de las monedas empujan en la misma dirección', 'Que el mercado está cerrado', 'Que debes cerrar tu cuenta'], ans: 0 },
-          { q: '¿Qué debes hacer si una entrada válida dice ⚠️ CON PRECAUCIÓN?', opts: ['Operar con menor riesgo (la mitad de lo normal) por haber noticia o retroceso', 'Arriesgar todo el capital', 'Quitar el Stop Loss'], ans: 0 },
-          { q: '¿Para qué sirve el botón "¿Por qué?" en cada tarjeta?', opts: ['Para leer en palabras simples el motivo exacto de la entrada o de la espera', 'Para borrar el par', 'Para cambiar la hora'], ans: 0 }
-        ]
-      },
-      {
-        id: 4,
-        cat: 'PLATFORM',
-        title: '4. Gestión de Capital, Gatillo BE (+1R) y Objetivos',
-        summary: 'Cómo proteger tu dinero para que una buena operación nunca termine en pérdida.',
-        body: 'Ganar en trading no consiste en adivinar todas las operaciones, sino en perder poquito cuando te equivocas y ganar mucho más cuando aciertas. Así se gestiona cada operación de LATICCE:\n\n1) ENTRADA (ENT): Es el precio exacto donde pones tu orden pendiente (Buy Limit o Sell Limit) esperando que el precio retroceda a tocarla.\n2) STOP LOSS (SL): Es tu cinturón de seguridad. Si el precio llega ahí, la operación se cierra automáticamente con una pérdida pequeña y controlada (nunca arriesgues más del 0.5% o 1% de tu cuenta).\n3) GATILLO BE (+1R): Cuando el precio avanza a tu favor la misma distancia que arriesgaste en el Stop, mueves tu Stop Loss al precio de Entrada. Desde ese instante, pase lo que pase, ¡ya no puedes perder dinero!\n4) TP1 y TP2 (Take Profit): Son las metas donde cobras tus ganancias automáticamente.\n\n📖 Glosario fácil:\n• Stop Loss (SL): Orden automática de protección que corta una pérdida a tiempo.\n• Break Even (BE): Mover el Stop Loss al punto de entrada para quedar en "cero riesgo" (ni ganas ni pierdes si el precio se devuelve).\n• Ratio Riesgo/Beneficio (1:2): Arriesgar 1 dólar para ganar 2 dólares (por ejemplo, arriesgar 25 pips para ganar 50 pips).',
-        example: 'Tienes una cuenta de $1,000 USD y arriesgas 1% ($10 USD) en EURUSD:\n• Entrada en 1.1000 y Stop Loss en 1.0975 (25 pips de riesgo = $10).\n• El precio sube a 1.1025 (+25 pips = +1R): mueves tu SL a 1.1000 (Break Even).\n• El precio llega a TP1 en 1.1050 (+50 pips): cobras +$20 USD (el doble de lo arriesgado).',
-        rule: 'Regla LATICCE: Una operación que ya alcanzó el Gatillo BE (+1R) jamás debe terminar en pérdida.',
-        quiz: [
-          { q: '¿Qué debes hacer en tu broker cuando el precio toca el GATILLO BE (+1R)?', opts: ['Mover tu Stop Loss al precio de Entrada para eliminar el riesgo', 'Quitar el Stop Loss', 'Cerrar la app y no mirar'], ans: 0 },
-          { q: '¿Qué significa un Ratio Riesgo/Beneficio de 1:2?', opts: ['Que buscas ganar el doble de lo que estás arriesgando (ej. arriesgar 25 pips para ganar 50)', 'Que vas a perder el doble', 'Que el Stop y el TP miden lo mismo'], ans: 0 },
-          { q: 'Si tu cuenta es de $1,000 USD y arriesgas el 1% por operación, ¿cuánto es tu pérdida máxima en Stop?', opts: ['$10 USD', '$100 USD', '$500 USD'], ans: 0 }
-        ]
-      },
-      {
-        id: 5,
-        cat: 'PLATFORM',
-        title: '5. Auditoría de Rachas Binarias (SWING y DAY)',
-        summary: 'Cómo mide LATICCE la efectividad real sin trucos ni maquillaje.',
-        body: 'En la pestaña 🔥 RACHAS tienes dos marcadores separados: uno para **🌊 SWING** y otro para **⚡ DAY / SCALPING**, para que sepas exactamente cómo rinde cada estilo.\n\nEl sistema audita cada señal de forma estricta con estas reglas:\n• Primero espera a que el precio realmente toque el punto de ENTRADA.\n• Si el precio toca ENTRADA y luego llega a **TP1**, suma **1 GANADA (WIN)**.\n• Si el precio toca ENTRADA y luego toca **STOP LOSS**, suma **1 PERDIDA (LOSS)**.\n• Si el precio se fue directo hacia el objetivo o hacia el Stop sin haber tocado nunca tu punto de entrada, la operación no se activó y pasa a **NO CONTADAS** (no te suma ni te resta).\n\n📖 Glosario fácil:\n• Acierto Semanal (Win Rate): Es el porcentaje de operaciones ganadas sobre el total de operaciones que sí se activaron.\n• Orden No Activada: Cuando pusiste una trampa en un precio, pero el mercado nunca bajó o subió a tocarla.',
-        example: 'Si en la semana se activaron 10 operaciones en Ultrón Day:\n• 7 tocaron Entrada y llegaron a TP1.\n• 3 tocaron Entrada y tocaron Stop Loss.\n• 4 nunca tocaron Entrada (quedan en No Contadas).\nTu efectividad real auditada es 7 de 10 = 70%.',
-        rule: 'Regla LATICCE: El marcador se reinicia automáticamente cada lunes a las 07:00 AM (apertura NY, hora Bolivia BOT) para evaluar cada semana limpia.',
-        quiz: [
-          { q: '¿Qué resultados suman en el porcentaje de acierto de 🔥 RACHAS?', opts: ['Únicamente las que tocaron Entrada y llegaron a TP1 (Ganada) o Stop (Perdida)', 'Todas las señales aunque nunca hayan tocado entrada', 'Solo las ganadas'], ans: 0 },
-          { q: '¿Qué pasa si el precio llega a la zona de TP1 pero nunca retrocedió a tocar tu Entrada?', opts: ['Se registra como NO CONTADA porque la orden nunca se activó', 'Se cuenta como pérdida', 'Se cuenta como doble ganancia'], ans: 0 },
-          { q: '¿Cuándo se reinician automáticamente las estadísticas semanales?', opts: ['Cada lunes a las 07:00 AM (hora Bolivia BOT)', 'Cada 15 minutos', 'Nunca se reinician'], ans: 0 }
-        ]
-      },
-      {
-        id: 6,
-        cat: 'TECH',
-        title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real',
-        summary: 'Aprende a leer hacia dónde va el precio mirando solo las velas, sin llenar el gráfico de rayas.',
-        body: 'El precio nunca se mueve en línea recta; sube y baja formando escalones (máximos y mínimos). Saber leer esos escalones te dice quién manda en el mercado:\n\n• TENDENCIA ALCISTA (Subida): El precio hace escalones cada vez más altos (sube, descansa un poco sin caer por debajo del piso anterior, y vuelve a subir superando el techo anterior).\n• TENDENCIA BAJISTA (Bajada): El precio hace escalones cada vez más bajos (cae, rebota un poco sin superar el techo anterior, y vuelve a caer rompiendo el piso anterior).\n• BOS (Break of Structure = Ruptura de Estructura): Ocurre cuando una vela cierra con su cuerpo por encima del techo anterior (en subida) o por debajo del piso anterior (en bajada). Confirma que la tendencia sigue viva y con fuerza.\n• CHoCH (Change of Character = Cambio de Carácter): Es la primera señal de alarma de que la tendencia se cansó y está girando. Ocurre cuando un precio que venía bajando rompe por primera vez hacia arriba su último techo.\n\n📖 Glosario fácil:\n• Cuerpo de vela: La parte gruesa y rellena de la vela (muestra dónde abrió y cerró realmente el precio).\n• Mecha (Sombra): La línea delgada que sale arriba o abajo de la vela (muestra hasta dónde intentó llegar el precio pero fue rechazado).',
-        example: 'Imagina que EURUSD viene bajando formando techos en 1.1000, 1.0950 y 1.0900:\n• Si una vela cae y cierra debajo del piso anterior, eso es un **BOS bajista** (la caída continúa).\n• Si en cambio el precio sube y cierra con cuerpo por encima de 1.0900 (el último techo), eso es un **CHoCH alcista** (avisa que los compradores tomaron el control).',
-        rule: 'Regla Pro: Para que un BOS o un CHoCH sea real, exige que la vela CIERRE con cuerpo más allá del nivel, no basta con que lo pinche solo con una mecha.',
-        quiz: [
-          { q: '¿Qué significa la sigla BOS en español sencillo?', opts: ['Ruptura de Estructura: confirma que la tendencia actual continúa con fuerza', 'Que el mercado está cerrado', 'Que debes vender de inmediato'], ans: 0 },
-          { q: '¿Qué nos avisa un CHoCH (Cambio de Carácter)?', opts: ['El primer giro o cambio de dirección de una tendencia que venía agotándose', 'Que no hay noticias hoy', 'El tamaño del Stop Loss'], ans: 0 },
-          { q: '¿Qué condición hace válida una ruptura de estructura (BOS o CHoCH)?', opts: ['Que la vela cierre con su cuerpo por encima/debajo del nivel, no solo con una mecha', 'Que sea viernes por la tarde', 'Que el precio toque el nivel por 1 segundo'], ans: 0 }
-        ]
-      },
-      {
-        id: 7,
-        cat: 'TECH',
-        title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)',
-        summary: 'Descubre las huellas exactas que dejan los grandes bancos antes de mover el precio.',
-        body: 'Los grandes bancos y fondos no pueden comprar o vender millones de dólares de un solo golpe porque moverían el precio en su contra. Por eso dividen sus órdenes en zonas específicas que dejan dos huellas visibles en el gráfico:\n\n1) ORDER BLOCK (OB = Bloque de Órdenes):\n• Es la última vela contraria justo antes de un movimiento fuerte y explosivo.\n• Ejemplo: Antes de que el precio se dispare hacia arriba con 3 velas verdes grandes, suele haber una última vela roja donde los bancos acumularon sus compras.\n• Cuando el precio regresa tiempo después a esa vela (el OB), los bancos activan las órdenes que les faltaban y el precio vuelve a rebotar.\n\n2) FAIR VALUE GAP (FVG = Vacío de Liquidez o Desequilibrio):\n• Es un hueco o espacio vacío que se forma entre 3 velas consecutivas cuando el precio se mueve tan rápido que no dio tiempo a que hubiera compradores y vendedores equilibrados (la mecha de la vela 1 no alcanza a tocar la mecha de la vela 3).\n• El mercado funciona como un imán: casi siempre regresa a rellenar ese hueco (FVG) antes de continuar su viaje.\n\n📖 Glosario fácil:\n• Liquidez: Dinero y órdenes disponibles para comprar o vender en un nivel de precio.\n• Desplazamiento: Movimiento rápido con velas grandes y decididas que demuestra fuerza institucional.',
-        example: 'Cuando LATICCE te marca "RETROCESO COMPRA OB + FVG (1H)":\n• Significa que en el gráfico de 1 hora encontró un bloque de órdenes bancarias (OB) pegado a un hueco de velocidad (FVG).\n• Ponemos nuestra entrada justo en el centro (50%) de esa zona y el Stop Loss un poco por debajo del bloque.',
-        rule: 'Regla Pro: La combinación de OB + FVG en la misma zona es la huella institucional de mayor probabilidad en LATICCE.',
-        quiz: [
-          { q: '¿Qué es un Order Block (OB) alcista en palabras sencillas?', opts: ['La última vela bajista (roja) justo antes de una subida fuerte y explosiva', 'Cualquier vela verde pequeña', 'El precio más alto del año'], ans: 0 },
-          { q: '¿Cuántas velas consecutivas se necesitan para ver un Fair Value Gap (FVG)?', opts: ['3 velas (donde queda un hueco entre la mecha de la 1.ª y la 3.ª)', '1 sola vela', '20 velas'], ans: 0 },
-          { q: '¿Por qué regresa el precio a tocar un OB o un FVG?', opts: ['Para rellenar el desequilibrio y activar las órdenes institucionales pendientes', 'Por casualidad', 'Porque se cayó el internet'], ans: 0 }
-        ]
-      },
-      {
-        id: 8,
-        cat: 'TECH',
-        title: '8. Liquidez Externa (BSL / SSL) y Trampas de Mercado',
-        summary: 'Entiende por qué el precio suele tocar tu Stop Loss y justo después irse hacia donde tú decías.',
-        body: '¿Alguna vez viste que el precio rompe un soporte obvio, toca tu Stop Loss y enseguida sube con fuerza? Eso no es mala suerte: se llama **toma de liquidez**.\n\nLos grandes participantes saben que la mayoría de traders pequeños ponen sus Stop Loss exactamente encima de los techos obvios (dobles techos) o debajo de los pisos obvios (dobles pisos).\n\n• BSL (Buy-Side Liquidity = Liquidez de Compradores): Es el dinero acumulado encima de los máximos anteriores (donde están los Stop Loss de quienes vendieron).\n• SSL (Sell-Side Liquidity = Liquidez de Vendedores): Es el dinero acumulado debajo de los mínimos anteriores (donde están los Stop Loss de quienes compraron).\n\nAntes de iniciar un movimiento grande, el mercado suele hacer una "barrida" (una mecha rápida que perfora el piso o techo obvio para activar todos esos Stop Loss y capturar ese dinero) y luego arranca en la dirección real.\n\n📖 Glosario fácil:\n• Barrida de Liquidez (Sweep): Movimiento rápido que rompe brevemente un máximo o mínimo para hacer saltar los Stop Loss del público antes de darse la vuelta.',
-        example: 'En el gráfico de Ultrón verás dos líneas punteadas: **BSL** arriba y **SSL** abajo.\n• Si el precio cae, perfora por unos pips la línea **SSL** con una mecha larga y vuelve a subir cerrando adentro, acaba de barrer la liquidez y está listo para subir hacia **BSL**.',
-        rule: 'Regla Pro: Nunca coloques tu Stop Loss exactamente debajo de un doble piso obvio; escóndelo siempre detrás del bloque estructural (OB/FVG).',
-        quiz: [
-          { q: '¿Dónde se acumula la liquidez BSL (Buy-Side Liquidity)?', opts: ['Por encima de los máximos o techos iguales anteriores', 'Por debajo de los mínimos', 'En el medio del gráfico'], ans: 0 },
-          { q: '¿Por qué los grandes bancos empujan el precio a romper brevemente un doble piso (SSL)?', opts: ['Para activar los Stop Loss acumulados allí y obtener liquidez antes de subir', 'Porque no saben analizar', 'Para cerrar el mercado'], ans: 0 },
-          { q: '¿Dónde debes proteger tu Stop Loss para evitar caer en trampas de liquidez?', opts: ['Detrás del extremo del Order Block o FVG con margen de volatilidad', 'Justo encima de un doble techo obvio', 'No usar Stop Loss'], ans: 0 }
-        ]
-      },
-      {
-        id: 9,
-        cat: 'TECH',
-        title: '9. Equilibrio EQ-50%: Comprar Barato y Vender Caro',
-        summary: 'La regla de oro de todo comerciante aplicada al gráfico de 4 horas.',
-        body: 'En cualquier negocio del mundo, para ganar dinero debes **comprar barato y vender caro**. En los gráficos funciona exactamente igual.\n\nLATICCE mide el rango de precios de los últimos 5 días en el gráfico de **4 horas (4H)** (desde el punto más bajo SSL hasta el más alto BSL) y traza una línea justo a la mitad: esa línea se llama **EQ-50% (Equilibrio)**.\n\n• ZONA DESCUENTO (Debajo de EQ-50%): Aquí el precio está "en oferta" o barato. Es la única zona saludable para buscar **COMPRAS**.\n• ZONA PRIMA (Encima de EQ-50%): Aquí el precio está "caro". Es la única zona saludable para buscar **VENTAS**.\n\nSi compras por encima del EQ-50%, estás comprando caro cuando el precio ya subió demasiado y tiene poco espacio para seguir subiendo.\n\n📖 Glosario fácil:\n• EQ-50% (Equilibrio): El punto medio exacto (50%) entre el techo y el piso del rango reciente.\n• Zona Descuento (Discount): La mitad inferior del rango (zona barata para comprar).\n• Zona Prima (Premium): La mitad superior del rango (zona cara para vender).',
-        example: 'Imagina que EURUSD se movió esta semana entre un piso en **1.0800** y un techo en **1.1000**:\n• La mitad exacta (**EQ-50%**) está en **1.0900**.\n• Si LATICCE detecta una compra en **1.0840** (debajo de 1.0900), estás comprando barato en Zona Descuento con mucho recorrido hasta 1.1000.',
-        rule: 'Regla Pro: En Swing Trading, compra siempre por debajo de la línea punteada EQ-50% y vende siempre por encima de EQ-50%.',
-        quiz: [
-          { q: '¿En qué zona respecto al EQ-50% debemos buscar COMPRAS?', opts: ['Por debajo de EQ-50% (Zona Descuento / barato)', 'Por encima de EQ-50%', 'Justo en el techo máximo'], ans: 0 },
-          { q: '¿En qué zona respecto al EQ-50% debemos buscar VENTAS?', opts: ['Por encima de EQ-50% (Zona Prima / caro)', 'Por debajo de EQ-50%', 'En el piso mínimo'], ans: 0 },
-          { q: '¿Qué representa la línea EQ-50% en el gráfico de Ultrón?', opts: ['El punto medio exacto (50%) entre el máximo (BSL) y el mínimo (SSL) de 4H', 'La ganancia del día', 'El spread del broker'], ans: 0 }
-        ]
-      },
-      {
-        id: 10,
-        cat: 'TECH',
-        title: '10. Killzones: Las Mejores Horas del Día (Horario Bolivia)',
-        summary: 'Evita las horas muertas y opera solo cuando los grandes bancos abren sus mesas.',
-        body: 'El mercado Forex está abierto 24 horas al día de lunes a viernes, pero **no todas las horas sirven para operar**. Durante muchas horas el precio apenas se mueve y solo te hace perder paciencia.\n\nLos movimientos reales ocurren en las **Killzones** (ventanas horarias de máxima actividad bancaria en hora de Bolivia BOT):\n\n1) SESIÓN DE ASIA (20:00 a 02:00 BOT): El mercado suele moverse lento, formando una caja o rango estrecho. Sirve para acumular liquidez.\n2) KILLZONE DE LONDRES (03:00 a 07:00 BOT): Abren los bancos europeos. Suelen romper la caja de Asia para atrapar órdenes y arrancan la tendencia de la mañana.\n3) KILLZONE DE NUEVA YORK (08:00 a 12:00 BOT): Es el momento más explosivo del día porque coinciden Europa y Estados Unidos abiertos al mismo tiempo.\n\n📖 Glosario fácil:\n• Hora BOT (Bolivia Time): Es el reloj de Bolivia (UTC-4) que ves arriba a la izquierda en LATICCE.\n• Killzone: Ventana de 3 a 4 horas donde entra el mayor volumen de dinero institucional del día.',
-        example: 'En la barra superior de LATICCE tienes el reloj **BOT** en vivo:\n• Si son las **09:30 BOT**, estás dentro de la Killzone de Nueva York: es el momento ideal para que el precio toque tu Order Block y avance rápido hacia TP1.\n• Si son las **17:00 BOT** (cierre de tarde), el mercado está lento y conviene esperar al día siguiente.',
-        rule: 'Regla Pro: Concentra tus entradas en las Killzones de Londres (03:00–07:00 BOT) y Nueva York (08:00–12:00 BOT); evita abrir órdenes en horas muertas.',
-        quiz: [
-          { q: '¿Cuál es el horario de la Killzone de Nueva York en hora de Bolivia (BOT)?', opts: ['De 08:00 a 12:00 BOT', 'De 18:00 a 20:00 BOT', 'Los sábados por la tarde'], ans: 0 },
-          { q: '¿Qué suele ocurrir en la Killzone de Londres (03:00–07:00 BOT)?', opts: ['Se barre el rango lento de Asia y arranca el movimiento fuerte de la sesión', 'Se cierra el mercado toda la semana', 'No se mueve ningún par'], ans: 0 },
-          { q: '¿Por qué es mala idea abrir operaciones al final de la tarde (horas muertas)?', opts: ['Porque hay muy poco volumen, el precio se estanca y las comisiones (spread) suben', 'Porque los gráficos se borran', 'Porque se gana demasiado rápido'], ans: 0 }
-        ]
-      },
-      {
-        id: 11,
-        cat: 'TECH',
-        title: '11. Confirmación en 15m y Control Anti-FOMO',
-        summary: 'Cómo evitar entrar tarde por ansiedad y cómo usar el botón Fijar Operación.',
-        body: 'Uno de los errores más costosos de cualquier trader es el **FOMO**: ver una vela gigante subiendo o bajando y entrar corriendo por miedo a quedarse fuera, justo cuando el movimiento ya terminó y va a retroceder.\n\nEn LATICCE vencemos el FOMO con tres hábitos sencillos:\n1) **Deja que el precio venga a ti:** Nunca persigas una vela. Espera a que el precio retroceda hasta tu línea azul de ENTRADA.\n2) **Observa la vela de 15 minutos (15M):** Cuando el precio toque tu bloque en Ultrón Day, mira que la vela de 15M muestre rechazo (mecha larga en contra) o una vela fuerte en tu dirección.\n3) **Usa el botón 📌 FIJAR OPERACIÓN:** Una vez que decides entrar en un plan, tócalo en el gráfico de Ultrón para congelar tus líneas de Entrada, Stop y TP1 y seguirlas con calma.\n\n📖 Glosario fácil:\n• FOMO (Fear Of Missing Out): Miedo a perderse una oportunidad; es el impulso emocional de entrar tarde cuando el precio ya se escapó.\n• Vela Envolvente: Una vela grande que cubre por completo el cuerpo de la vela anterior, mostrando que entró fuerza en esa dirección.',
-        example: 'Ves que USDJPY subió 40 pips de golpe y está lejos de tu entrada:\n• Si entras ahí arriba por ansiedad (FOMO), tu Stop Loss queda lejísimos y el retroceso normal te sacará en pérdida.\n• Si esperas con paciencia a que regrese a tu zona en 15M, entras con un Stop corto y ganas.',
-        rule: 'Regla Pro: Si el tren ya salió sin ti, déjalo ir; en el mercado siempre pasa otro tren cada pocas horas.',
-        quiz: [
-          { q: '¿Qué es el FOMO en el trading?', opts: ['La ansiedad de entrar tarde persiguiendo el precio cuando ya se movió demasiado', 'Una estrategia institucional', 'Un tipo de Stop Loss'], ans: 0 },
-          { q: '¿Qué señal buscamos en el gráfico de 15 minutos cuando el precio toca nuestra zona?', opts: ['Una vela de rechazo o envolvente que confirme que el bloque está defendiendo el precio', 'Que siga cayendo sin parar', 'Quitar el Take Profit'], ans: 0 },
-          { q: '¿Para qué sirve el botón 📌 FIJAR OPERACIÓN en el gráfico de Ultrón?', opts: ['Para congelar en pantalla tus niveles de Entrada, Stop y TP1 mientras gestionas el trade', 'Para borrar la cuenta', 'Para apagar el internet'], ans: 0 }
-        ]
-      },
-      {
-        id: 12,
-        cat: 'MACRO',
-        title: '12. Bancos Centrales: Hawkish vs. Dovish sin Enredos',
-        summary: 'Descubre quién mueve realmente las tendencias de meses en las monedas.',
-        body: 'Detrás de cada moneda hay un Banco Central (como la Reserva Federal en EE. UU. o el Banco Central Europeo en Europa) que decide cuánto cuestan los préstamos en su país mediante las **tasas de interés**.\n\nLos grandes fondos de inversión siempre mueven su dinero hacia el país que pague mejores intereses. Por eso existen dos palabras clave que escucharás en las noticias:\n\n• HAWKISH (Postura Dura / Halcón): Significa que el banco central quiere **subir o mantener altas las tasas de interés** para frenar la inflación. Esto hace que esa moneda se vuelva más atractiva y **SUBA de valor**.\n• DOVISH (Postura Blanda / Paloma): Significa que el banco central quiere **bajar las tasas de interés** o imprimir dinero para ayudar a la economía. Esto hace que esa moneda pierda atractivo y **BAJE de valor**.\n\n📖 Glosario fácil:\n• Tasa de Interés: El porcentaje de ganancia que paga un país por tener dinero invertido en su moneda.\n• Inflación: Cuando los precios de las cosas suben mucho y el dinero pierde poder de compra.',
-        example: 'Si Estados Unidos (USD) está **Hawkish** (tasas altas del 5%) y Japón (JPY) está **Dovish** (tasas muy bajas cerca de 0.25%):\n• Los inversores venden yenes (JPY) y compran dólares (USD) para ganar ese interés.\n• Por eso **USDJPY** sube con tanta fuerza.',
-        rule: 'Regla Macro: En la pestaña VISIÓN -> BANCOS / FED puedes ver qué postura tiene cada banco central para apoyar siempre a la moneda con tasas más fuertes.',
-        quiz: [
-          { q: '¿Qué hace con su moneda un Banco Central con postura HAWKISH (dura)?', opts: ['Sube o mantiene altas las tasas de interés, lo que fortalece y hace subir su moneda', 'Regala dinero sin límite', 'Cierra los bancos'], ans: 0 },
-          { q: '¿Qué efecto tiene una postura DOVISH (blanda) sobre una divisa?', opts: ['La debilita porque reduce el interés que pagan los inversores por tenerla', 'La dispara hacia arriba', 'No tiene ningún efecto'], ans: 0 },
-          { q: '¿Hacia dónde mueven su dinero los grandes fondos institucionales?', opts: ['Hacia las monedas de países con tasas de interés más altas y sólidas', 'Hacia la moneda más débil', 'Hacia donde haya menos información'], ans: 0 }
-        ]
-      },
-      {
-        id: 13,
-        cat: 'MACRO',
-        title: '13. Índice DXY y Bonos US10Y: La Brújula del Dólar',
-        summary: 'Cómo saber en 5 segundos si el Dólar está aplastando al Oro y al Euro.',
-        body: 'El Dólar estadounidense (USD) participa en casi el 85% de todas las operaciones del mundo. Para saber si el Dólar está fuerte o débil hoy, LATICCE mide dos termómetros arriba en **VISIÓN**:\n\n1) ÍNDICE DXY (Índice del Dólar): Es un marcador que mide la fuerza del Dólar frente a las otras monedas principales.\n• Si **DXY sube**: El Dólar se está fortaleciendo. Como resultado, los pares donde el dólar va segundo (**EURUSD, GBPUSD, AUDUSD, XAUUSD**) tienden a **BAJAR**, y donde va primero (**USDJPY, USDCAD, USDCHF**) tienden a **SUBIR**.\n\n2) BONOS US10Y (Rendimiento del Tesoro a 10 años): Mide cuánto pagan los bonos del gobierno de EE. UU.\n• Si **US10Y sube fuerte**: El Oro (**XAUUSD**) suele caer porque el Oro no paga intereses y los inversores prefieren los bonos.\n\n📖 Glosario fácil:\n• Correlación Inversa: Cuando dos activos se mueven como un sube y baja: si uno sube (DXY), el otro baja (EURUSD y Oro).',
-        example: 'Abres VISIÓN y ves: **DXY subiendo a 105.00** y **US10Y subiendo a 5.00%**:\n• Eso te confirma que el Dólar está muy fuerte.\n• Si estabas pensando en comprar Oro (XAUUSD) o Euro (EURUSD), mejor ten mucha cautela o busca ventas a favor del dólar.',
-        rule: 'Regla Macro: Antes de operar Oro (XAUUSD) o cualquier par con USD, mira el DXY y el US10Y en la pestaña VISIÓN.',
-        quiz: [
-          { q: 'Si el índice DXY y los bonos US10Y suben con fuerza, ¿qué suele pasar con el Oro (XAUUSD) y EURUSD?', opts: ['Sufren presión bajista (tienden a bajar porque el Dólar se fortalece)', 'Suben sin parar', 'Se quedan congelados'], ans: 0 },
-          { q: '¿Qué mide exactamente el índice DXY?', opts: ['La fuerza general del Dólar estadounidense frente a una cesta de monedas principales', 'El precio del petróleo', 'El valor del Oro'], ans: 0 },
-          { q: '¿Qué par tiende a SUBIR cuando los bonos US10Y y el DXY suben?', opts: ['USDJPY (porque el Dólar va primero en el par)', 'EURUSD', 'AUDUSD'], ans: 0 }
-        ]
-      },
-      {
-        id: 14,
-        cat: 'MACRO',
-        title: '14. Noticias Rojas: CPI, NFP y Protección de Cuenta',
-        summary: 'Cómo sobrevivir a los días de noticias sin que un latigazo barra tu Stop Loss.',
-        body: 'Hay días del mes en que Estados Unidos o Europa publican datos económicos muy importantes. En esos minutos exactos, los algoritmos bancarios lanzan miles de órdenes por segundo y el precio puede saltar 50 o 100 pips en 3 segundos hacia ambos lados.\n\nLas dos noticias más explosivas del calendario son:\n• **CPI (Índice de Precios al Consumidor):** Mide la inflación (si la vida subió de precio). Si sale más alto de lo esperado, el Dólar suele dispararse hacia arriba.\n• **NFP (Nóminas No Agrícolas):** Mide cuántos empleos nuevos se crearon en EE. UU. (sale el primer viernes de cada mes). Provoca movimientos gigantescos en Dólar y Oro.\n\n📖 Glosario fácil:\n• Spread: La pequeña diferencia entre el precio de compra y el de venta que cobra el broker; durante noticias rojas el spread se agranda muchísimo.\n• Latigazo (Whipsaw): Cuando el precio sube violentamente, toca los Stop Loss de arriba, y en el mismo minuto cae violentamente tocando los Stop Loss de abajo.',
-        example: 'Si en la tarjeta de USDJPY ves el aviso **"⚠️ Noticia roja hoy"** y en VISIÓN ves que el dato sale a las **09:30 BOT**:\n• No abras órdenes nuevas entre las **09:15 BOT y las 09:45 BOT**.\n• Si ya tenías una operación abierta con ganancia, asegúrala en Break Even antes de la noticia.',
-        rule: 'Regla Macro: Nunca abras una operación nueva 15 minutos antes de una noticia de alto impacto (CPI, NFP o decisión de tasas).',
-        quiz: [
-          { q: '¿Qué mide el dato económico CPI?', opts: ['La inflación (cuánto subieron los precios al consumidor)', 'La temperatura del clima', 'El precio del oro'], ans: 0 },
-          { q: '¿Por qué es peligroso abrir operaciones justo 5 minutos antes del NFP?', opts: ['Por los latigazos violentos de precio y el aumento del spread que barren los Stop Loss', 'Porque el mercado cierra', 'Porque no hay movimiento'], ans: 0 },
-          { q: '¿Dónde te avisa LATICCE si hoy hay noticias de alto impacto?', opts: ['En el aviso de precaución de la tarjeta y en la pestaña VISIÓN', 'En la calculadora del teléfono', 'No avisa'], ans: 0 }
-        ]
-      },
-      {
-        id: 15,
-        cat: 'MACRO',
-        title: '15. Sentimiento Global: Risk-On vs. Risk-Off',
-        summary: 'Aprende a leer el humor de los grandes inversores en todo el mundo.',
-        body: 'Los grandes inversionistas del mundo cambian de humor según las noticias globales (guerras, elecciones, datos económicos). Ese humor divide a los mercados en dos equipos:\n\n1) MODO RISK-ON (Apetito por Riesgo = Optimismo):\n• Cuando las noticias son buenas y la economía crece, los inversores buscan ganancias altas.\n• Suben las bolsas (**US30, USTEC**) y suben las monedas ligadas a materias primas: **AUD (Dólar Australiano), NZD (Dólar Neozelandés) y CAD (Dólar Canadiense)**.\n\n2) MODO RISK-OFF (Aversión al Riesgo = Miedo / Refugio):\n• Cuando hay miedo, crisis o incertidumbre, los inversores sacan su dinero de activos riesgosos y lo esconden en refugios seguros.\n• Suben los refugios: **USD (Dólar), JPY (Yen Japonés), CHF (Franco Suizo) y XAUUSD (Oro)**.\n\n📖 Glosario fácil:\n• Activo Refugio: Moneda o metal (como el Oro, el Yen o el Franco Suizo) donde los bancos guardan su dinero cuando hay miedo en el mundo.',
-        example: 'El par **AUDJPY** (Australiano contra Yen) es el mejor termómetro del humor mundial:\n• Si **AUDJPY sube con fuerza**, el mundo está optimista (**Risk-On**).\n• Si **AUDJPY cae con fuerza**, hay miedo en los mercados (**Risk-Off**) y conviene favorecer ventas en AUD/NZD y compras en refugios.',
-        rule: 'Regla Macro: No remes contra el humor del día; si el mercado está en miedo (Risk-Off), no compres monedas riesgosas como AUD o NZD.',
-        quiz: [
-          { q: '¿Qué monedas suben cuando hay optimismo económico (modo Risk-On)?', opts: ['AUD, NZD y CAD (monedas ligadas a crecimiento y materias primas)', 'Solo el Yen japonés', 'Ninguna'], ans: 0 },
-          { q: '¿Dónde refugian su dinero los grandes bancos cuando hay miedo o crisis (modo Risk-Off)?', opts: ['En USD, JPY, CHF y Oro (XAUUSD)', 'En acciones pequeñas', 'En monedas sin respaldo'], ans: 0 },
-          { q: '¿Qué par funciona como el mejor termómetro entre optimismo (riesgo) y miedo (refugio)?', opts: ['AUDJPY', 'EURGBP', 'USDCAD'], ans: 0 }
-        ]
-      },
-      {
-        id: 16,
-        cat: 'MACRO',
-        title: '16. Fuerza Relativa: Cómo Elegir el Par Ganador',
-        summary: 'El secreto final para juntar la moneda más fuerte contra la más débil sin pares repetidos.',
-        body: 'En Forex siempre operas una pareja (una moneda contra otra). Si compras una moneda fuerte contra otra que también está fuerte, el gráfico se quedará empatado sin moverse.\n\nEl secreto de los traders institucionales es buscar **asimetría máxima**: enfrentar al **campeón más fuerte del día** contra el **más débil del día**, evitando pares duplicados o espejos que repiten el mismo riesgo.\n\n• **Escenario Ideal (FUERTE vs. DÉBIL):** Si el Dólar (**USD**) está **FUERTE** y el Yen (**JPY**) está **DÉBIL**, el par **USDJPY** tendrá una tendencia limpia, rápida y con menos retrocesos falsos.\n• **Escenario a Evitar (NEUTRAL vs. NEUTRAL):** Si ambas monedas están neutrales, el precio solo dará vueltas en círculo.\n\n📖 Glosario fácil:\n• Asimetría de Fuerza: Diferencia clara entre una moneda que todos están comprando (FUERTE) y otra que todos están vendiendo (DÉBIL).\n• Carry Trade: Estrategia bancaria que consiste en pedir prestado en una moneda con intereses bajos (como JPY) para invertir en otra con intereses altos (como USD), impulsando tendencias largas.',
-        example: 'Entras a **VISIÓN -> CUADRANTE** y ves:\n• **USD: FUERTE** y **CAD: FUERTE**\n• **JPY: DÉBIL** y **EUR: DÉBIL**\nEn lugar de operar USDCAD (fuerte contra fuerte = empate), eliges **USDJPY**, **EURUSD** o **EURCAD** (fuerte contra débil = tendencia limpia).',
-        rule: 'Regla Macro: Revisa el Cuadrante de VISIÓN cada mañana y prioriza siempre los pares donde una moneda esté FUERTE y la otra DÉBIL.',
-        quiz: [
-          { q: '¿Cuál es la combinación ideal de monedas para operar un par con tendencia limpia?', opts: ['Una moneda FUERTE contra una moneda DÉBIL', 'NEUTRAL contra NEUTRAL', 'FUERTE contra FUERTE'], ans: 0 },
-          { q: '¿Por qué debemos evitar pares donde ambas monedas están en NEUTRAL?', opts: ['Porque suelen quedarse atrapados en rangos laterales sin dirección clara', 'Porque se mueven demasiado rápido', 'Porque no tienen gráfico'], ans: 0 },
-          { q: '¿Qué es el Carry Trade en palabras sencillas?', opts: ['Comprar una moneda que paga intereses altos vendiendo una que paga intereses muy bajos', 'Cerrar todas las operaciones los lunes', 'Operar sin mirar el gráfico'], ans: 0 }
-        ]
-      },
-      {
-        id: 17,
-        cat: 'MACRO',
-        title: '17. Macro Pro: Curva de Tipos (Yield Curve) e Inversión de Bonos',
-        summary: 'Cómo los bancos de inversión predicen recesiones y giros de largo plazo mirando los bonos de 2 y 10 años.',
-        body: 'En los mercados institucionales, los bonos del gobierno de Estados Unidos son el cerebro del dinero mundial. Normalmente, prestarle dinero al gobierno por **10 años (US10Y)** paga más interés que prestarle por **2 años (US02Y)**, porque esperar 10 años conlleva más tiempo.\n\nSin embargo, cuando los grandes fondos sospechan que se acerca una frenada económica o recesión, compran masivamente bonos de 10 años para asegurar tasa fija, haciendo que el interés de 10 años caiga por debajo del de 2 años. A eso se le llama **Curva Invertida**.\n\n• **Curva Normal (US10Y > US02Y):** La economía crece sano; favorece bolsas (**US30, USTEC**) y monedas cíclicas (**AUD, CAD**).\n• **Curva Invertida (US02Y > US10Y):** Alerta institucional de desaceleración; primero fortalece al Dólar (**USD**) por tasas cortas altas, y meses después, cuando la curva vuelve a empinarse porque la Fed empieza a recortar tasas, dispara al Oro (**XAUUSD**) y al Yen (**JPY**).\n\n📖 Glosario fácil:\n• Bono Soberano (Treasury): Es un préstamo que los inversores le hacen al gobierno de EE. UU. a cambio de un pago de interés garantizado.\n• Curva de Tipos (Yield Curve): La comparación entre lo que pagan los bonos a corto plazo (2 años) frente a los bonos a largo plazo (10 años).',
-        example: 'Si ves en las noticias financieras que **"el spread 2s10s se está desinvirtiendo porque caen los rendimientos de 2 años"**:\n• Significa que el mercado descuenta recortes agresivos de la Reserva Federal.\n• Institucionalmente, eso debilita al Dólar (**DXY**) y favorece compras Swing en **EURUSD**, **GBPUSD** y **XAUUSD**.',
-        rule: 'Regla Macro Pro: El bono de 2 años (US02Y) refleja lo que hará la Fed en los próximos meses; el bono de 10 años (US10Y) refleja el crecimiento y la inflación futura.',
-        quiz: [
-          { q: '¿Qué ocurre cuando la Curva de Tipos (Yield Curve) se invierte?', opts: ['El bono de corto plazo (2 años) paga más interés que el de largo plazo (10 años), alertando desaceleración futura', 'Los bancos dejan de prestar dólares para siempre', 'El Oro deja de cotizar'], ans: 0 },
-          { q: '¿Qué activo suele dispararse al alza cuando la Fed empieza a recortar tasas tras una curva invertida?', opts: ['El Oro (XAUUSD) y las divisas frente al Dólar', 'Ninguno', 'Solo las materias primas agrícolas'], ans: 0 },
-          { q: '¿Qué refleja principalmente el rendimiento del bono de 2 años (US02Y)?', opts: ['Las expectativas inmediatas de subida o bajada de tasas de la Reserva Federal', 'El precio del petróleo en Asia', 'El horario de apertura de Londres'], ans: 0 }
-        ]
-      },
-      {
-        id: 18,
-        cat: 'MACRO',
-        title: '18. Macro Pro: Tasas Reales vs. Tasas Nominales (El Secreto del Oro)',
-        summary: 'Por qué el Oro a veces sube incluso cuando las tasas de interés parecen altas.',
-        body: 'Muchos traders principiantes cometen el error de mirar solo la **tasa nominal** (el número que anuncia el banco central, por ejemplo 5%). Los bancos institucionales jamás miran la tasa nominal sola: miran la **Tasa Real**.\n\nLa fórmula institucional es muy simple:\n**Tasa Real = Tasa Nominal (Bonos) − Inflación Esperada**\n\n• **Ejemplo A:** Si el bono paga **5%** pero la inflación es **2%**, tu ganancia real es **+3% positivo**. El dinero fluye hacia el Dólar y presiona a la baja al Oro (**XAUUSD**).\n• **Ejemplo B:** Si el bono paga **4%** pero la inflación sube al **5%**, tu ganancia real es **-1% negativo** (estás perdiendo poder de compra aunque cobres interés). En ese momento los grandes fondos huyen de los bonos y compran **Oro (XAUUSD)** masivamente.\n\n📖 Glosario fácil:\n• Tasa Nominal: El porcentaje oficial publicado sin descontar la subida de precios.\n• Tasa Real (TIPS): El rendimiento verdadero que te queda en el bolsillo después de restarle la inflación.',
-        example: 'Imagina que sale un dato de inflación (**CPI**) muy alto, pero la Reserva Federal dice que **no va a subir más las tasas**:\n• Como la inflación sube y la tasa se queda quieta, la **Tasa Real cae**.\n• Resultado institucional: **XAUUSD (Oro)** sube con fuerza porque protege el poder de compra frente a la inflación.',
-        rule: 'Regla Macro Pro: El Oro (XAUUSD) tiene correlación inversa directa con las Tasas Reales de EE. UU.; si las tasas reales caen, el Oro sube.',
-        quiz: [
-          { q: '¿Cómo se calcula la Tasa de Interés Real que vigilan los grandes bancos?', opts: ['Restando la inflación esperada a la tasa nominal de los bonos', 'Sumando el precio del Oro y el Euro', 'Multiplicando el DXY por 10'], ans: 0 },
-          { q: '¿Qué ocurre con el Oro (XAUUSD) cuando las Tasas Reales se vuelven negativas o caen fuerte?', opts: ['El Oro sube con fuerza porque los fondos buscan proteger su capital de la inflación', 'El Oro cae a cero', 'No tiene ninguna relación'], ans: 0 },
-          { q: '¿Qué son los TIPS en el mercado estadounidense?', opts: ['Bonos del Tesoro protegidos contra la inflación que permiten medir la tasa real', 'Un tipo de vela japonesa', 'Una comisión nocturna (swap)'], ans: 0 }
-        ]
-      },
-      {
-        id: 19,
-        cat: 'MACRO',
-        title: '19. Macro Pro: Flujos Comerciales, Materias Primas y Repatriación',
-        summary: 'Cómo el comercio internacional mueve silenciosamente a AUD, NZD, CAD, JPY y CHF.',
-        body: 'Más allá de la especulación diaria, miles de millones de dólares se mueven cada semana por comercio real entre países:\n\n1) DIVISAS DE MATERIAS PRIMAS (Commodity Currencies):\n• **CAD (Dólar Canadiense):** Canadá es uno de los mayores exportadores de **Petróleo**. Si el petróleo sube fuerte, entran dólares a Canadá y el **CAD se fortalece** (haciendo bajar a USDCAD y subir a CADJPY).\n• **AUD (Dólar Australiano):** Australia exporta **Hierro, Carbón y Oro** hacia China y Asia. Si la economía asiática crece y suben los metales, el **AUD sube**.\n• **NZD (Dólar Neozelandés):** Depende fuertemente de exportaciones agrícolas y lácteas hacia Asia.\n\n2) DIVISAS ACREEDORAS Y REPATRIACIÓN (JPY y CHF):\n• Japón (**JPY**) y Suiza (**CHF**) tienen enormes inversiones repartidas por todo el mundo. Cuando estalla una crisis financiera global, sus bancos venden activos en el extranjero y **repatrían** (traen de vuelta) su dinero a casa, disparando el valor del Yen y del Franco Suizo.\n\n📖 Glosario fácil:\n• Balanza Comercial: Diferencia entre lo que un país vende al extranjero (exportaciones) y lo que compra (importaciones).\n• Repatriación de Capital: Cuando los bancos de un país traen de regreso su dinero desde el extranjero en momentos de incertidumbre.',
-        example: 'Si ves en el Cuadrante de VISIÓN que **CAD está FUERTE** y **CHF está DÉBIL**:\n• Detrás suele haber subida en materias primas/energía y tranquilidad en los mercados.\n• El cruce **CADCHF** captura exactamente ese flujo comercial sin depender del Dólar estadounidense.',
-        rule: 'Regla Macro Pro: Usa cruces directos como AUDNZD o CADCHF cuando el Dólar (USD) esté atrapado en noticias o lateralidad.',
-        quiz: [
-          { q: '¿Qué materia prima impulsa históricamente la fortaleza del Dólar Canadiense (CAD)?', opts: ['El Petróleo y la energía', 'El café', 'Los semiconductores'], ans: 0 },
-          { q: '¿Por qué el Yen Japonés (JPY) y el Franco Suizo (CHF) suben con fuerza durante las crisis globales?', opts: ['Porque son países acreedores cuyos bancos repatrían capital hacia casa cuando hay pánico', 'Porque imprimen billetes más bonitos', 'Porque tienen las tasas más altas del mundo'], ans: 0 },
-          { q: '¿De qué región depende principalmente la demanda de exportaciones de Australia (AUD)?', opts: ['De China y las economías industriales de Asia', 'De Sudamérica', 'De África'], ans: 0 }
-        ]
-      },
-      {
-        id: 20,
-        cat: 'MACRO',
-        title: '20. Macro Pro: Triangulación Intermercado (Bonos · DXY · Oro · Yen)',
-        summary: 'Aprende a confirmar una operación cruzando 4 mercados en menos de 20 segundos.',
-        body: 'Los mercados financieros no son islas separadas; están conectados por cables invisibles. Antes de ejecutar una entrada Swing de alta convicción, los operadores institucionales hacen una **triangulación de 4 piezas**:\n\n• **Pieza 1: Bonos US10Y** (El motor de tasas).\n• **Pieza 2: Índice DXY** (El termómetro del Dólar).\n• **Pieza 3: Oro XAUUSD** (El detector de liquidez y tasas reales).\n• **Pieza 4: Par USDJPY** (El par más sensible al diferencial de tasas).\n\n**Cómo se alinean:**\n• Si **US10Y sube** + **DXY sube** -> **USDJPY sube** y **XAUUSD / EURUSD bajan**.\n• Si **US10Y cae** + **DXY cae** -> **USDJPY baja** y **XAUUSD / EURUSD suben**.\n\nSi ves que quieres comprar EURUSD, pero al mismo tiempo US10Y y DXY están subiendo con fuerza, la triangulación te avisa que estás nadando contra la corriente institucional.\n\n📖 Glosario fácil:\n• Análisis Intermercado: Observar cómo se mueven los bonos, materias primas e índices para confirmar si una señal en divisas es genuina o una trampa.',
-        example: 'Tienes una señal de **VENTA en GBPUSD** en Ultrón Swing:\n• Revisas VISIÓN: **DXY subiendo** y **US10Y en 5.02%**.\n• Revisas USDJPY: también subiendo.\n• Las 4 piezas apuntan a fortaleza real del Dólar -> Confirmación institucional completa.',
-        rule: 'Regla Macro Pro: Cuando Bonos (US10Y), DXY y el gráfico de tu par apuntan en la misma dirección, tienes máxima confluencia institucional.',
-        quiz: [
-          { q: 'En una triangulación intermercado limpia, si US10Y y DXY caen con fuerza, ¿qué dirección favorece en XAUUSD y EURUSD?', opts: ['Dirección alcista (compras), porque el Dólar y los rendimientos pierden fuerza', 'Dirección bajista', 'Lateralidad eterna'], ans: 0 },
-          { q: '¿Qué par de divisas reacciona de forma más directa y sensible a los movimientos de los bonos US10Y?', opts: ['USDJPY', 'AUDNZD', 'EURGBP'], ans: 0 },
-          { q: '¿Para qué sirve revisar 4 mercados relacionados antes de entrar en un trade?', opts: ['Para confirmar que el flujo de dinero real respalda nuestra señal técnica y evitar trampas', 'Para perder tiempo', 'Para cambiar el tamaño de la pantalla'], ans: 0 }
-        ]
-      },
-      {
-        id: 21,
-        cat: 'MACRO',
-        title: '21. Macro Pro: Las 4 Estaciones del Ciclo Económico',
-        summary: 'Qué compran los fondos institucionales en Expansión, Sobrecalentamiento, Estanflación y Recesión.',
-        body: 'La economía mundial gira en un ciclo continuo de **4 estaciones**. Saber en qué estación estamos te indica qué activos tienen el viento a favor durante meses:\n\n1) **EXPANSIÓN (Crecimiento sube, Inflación baja):**\n• Es la primavera económica. Suben las bolsas (**US30, USTEC**) y las monedas de crecimiento (**AUD, CAD, GBP**).\n\n2) **SOBRECALENTAMIENTO (Crecimiento alto, Inflación sube fuerte):**\n• Los bancos centrales suben tasas agresivamente para enfriar la economía. Suben las materias primas y las monedas de bancos **Hawkish** (**USD**).\n\n3) **ESTANFLACIÓN (Crecimiento cae, Inflación sigue alta):**\n• El peor escenario para las acciones. Las bolsas sufren y el rey absoluto es el **Oro (XAUUSD)** junto con el **Franco Suizo (CHF)**.\n\n4) **RECESIÓN / DEFLACIÓN (Crecimiento cae, Inflación cae):**\n• Los bancos centrales recortan tasas de emergencia. Ganan los **Bonos del Tesoro**, el **Yen Japonés (JPY)** y posteriormente el **Oro (XAUUSD)**.\n\n📖 Glosario fácil:\n• Estanflación: Combinación peligrosa de estancamiento económico (poco empleo/crecimiento) con precios subiendo (alta inflación).',
-        example: 'Si los datos muestran que la economía europea se frena pero los precios siguen altos (**Estanflación**):\n• El Euro (**EUR**) sufre debilidad estructural.\n• Buscar ventas en **EURUSD**, **EURJPY** o **EURCAD** cuando LATICCE marque bloque bajista tiene respaldo macroeconómico de fondo.',
-        rule: 'Regla Macro Pro: Adapta tus expectativas: en Expansión brillan los índices y cruces AUD/CAD; en Estanflación o Recesión brillan el Oro y los refugios.',
-        quiz: [
-          { q: '¿Qué significa el término económico "Estanflación"?', opts: ['Estancamiento del crecimiento económico combinado con alta inflación', 'Crecimiento rápido sin inflación', 'Caída de todos los precios'], ans: 0 },
-          { q: '¿Qué activos suelen liderar durante la fase de Expansión económica?', opts: ['Índices bursátiles (US30, USTEC) y monedas ligadas a crecimiento (AUD, CAD)', 'Solo los refugios de pánico', 'Ninguno'], ans: 0 },
-          { q: '¿Qué activo destaca como protección principal durante un entorno de Estanflación?', opts: ['El Oro (XAUUSD)', 'Las aerolíneas', 'Las monedas sin respaldo'], ans: 0 }
-        ]
-      },
-      {
-        id: 22,
-        cat: 'MACRO',
-        title: '22. Macro Pro: Actas FOMC, Dot Plot y Trampas Post-Noticia',
-        summary: 'Cómo leer las comunicaciones de la Reserva Federal y evitar el falso movimiento inicial.',
-        body: 'Ocho veces al año, el comité de la Reserva Federal (**FOMC**) se reúne para decidir las tasas de interés de EE. UU. Más importante que la decisión de hoy es el **Forward Guidance** (la guía futura de lo que harán en los próximos 6 meses).\n\n• **El Dot Plot (Gráfico de Puntos):** Es un mapa anónimo donde cada miembro de la Fed marca con un punto dónde cree que estarán las tasas a fin de año. Si los puntos suben respecto a la reunión anterior, el **Dólar se dispara**.\n• **Las Actas (FOMC Minutes):** Se publican 3 semanas después y revelan el debate interno detrás de puertas cerradas.\n\n**La Trampa Institucional del Primer Movimiento:**\nCuando sale la decisión a las 14:00 BOT (o 15:00 BOT), el primer latigazo de los primeros 5 minutos suele barrer liquidez hacia un lado, y luego, durante la rueda de prensa del presidente de la Fed (30 minutos después), el precio se da la vuelta con la tendencia verdadera.\n\n📖 Glosario fácil:\n• FOMC: Comité Federal de Mercado Abierto; el grupo de banqueros que decide las tasas de interés en Estados Unidos.\n• Forward Guidance: Pistas verbales que da el banco central para preparar al mercado sobre sus próximos movimientos.',
-        example: 'Día de decisión de tasas de la Fed:\n• A las 14:00 BOT sale el comunicado y EURUSD salta 45 pips hacia arriba.\n• No entres en ese primer salto; espera a que hable el presidente de la Fed en la conferencia y a que cierre la vela de 1 hora para confirmar la dirección real.',
-        rule: 'Regla Macro Pro: En días de FOMC, deja que pase el ruido inicial y opera únicamente después de que cierre la vela horaria post-conferencia.',
-        quiz: [
-          { q: '¿Qué muestra el "Dot Plot" (Gráfico de Puntos) de la Reserva Federal?', opts: ['La proyección de dónde espera cada miembro de la Fed que estén las tasas de interés en el futuro', 'Los soportes y resistencias del Oro', 'El volumen de operaciones de Londres'], ans: 0 },
-          { q: '¿Qué significa "Forward Guidance" en política monetaria?', opts: ['Las pistas y comunicación del banco central sobre sus futuras decisiones de tasas', 'Una orden Stop Loss', 'El cierre del año fiscal'], ans: 0 },
-          { q: '¿Cuál es la conducta profesional ante el primer latigazo de una decisión del FOMC?', opts: ['Esperar a que pase la conferencia de prensa y cierre la vela horaria para evitar la trampa inicial', 'Entrar con el máximo lote en el primer segundo', 'Quitar todos los límites de riesgo'], ans: 0 }
-        ]
-      },
-      {
-        id: 23,
-        cat: 'MACRO',
-        title: '23. Macro Pro: Flujo de Liquidez, Posicionamiento de Fondos y Divergencia SMT',
-        summary: 'Domina los 4 motores ocultos de LATICCE: inyección/retiro de liquidez, posicionamiento neto, rotación Risk-On/Off y huella institucional.',
-        body: 'Para operar al nivel de una mesa institucional, LATICCE evalúa cuatro capas invisibles detrás de cada vela:\n\n1) **INYECCIÓN VS. RETIRO DE LIQUIDEZ:**\n• Cuando los bonos del Tesoro (**US10Y**) bajan y el **DXY** cede presión, los bancos inyectan liquidez hacia activos de crecimiento, índices y Oro (**XAUUSD**).\n• Cuando **US10Y** y **DXY** suben juntos, ocurre un drenaje o retiro de liquidez que castiga al Oro y a los pares XXX/USD.\n\n2) **POSICIONAMIENTO NETO DE GRANDES FONDOS:**\n• Los fondos institucionales acumulan posiciones largas en divisas **FUERTES** (con respaldo de tasas/flujo) y venden en corto las divisas **DÉBILES**.\n• LATICCE prohíbe operar en contra de esta asimetría: si la base es FUERTE y la cotizada DÉBIL, solo busca compras.\n\n3) **ROTACIÓN RISK-ON VS. RISK-OFF:**\n• Mide el pulso entre renta variable (**S&P 500**) + **AUDJPY** frente a refugios (**JPY, CHF, XAU**).\n\n4) **DIVERGENCIA INSTITUCIONAL (SMT) + HUELLA EN EL GRÁFICO:**\n• Ocurre cuando dos activos correlacionados (como **EURUSD** y **GBPUSD**, o **DXY** y **XAUUSD**) dejan de moverse en espejo: uno rompe un extremo para barrer liquidez mientras el otro se niega a hacerlo.\n• Esa divergencia, sumada a una huella de **Order Block + FVG** en el gráfico de Ultrón, confirma acumulación o distribución institucional.\n\n📖 Glosario fácil:\n• Divergencia SMT (Smart Money Technique): Grieta de correlación entre dos activos hermanos que delata dónde están acumulando órdenes los grandes fondos.',
-        example: 'Ves en **VISIÓN -> FLUJO INSTITUCIONAL**:\n• Régimen: **INYECCIÓN DE LIQUIDEZ** + **RISK-ON**.\n• Fondos largos en **AUD** y cortos en **JPY**.\n• En el gráfico de Ultrón en **AUDJPY**, aparece un bloque **OB + FVG** en Zona Descuento (<EQ50) -> Máxima sincronía entre flujo de fondos y huella técnica.',
-        rule: 'Regla Macro Pro: Nunca operes contra el posicionamiento neto de fondos; exige siempre que la dirección del setup coincida con la moneda FUERTE frente a la DÉBIL.',
-        quiz: [
-          { q: '¿Qué indica una Divergencia Institucional (SMT) entre dos activos correlacionados?', opts: ['Que los grandes fondos están acumulando o distribuyendo en un extremo mientras el activo hermano ya no confirma el movimiento', 'Que el broker apagó el servidor', 'Que no existe liquidez en ningún mercado'], ans: 0 },
-          { q: '¿Qué ocurre cuando hay INYECCIÓN DE LIQUIDEZ (caen US10Y y cede el DXY)?', opts: ['El capital fluye hacia Oro (XAUUSD), índices y divisas frente al Dólar', 'El Dólar sube 500 pips en 1 minuto', 'Se cierran los mercados europeos'], ans: 0 },
-          { q: 'Si un par tiene la divisa base FUERTE y la divisa cotizada DÉBIL, ¿qué dirección exige la lógica institucional?', opts: ['Únicamente COMPRA (BUY) si el gráfico acompaña, o ESPERAR si aún no hay estructura', 'VENTA agresiva en contra', 'Entrar sin Stop Loss'], ans: 0 }
-        ]
-      }
+      { id: 1, cat: 'PLATFORM', title: '1. Cabina Neuronal y Roles de los 7 Agentes', summary: 'Arquitectura completa de LATICCE y cruce de filtros antes de ejecutar.' },
+      { id: 2, cat: 'PLATFORM', title: '2. Operativa Swing vs. Ultrón Day (Scalping a Favor)', summary: 'Diferencia estructural entre recorridos multi-día y reentradas intradía.' },
+      { id: 3, cat: 'PLATFORM', title: '3. Lectura de Tarjetas: Van Juntos, Precaución y ¿Por qué?', summary: 'Interpretación de señales visuales, flujo institucional y riesgo.' },
+      { id: 4, cat: 'PLATFORM', title: '4. Gestión de Capital, Gatillo BE (+1R) y Piramidación', summary: 'Matemática de supervivencia institucional para blindar el capital.' },
+      { id: 5, cat: 'PLATFORM', title: '5. Auditoría de Rachas Binarias (SWING y DAY)', summary: 'Metodología transparente de efectividad semanal en TP1 o Stop.' },
+      { id: 6, cat: 'TECH', title: '6. Estructura de Mercado: BOS, CHoCH y Tendencia Real', summary: 'Lectura institucional de máximos, mínimos y cambios reales de flujo.' },
+      { id: 7, cat: 'TECH', title: '7. Order Blocks (OB) y Fair Value Gaps (FVG)', summary: 'Identificación de zonas de acumulación y desequilibrio bancario.' },
+      { id: 8, cat: 'TECH', title: '8. Liquidez Externa (BSL / SSL) e Ingeniería de Trampas', summary: 'Barridas de stops antes del movimiento institucional real.' },
+      { id: 9, cat: 'TECH', title: '9. Equilibrio EQ-50%: Descuento vs. Prima', summary: 'Filtro de valoración para comprar barato y vender caro.' },
+      { id: 10, cat: 'TECH', title: '10. Killzones Horarias (Londres y Nueva York en BOT)', summary: 'Sincronización con las ventanas de inyección de volumen bancario.' },
+      { id: 11, cat: 'TECH', title: '11. Confirmación en 15m y Disciplina Anti-FOMO', summary: 'Ejecución paciente en bloques y control emocional.' },
+      { id: 12, cat: 'MACRO', title: '12. Bancos Centrales: Hawkish vs. Dovish', summary: 'Política monetaria y flujos hacia divisas con mayor rendimiento.' },
+      { id: 13, cat: 'MACRO', title: '13. Índice DXY y Bonos US10Y: La Brújula del Dólar', summary: 'Correlación directa con Oro (XAUUSD) y pares mayores.' },
+      { id: 14, cat: 'MACRO', title: '14. Noticias Rojas: CPI, NFP y Gestión de Volatilidad', summary: 'Protocolo institucional ante datos de inflación y empleo.' },
+      { id: 15, cat: 'MACRO', title: '15. Sentimiento Global: Risk-On vs. Risk-Off', summary: 'Rotación intermercado entre activos de crecimiento y refugios.' },
+      { id: 16, cat: 'MACRO', title: '16. Fuerza Relativa: Emparejamiento Asimétrico', summary: 'Enfrentar la moneda más fuerte contra la más débil.' },
+      { id: 17, cat: 'MACRO', title: '17. Curva de Tipos (Yield Curve) e Inversión 2s10s', summary: 'Señales tempranas de ciclo económico en el mercado de bonos.' },
+      { id: 18, cat: 'MACRO', title: '18. Tasas Reales vs. Tasas Nominales (Motor del Oro)', summary: 'Por qué el rendimiento descontando inflación gobierna al XAUUSD.' },
+      { id: 19, cat: 'MACRO', title: '19. Flujos Comerciales, Materias Primas y Repatriación', summary: 'Fundamentos estructurales de CAD, AUD, NZD, JPY y CHF.' },
+      { id: 20, cat: 'MACRO', title: '20. Triangulación Intermercado (Bonos · DXY · Oro · Yen)', summary: 'Validación cruzada de 4 mercados en 20 segundos.' },
+      { id: 21, cat: 'MACRO', title: '21. Las 4 Estaciones del Ciclo Económico', summary: 'Asignación de capital en Expansión, Estanflación y Recesión.' },
+      { id: 22, cat: 'MACRO', title: '22. Actas FOMC, Dot Plot y Trampas Post-Noticia', summary: 'Cómo interpretar la guía futura de la Reserva Federal.' },
+      { id: 23, cat: 'MACRO', title: '23. Flujo de Liquidez, Fondos y Divergencia SMT', summary: 'Integración de las 4 capas institucionales en LATICCE.' },
+      { id: 24, cat: 'EXPERT', title: '24. Consenso del Mercado, Sorpresas Macro y Fed Funds Futures', summary: 'Cómo operar la sorpresa frente al consenso y el descuento de futuros de la Fed.' },
+      { id: 25, cat: 'EXPERT', title: '25. Temporada de Resultados (Earnings), Crédito Corporativo y Pulso IA', summary: 'Impacto de empresas ancla (Oracle/Micron) y deuda corporativa en USTEC y US30.' },
+      { id: 26, cat: 'EXPERT', title: '26. Diferenciales de Tasas Soberanas (Yield Spreads 2Y) y Carry Trade', summary: 'Fórmula institucional de diferenciales 2Y y desarme de Carry Trade.' },
+      { id: 27, cat: 'EXPERT', title: '27. Reporte COT (Commitment of Traders) y Posicionamiento Institucional', summary: 'Auditoría de posiciones netas de fondos en futuros y extremos Crowded Trade.' },
+      { id: 28, cat: 'EXPERT', title: '28. Liquidez Neta de la Fed (Balance, TGA, RRP) y Muros Gamma', summary: 'Fontanería de liquidez bancaria y cobertura Gamma en índices y divisas.' }
     ];
 
     const AGENT_VOICE_CONFIG = {
@@ -926,8 +587,6 @@
     let bootCountdownTimer = null;
     let openWhyPanels = {};
     let openDayWhyPanels = {};
-    let activeFridayIdx = 0;
-    let activeFridayQuiz = [];
     let fridayCatFilter = 'ALL';
     let isTriggeringWorkflow = false;
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
@@ -938,6 +597,12 @@
     let ghToken = localStorage.getItem('oraculo_gh_token') || '';
     let geminiApiKey = localStorage.getItem('laticce_gemini_key') || '';
     let cachedEsVoices = [];
+
+    window.addEventListener('focus', () => {
+      completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
+      renderFridayLessons();
+      updateHeroMetric('friday');
+    });
 
     function loadSpanishVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -959,24 +624,17 @@
     function pickCharacterVoice(agentKey) {
       if (!cachedEsVoices.length) loadSpanishVoices();
       if (!cachedEsVoices.length) return null;
-
       const customIdx = customVoiceIndexByAgent[agentKey];
-      if (typeof customIdx === 'number' && cachedEsVoices[customIdx]) {
-        return cachedEsVoices[customIdx];
-      }
-
+      if (typeof customIdx === 'number' && cachedEsVoices[customIdx]) return cachedEsVoices[customIdx];
       const cfg = AGENT_VOICE_CONFIG[agentKey] || AGENT_VOICE_CONFIG.jarvis;
       const idOf = v => `${v.name} ${v.voiceURI}`.toLowerCase();
-
       for (const pref of cfg.prefs) {
         const match = cachedEsVoices.find(v => idOf(v).includes(pref));
         if (match) return match;
       }
-
       const hints = cfg.gender === 'M' ? MALE_CODES : FEMALE_CODES;
       const genderMatch = cachedEsVoices.find(v => hints.some(h => idOf(v).includes(h)));
       if (genderMatch) return genderMatch;
-
       const keys = Object.keys(AGENT_VOICE_CONFIG);
       const offset = Math.max(0, keys.indexOf(agentKey));
       return cachedEsVoices[offset % cachedEsVoices.length];
@@ -1005,7 +663,7 @@
     }
 
     function formatTextForSpeech(raw) {
-      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣🕒🧬]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
+      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣🕒🧬🏛️]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
     }
 
     function updateVoiceUI() {
@@ -1137,14 +795,8 @@
     setInterval(updateKillzoneClock, 15000);
     updateKillzoneClock();
 
-    function getPinnedKey(sym, mode = ultronMode) {
-      return `${mode}_${sym}`;
-    }
-
-    function getPinnedRecord(sym, mode = ultronMode) {
-      return pinnedTrades[getPinnedKey(sym, mode)] || (mode === 'SWING' ? pinnedTrades[sym] : null);
-    }
-
+    function getPinnedKey(sym, mode = ultronMode) { return `${mode}_${sym}`; }
+    function getPinnedRecord(sym, mode = ultronMode) { return pinnedTrades[getPinnedKey(sym, mode)] || (mode === 'SWING' ? pinnedTrades[sym] : null); }
     function getAllPinnedEntries() {
       const list = [];
       Object.entries(pinnedTrades || {}).forEach(([k, v]) => {
@@ -1163,9 +815,7 @@
       const jumpBtn = document.getElementById('jump-pinned-btn');
       if (jumpBtn) {
         jumpBtn.textContent = `📌 FIJADAS (${entries.length})`;
-        jumpBtn.className = entries.length
-          ? 'px-3 py-1.5 rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 font-bold'
-          : 'px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold';
+        jumpBtn.className = entries.length ? 'px-3 py-1.5 rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 font-bold' : 'px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold';
       }
       const secCount = document.getElementById('pinned-section-count');
       if (secCount) secCount.textContent = String(entries.length);
@@ -1190,11 +840,7 @@
       localStorage.setItem('oraculo_pinned_v1', JSON.stringify(pinnedTrades));
       renderPinnedOperationsSection();
       updatePinButtonUI();
-      if (isPanelMode) {
-        renderPanelJarvis();
-        renderDayTradingPanel();
-        drawUltronChart();
-      }
+      if (isPanelMode) { renderPanelJarvis(); renderDayTradingPanel(); drawUltronChart(); }
     }
 
     function renderPinnedOperationsSection() {
@@ -1203,31 +849,21 @@
       if (!box) return;
       const entries = getAllPinnedEntries();
       if (!entries.length) {
-        box.innerHTML = `<div class="col-span-full bg-[#061021] border border-blue-900/70 rounded-xl p-4 text-slate-400 text-center">No tienes operaciones fijadas todavía. Fija cualquier operación desde su tarjeta o en <strong class="text-sky-300">🎯 GRÁFICO ULTRÓN</strong> para tenerla siempre a mano aquí abajo.</div>`;
+        box.innerHTML = `<div class="col-span-full bg-[#061021] border border-blue-900/70 rounded-xl p-4 text-slate-400 text-center">No tienes operaciones fijadas todavía.</div>`;
         return;
       }
-
       box.innerHTML = entries.map(p => {
         const asset = data && data.assets ? data.assets.find(x => x.symbol === p.symbol) : null;
         const dec = asset ? asset.decimals : 5;
         const livePrice = asset ? Number(asset.price).toFixed(dec) : '--';
         const isBuy = p.direction === 'BUY';
-        const modeBadge = p.mode === 'DAY'
-          ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-bold">⚡ ULTRÓN DAY</span>'
-          : '<span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/50 text-indigo-300 text-[10px] font-bold">🌊 SWING</span>';
-        const dirBadge = isBuy
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">COMPRA</span>'
-          : '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold text-[10px]">VENTA</span>';
+        const modeBadge = p.mode === 'DAY' ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-bold">⚡ ULTRÓN DAY</span>' : '<span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/50 text-indigo-300 text-[10px] font-bold">🌊 SWING</span>';
+        const dirBadge = isBuy ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">COMPRA</span>' : '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold text-[10px]">VENTA</span>';
         const pinnedTime = p.pinned_bo || formatBoliviaFromUnix(p.created_at, '');
-
         return `
           <div class="bg-[#061021] border border-emerald-500/55 rounded-xl p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <strong class="font-hud text-sm text-white">${p.symbol}</strong>
-                ${dirBadge}
-                ${modeBadge}
-              </div>
+              <div class="flex items-center gap-2"><strong class="font-hud text-sm text-white">${p.symbol}</strong>${dirBadge}${modeBadge}</div>
               <span class="text-xs font-bold text-amber-300">ACT: ${livePrice}</span>
             </div>
             <div class="text-[11px] text-sky-200 font-bold">${p.signal_tag || 'OPERACIÓN FIJADA'}</div>
@@ -1259,44 +895,22 @@
         if (mode === 'SWING' && pinnedTrades[sym]) delete pinnedTrades[sym];
       } else {
         const src = (mode === 'DAY' && a.intraday_setup && a.intraday_setup.has_valid) ? a.intraday_setup : a.setup;
-        pinnedTrades[key] = {
-          symbol: sym,
-          mode,
-          direction: src.direction,
-          signal_tag: src.signal_tag,
-          entry: src.entry,
-          sl: src.sl,
-          be: src.be,
-          tp1: src.tp1,
-          tp2: src.tp2,
-          ob_high: src.ob_high || a.ob_high,
-          ob_low: src.ob_low || a.ob_low,
-          created_at: src.created_at || a.created_at,
-          pinned_bo: `${getNowBoliviaClock()} BOT`
-        };
+        pinnedTrades[key] = { symbol: sym, mode, direction: src.direction, signal_tag: src.signal_tag, entry: src.entry, sl: src.sl, be: src.be, tp1: src.tp1, tp2: src.tp2, ob_high: src.ob_high || a.ob_high, ob_low: src.ob_low || a.ob_low, created_at: src.created_at || a.created_at, pinned_bo: `${getNowBoliviaClock()} BOT` };
       }
       localStorage.setItem('oraculo_pinned_v1', JSON.stringify(pinnedTrades));
       renderPinnedOperationsSection();
       updatePinButtonUI();
-      if (isPanelMode) {
-        renderPanelJarvis();
-        renderDayTradingPanel();
-        drawUltronChart();
-      }
+      if (isPanelMode) { renderPanelJarvis(); renderDayTradingPanel(); drawUltronChart(); }
     }
 
-    function togglePinCurrentAsset() {
-      togglePinAssetByMode(selectedSymbol, ultronMode);
-    }
+    function togglePinCurrentAsset() { togglePinAssetByMode(selectedSymbol, ultronMode); }
 
     function updatePinButtonUI() {
       const btn = document.getElementById('pu-pin-btn');
       if (!btn) return;
       const isPinned = Boolean(getPinnedRecord(selectedSymbol, ultronMode));
       btn.textContent = isPinned ? `📌 FIJADA (${ultronMode}) · LIBERAR` : `📌 FIJAR (${ultronMode})`;
-      btn.className = isPinned
-        ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[11px]'
-        : 'px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]';
+      btn.className = isPinned ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[11px]' : 'px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]';
     }
 
     function getEffectiveLevels(a) {
@@ -1304,62 +918,12 @@
         const pinDay = getPinnedRecord(a.symbol, 'DAY');
         if (pinDay) return { ...pinDay, is_pinned: true, has_zone: true, mode_label: 'ULTRÓN DAY FIJADO' };
         const d = a.intraday_setup || {};
-        if (d.has_valid) {
-          return {
-            direction: d.direction,
-            signal_tag: d.signal_tag,
-            entry: d.entry,
-            sl: d.sl,
-            be: d.be,
-            tp1: d.tp1,
-            tp2: d.tp2,
-            ob_high: d.ob_high,
-            ob_low: d.ob_low,
-            created_at: d.created_at,
-            created_bo: d.created_bo,
-            is_pinned: false,
-            has_zone: true,
-            mode_label: d.is_reentry ? 'REENTRADA SCALP' : 'ULTRÓN DAY'
-          };
-        }
-        return {
-          direction: a.setup.direction,
-          signal_tag: d.signal_tag || 'SIN ZONA INTRADAY',
-          entry: a.price,
-          sl: a.setup.sl,
-          be: a.setup.be,
-          tp1: a.setup.tp1,
-          tp2: a.setup.tp2,
-          ob_high: a.ob_high,
-          ob_low: a.ob_low,
-          created_at: d.created_at || a.created_at,
-          created_bo: d.created_bo || a.created_bo,
-          is_pinned: false,
-          has_zone: false,
-          mode_label: 'SIN ZONA DAY'
-        };
+        if (d.has_valid) return { direction: d.direction, signal_tag: d.signal_tag, entry: d.entry, sl: d.sl, be: d.be, tp1: d.tp1, tp2: d.tp2, ob_high: d.ob_high, ob_low: d.ob_low, created_at: d.created_at, created_bo: d.created_bo, is_pinned: false, has_zone: true, mode_label: d.is_reentry ? 'REENTRADA SCALP' : 'ULTRÓN DAY' };
+        return { direction: a.setup.direction, signal_tag: d.signal_tag || 'SIN ZONA INTRADAY', entry: a.price, sl: a.setup.sl, be: a.setup.be, tp1: a.setup.tp1, tp2: a.setup.tp2, ob_high: a.ob_high, ob_low: a.ob_low, created_at: d.created_at || a.created_at, created_bo: d.created_bo || a.created_bo, is_pinned: false, has_zone: false, mode_label: 'SIN ZONA DAY' };
       }
-
       const pinSwing = getPinnedRecord(a.symbol, 'SWING');
-      if (pinSwing) {
-        return { ...pinSwing, is_pinned: true, has_zone: true, mode_label: 'SWING FIJADO' };
-      }
-      return {
-        direction: a.setup.direction,
-        signal_tag: a.setup.signal_tag,
-        entry: a.setup.entry,
-        sl: a.setup.sl,
-        be: a.setup.be,
-        tp1: a.setup.tp1,
-        tp2: a.setup.tp2,
-        ob_high: a.ob_high,
-        ob_low: a.ob_low,
-        created_at: a.created_at,
-        created_bo: a.created_bo,
-        is_pinned: false,
-        has_zone: a.has_valid_ob,
-        mode_label: 'SWING'
-      };
+      if (pinSwing) return { ...pinSwing, is_pinned: true, has_zone: true, mode_label: 'SWING FIJADO' };
+      return { direction: a.setup.direction, signal_tag: a.setup.signal_tag, entry: a.setup.entry, sl: a.setup.sl, be: a.setup.be, tp1: a.setup.tp1, tp2: a.setup.tp2, ob_high: a.ob_high, ob_low: a.ob_low, created_at: a.created_at, created_bo: a.created_bo, is_pinned: false, has_zone: a.has_valid_ob, mode_label: 'SWING' };
     }
 
     function setUltronMode(mode) {
@@ -1368,31 +932,13 @@
       const bD = document.getElementById('umode-day');
       if (bS) bS.className = ultronMode === 'SWING' ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold';
       if (bD) bD.className = ultronMode === 'DAY' ? 'px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
-      if (ultronMode === 'DAY' && (selectedTF === '1d' || selectedTF === '4h' || selectedTF === '1w')) {
-        setChartTF('15m');
-      } else if (ultronMode === 'SWING' && selectedTF === '15m') {
-        setChartTF('1d');
-      } else {
-        updatePinButtonUI();
-        drawUltronChart();
-      }
+      if (ultronMode === 'DAY' && (selectedTF === '1d' || selectedTF === '4h' || selectedTF === '1w')) setChartTF('15m');
+      else if (ultronMode === 'SWING' && selectedTF === '15m') setChartTF('1d');
+      else { updatePinButtonUI(); drawUltronChart(); }
     }
 
-    function openAssetInDayChart(sym) {
-      selectedSymbol = sym;
-      if (!isPanelMode) toggleViewMode();
-      switchPanelTab('ultron');
-      setUltronMode('DAY');
-      setChartTF('15m');
-    }
-
-    function openAssetInWeeklyChart(sym) {
-      selectedSymbol = sym;
-      if (!isPanelMode) toggleViewMode();
-      switchPanelTab('ultron');
-      setUltronMode('SWING');
-      setChartTF('1w');
-    }
+    function openAssetInDayChart(sym) { selectedSymbol = sym; if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); setUltronMode('DAY'); setChartTF('15m'); }
+    function openAssetInWeeklyChart(sym) { selectedSymbol = sym; if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); setUltronMode('SWING'); setChartTF('1w'); }
 
     function buildQuickReplies(agentKey) {
       const box = document.getElementById('quick-replies');
@@ -1402,7 +948,7 @@
         jarvis: [
           { label: '⚡ MEJOR DEL DÍA', q: `Analiza ${top}` },
           { label: '🌊 FLUJO DE FONDOS', q: '¿Cómo está el flujo de liquidez y posicionamiento de fondos?' },
-          { label: '⚡ ULTRÓN DAY', q: '¿Qué entradas rápidas hay en Ultrón Day?' }
+          { label: '🏛️ MACRO EXPERTO', q: 'Abrir aula externa Macro Experto' }
         ],
         vision: [
           { label: '🌊 FLUJO LIQUIDEZ', q: 'Explica la inyección o retiro de liquidez y rotación risk-on/off' },
@@ -1413,18 +959,13 @@
           { label: '🧬 HUELLA & SMT', q: `Analiza la huella institucional de ${selectedSymbol}` }
         ],
         friday: [
-          { label: '🟣 MÓDULO 23 FLUJO', q: 'Abrir lección de flujo de liquidez y divergencia SMT' },
-          { label: '📖 MÓDULO 1 LATICCE', q: 'Abrir lección de la plataforma' }
+          { label: '🏛️ MÓDULO 24 CONSENSO', q: 'Abrir módulo 24 consenso macro' },
+          { label: '🏛️ MÓDULO 25 CRÉDITO IA', q: 'Abrir módulo 25 resultados y crédito' },
+          { label: '🏛️ MÓDULO 26 YIELD SPREADS', q: 'Abrir módulo 26 diferenciales de tasas' }
         ],
-        edith: [
-          { label: '🛡️ PROTECCIÓN +1R', q: `¿Dónde está el gatillo BE de ${selectedSymbol}?` }
-        ],
-        karen: [
-          { label: '🕸️ ABRIR DIARIO', q: 'Abrir diario de trading' }
-        ],
-        homer: [
-          { label: '🔥 VER RACHAS', q: 'Ver historial semanal de rachas Swing y Day' }
-        ]
+        edith: [{ label: '🛡️ PROTECCIÓN +1R', q: `¿Dónde está el gatillo BE de ${selectedSymbol}?` }],
+        karen: [{ label: '🕸️ ABRIR DIARIO', q: 'Abrir diario de trading' }],
+        homer: [{ label: '🔥 VER RACHAS', q: 'Ver historial semanal de rachas Swing y Day' }]
       };
       box.innerHTML = (presets[agentKey] || presets.jarvis).map(b => `<button type="button" onclick="processUserMessage('${b.q.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-[#061021] border border-blue-800 hover:border-sky-400 text-[10px] font-mono text-sky-200">${b.label}</button>`).join('');
     }
@@ -1448,7 +989,7 @@
         hs.textContent = a ? `${a.economy_short} · ${a.confluence.verdict_title}` : 'ESTRUCTURA';
       } else if (agentKey === 'friday') {
         hm.textContent = `${completedLessons.length}/${FRIDAY_CURRICULUM.length} MÓDULOS`;
-        hs.textContent = 'ACADEMIA LATICCE';
+        hs.textContent = 'AULA EXTERNA + AUDIO';
       } else if (agentKey === 'edith') {
         const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
         hm.textContent = a ? `BE ${a.setup.be}` : 'RIESGO 1:2';
@@ -1468,9 +1009,7 @@
       const fl = data.institutional_flow || {};
       if (agentKey === 'jarvis') {
         const p = data.focus_pick && data.focus_pick.primary;
-        return p
-          ? `A sus órdenes, señor. Régimen actual: ${fl.liquidity_regime || 'Equilibrio'} (${fl.risk_regime || 'Mixto'}). Foco #1: ${p.symbol} en ${p.dir_label} (${p.probability}% eficacia). Entrada ${p.entry}, Stop ${p.sl} y TP1 ${p.tp1}.`
-          : `A sus órdenes, señor. Régimen: ${fl.liquidity_regime || 'Equilibrio'}. No hay señal Swing limpia; revise Ultrón Day o espere retroceso.`;
+        return p ? `A sus órdenes, señor. Régimen actual: ${fl.liquidity_regime || 'Equilibrio'} (${fl.risk_regime || 'Mixto'}). Foco #1: ${p.symbol} en ${p.dir_label} (${p.probability}% eficacia). Entrada ${p.entry}, Stop ${p.sl} y TP1 ${p.tp1}.` : `A sus órdenes, señor. Régimen: ${fl.liquidity_regime || 'Equilibrio'}. No hay señal Swing limpia; revise Ultrón Day o espere retroceso.`;
       }
       if (agentKey === 'vision') {
         const sc = data.currency_strength ? data.currency_strength.scores : {};
@@ -1485,15 +1024,13 @@
         return `${a.symbol} cotiza en ${a.price} (${a.economy_short}). ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. ${a.confluence.verdict_title}.`;
       }
       if (agentKey === 'friday') {
-        return `Academia LATICCE activa con 23 módulos (incluyendo Flujo de Liquidez, Posicionamiento de Fondos y Divergencia SMT). Has completado ${completedLessons.length} de 23.`;
+        return `Academia LATICCE actualizada con 28 módulos (incluyendo 5 módulos de Macro Experto: Consenso Fed, Crédito Corporativo IA, Yield Spreads, Reporte COT y Liquidez Neta/Gamma) en aula externa con narración de audio. Has completado ${completedLessons.length} de 28.`;
       }
       if (agentKey === 'edith') {
         const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
         return `Protocolo E.D.I.T.H. en ${a.symbol}: Entrada ${a.setup.entry}, Stop ${a.setup.sl}. Al tocar ${a.setup.be} (+1R), mueve Stop a Break Even. Objetivo TP1 en ${a.setup.tp1}.`;
       }
-      if (agentKey === 'karen') {
-        return `Tienes ${trades.length} operaciones registradas en tu diario. Mantén riesgo fijo entre 0.5% y 1% y nunca operes sin Stop Loss.`;
-      }
+      if (agentKey === 'karen') return `Tienes ${trades.length} operaciones registradas en tu diario. Mantén riesgo fijo entre 0.5% y 1% y nunca operes sin Stop Loss.`;
       if (agentKey === 'homer') {
         const st = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
         const dst = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
@@ -1507,13 +1044,11 @@
       const ag = AGENTS[currentAgent];
       document.documentElement.style.setProperty('--agent-color', ag.color);
       document.documentElement.style.setProperty('--agent-rgb', ag.rgb);
-
       document.querySelectorAll('.ag-tab').forEach(b => {
         const active = b.dataset.ag === currentAgent;
         b.style.borderTopColor = active ? ag.color : 'transparent';
         b.style.color = active ? ag.color : '#94a3b8';
       });
-
       const core = document.getElementById('agent-core-visual');
       if (core) core.innerHTML = renderAgentCoreSVG(currentAgent);
       const role = document.getElementById('agent-role-label');
@@ -1529,16 +1064,8 @@
       const cv = document.getElementById('cockpit-view');
       const pv = document.getElementById('panel-view');
       const btn = document.getElementById('view-mode-btn');
-      if (isPanelMode) {
-        cv.classList.add('hidden');
-        pv.classList.remove('hidden');
-        btn.textContent = '◂ CABINA';
-        renderAllPanels();
-      } else {
-        pv.classList.add('hidden');
-        cv.classList.remove('hidden');
-        btn.textContent = 'PANEL ▸';
-      }
+      if (isPanelMode) { cv.classList.add('hidden'); pv.classList.remove('hidden'); btn.textContent = '◂ CABINA'; renderAllPanels(); }
+      else { pv.classList.add('hidden'); cv.classList.remove('hidden'); btn.textContent = 'PANEL ▸'; }
     }
 
     function switchPanelTab(tabName) {
@@ -1548,26 +1075,15 @@
       });
       document.querySelectorAll('.ptab').forEach(b => {
         const active = b.dataset.pt === tabName;
-        b.className = active
-          ? 'ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold'
-          : 'ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300';
+        b.className = active ? 'ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300';
       });
-      if (tabName === 'ultron') {
-        renderUltronSelector();
-        requestAnimationFrame(() => drawUltronChart());
-      } else if (tabName === 'vision') {
-        renderVisionSubTab();
-      } else if (tabName === 'weekly') {
-        renderWeeklyPanel();
-      } else if (tabName === 'streaks') {
-        renderStreaksPanel();
-      } else if (tabName === 'daytrading') {
-        renderDayTradingPanel();
-      } else if (tabName === 'friday') {
-        renderFridayLessons();
-      } else if (tabName === 'karen') {
-        renderJournal();
-      }
+      if (tabName === 'ultron') { renderUltronSelector(); requestAnimationFrame(() => drawUltronChart()); }
+      else if (tabName === 'vision') renderVisionSubTab();
+      else if (tabName === 'weekly') renderWeeklyPanel();
+      else if (tabName === 'streaks') renderStreaksPanel();
+      else if (tabName === 'daytrading') renderDayTradingPanel();
+      else if (tabName === 'friday') renderFridayLessons();
+      else if (tabName === 'karen') renderJournal();
     }
 
     function setJarvisSubView(mode) {
@@ -1604,22 +1120,9 @@
       renderPanelJarvis();
     }
 
-    function toggleWhyPanel(sym) {
-      openWhyPanels[sym] = !openWhyPanels[sym];
-      renderPanelJarvis();
-    }
-
-    function toggleDayWhyPanel(sym) {
-      openDayWhyPanels[sym] = !openDayWhyPanels[sym];
-      renderDayTradingPanel();
-    }
-
-    function openAssetInUltron(sym) {
-      selectedSymbol = sym;
-      if (!isPanelMode) toggleViewMode();
-      switchPanelTab('ultron');
-      setUltronMode('SWING');
-    }
+    function toggleWhyPanel(sym) { openWhyPanels[sym] = !openWhyPanels[sym]; renderPanelJarvis(); }
+    function toggleDayWhyPanel(sym) { openDayWhyPanels[sym] = !openDayWhyPanels[sym]; renderDayTradingPanel(); }
+    function openAssetInUltron(sym) { selectedSymbol = sym; if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); setUltronMode('SWING'); }
 
     function renderTicker() {
       if (!data || !data.assets) return;
@@ -1651,64 +1154,34 @@
               <div class="font-hud text-base font-black text-white">${p.symbol} · ${p.dir_label} (${p.probability}%)</div>
               <div class="text-xs text-slate-300">${p.signal_tag} · ENT: <strong>${p.entry}</strong> · SL: <span class="text-red-400">${p.sl}</span> · TP1: <span class="text-emerald-400">${p.tp1}</span> ${pTime ? `· <span class="text-sky-300 font-bold">🕒 ${pTime}</span>` : ''}</div>
             </div>
-            <button type="button" onclick="openAssetInUltron('${p.symbol}')" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">VER EN ULTRÓN ▸</button>
-          `;
-        } else {
-          banner.classList.add('hidden');
-        }
+            <button type="button" onclick="openAssetInUltron('${p.symbol}')" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">VER EN ULTRÓN ▸</button>`;
+        } else banner.classList.add('hidden');
       }
 
       let list = [...data.assets];
-      if (pairSearchTerm) {
-        list = list.filter(a => a.symbol.includes(pairSearchTerm) || a.economy_short.toUpperCase().includes(pairSearchTerm));
-      } else {
-        if (jarvisSubView === 'SWING_FIRST') {
-          list = list.filter(a => a.has_valid_ob || a.swing_potential.active);
-          if (!list.length) list = [...data.assets];
-        }
+      if (pairSearchTerm) list = list.filter(a => a.symbol.includes(pairSearchTerm) || a.economy_short.toUpperCase().includes(pairSearchTerm));
+      else {
+        if (jarvisSubView === 'SWING_FIRST') { list = list.filter(a => a.has_valid_ob || a.swing_potential.active); if (!list.length) list = [...data.assets]; }
         if (panelFilter === 'ALIGNED') list = list.filter(a => a.confluence.alignment === 'ALIGNED' && a.has_valid_ob);
         if (panelFilter === 'SWING') list = list.filter(a => a.swing_potential.active);
         if (panelFilter === 'OBFVG') list = list.filter(a => a.has_valid_ob);
         if (panelFilter === 'NEAR') list = list.filter(a => a.near_entry);
       }
-
       list.sort((a, b) => (b.has_valid_ob ? 1 : 0) - (a.has_valid_ob ? 1 : 0) || b.win_prob - a.win_prob);
 
       const grid = document.getElementById('panel-jarvis-grid');
       if (!grid) return;
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-[#091830] border border-blue-900 rounded-2xl p-6 text-center text-xs text-slate-400">No hay activos con ese filtro ahora mismo.</div>`;
-        return;
-      }
+      if (!list.length) { grid.innerHTML = `<div class="col-span-full bg-[#091830] border border-blue-900 rounded-2xl p-6 text-center text-xs text-slate-400">No hay activos con ese filtro ahora mismo.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const isBuy = a.setup.direction === 'BUY';
         const isPinnedSwing = Boolean(getPinnedRecord(a.symbol, 'SWING'));
-        const dirBadge = !a.has_valid_ob
-          ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">ESPERAR</span>`
-          : (isBuy
-            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">COMPRA</span>`
-            : `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">VENTA</span>`);
-
-        const alignBadge = a.confluence.alignment === 'ALIGNED'
-          ? `<span class="text-emerald-400 font-bold">✔ VAN JUNTOS</span>`
-          : (a.confluence.alignment === 'OPPOSED'
-            ? `<span class="text-rose-400 font-bold">⛔ CHOCAN</span>`
-            : `<span class="text-slate-400">● NEUTRAL</span>`);
-
-        const cautionBadge = (a.has_valid_ob && a.caution_reasons && a.caution_reasons.length)
-          ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">⚠️ CON PRECAUCIÓN</span>`
-          : '';
-
+        const dirBadge = !a.has_valid_ob ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">ESPERAR</span>` : (isBuy ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">COMPRA</span>` : `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">VENTA</span>`);
+        const alignBadge = a.confluence.alignment === 'ALIGNED' ? `<span class="text-emerald-400 font-bold">✔ VAN JUNTOS</span>` : (a.confluence.alignment === 'OPPOSED' ? `<span class="text-rose-400 font-bold">⛔ CHOCAN</span>` : `<span class="text-slate-400">● NEUTRAL</span>`);
+        const cautionBadge = (a.has_valid_ob && a.caution_reasons && a.caution_reasons.length) ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">⚠️ CON PRECAUCIÓN</span>` : '';
         const createdTimeBo = a.created_bo || formatBoliviaFromUnix(a.created_at, '');
-        const createdChip = a.has_valid_ob && createdTimeBo
-          ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">🕒 ${createdTimeBo}</span>`
-          : '';
-
-        const runAwayBtn = a.run_away
-          ? `<button type="button" onclick="openAssetInDayChart('${a.symbol}')" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">⚡ REENTRADA EN DAY ▸</button>`
-          : '';
-
+        const createdChip = a.has_valid_ob && createdTimeBo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">🕒 ${createdTimeBo}</span>` : '';
+        const runAwayBtn = a.run_away ? `<button type="button" onclick="openAssetInDayChart('${a.symbol}')" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">⚡ REENTRADA EN DAY ▸</button>` : '';
         const fp = a.institutional_footprint || {};
         const whyOpen = Boolean(openWhyPanels[a.symbol]);
         const whyHtml = whyOpen ? `
@@ -1723,19 +1196,10 @@
         return `
           <div class="hud-panel rounded-2xl p-4 space-y-3 ${isPinnedSwing ? 'border-emerald-400/75' : (a.has_valid_ob ? 'border-sky-500/40' : 'opacity-85')}">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <strong class="font-hud text-base text-white">${a.symbol}</strong>
-                ${dirBadge}
-                <span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span>
-              </div>
+              <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong>${dirBadge}<span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span></div>
               <div class="text-xs font-bold text-amber-300">${a.price}</div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px]">
-              <span class="text-slate-300">${a.economy_short}</span>
-              ${alignBadge}
-              ${cautionBadge}
-              ${createdChip}
-            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]"><span class="text-slate-300">${a.economy_short}</span>${alignBadge}${cautionBadge}${createdChip}</div>
             <div class="text-xs font-bold ${a.has_valid_ob ? 'text-sky-300' : 'text-slate-400'}">${a.confluence.verdict_title} · ${a.setup.signal_tag}</div>
             <div class="grid grid-cols-4 gap-2 bg-[#061021] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${a.setup.entry}</div></div>
@@ -1748,10 +1212,7 @@
                 <button type="button" onclick="toggleWhyPanel('${a.symbol}')" class="px-2.5 py-1 rounded bg-[#061021] border border-blue-800 text-slate-300">${whyOpen ? 'Ocultar ▲' : '¿Por qué? ▼'}</button>
                 <button type="button" onclick="togglePinAssetByMode('${a.symbol}', 'SWING')" class="px-2.5 py-1 rounded ${isPinnedSwing ? 'bg-emerald-500 text-black font-bold' : 'bg-[#061021] border border-emerald-500/40 text-emerald-300 font-bold'}">${isPinnedSwing ? '📌 FIJADA' : '📌 FIJAR'}</button>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${runAwayBtn}
-                <button type="button" onclick="openAssetInUltron('${a.symbol}')" class="px-3 py-1 rounded bg-sky-500 text-slate-950 font-bold">GRÁFICO ▸</button>
-              </div>
+              <div class="flex flex-wrap gap-1.5">${runAwayBtn}<button type="button" onclick="openAssetInUltron('${a.symbol}')" class="px-3 py-1 rounded bg-sky-500 text-slate-950 font-bold">GRÁFICO ▸</button></div>
             </div>
             ${whyHtml}
           </div>`;
@@ -1763,16 +1224,11 @@
       if (!data || !data.assets) return;
       const list = data.assets.filter(a => a.intraday_setup && a.intraday_setup.has_valid);
       list.sort((a, b) => (b.run_away ? 1 : 0) - (a.run_away ? 1 : 0) || (b.intraday_setup.win_prob || 0) - (a.intraday_setup.win_prob || 0));
-
       const badge = document.getElementById('daytrading-count-badge');
       if (badge) badge.textContent = `${list.length} INTRADAY`;
-
       const grid = document.getElementById('panel-daytrading-grid');
       if (!grid) return;
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-[#061021] border border-blue-900 rounded-xl p-6 text-center text-slate-400">No hay zonas intradía frescas en 15M/1H alineadas con tendencia mayor en este ciclo.</div>`;
-        return;
-      }
+      if (!list.length) { grid.innerHTML = `<div class="col-span-full bg-[#061021] border border-blue-900 rounded-xl p-6 text-center text-slate-400">No hay zonas intradía frescas en 15M/1H alineadas con tendencia mayor en este ciclo.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const d = a.intraday_setup;
@@ -1783,25 +1239,18 @@
         const fp = a.institutional_footprint || {};
         const whyBox = whyOpen ? `
           <div class="bg-[#040c1a] border border-cyan-500/40 rounded-xl p-3 text-[11px] text-slate-300 space-y-1.5">
-            <div><strong class="text-cyan-300">Motivo técnico:</strong> ${d.signal_tag} en temporalidad <strong>${d.tf || '15M'}</strong>, siguiendo la dirección mayor (<strong>${a.chart_bias}</strong>) y fuerza <strong>${a.economy_short}</strong>.</div>
+            <div><strong class="text-cyan-300">Motivo técnico:</strong> ${d.signal_tag} en <strong>${d.tf || '15M'}</strong>, siguiendo tendencia mayor (<strong>${a.chart_bias}</strong>) y fuerza <strong>${a.economy_short}</strong>.</div>
             ${fp.fund_flow ? `<div class="text-indigo-300">🌊 ${fp.fund_flow}</div>` : ''}
-            <div><strong class="text-amber-300">Aparición exacta:</strong> ${dayCreatedBo || 'Reciente'} · Stop estructural en ${d.sl} y TP1 (1:2.0) en ${d.tp1}.</div>
+            <div><strong class="text-amber-300">Aparición:</strong> ${dayCreatedBo || 'Reciente'} · SL ${d.sl} y TP1 ${d.tp1}.</div>
           </div>` : '';
 
         return `
           <div class="bg-[#061021] border ${isPinnedDay ? 'border-emerald-400/80' : (a.run_away ? 'border-amber-400/70' : 'border-cyan-500/40')} rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <strong class="font-hud text-base text-white">${a.symbol}</strong>
-                <span class="px-2 py-0.5 rounded ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'} font-bold">${isBuy ? 'COMPRA' : 'VENTA'}</span>
-                <span class="text-xs text-cyan-300 font-bold">${d.win_prob}%</span>
-              </div>
+              <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'} font-bold">${isBuy ? 'COMPRA' : 'VENTA'}</span><span class="text-xs text-cyan-300 font-bold">${d.win_prob}%</span></div>
               <span class="text-xs font-bold text-amber-300">${a.price}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px]">
-              <span class="text-cyan-200 font-bold">${d.signal_tag}</span>
-              ${dayCreatedBo ? `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">🕒 ${dayCreatedBo}</span>` : ''}
-            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]"><span class="text-cyan-200 font-bold">${d.signal_tag}</span>${dayCreatedBo ? `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">🕒 ${dayCreatedBo}</span>` : ''}</div>
             <div class="grid grid-cols-4 gap-2 bg-[#091830] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${d.entry}</div></div>
               <div><div class="text-[9px] text-red-400">SL</div><div class="font-bold text-red-400">${d.sl}</div></div>
@@ -1825,13 +1274,9 @@
       const list = data.assets.filter(a => a.weekly_setup || (a.weekly_turns && a.weekly_turns.length));
       const badge = document.getElementById('weekly-count-badge');
       if (badge) badge.textContent = `${list.length} ZONAS 1S`;
-
       const grid = document.getElementById('panel-weekly-grid');
       if (!grid) return;
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-[#061021] border border-purple-500/40 rounded-xl p-6 text-center text-slate-400">No se detectaron parejas limpias de giro histórico semanal (1S) en este momento.</div>`;
-        return;
-      }
+      if (!list.length) { grid.innerHTML = `<div class="col-span-full bg-[#061021] border border-purple-500/40 rounded-xl p-6 text-center text-slate-400">No se detectaron parejas limpias de giro histórico semanal (1S) en este momento.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const w = a.weekly_setup || a.weekly_turns[0];
@@ -1839,10 +1284,7 @@
         return `
           <div class="bg-[#061021] border border-purple-500/50 rounded-2xl p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <strong class="font-hud text-base text-white">${a.symbol}</strong>
-                <span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 font-bold">${w.box_label}</span>
-              </div>
+              <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 font-bold">${w.box_label}</span></div>
               <span class="text-xs font-bold text-amber-300">${a.price}</span>
             </div>
             <div class="text-xs text-slate-300">Caja 1S (${w.date}): Mecha externa <strong>${w.outer_wick}</strong> a Cuerpo interno <strong>${w.inner_body}</strong> · Distancia: <strong>${w.dist_pips}</strong> pips.</div>
@@ -1854,31 +1296,20 @@
       }).join('');
     }
 
-    function setStreaksSubTab(tab) {
-      streaksSubTab = tab === 'DAY' ? 'DAY' : 'SWING';
-      renderStreaksPanel();
-    }
+    function setStreaksSubTab(tab) { streaksSubTab = tab === 'DAY' ? 'DAY' : 'SWING'; renderStreaksPanel(); }
 
     function renderStreaksPanel() {
       if (!data) return;
       const sw = data.streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', records: [] };
       const dy = data.day_streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', records: [] };
-
       const bSw = document.getElementById('stab-swing');
       const bDy = document.getElementById('stab-day');
-      if (bSw) {
-        bSw.textContent = `🌊 SWING (${sw.wins}W / ${sw.losses}L)`;
-        bSw.className = streaksSubTab === 'SWING' ? 'px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold';
-      }
-      if (bDy) {
-        bDy.textContent = `⚡ DAY / SCALPING (${dy.wins}W / ${dy.losses}L)`;
-        bDy.className = streaksSubTab === 'DAY' ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
-      }
+      if (bSw) { bSw.textContent = `🌊 SWING (${sw.wins}W / ${sw.losses}L)`; bSw.className = streaksSubTab === 'SWING' ? 'px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold'; }
+      if (bDy) { bDy.textContent = `⚡ DAY / SCALPING (${dy.wins}W / ${dy.losses}L)`; bDy.className = streaksSubTab === 'DAY' ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold'; }
 
       const st = streaksSubTab === 'DAY' ? dy : sw;
       const topBadge = document.getElementById('streaks-badge-top');
       if (topBadge) topBadge.textContent = `RACHA ${streaksSubTab}: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : (st.streak_type === 'LOSS' ? 'PERDIDAS' : '')}`;
-
       const sub = document.getElementById('streaks-week-subtitle');
       if (sub && st.reset_at) sub.textContent = `Semana activa desde: ${st.reset_at} (Reinicio automático lunes 07:00 AM BOT).`;
 
@@ -1890,20 +1321,14 @@
 
       const listEl = document.getElementById('streaks-records-list');
       if (!listEl) return;
-      if (!st.records || !st.records.length) {
-        listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-5 text-center text-slate-400">Aún no hay operaciones cerradas en TP1 o Stop en ${streaksSubTab} esta semana.</div>`;
-        return;
-      }
+      if (!st.records || !st.records.length) { listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-5 text-center text-slate-400">Aún no hay operaciones cerradas en TP1 o Stop en ${streaksSubTab} esta semana.</div>`; return; }
 
       listEl.innerHTML = st.records.map(r => {
         const isWin = r.outcome === 'WIN';
         const boDate = formatBoliviaFromUnix(r.closed_at, r.date);
         return `
           <div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <strong class="text-white">${r.symbol}</strong> · <span class="text-sky-300">${r.signal_tag}</span>
-              <div class="text-[11px] text-slate-400">ENT: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · 🕒 ${boDate}</div>
-            </div>
+            <div><strong class="text-white">${r.symbol}</strong> · <span class="text-sky-300">${r.signal_tag}</span><div class="text-[11px] text-slate-400">ENT: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · 🕒 ${boDate}</div></div>
             <span class="px-2.5 py-1 rounded font-bold ${isWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${r.status_label}</span>
           </div>`;
       }).join('');
@@ -1924,28 +1349,16 @@
       if (badge) badge.textContent = `DXY ${data.brief.dxy} · US10Y ${data.brief.us10y}%`;
       const box = document.getElementById('vision-sub-content');
       if (!box) return;
-
       const scores = (data.currency_strength && data.currency_strength.scores) || {};
       const labels = (data.currency_strength && data.currency_strength.labels) || {};
       const fl = data.institutional_flow || {};
 
       if (visionSubTab === 'resumen') {
         box.innerHTML = `
-          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2">
-            <div class="font-bold text-sky-300">${data.brief.headline}</div>
-            <div class="text-slate-300">${data.brief.summary}</div>
-          </div>
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2"><div class="font-bold text-sky-300">${data.brief.headline}</div><div class="text-slate-300">${data.brief.summary}</div></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-1">
-              <div class="text-[10px] text-cyan-400 font-bold">💧 FLUJO DE LIQUIDEZ</div>
-              <div class="font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div>
-              <div class="text-[11px] text-slate-300">${fl.liquidity_detail || ''}</div>
-            </div>
-            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3.5 space-y-1">
-              <div class="text-[10px] text-indigo-400 font-bold">⚖️ ROTACIÓN RISK-ON / RISK-OFF</div>
-              <div class="font-bold text-white">${fl.risk_regime || 'ROTACIÓN MIXTA'}</div>
-              <div class="text-[11px] text-slate-300">${fl.risk_detail || ''}</div>
-            </div>
+            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-cyan-400 font-bold">💧 FLUJO DE LIQUIDEZ</div><div class="font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div><div class="text-[11px] text-slate-300">${fl.liquidity_detail || ''}</div></div>
+            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-indigo-400 font-bold">⚖️ ROTACIÓN RISK-ON / RISK-OFF</div><div class="font-bold text-white">${fl.risk_regime || 'ROTACIÓN MIXTA'}</div><div class="text-[11px] text-slate-300">${fl.risk_detail || ''}</div></div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${Object.entries(scores).map(([ccy, val]) => {
@@ -1959,44 +1372,22 @@
         const activeFootprints = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6);
         box.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-4 space-y-1.5">
-              <div class="text-[10px] text-cyan-400 font-bold tracking-wider">1 · INYECCIÓN VS. RETIRO DE LIQUIDEZ</div>
-              <div class="font-hud text-sm font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div>
-              <p class="text-slate-300 leading-relaxed">${fl.liquidity_detail || ''}</p>
-            </div>
-            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4 space-y-1.5">
-              <div class="text-[10px] text-emerald-400 font-bold tracking-wider">2 · POSICIONAMIENTO NETO DE GRANDES FONDOS</div>
-              <div class="font-bold text-white">${fl.net_positioning || 'Cesta equilibrada'}</div>
-              <p class="text-slate-300 leading-relaxed">LATICCE alinea dirección estricta: compra monedas acumuladas (FUERTE) frente a distribuidas (DÉBIL).</p>
-            </div>
-            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-4 space-y-1.5">
-              <div class="text-[10px] text-indigo-400 font-bold tracking-wider">3 · ROTACIÓN RISK-ON VS. RISK-OFF</div>
-              <div class="font-hud text-sm font-bold text-white">${fl.risk_regime || 'MIXTO'}</div>
-              <p class="text-slate-300 leading-relaxed">${fl.risk_detail || ''}</p>
-            </div>
-            <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-4 space-y-1.5">
-              <div class="text-[10px] text-amber-400 font-bold tracking-wider">4 · DIVERGENCIA INSTITUCIONAL (SMT)</div>
-              ${smts.map(s => `<div class="text-amber-200 font-bold">🔀 ${s}</div>`).join('')}
-            </div>
+            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-cyan-400 font-bold tracking-wider">1 · INYECCIÓN VS. RETIRO DE LIQUIDEZ</div><div class="font-hud text-sm font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div><p class="text-slate-300 leading-relaxed">${fl.liquidity_detail || ''}</p></div>
+            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-emerald-400 font-bold tracking-wider">2 · POSICIONAMIENTO NETO DE GRANDES FONDOS</div><div class="font-bold text-white">${fl.net_positioning || 'Cesta equilibrada'}</div><p class="text-slate-300 leading-relaxed">LATICCE alinea dirección estricta: compra monedas acumuladas (FUERTE) frente a distribuidas (DÉBIL).</p></div>
+            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-indigo-400 font-bold tracking-wider">3 · ROTACIÓN RISK-ON VS. RISK-OFF</div><div class="font-hud text-sm font-bold text-white">${fl.risk_regime || 'MIXTO'}</div><p class="text-slate-300 leading-relaxed">${fl.risk_detail || ''}</p></div>
+            <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-amber-400 font-bold tracking-wider">4 · DIVERGENCIA INSTITUCIONAL (SMT)</div>${smts.map(s => `<div class="text-amber-200 font-bold">🔀 ${s}</div>`).join('')}</div>
           </div>
           <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2.5">
             <div class="font-hud text-xs font-bold text-sky-300">🧬 HUELLA INSTITUCIONAL ACTIVA EN GRÁFICOS</div>
             ${activeFootprints.length ? activeFootprints.map(a => {
               const fp = a.institutional_footprint || {};
-              return `<div class="border-b border-blue-900/50 pb-2 last:border-0 last:pb-0 flex flex-wrap items-center justify-between gap-2">
-                <div><strong class="text-white">${a.symbol}</strong> (${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · <span class="text-cyan-300">${fp.chart_footprint || ''}</span><div class="text-[11px] text-slate-400">${fp.fund_flow || ''} · ${fp.equilibrium_zone || ''}</div></div>
-                <button type="button" onclick="openAssetInUltron('${a.symbol}')" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">VER HUELLA ▸</button>
-              </div>`;
+              return `<div class="border-b border-blue-900/50 pb-2 last:border-0 last:pb-0 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${a.symbol}</strong> (${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · <span class="text-cyan-300">${fp.chart_footprint || ''}</span><div class="text-[11px] text-slate-400">${fp.fund_flow || ''} · ${fp.equilibrium_zone || ''}</div></div><button type="button" onclick="openAssetInUltron('${a.symbol}')" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">VER HUELLA ▸</button></div>`;
             }).join('') : '<div class="text-slate-400">Esperando nuevos bloques institucionales limpios.</div>'}
           </div>`;
       } else if (visionSubTab === 'cuadrante') {
         const strong = Object.entries(labels).filter(([, l]) => l === 'FUERTE').map(([c]) => c);
         const weak = Object.entries(labels).filter(([, l]) => l === 'DEBIL').map(([c]) => c);
-        box.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4"><div class="font-bold text-emerald-300 mb-1">💪 DIVISAS FUERTES (COMPRAR)</div><div class="text-white text-sm font-bold">${strong.length ? strong.join(' · ') : 'Ninguna destacada'}</div></div>
-            <div class="bg-[#061021] border border-red-500/40 rounded-xl p-4"><div class="font-bold text-red-300 mb-1">📉 DIVISAS DÉBILES (VENDER)</div><div class="text-white text-sm font-bold">${weak.length ? weak.join(' · ') : 'Ninguna destacada'}</div></div>
-          </div>`;
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4"><div class="font-bold text-emerald-300 mb-1">💪 DIVISAS FUERTES (COMPRAR)</div><div class="text-white text-sm font-bold">${strong.length ? strong.join(' · ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-red-500/40 rounded-xl p-4"><div class="font-bold text-red-300 mb-1">📉 DIVISAS DÉBILES (VENDER)</div><div class="text-white text-sm font-bold">${weak.length ? weak.join(' · ') : 'Ninguna destacada'}</div></div></div>`;
       } else if (visionSubTab === 'bancos') {
         box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2 text-slate-300"><div><strong class="text-white">FED (USD):</strong> Dependiente de datos CPI/NFP y rendimientos US10Y (${data.brief.us10y}%).</div><div><strong class="text-white">BCE (EUR) &amp; BOE (GBP):</strong> Diferenciales de tasas frente a USD y flujo europeo.</div><div><strong class="text-white">BOJ (JPY):</strong> Sensible a intervención y diferenciales de bonos estadounidenses.</div></div>`;
       } else if (visionSubTab === 'tasas') {
@@ -2004,13 +1395,7 @@
       } else {
         const cal = data.calendar || [];
         const news = data.news || [];
-        box.innerHTML = `
-          <div class="space-y-2">
-            <div class="font-bold text-amber-300">📅 EVENTOS DE ALTO IMPACTO HOY (${cal.length})</div>
-            ${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><strong>${e.currency}</strong> · ${e.title} (${e.time})<div class="text-slate-400 text-[11px] mt-0.5">${e.plain_es}</div></div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas hoy.</div>'}
-            <div class="font-bold text-sky-300 pt-2">📰 TITULARES INSTITUCIONALES</div>
-            ${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 rounded-xl p-3 hover:border-sky-400"><div class="text-white font-bold">${n.title}</div><div class="text-[10px] text-slate-400 mt-0.5">${n.source} · ${n.time}</div></a>`).join('')}
-          </div>`;
+        box.innerHTML = `<div class="space-y-2"><div class="font-bold text-amber-300">📅 EVENTOS DE ALTO IMPACTO HOY (${cal.length})</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><strong>${e.currency}</strong> · ${e.title} (${e.time})<div class="text-slate-400 text-[11px] mt-0.5">${e.plain_es}</div></div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas hoy.</div>'}<div class="font-bold text-sky-300 pt-2">📰 TITULARES INSTITUCIONALES</div>${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 rounded-xl p-3 hover:border-sky-400"><div class="text-white font-bold">${n.title}</div><div class="text-[10px] text-slate-400 mt-0.5">${n.source} · ${n.time}</div></a>`).join('')}</div>`;
       }
     }
 
@@ -2018,9 +1403,7 @@
       selectedTF = tf;
       document.querySelectorAll('.ctf').forEach(b => {
         const active = b.dataset.tf === tf;
-        b.className = active
-          ? 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold'
-          : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
+        b.className = active ? 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
       });
       drawUltronChart();
     }
@@ -2033,43 +1416,19 @@
       if (r2) r2.textContent = `ZOOM ${pct}`;
     }
 
-    function adjustChartZoom(delta) {
-      chartZoom = Math.max(0.5, Math.min(3.0, Math.round((chartZoom + delta) * 100) / 100));
-      updateZoomReadout();
-      drawUltronChart();
-    }
-
-    function resetChartZoom() {
-      chartZoom = 1.0;
-      updateZoomReadout();
-      drawUltronChart();
-    }
+    function adjustChartZoom(delta) { chartZoom = Math.max(0.5, Math.min(3.0, Math.round((chartZoom + delta) * 100) / 100)); updateZoomReadout(); drawUltronChart(); }
+    function resetChartZoom() { chartZoom = 1.0; updateZoomReadout(); drawUltronChart(); }
 
     function bindUltronChartGestures(el) {
       if (!el || el.dataset.zoomBound === '1') return;
       el.dataset.zoomBound = '1';
-      el.addEventListener('wheel', e => {
-        e.preventDefault();
-        adjustChartZoom(e.deltaY < 0 ? 0.2 : -0.2);
-      }, { passive: false });
-      el.addEventListener('touchstart', e => {
-        if (e.touches && e.touches.length === 2) {
-          pinchStartDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          pinchStartZoom = chartZoom;
-        }
-      }, { passive: true });
+      el.addEventListener('wheel', e => { e.preventDefault(); adjustChartZoom(e.deltaY < 0 ? 0.2 : -0.2); }, { passive: false });
+      el.addEventListener('touchstart', e => { if (e.touches && e.touches.length === 2) { pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinchStartZoom = chartZoom; } }, { passive: true });
       el.addEventListener('touchmove', e => {
         if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
           e.preventDefault();
-          const curDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          const ratio = curDist / pinchStartDist;
-          chartZoom = Math.max(0.5, Math.min(3.0, Math.round(pinchStartZoom * ratio * 100) / 100));
+          const curDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          chartZoom = Math.max(0.5, Math.min(3.0, Math.round(pinchStartZoom * (curDist / pinchStartDist) * 100) / 100));
           updateZoomReadout();
           drawUltronChart();
         }
@@ -2086,30 +1445,16 @@
         const waiting = !a.has_valid_ob && !(a.caution_reasons && a.caution_reasons.length);
         let dotClass = 'bg-rose-400/80';
         let statusBorder = 'border-rose-500/25 text-slate-300';
-        if (canEnter) {
-          dotClass = 'bg-emerald-400 shadow-[0_0_6px_#34d399]';
-          statusBorder = 'border-emerald-500/45 text-emerald-100';
-        } else if (a.run_away || waiting) {
-          dotClass = 'bg-amber-400';
-          statusBorder = 'border-amber-500/40 text-amber-100';
-        }
+        if (canEnter) { dotClass = 'bg-emerald-400 shadow-[0_0_6px_#34d399]'; statusBorder = 'border-emerald-500/45 text-emerald-100'; }
+        else if (a.run_away || waiting) { dotClass = 'bg-amber-400'; statusBorder = 'border-amber-500/40 text-amber-100'; }
         return `<button type="button" onclick="selectedSymbol='${a.symbol}';renderUltronSelector();drawUltronChart();" class="px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition ${active ? 'bg-sky-400 text-slate-950 ring-2 ring-sky-200' : `bg-[#061021] border ${statusBorder} hover:border-sky-400/60`}">
-          <span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-slate-950' : dotClass}"></span>
-          <span>${a.symbol}</span>
+          <span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-slate-950' : dotClass}"></span><span>${a.symbol}</span>
         </button>`;
       }).join('');
     }
 
-    function openUltronZoom() {
-      const m = document.getElementById('ultron-zoom-modal');
-      if (m) m.classList.remove('hidden');
-      requestAnimationFrame(() => drawUltronChart());
-    }
-
-    function closeUltronZoom() {
-      const m = document.getElementById('ultron-zoom-modal');
-      if (m) m.classList.add('hidden');
-    }
+    function openUltronZoom() { const m = document.getElementById('ultron-zoom-modal'); if (m) m.classList.remove('hidden'); requestAnimationFrame(() => drawUltronChart()); }
+    function closeUltronZoom() { const m = document.getElementById('ultron-zoom-modal'); if (m) m.classList.add('hidden'); }
 
     function drawUltronChart() {
       if (!data || !data.assets) return;
@@ -2173,16 +1518,13 @@
 
       const visibleCount = Math.max(12, Math.min(allCandles.length, Math.round(allCandles.length / chartZoom)));
       const candles = allCandles.slice(-visibleCount);
-
       const prices = candles.flatMap(c => [c.h, c.l]);
       prices.push(a.price);
       if (selectedTF !== '1w' && eff.has_zone) {
         prices.push(eff.entry, eff.sl, eff.tp1);
         if (eff.tp2) prices.push(eff.tp2);
       }
-      if (selectedTF === '1w' && a.weekly_turns) {
-        a.weekly_turns.forEach(t => prices.push(t.outer_wick, t.inner_body));
-      }
+      if (selectedTF === '1w' && a.weekly_turns) a.weekly_turns.forEach(t => prices.push(t.outer_wick, t.inner_body));
 
       const minP = Math.min(...prices);
       const maxP = Math.max(...prices);
@@ -2194,9 +1536,7 @@
         if (!items.length) return [];
         const sorted = items.map(it => ({ ...it })).sort((x, y) => x.targetY - y.targetY);
         sorted[0].finalY = Math.max(minTop, Math.min(maxBottom, sorted[0].targetY));
-        for (let i = 1; i < sorted.length; i++) {
-          sorted[i].finalY = Math.max(sorted[i].targetY, sorted[i - 1].finalY + minGap);
-        }
+        for (let i = 1; i < sorted.length; i++) sorted[i].finalY = Math.max(sorted[i].targetY, sorted[i - 1].finalY + minGap);
         const overflow = sorted[sorted.length - 1].finalY - maxBottom;
         if (overflow > 0) {
           sorted[sorted.length - 1].finalY = maxBottom;
@@ -2204,9 +1544,7 @@
             sorted[i].finalY = Math.min(sorted[i].finalY, sorted[i + 1].finalY - minGap);
             if (sorted[i].finalY < minTop) sorted[i].finalY = minTop;
           }
-          for (let i = 1; i < sorted.length; i++) {
-            sorted[i].finalY = Math.max(sorted[i].finalY, sorted[i - 1].finalY + minGap);
-          }
+          for (let i = 1; i < sorted.length; i++) sorted[i].finalY = Math.max(sorted[i].finalY, sorted[i - 1].finalY + minGap);
         }
         return sorted;
       };
@@ -2215,9 +1553,7 @@
         if (!containerEl) return;
         const measuredW = containerEl.clientWidth || (window.innerWidth - (isExpanded ? 24 : 44));
         const W = Math.max(300, Math.floor(measuredW));
-        const H = isExpanded
-          ? Math.max(420, Math.min(620, Math.floor(window.innerHeight - 96)))
-          : (W < 520 ? 395 : 420);
+        const H = isExpanded ? Math.max(420, Math.min(620, Math.floor(window.innerHeight - 96))) : (W < 520 ? 395 : 420);
 
         let canvas = containerEl.querySelector('canvas');
         if (!canvas) {
@@ -2256,7 +1592,6 @@
         const yOf = p => padT + ((hi - p) / (hi - lo)) * plotH;
         const step = plotW / Math.max(candles.length, 1);
 
-        // Cuadrícula de referencia
         ctx.font = `600 ${fz - 1}px "JetBrains Mono", monospace`;
         ctx.textBaseline = 'middle';
         for (let g = 0; g <= 4; g++) {
@@ -2269,19 +1604,16 @@
           ctx.moveTo(padL, gy);
           ctx.lineTo(W - padR, gy);
           ctx.stroke();
-
           ctx.fillStyle = 'rgba(125, 211, 252, 0.52)';
           ctx.fillText(gp.toFixed(dec), W - padR + 8, gy);
         }
 
-        // Fondo divisor del eje de precios derecho
         ctx.strokeStyle = 'rgba(30, 58, 95, 0.7)';
         ctx.beginPath();
         ctx.moveTo(W - padR, 0);
         ctx.lineTo(W - padR, H);
         ctx.stroke();
 
-        // Zona OB/FVG o Giros Semanales 1S
         if (selectedTF === '1w' && a.weekly_turns && a.weekly_turns.length) {
           a.weekly_turns.forEach(t => {
             const yTop = yOf(Math.max(t.outer_wick, t.inner_body));
@@ -2294,7 +1626,6 @@
             ctx.setLineDash([4, 3]);
             ctx.strokeRect(padL, yTop, plotW, hBox);
             ctx.setLineDash([]);
-
             const boxLblY = Math.max(4, yTop - 20);
             ctx.fillStyle = '#3b0764';
             ctx.beginPath();
@@ -2304,38 +1635,25 @@
             ctx.lineWidth = 1;
             ctx.stroke();
             ctx.fillStyle = '#f3e8ff';
-            ctx.font = `700 ${fz - 0.5}px "JetBrains Mono", monospace`;
+            ctx.font = '800 10px "JetBrains Mono", monospace';
             ctx.fillText(t.box_label, padL + 12, boxLblY + 9);
           });
-        } else if (eff.has_zone) {
-          const zTop = yOf(Math.max(eff.ob_high || eff.entry, eff.ob_low || eff.entry));
-          const zBot = yOf(Math.min(eff.ob_high || eff.entry, eff.ob_low || eff.entry));
-          const zH = Math.max(6, zBot - zTop);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-          ctx.fillRect(padL, zTop, plotW, zH);
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 1.3;
+        } else if (eff.has_zone && eff.ob_high && eff.ob_low) {
+          const y1 = yOf(Math.max(eff.ob_high, eff.ob_low));
+          const y2 = yOf(Math.min(eff.ob_high, eff.ob_low));
+          const zoneH = Math.max(5, y2 - y1);
+          ctx.fillStyle = eff.is_pinned ? 'rgba(16, 185, 129, 0.24)' : 'rgba(56, 189, 248, 0.20)';
+          ctx.fillRect(padL, y1, plotW, zoneH);
+          ctx.strokeStyle = eff.is_pinned ? '#34d399' : '#38bdf8';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(padL, y1, plotW, zoneH);
           ctx.setLineDash([]);
-          ctx.strokeRect(padL, zTop, plotW, zH);
         }
 
-        // Línea EQ-50%
-        const eqY = yOf(a.liquidity.eq50);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        ctx.moveTo(padL, eqY);
-        ctx.lineTo(W - padR, eqY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#fcd34d';
-        ctx.font = `700 ${fz - 0.5}px "JetBrains Mono", monospace`;
-        ctx.fillText(`EQ-50% ${Number(a.liquidity.eq50).toFixed(dec)}`, padL + 6, Math.max(12, eqY - 8));
-
-        // Velas japonesas nítidas
-        candles.forEach((c, idx) => {
-          const x = padL + idx * step + step * 0.5;
+        const cw = Math.max(2.5, Math.min(14, step * 0.66));
+        candles.forEach((c, i) => {
+          const x = padL + i * step + step / 2;
           const up = c.c >= c.o;
           const col = up ? '#10b981' : '#f43f5e';
           const yH = yOf(c.h);
@@ -2343,486 +1661,229 @@
           const yO = yOf(c.o);
           const yC = yOf(c.c);
           const bodyTop = Math.min(yO, yC);
-          const bodyH = Math.max(2.2, Math.abs(yC - yO));
-          const bw = Math.max(3.2, step * 0.68);
+          const bodyH = Math.max(1.8, Math.abs(yC - yO));
 
           ctx.strokeStyle = col;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([]);
           ctx.beginPath();
           ctx.moveTo(x, yH);
           ctx.lineTo(x, yL);
           ctx.stroke();
 
           ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.roundRect(x - bw / 2, bodyTop, bw, bodyH, 1.2);
-          ctx.fill();
+          ctx.fillRect(x - cw / 2, bodyTop, cw, bodyH);
         });
 
-        // Niveles horizontales y etiquetas antisolapamiento en el eje derecho
-        const labelQueue = [];
+        const levels = [];
+        levels.push({ key: 'ACT', label: `ACT ${Number(a.price).toFixed(dec)}`, price: a.price, color: '#fbbf24', fill: '#f59e0b', textCol: '#090d16', dash: [], lw: 2.0 });
         if (selectedTF !== '1w' && eff.has_zone) {
-          if (eff.tp2) {
-            labelQueue.push({ lvl: eff.tp2, col: '#2dd4bf', textCol: '#042f2e', lbl: 'TP2', dashed: true });
-          }
-          labelQueue.push(
-            { lvl: eff.tp1, col: '#10b981', textCol: '#022c22', lbl: 'TP1', dashed: true },
-            { lvl: eff.be, col: '#818cf8', textCol: '#0f172a', lbl: 'BE', dashed: true },
-            { lvl: eff.entry, col: '#38bdf8', textCol: '#082f49', lbl: 'ENT', dashed: true },
-            { lvl: eff.sl, col: '#ef4444', textCol: '#ffffff', lbl: 'SL', dashed: true }
-          );
+          levels.push({ key: 'ENT', label: `ENT ${Number(eff.entry).toFixed(dec)}`, price: eff.entry, color: '#38bdf8', fill: '#0284c7', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
+          levels.push({ key: 'SL',  label: `SL ${Number(eff.sl).toFixed(dec)}`,   price: eff.sl,    color: '#f87171', fill: '#dc2626', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
+          if (eff.be) levels.push({ key: 'BE',  label: `BE ${Number(eff.be).toFixed(dec)}`,   price: eff.be,    color: '#a78bfa', fill: '#6d28d9', textCol: '#ffffff', dash: [4, 4], lw: 1.4 });
+          levels.push({ key: 'TP1', label: `TP1 ${Number(eff.tp1).toFixed(dec)}`, price: eff.tp1,   color: '#34d399', fill: '#059669', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
+          if (eff.tp2) levels.push({ key: 'TP2', label: `TP2 ${Number(eff.tp2).toFixed(dec)}`, price: eff.tp2,   color: '#2dd4bf', fill: '#0f766e', textCol: '#ffffff', dash: [3, 4], lw: 1.4 });
         }
-        labelQueue.push({ lvl: a.price, col: '#fbbf24', textCol: '#061021', lbl: 'ACT', dashed: false });
+        if (selectedTF === '1w' && a.weekly_turns && a.weekly_turns.length) {
+          const wt = a.weekly_turns[0];
+          levels.push({ key: '1S_EXT', label: `MECHA ${Number(wt.outer_wick).toFixed(dec)}`, price: wt.outer_wick, color: '#c084fc', fill: '#7e22ce', textCol: '#ffffff', dash: [5, 3], lw: 1.6 });
+          levels.push({ key: '1S_INT', label: `CUERPO ${Number(wt.inner_body).toFixed(dec)}`, price: wt.inner_body, color: '#e879f9', fill: '#a21caf', textCol: '#ffffff', dash: [4, 4], lw: 1.4 });
+        }
 
-        labelQueue.forEach(item => {
-          const lineY = yOf(item.lvl);
-          item.lineY = lineY;
-          item.targetY = Math.max(2, Math.min(H - pillH - 2, lineY - pillH / 2));
+        const rawItems = levels.map(lv => ({ ...lv, targetY: yOf(lv.price) }));
+        const placed = resolveLabelOverlaps(rawItems, pillH / 2 + 4, H - pillH / 2 - 4, pillH + 4);
 
-          ctx.strokeStyle = item.col;
-          ctx.lineWidth = item.dashed ? 1.5 : 1.7;
-          ctx.setLineDash(item.dashed ? [5, 3] : []);
+        placed.forEach(lv => {
+          const yLine = Math.round(lv.targetY) + 0.5;
+          const yBoxCenter = lv.finalY;
+
+          ctx.strokeStyle = lv.color;
+          ctx.lineWidth = lv.lw;
+          ctx.setLineDash(lv.dash);
           ctx.beginPath();
-          ctx.moveTo(padL, lineY);
-          ctx.lineTo(W - padR, lineY);
+          ctx.moveTo(padL, yLine);
+          ctx.lineTo(W - padR, yLine);
+          ctx.stroke();
+
+          ctx.setLineDash([2, 2]);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(W - padR, yLine);
+          ctx.lineTo(W - padR + 5, yBoxCenter);
           ctx.stroke();
           ctx.setLineDash([]);
-        });
 
-        const resolvedLabels = resolveLabelOverlaps(labelQueue, 2, H - pillH - 2, pillH + 4);
-        ctx.font = fontSpec;
-        ctx.textBaseline = 'middle';
-
-        resolvedLabels.forEach(item => {
-          const pillX = W - padR + 6;
-          const pillCenterY = item.finalY + pillH / 2;
-
-          // Línea conectora si la etiqueta se desplazó para evitar solapamiento
-          if (Math.abs(pillCenterY - item.lineY) > 1.5) {
-            ctx.strokeStyle = item.col;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(W - padR, item.lineY);
-            ctx.lineTo(pillX, pillCenterY);
-            ctx.stroke();
-          }
-
-          ctx.fillStyle = item.col;
+          const boxX = W - padR + 5;
+          const boxY = yBoxCenter - pillH / 2;
+          ctx.fillStyle = lv.fill;
           ctx.beginPath();
-          ctx.roundRect(pillX, item.finalY, pillW, pillH, 5);
+          ctx.roundRect(boxX, boxY, pillW, pillH, 5);
           ctx.fill();
 
-          ctx.fillStyle = item.textCol;
-          ctx.fillText(`${item.lbl} ${Number(item.lvl).toFixed(dec)}`, pillX + 6, pillCenterY + 0.5);
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+
+          ctx.fillStyle = lv.textCol;
+          ctx.font = fontSpec;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lv.label, boxX + 6, yBoxCenter + 0.5, pillW - 10);
         });
       };
 
       renderNativeCanvas(wrap, false);
-      const zoomModal = document.getElementById('ultron-zoom-modal');
-      if (zoomModal && !zoomModal.classList.contains('hidden')) {
-        renderNativeCanvas(zbody, true);
-      }
+      const zm = document.getElementById('ultron-zoom-modal');
+      if (zm && !zm.classList.contains('hidden')) renderNativeCanvas(zbody, true);
     }
-
-    window.addEventListener('resize', () => {
-      if (isPanelMode && !document.getElementById('ptab-ultron')?.classList.contains('hidden')) {
-        drawUltronChart();
-      }
-    });
 
     function setFridayCategory(cat) {
       fridayCatFilter = cat;
       document.querySelectorAll('.fcat').forEach(b => {
         const active = b.dataset.fc === cat;
-        b.className = active
-          ? 'fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold'
-          : 'fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
+        b.className = active ? 'fcat px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold' : 'fcat px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
       });
       renderFridayLessons();
     }
 
     function renderFridayLessons() {
-      const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
-      const pEl = document.getElementById('panel-course-pct');
-      if (pEl) pEl.textContent = `${pct}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
-
+      const pctEl = document.getElementById('panel-course-pct');
+      if (pctEl) pctEl.textContent = `${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
       const listEl = document.getElementById('panel-lessons-list');
       if (!listEl) return;
-      const items = FRIDAY_CURRICULUM.map((l, idx) => ({ ...l, origIdx: idx }))
-        .filter(l => fridayCatFilter === 'ALL' || l.cat === fridayCatFilter);
-
-      listEl.innerHTML = items.map(l => {
+      const filtered = FRIDAY_CURRICULUM.filter(l => fridayCatFilter === 'ALL' || l.cat === fridayCatFilter);
+      const catNames = { EXPERT: '🏛️ MACRO EXPERTO', MACRO: '🌐 MACRO PRO', TECH: '🎯 SMC', PLATFORM: '⚡ LATICCE' };
+      listEl.innerHTML = filtered.map(l => {
         const done = completedLessons.includes(l.id);
-        const catCol = l.cat === 'PLATFORM' ? 'text-amber-300 border-amber-500/40' : (l.cat === 'TECH' ? 'text-purple-300 border-purple-500/40' : 'text-sky-300 border-sky-500/40');
+        const isExpert = l.cat === 'EXPERT';
         return `
-          <div class="bg-[#061021] border ${done ? 'border-emerald-500/50' : 'border-blue-900/70'} rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded border ${catCol} text-[10px] font-bold">${l.cat}</span>
-                <span class="text-[11px] font-bold ${done ? 'text-emerald-400' : 'text-slate-400'}">${done ? '✅ APROBADO' : '⏳ PENDIENTE'}</span>
-              </div>
-              <div class="font-bold text-white text-sm">${l.title}</div>
-              <div class="text-slate-400 text-xs">${l.summary}</div>
+          <a href="./academia.html?mod=${l.id}" class="block bg-[#061021] border ${done ? 'border-emerald-500/50' : (isExpert ? 'border-amber-400/50' : 'border-blue-900/70')} hover:border-purple-400 rounded-xl p-4 space-y-2 transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded ${isExpert ? 'bg-amber-500/20 text-amber-200' : 'bg-purple-500/15 text-purple-200'} font-bold text-[10px]">${catNames[l.cat] || l.cat}</span>
+              <span class="${done ? 'text-emerald-400' : 'text-slate-400'} font-bold text-[11px]">${done ? '✅ COMPLETADO' : '⏳ PENDIENTE'}</span>
             </div>
-            <button type="button" onclick="openFridayClassroom(${l.origIdx})" class="w-full py-2 rounded-lg ${done ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-200' : 'bg-purple-500 text-black'} font-bold text-xs">
-              ${done ? 'REPASAR MÓDULO ▸' : 'ESTUDIAR Y RENDIR EXAMEN ▸'}
-            </button>
-          </div>`;
+            <div class="font-bold text-white text-sm">${l.title}</div>
+            <div class="text-slate-300 text-[11px]">${l.summary}</div>
+            <div class="text-purple-300 font-bold text-[11px] pt-1">🎙️ ABRIR EN AULA EXTERNA + AUDIO + EXAMEN ▸</div>
+          </a>`;
       }).join('');
     }
 
-    function buildShuffledQuizForLesson(lesson) {
-      return (lesson.quiz || []).map(item => {
-        const indexed = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
-        for (let i = indexed.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
-        }
-        return {
-          q: item.q,
-          opts: indexed.map(x => x.text),
-          ans: indexed.findIndex(x => x.isCorrect)
-        };
-      });
-    }
-
-    function openFridayClassroom(idx) {
-      activeFridayIdx = idx;
-      const l = FRIDAY_CURRICULUM[idx];
-      if (!l) return;
-      activeFridayQuiz = buildShuffledQuizForLesson(l);
-      document.getElementById('fmodal-title').textContent = l.title;
-      document.getElementById('fmodal-cat-badge').textContent = `CATEGORÍA: ${l.cat}`;
-      document.getElementById('fmodal-body').textContent = l.body;
-      document.getElementById('fmodal-example').textContent = l.example;
-      document.getElementById('fmodal-rule').textContent = l.rule;
-
-      const qBox = document.getElementById('fmodal-quiz-questions');
-      qBox.innerHTML = activeFridayQuiz.map((qObj, qi) => `
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3.5 space-y-2">
-          <div class="font-bold text-white">${qi + 1}. ${qObj.q}</div>
-          ${qObj.opts.map((opt, oi) => `
-            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
-              <input type="radio" name="fq_${qi}" value="${oi}" class="accent-purple-500" />
-              <span>${opt}</span>
-            </label>`).join('')}
-        </div>`).join('');
-
-      document.getElementById('fmodal-quiz-feedback').classList.add('hidden');
-      switchFridayModalStep('STUDY');
-      document.getElementById('friday-classroom-modal').classList.remove('hidden');
-    }
-
-    function closeFridayClassroom() {
-      document.getElementById('friday-classroom-modal').classList.add('hidden');
-    }
-
-    function switchFridayModalStep(step) {
-      document.getElementById('fstep-study').classList.toggle('hidden', step !== 'STUDY');
-      document.getElementById('fstep-quiz').classList.toggle('hidden', step !== 'QUIZ');
-      document.getElementById('ftab-study').className = step === 'STUDY' ? 'px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-200 font-bold';
-      document.getElementById('ftab-quiz').className = step === 'QUIZ' ? 'px-3 py-1.5 rounded-lg bg-purple-500 text-black font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-200 font-bold';
-    }
-
-    function askFridayAboutCurrentLesson() {
-      const l = FRIDAY_CURRICULUM[activeFridayIdx];
-      if (!l) return;
-      speakText(`${l.title}. ${l.summary}. ${l.rule}`, 'friday');
-    }
-
-    function submitFridayQuiz() {
-      const l = FRIDAY_CURRICULUM[activeFridayIdx];
-      if (!l) return;
-      const quizList = activeFridayQuiz.length ? activeFridayQuiz : l.quiz;
-      let score = 0;
-      quizList.forEach((qObj, qi) => {
-        const checked = document.querySelector(`input[name="fq_${qi}"]:checked`);
-        if (checked && Number(checked.value) === qObj.ans) score++;
-      });
-
-      const fb = document.getElementById('fmodal-quiz-feedback');
-      fb.classList.remove('hidden');
-      if (score >= 2) {
-        if (!completedLessons.includes(l.id)) {
-          completedLessons.push(l.id);
-          localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
-          syncCourseToGithub();
-        }
-        fb.className = 'rounded-xl p-3.5 text-xs bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold';
-        fb.textContent = `🎉 ¡Aprobado con ${score}/${quizList.length}! Módulo registrado en tu progreso LATICCE.`;
-        renderFridayLessons();
-        updateHeroMetric('friday');
-      } else {
-        fb.className = 'rounded-xl p-3.5 text-xs bg-red-500/20 border border-red-400 text-red-200 font-bold';
-        fb.textContent = `Obtuviste ${score}/${quizList.length}. Repasa la lección e inténtalo de nuevo (las opciones se reordenan en cada intento).`;
-      }
-    }
-
-    function setRefreshBtnState(label, mode = 'idle') {
-      const btn = document.getElementById('gh-refresh-btn');
-      if (!btn) return;
-      btn.textContent = label;
-      if (mode === 'busy') {
-        btn.className = 'px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-500/20 text-amber-200 text-[10px] font-bold';
-      } else if (mode === 'ok') {
-        btn.className = 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500 text-slate-950 text-[10px] font-bold';
-      } else {
-        btn.className = 'px-2.5 py-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500 hover:text-slate-950 text-[10px] font-bold';
-      }
+    function configureCloudToken() {
+      const tk = prompt('Ingresa tu GitHub Personal Access Token (permiso repo) para activar sincronización y el botón Actualizar:', ghToken);
+      if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); syncAllFromGithub(); }
     }
 
     async function triggerGithubWorkflowUpdate() {
       if (isTriggeringWorkflow) return;
       if (!ghToken) {
-        const tk = prompt('Ingresa tu GitHub Personal Access Token (permisos repo + workflow) para lanzar la actualización automática desde LATICCE:', '');
+        const tk = prompt('Para ejecutar la actualización automática en GitHub desde aquí, ingresa tu GitHub Personal Access Token (permiso repo + workflow):', '');
         if (!tk || !tk.trim()) return;
         ghToken = tk.trim();
         localStorage.setItem('oraculo_gh_token', ghToken);
       }
-
       isTriggeringWorkflow = true;
-      const prevUpdated = data && (data.last_updated_utc || data.last_updated || '');
-      setRefreshBtnState('⏳ ENVIANDO...', 'busy');
-
+      const btn = document.getElementById('gh-refresh-btn');
+      if (btn) { btn.textContent = '⏳ DISPARANDO...'; btn.disabled = true; }
       try {
-        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ ref: GH_BRANCH })
-        });
-
-        if (res.status === 401 || res.status === 403) {
+        const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`;
+        const res = await fetch(url, { method: 'POST', headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: GH_BRANCH }) });
+        if (res.status === 204 || res.ok) {
+          if (btn) btn.textContent = '✅ EJECUTANDO (~50s)';
+          setTimeout(async () => { await loadMarketData(); if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; } isTriggeringWorkflow = false; }, 52000);
+        } else {
+          if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; }
           isTriggeringWorkflow = false;
-          setRefreshBtnState('🔄 ACTUALIZAR', 'idle');
-          const retry = prompt('El token de GitHub no tiene permiso "workflow" o expiró. Pega uno nuevo:', ghToken);
-          if (retry && retry.trim()) {
-            ghToken = retry.trim();
-            localStorage.setItem('oraculo_gh_token', ghToken);
-            triggerGithubWorkflowUpdate();
-          }
-          return;
         }
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        typeDialogue('Orden enviada a GitHub Actions, señor. Escaneando los 28 activos y actualizando señales en vivo...', true);
-
-        let attempts = 0;
-        const maxAttempts = 18;
-        const pollTimer = setInterval(async () => {
-          attempts++;
-          setRefreshBtnState(`⏳ ESCANEANDO (${attempts * 5}s)`, 'busy');
-          await loadMarketData();
-          const curUpdated = data && (data.last_updated_utc || data.last_updated || '');
-          if ((curUpdated && curUpdated !== prevUpdated) || attempts >= maxAttempts) {
-            clearInterval(pollTimer);
-            isTriggeringWorkflow = false;
-            setRefreshBtnState('✅ ACTUALIZADO', 'ok');
-            typeDialogue(`Mercado actualizado en vivo (${data ? data.last_updated : 'BOT'}), señor.`, true);
-            setTimeout(() => setRefreshBtnState('🔄 ACTUALIZAR', 'idle'), 3500);
-          }
-        }, 5000);
-      } catch (err) {
+      } catch (_) {
+        if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; }
         isTriggeringWorkflow = false;
-        await loadMarketData();
-        setRefreshBtnState('🔄 ACTUALIZAR', 'idle');
       }
     }
 
-    function configureCloudToken() {
-      const tk = prompt('Ingresa tu GitHub Personal Access Token (repo + workflow) para sincronizar Diario, Academia y actualización automática entre PC y Móvil:', ghToken);
-      if (tk !== null) {
-        ghToken = tk.trim();
-        localStorage.setItem('oraculo_gh_token', ghToken);
-        if (ghToken) {
-          pullCloudProgress();
-          syncCourseToGithub();
-          syncJournalToGithub();
-        }
-      }
+    async function ghGetJson(path) {
+      if (!ghToken) return null;
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, { headers: { Authorization: `token ${ghToken}` } });
+      if (!res.ok) return null;
+      const j = await res.json();
+      return { sha: j.sha, data: JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) };
     }
 
-    async function pullCloudProgress() {
+    async function ghPutJson(path, obj, msg) {
+      if (!ghToken) return;
+      const cur = await ghGetJson(path);
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
+      await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, { method: 'PUT', headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, content: b64, branch: GH_BRANCH, ...(cur ? { sha: cur.sha } : {}) }) });
+    }
+
+    async function syncAllFromGithub() {
       if (!ghToken) return;
       try {
-        const r1 = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_COURSE_PATH}?ref=${GH_BRANCH}`, {
-          headers: { Authorization: `token ${ghToken}` }
-        });
-        if (r1.ok) {
-          const j1 = await r1.json();
-          const parsed = JSON.parse(decodeURIComponent(escape(atob(j1.content.replace(/\n/g, '')))));
-          if (Array.isArray(parsed.completed)) {
-            completedLessons = Array.from(new Set([...completedLessons, ...parsed.completed]));
-            localStorage.setItem('oraculo_course', JSON.stringify(completedLessons));
-            renderFridayLessons();
-          }
-        }
-        const r2 = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_JOURNAL_PATH}?ref=${GH_BRANCH}`, {
-          headers: { Authorization: `token ${ghToken}` }
-        });
-        if (r2.ok) {
-          const j2 = await r2.json();
-          const parsed2 = JSON.parse(decodeURIComponent(escape(atob(j2.content.replace(/\n/g, '')))));
-          if (Array.isArray(parsed2)) {
-            trades = parsed2;
-            localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
-            renderJournal();
-          }
-        }
+        const jRem = await ghGetJson(GH_JOURNAL_PATH);
+        if (jRem && Array.isArray(jRem.data)) { trades = jRem.data; localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderJournal(); }
+        const cRem = await ghGetJson(GH_COURSE_PATH);
+        if (cRem && Array.isArray(cRem.data.completed)) { completedLessons = Array.from(new Set([...completedLessons, ...cRem.data.completed])); localStorage.setItem('oraculo_course', JSON.stringify(completedLessons)); renderFridayLessons(); }
       } catch (_) {}
     }
 
-    async function pushGithubFile(path, obj, msg) {
-      if (!ghToken) return;
-      try {
-        let sha = null;
-        const getRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, {
-          headers: { Authorization: `token ${ghToken}` }
-        });
-        if (getRes.ok) {
-          const j = await getRes.json();
-          sha = j.sha;
-        }
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
-        await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
-          method: 'PUT',
-          headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: msg, content: b64, branch: GH_BRANCH, ...(sha ? { sha } : {}) })
-        });
-      } catch (_) {}
-    }
-
-    function syncCourseToGithub() {
-      pushGithubFile(GH_COURSE_PATH, { completed: completedLessons, updated: new Date().toISOString() }, 'Sync progreso academia F.R.I.D.A.Y.');
-    }
-
-    function syncJournalToGithub() {
-      pushGithubFile(GH_JOURNAL_PATH, trades, 'Sync diario Karen LATICCE');
+    const jForm = document.getElementById('journal-form');
+    if (jForm) {
+      jForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const pair = document.getElementById('j-pair').value;
+        const dir = document.getElementById('j-dir').value;
+        const res = document.getElementById('j-res').value;
+        const note = document.getElementById('j-note').value;
+        trades.unshift({ id: Date.now(), pair, dir, res, r: res === 'WIN' ? 2.0 : -1.0, note, date: `${getNowBoliviaClock()} BOT` });
+        localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
+        document.getElementById('j-note').value = '';
+        renderJournal();
+        await ghPutJson(GH_JOURNAL_PATH, trades, 'Sync diario Karen');
+      });
     }
 
     function renderJournal() {
-      const badge = document.getElementById('homer-stats-badge');
       const wins = trades.filter(t => t.res === 'WIN').length;
-      const total = trades.length;
-      const wr = total ? Math.round((wins / total) * 100) : 0;
-      const netR = trades.reduce((acc, t) => acc + (t.res === 'WIN' ? 2.0 : -1.0), 0).toFixed(1);
-      if (badge) badge.textContent = `ACIERTO: ${wr}% (${netR >= 0 ? '+' : ''}${netR}R)`;
-
-      const listEl = document.getElementById('journal-list');
-      if (!listEl) return;
-      if (!trades.length) {
-        listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-4 text-center text-slate-400">Sin operaciones anotadas en tu diario todavía.</div>`;
-        return;
-      }
-      listEl.innerHTML = trades.map((t, i) => `
-        <div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between gap-2">
-          <div>
-            <strong>${t.pair}</strong> · <span class="${t.dir === 'COMPRA' ? 'text-emerald-400' : 'text-red-400'}">${t.dir}</span> · <strong>${t.res === 'WIN' ? 'GANADA (+2R)' : 'PERDIDA (-1R)'}</strong>
-            <div class="text-slate-400 text-[11px]">${t.note} · ${t.date}</div>
-          </div>
-          <button type="button" onclick="deleteTrade(${i})" class="text-slate-400 hover:text-red-400 font-bold px-2">✕</button>
-        </div>`).join('');
+      const wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
+      const totR = trades.reduce((acc, t) => acc + Number(t.r || 0), 0).toFixed(1);
+      const badge = document.getElementById('homer-stats-badge');
+      if (badge) badge.textContent = `ACIERTO: ${wr}% (${totR >= 0 ? '+' : ''}${totR}R)`;
+      const list = document.getElementById('journal-list');
+      if (!list) return;
+      if (!trades.length) { list.innerHTML = `<div class="text-slate-400">Sin operaciones anotadas todavía.</div>`; return; }
+      list.innerHTML = trades.map(t => `<div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between"><div><strong>${t.pair}</strong> · ${t.dir} (${t.date})<div class="text-slate-400">${t.note}</div></div><span class="font-bold ${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'}">${t.res === 'WIN' ? '+2.0R' : '-1.0R'}</span></div>`).join('');
     }
 
-    function deleteTrade(idx) {
-      trades.splice(idx, 1);
-      localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
-      renderJournal();
-      syncJournalToGithub();
-    }
+    function handleCockpitChat(e) { e.preventDefault(); const inp = document.getElementById('cockpit-input'); if (!inp || !inp.value.trim()) return; const q = inp.value.trim(); inp.value = ''; processUserMessage(q); }
 
-    document.getElementById('journal-form')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const pair = document.getElementById('j-pair').value;
-      const dir = document.getElementById('j-dir').value;
-      const res = document.getElementById('j-res').value;
-      const note = document.getElementById('j-note').value.trim();
-      trades.unshift({ pair, dir, res, note, date: `${getNowBoliviaClock()} BOT` });
-      localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
-      document.getElementById('j-note').value = '';
-      renderJournal();
-      syncJournalToGithub();
-    });
+    async function processUserMessage(rawText) {
+      const q = rawText.toLowerCase();
+      if (q.includes('aula externa') || q.includes('macro experto')) { window.location.href = './academia.html?mod=24'; return; }
+      const modMatch = q.match(/m[oó]dulo\s*(\d+)/);
+      if (modMatch) { window.location.href = `./academia.html?mod=${modMatch[1]}`; return; }
 
-    function handleCockpitChat(e) {
-      e.preventDefault();
-      const inp = document.getElementById('cockpit-input');
-      if (!inp || !inp.value.trim()) return;
-      const msg = inp.value.trim();
-      inp.value = '';
-      processUserMessage(msg);
-    }
-
-    async function processUserMessage(msg) {
-      const low = msg.toLowerCase();
-      if (low.includes('lecci') || low.includes('módulo') || low.includes('modulo') || low.includes('academia')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('friday');
-        if (low.includes('flujo') || low.includes('23') || low.includes('smt')) openFridayClassroom(22);
-        else if (low.includes('plataforma') || low.includes('1')) openFridayClassroom(0);
-        return;
+      if (q.includes('gráfico') || q.includes('grafico') || q.includes('ultron')) {
+        if (data && data.assets) { const m = data.assets.find(a => q.includes(a.symbol.toLowerCase())); if (m) selectedSymbol = m.symbol; }
+        openAssetInUltron(selectedSymbol); return;
       }
-      if (low.includes('racha')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('streaks');
-        return;
-      }
-      if (low.includes('diario')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('karen');
-        return;
-      }
-      if (low.includes('day') || low.includes('scalping')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('daytrading');
-        return;
-      }
-      if (low.includes('flujo') || low.includes('liquidez') || low.includes('fondos') || low.includes('macro')) {
-        if (!isPanelMode) toggleViewMode();
-        switchPanelTab('vision');
-        setVisionSubTab('flujo');
-        return;
-      }
+      if (q.includes('flujo') || q.includes('liquidez') || q.includes('fondos')) { selectAgent('vision', false, true); return; }
+      if (q.includes('racha')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('streaks'); return; }
+      if (q.includes('diario') || q.includes('karen')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
 
       if (data && data.assets) {
-        const found = data.assets.find(a => low.includes(a.symbol.toLowerCase()));
-        if (found) {
-          selectedSymbol = found.symbol;
-          const fp = found.institutional_footprint || {};
-          const reply = `${found.symbol} está en ${found.price} (${found.economy_short}). ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. ${found.confluence.verdict_title}. Entrada ${found.setup.entry}, Stop ${found.setup.sl}, BE ${found.setup.be}, TP1 ${found.setup.tp1}.`;
-          typeDialogue(reply, true);
-          if (low.includes('gráfico') || low.includes('grafico') || low.includes('abre')) {
-            if (!isPanelMode) toggleViewMode();
-            switchPanelTab('ultron');
-          }
+        const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
+        if (asset) {
+          selectedSymbol = asset.symbol;
+          const fp = asset.institutional_footprint || {};
+          typeDialogue(`${asset.symbol} (${asset.economy_short}): ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. Entrada ${asset.setup.entry}, Stop ${asset.setup.sl}, BE ${asset.setup.be}, TP1 ${asset.setup.tp1}.`, true);
           return;
         }
       }
-
-      if (geminiApiKey) {
-        try {
-          setStateLabel('ANALIZANDO');
-          const context = data ? JSON.stringify({ focus: data.focus_pick, flow: data.institutional_flow, brief: data.brief, top: data.assets.slice(0, 6).map(x => ({ s: x.symbol, p: x.price, tag: x.setup.signal_tag, prob: x.win_prob, fp: x.institutional_footprint })) }) : '';
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `${AGENTS[currentAgent].personaPrompt} Responde breve, claro y profesional en español. Datos en vivo: ${context}. Pregunta del usuario: ${msg}` }] }] })
-          });
-          const j = await r.json();
-          const ans = j.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (ans) { typeDialogue(ans, true); return; }
-        } catch (_) {}
-      }
-
       typeDialogue(buildAgentSpeech(currentAgent), true);
     }
 
     function renderAllPanels() {
-      renderTicker();
       renderPanelJarvis();
       renderDayTradingPanel();
       renderWeeklyPanel();
@@ -2835,41 +1896,36 @@
     }
 
     async function loadMarketData() {
-      try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        data = await res.json();
-
-        const lu = document.getElementById('last-updated');
-        if (lu) lu.textContent = data.last_updated || 'Actualizado';
-
-        const jPair = document.getElementById('j-pair');
-        if (jPair && data.assets && jPair.options.length <= 1) {
-          jPair.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
-        }
-
-        const sw = data.streaks || { wins: 0, losses: 0 };
-        const dy = data.day_streaks || { wins: 0, losses: 0 };
-        const stBtn = document.querySelector('.ptab[data-pt="streaks"]');
-        if (stBtn) stBtn.textContent = `🔥 RACHAS (${sw.wins + dy.wins}W/${sw.losses + dy.losses}L)`;
-
-        updateHeroMetric(currentAgent);
-        buildQuickReplies(currentAgent);
-        renderTicker();
-        if (isPanelMode) renderAllPanels();
-      } catch (e) {
-        const lu = document.getElementById('last-updated');
-        if (lu) lu.textContent = 'Sin conexión data.json';
+      const bust = `?t=${Date.now()}`;
+      const urls = [`./data.json${bust}`, `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/data.json${bust}`];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (r.ok) {
+            data = await r.json();
+            const upd = document.getElementById('last-updated');
+            if (upd) {
+              const boStr = formatBoliviaFromUnix(data.updated_ts, data.updated_at);
+              upd.textContent = `Actualizado: ${boStr || data.updated_at}`;
+            }
+            const jp = document.getElementById('j-pair');
+            if (jp && data.assets) jp.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+            renderTicker();
+            updateHeroMetric(currentAgent);
+            buildQuickReplies(currentAgent);
+            updatePinnedCountersUI();
+            if (isPanelMode) renderAllPanels();
+            return;
+          }
+        } catch (_) {}
       }
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    pullCloudProgress();
+    window.addEventListener('resize', () => { if (isPanelMode) drawUltronChart(); });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     loadMarketData();
-    setInterval(loadMarketData, 30000);
+    syncAllFromGithub();
+    setInterval(loadMarketData, 300000);
   </script>
 </body>
 </html>
