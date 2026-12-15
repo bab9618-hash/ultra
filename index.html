@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.30</title>
+  <title>LATICCE · Red Neuronal v16.31</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -516,7 +516,6 @@
     const GH_JOURNAL_PATH = 'journal.json';
     const GH_COURSE_PATH = 'course_progress.json';
 
-    /* Catálogo compacto (el contenido profundo + voz + examen vive en academia.html) */
     const FRIDAY_CURRICULUM = [
       { id: 1, cat: 'PLATFORM', title: '1. Cabina Neuronal y Roles de los 7 Agentes', summary: 'Arquitectura completa de LATICCE y cruce de filtros antes de ejecutar.' },
       { id: 2, cat: 'PLATFORM', title: '2. Operativa Swing vs. Ultrón Day (Scalping a Favor)', summary: 'Diferencia estructural entre recorridos multi-día y reentradas intradía.' },
@@ -1905,8 +1904,8 @@
             data = await r.json();
             const upd = document.getElementById('last-updated');
             if (upd) {
-              const boStr = formatBoliviaFromUnix(data.updated_ts, data.updated_at);
-              upd.textContent = `Actualizado: ${boStr || data.updated_at}`;
+              const boStr = data.last_updated || formatBoliviaFromUnix(data.updated_ts, data.last_updated_utc || data.updated_at);
+              upd.textContent = `Actualizado: ${boStr || 'Sincronizado'}`;
             }
             const jp = document.getElementById('j-pair');
             if (jp && data.assets) jp.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
