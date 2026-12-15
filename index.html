@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.31</title>
+  <title>LATICCE · Red Neuronal v16.32</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -558,13 +558,13 @@
     };
 
     const AGENTS = {
-      jarvis: { name: 'JARVIS', sub: 'ASISTENTE DE MANDO', personaPrompt: 'Eres JARVIS, director táctico de LATICCE.', color: '#38bdf8', rgb: '56, 189, 248' },
-      vision: { name: 'VISIÓN', sub: 'ANALISTA MACRO Y FLUJO', personaPrompt: 'Eres VISIÓN, analista macroeconómico, liquidez institucional y posicionamiento de fondos de LATICCE.', color: '#60a5fa', rgb: '96, 165, 250' },
-      ultron: { name: 'ULTRÓN', sub: 'LECTOR DE ESTRUCTURA', personaPrompt: 'Eres ULTRÓN, especialista en OB, FVG, huella institucional, Ultrón Swing, Ultrón Day y giros semanales 1S.', color: '#f87171', rgb: '248, 113, 113' },
-      friday: { name: 'F.R.I.D.A.Y.', sub: 'ACADEMIA INSTITUCIONAL', personaPrompt: 'Eres F.R.I.D.A.Y., mentora didáctica de LATICCE.', color: '#c084fc', rgb: '192, 132, 252' },
-      edith:  { name: 'E.D.I.T.H.', sub: 'SISTEMA DE PUNTERÍA SWING', personaPrompt: 'Eres E.D.I.T.H., oficial de riesgo y ejecución.', color: '#34d399', rgb: '52, 211, 153' },
-      karen:  { name: 'KAREN', sub: 'AUDITORÍA PSICOLÓGICA', personaPrompt: 'Eres KAREN, psicóloga de trading en LATICCE.', color: '#fb7185', rgb: '251, 113, 133' },
-      homer:  { name: 'H.O.M.E.R.', sub: 'ESTADÍSTICA Y RACHAS', personaPrompt: 'Eres H.O.M.E.R., auditor estadístico de rachas semanales.', color: '#a3e635', rgb: '163, 230, 53' }
+      jarvis: { name: 'JARVIS', sub: 'ASISTENTE DE MANDO', personaPrompt: 'Eres JARVIS, director táctico de mesa institucional en LATICCE. Hablas con precisión británica, elegante y directa ("señor"), analizando oportunidades Swing y Day con datos reales.', color: '#38bdf8', rgb: '56, 189, 248' },
+      vision: { name: 'VISIÓN', sub: 'ANALISTA MACRO Y FLUJO', personaPrompt: 'Eres VISIÓN, analista macroeconómico, liquidez institucional, bancos centrales y posicionamiento neto de fondos en LATICCE. Explicas por qué se mueven los flujos.', color: '#60a5fa', rgb: '96, 165, 250' },
+      ultron: { name: 'ULTRÓN', sub: 'LECTOR DE ESTRUCTURA', personaPrompt: 'Eres ULTRÓN, especialista en estructura SMC, Order Blocks, Fair Value Gaps, huella institucional, Ultrón Swing, Ultrón Day y giros semanales 1S.', color: '#f87171', rgb: '248, 113, 113' },
+      friday: { name: 'F.R.I.D.A.Y.', sub: 'ACADEMIA INSTITUCIONAL', personaPrompt: 'Eres F.R.I.D.A.Y., mentora didáctica de LATICCE. Explicas conceptos macro y técnicos con claridad pedagógica y ejemplos prácticos.', color: '#c084fc', rgb: '192, 132, 252' },
+      edith:  { name: 'E.D.I.T.H.', sub: 'SISTEMA DE PUNTERÍA SWING', personaPrompt: 'Eres E.D.I.T.H., oficial de gestión de riesgo, lotaje, Stop Loss, Break Even (+1R) y protección de capital.', color: '#34d399', rgb: '52, 211, 153' },
+      karen:  { name: 'KAREN', sub: 'AUDITORÍA PSICOLÓGICA', personaPrompt: 'Eres KAREN, psicóloga de trading y auditora emocional en LATICCE. Ayudas a mantener disciplina anti-FOMO y control de pérdidas.', color: '#fb7185', rgb: '251, 113, 133' },
+      homer:  { name: 'H.O.M.E.R.', sub: 'ESTADÍSTICA Y RACHAS', personaPrompt: 'Eres H.O.M.E.R., auditor estadístico de rachas semanales Swing y Day, win rate y esperanza matemática.', color: '#a3e635', rgb: '163, 230, 53' }
     };
 
     let data = null;
@@ -588,6 +588,7 @@
     let openDayWhyPanels = {};
     let fridayCatFilter = 'ALL';
     let isTriggeringWorkflow = false;
+    let chatHistoryByAgent = {};
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
     let trades = JSON.parse(localStorage.getItem('oraculo_trades_v6') || '[]');
     let completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
@@ -1856,30 +1857,128 @@
 
     function handleCockpitChat(e) { e.preventDefault(); const inp = document.getElementById('cockpit-input'); if (!inp || !inp.value.trim()) return; const q = inp.value.trim(); inp.value = ''; processUserMessage(q); }
 
+    function buildLiveMarketContext() {
+      if (!data) return 'Sin datos de mercado cargados aún.';
+      const fl = data.institutional_flow || {};
+      const brief = data.brief || {};
+      const scores = (data.currency_strength && data.currency_strength.scores) || {};
+      const labels = (data.currency_strength && data.currency_strength.labels) || {};
+      const topSwing = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6).map(a => `${a.symbol} (${a.setup.direction}, ${a.win_prob}%, ENT ${a.setup.entry}, SL ${a.setup.sl}, BE ${a.setup.be}, TP1 ${a.setup.tp1}, ${a.economy_short})`).join(' | ');
+      const topDay = (data.assets || []).filter(a => a.intraday_setup && a.intraday_setup.has_valid).slice(0, 5).map(a => `${a.symbol} (${a.intraday_setup.direction}, ${a.intraday_setup.win_prob}%, ENT ${a.intraday_setup.entry}, SL ${a.intraday_setup.sl}, TP1 ${a.intraday_setup.tp1})`).join(' | ');
+      const curAsset = (data.assets || []).find(a => a.symbol === selectedSymbol);
+      const curStr = curAsset ? `Activo seleccionado: ${curAsset.symbol} @ ${curAsset.price}, sesgo ${curAsset.chart_bias}, ${curAsset.confluence.verdict_title}, ENT ${curAsset.setup.entry}, SL ${curAsset.setup.sl}, BE ${curAsset.setup.be}, TP1 ${curAsset.setup.tp1}, TP2 ${curAsset.setup.tp2}.` : '';
+      const sw = data.streaks || {};
+      const dy = data.day_streaks || {};
+      return [
+        `Actualizado: ${data.last_updated || data.last_updated_utc || 'N/A'}.`,
+        `DXY: ${brief.dxy || 'N/A'} | US10Y: ${brief.us10y || 'N/A'}% | Resumen: ${brief.summary || ''}`,
+        `Flujo Institucional: Liquidez=${fl.liquidity_regime || ''} (${fl.liquidity_detail || ''}) | Riesgo=${fl.risk_regime || ''} (${fl.risk_detail || ''}) | Posicionamiento=${fl.net_positioning || ''}.`,
+        `Fuerza de Divisas: ${Object.entries(scores).map(([k, v]) => `${k}:${v}(${labels[k] || ''})`).join(', ')}.`,
+        `Oportunidades Swing válidas: ${topSwing || 'Ninguna limpia ahora'}.`,
+        `Oportunidades Ultrón Day válidas: ${topDay || 'Ninguna limpia ahora'}.`,
+        curStr,
+        `Rachas semana: Swing ${sw.wins || 0}W/${sw.losses || 0}L (${sw.win_rate || 0}%), Day ${dy.wins || 0}W/${dy.losses || 0}L (${dy.win_rate || 0}%).`
+      ].filter(Boolean).join('\n');
+    }
+
+    async function askGeminiAgent(userText, agentKey) {
+      if (!geminiApiKey) return null;
+      const ag = AGENTS[agentKey] || AGENTS.jarvis;
+      const sysPrompt = `${ag.personaPrompt}\nResponde siempre en español, de forma directa, profesional y útil (máximo 5-7 líneas claras, sin markdown complejo para que la voz lo lea natural). Usa exclusivamente los datos reales del contexto de mercado LATICCE provisto abajo cuando hablen de precios, setups o flujos:\n\n${buildLiveMarketContext()}`;
+      const history = (chatHistoryByAgent[agentKey] || []).slice(-6);
+      const contents = [
+        ...history,
+        { role: 'user', parts: [{ text: userText }] }
+      ];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.55, maxOutputTokens: 380 }
+          })
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const reply = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
+          ? json.candidates[0].content.parts.map(p => p.text || '').join('').trim()
+          : '';
+        if (reply) {
+          chatHistoryByAgent[agentKey] = [...history, { role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: reply }] }];
+          return reply;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function buildSmartLocalReply(q, agentKey) {
+      if (!data) return 'Sincronizando datos de mercado en vivo, señor. Intente de nuevo en unos segundos.';
+      const fl = data.institutional_flow || {};
+      const sc = (data.currency_strength && data.currency_strength.scores) || {};
+      const arr = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+
+      if (q.includes('fuerte') || q.includes('débil') || q.includes('debil') || q.includes('divisa') || q.includes('moneda')) {
+        const top2 = arr.slice(0, 2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
+        const bot2 = arr.slice(-2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
+        return `Fuerza relativa actual: las divisas más fuertes son ${top2}, mientras que las más débiles son ${bot2}. Lo óptimo es buscar compras de las fuertes contra las débiles siguiendo el flujo ${fl.risk_regime || 'institucional'}.`;
+      }
+      if (q.includes('dxy') || q.includes('bono') || q.includes('tasa') || q.includes('us10y')) {
+        return `El índice DXY cotiza en ${data.brief.dxy} y los bonos US10Y en ${data.brief.us10y}%. ${fl.liquidity_detail || ''} Recuerda que un DXY alcista y tasas altas presionan a la baja al Oro (XAUUSD) y fortalecen al USD.`;
+      }
+      if (q.includes('mejor') || q.includes('oportunidad') || q.includes('entrada') || q.includes('señal') || q.includes('senal') || q.includes('operar')) {
+        const valids = (data.assets || []).filter(a => a.has_valid_ob).sort((a, b) => b.win_prob - a.win_prob).slice(0, 3);
+        if (valids.length) {
+          const listStr = valids.map(a => `${a.symbol} en ${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'} (${a.win_prob}%, ENT ${a.setup.entry}, TP1 ${a.setup.tp1})`).join('; ');
+          return `Las mejores confluencias activas ahora mismo son: ${listStr}.`;
+        }
+        return `En este momento no hay zonas Swing limpias en descuento/prima. Revisa la pestaña Ultrón Day para scalping intradía o espera retroceso.`;
+      }
+      if (q.includes('riesgo') || q.includes('stop') || q.includes('be') || q.includes('break even') || q.includes('lotaje')) {
+        const a = (data.assets || []).find(x => x.symbol === selectedSymbol) || data.assets[0];
+        return `Gestión E.D.I.T.H. para ${a.symbol}: arriesga máximo 0.5% a 1% por operación. Entrada en ${a.setup.entry}, Stop en ${a.setup.sl}. Al alcanzar ${a.setup.be} (+1R), protege moviendo el Stop a Break Even antes de buscar TP1 en ${a.setup.tp1}.`;
+      }
+      return buildAgentSpeech(agentKey);
+    }
+
     async function processUserMessage(rawText) {
       const q = rawText.toLowerCase();
       if (q.includes('aula externa') || q.includes('macro experto')) { window.location.href = './academia.html?mod=24'; return; }
       const modMatch = q.match(/m[oó]dulo\s*(\d+)/);
       if (modMatch) { window.location.href = `./academia.html?mod=${modMatch[1]}`; return; }
 
-      if (q.includes('gráfico') || q.includes('grafico') || q.includes('ultron')) {
+      if (q.includes('abre el gráfico') || q.includes('ver en gráfico') || q.includes('abrir gráfico')) {
         if (data && data.assets) { const m = data.assets.find(a => q.includes(a.symbol.toLowerCase())); if (m) selectedSymbol = m.symbol; }
         openAssetInUltron(selectedSymbol); return;
       }
-      if (q.includes('flujo') || q.includes('liquidez') || q.includes('fondos')) { selectAgent('vision', false, true); return; }
-      if (q.includes('racha')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('streaks'); return; }
-      if (q.includes('diario') || q.includes('karen')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
+      if (q.includes('abrir diario')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
+      if (q.includes('ver historial semanal de rachas')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('streaks'); return; }
+
+      if (data && data.assets) {
+        const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
+        if (asset) selectedSymbol = asset.symbol;
+      }
+
+      if (geminiApiKey) {
+        setStateLabel('PENSANDO');
+        typeDialogue(`${AGENTS[currentAgent].name} analizando consulta en tiempo real...`, false);
+        const aiReply = await askGeminiAgent(rawText, currentAgent);
+        if (aiReply) {
+          typeDialogue(aiReply, true);
+          return;
+        }
+      }
 
       if (data && data.assets) {
         const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
         if (asset) {
-          selectedSymbol = asset.symbol;
           const fp = asset.institutional_footprint || {};
           typeDialogue(`${asset.symbol} (${asset.economy_short}): ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. Entrada ${asset.setup.entry}, Stop ${asset.setup.sl}, BE ${asset.setup.be}, TP1 ${asset.setup.tp1}.`, true);
           return;
         }
       }
-      typeDialogue(buildAgentSpeech(currentAgent), true);
+      typeDialogue(buildSmartLocalReply(q, currentAgent), true);
     }
 
     function renderAllPanels() {
@@ -1921,7 +2020,9 @@
     }
 
     window.addEventListener('resize', () => { if (isPanelMode) drawUltronChart(); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js?v=1632').then(reg => reg.update()).catch(() => {});
+    }
     loadMarketData();
     syncAllFromGithub();
     setInterval(loadMarketData, 300000);
