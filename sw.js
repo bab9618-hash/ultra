@@ -1,4 +1,4 @@
-const CACHE_NAME = 'laticce-v16.30';
+const CACHE_NAME = 'laticce-v16.31';
 const ASSETS = ['./', './index.html', './academia.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
