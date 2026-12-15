@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.32</title>
+  <title>LATICCE · Red Neuronal v16.33</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -211,7 +211,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-3">
         <div>
           <h3 class="font-hud text-sm font-bold text-cyan-300">⚡ ULTRÓN DAY · SCALPING A FAVOR DE TENDENCIA (15M / 1H)</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas alineadas con Semanal/Diario, fuerza de divisas y hora exacta de aparición (BOT).</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Entradas cercanas alineadas con Semanal/Diario, fuerza de divisas y distancia exacta en pips.</p>
         </div>
         <span id="daytrading-count-badge" class="text-xs px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-bold">0 INTRADAY</span>
       </div>
@@ -433,6 +433,37 @@
       const hh = String(bo.getUTCHours()).padStart(2, '0');
       const mm = String(bo.getUTCMinutes()).padStart(2, '0');
       return `${hh}:${mm}`;
+    }
+
+    function formatCurrencyStrengthBadges(economyShort) {
+      const raw = String(economyShort || '');
+      if (!raw) return '';
+      return raw.split(' vs ').map(part => {
+        const p = part.trim();
+        if (p.includes('FUERTE')) {
+          return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">💪 ${p}</span>`;
+        }
+        if (p.includes('DEBIL') || p.includes('DÉBIL')) {
+          return `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/40 text-rose-300 font-bold">📉 ${p}</span>`;
+        }
+        return `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-blue-900/70 text-slate-300 font-semibold">${p}</span>`;
+      }).join('<span class="text-slate-500 text-[10px]">vs</span>');
+    }
+
+    function formatEntryDistanceBadge(price, entry, pip) {
+      const p = Number(price || 0);
+      const e = Number(entry || 0);
+      const unit = Number(pip || 0.0001) || 0.0001;
+      if (!p || !e) return '';
+      const rawPips = Math.abs(p - e) / unit;
+      const pips = rawPips < 10 ? Number(rawPips.toFixed(1)) : Math.round(rawPips);
+      if (pips <= 5) {
+        return `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-bold">🎯 A ${pips} pips de ENT</span>`;
+      }
+      if (pips <= 18) {
+        return `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">🟡 A ${pips} pips de ENT</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">📏 A ${pips} pips de ENT</span>`;
     }
 
     (function initBootNeuralNet() {
@@ -663,7 +694,7 @@
     }
 
     function formatTextForSpeech(raw) {
-      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣🕒🧬🏛️]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
+      return String(raw || '').replace(/<[^>]*>/g, '').replace(/[*#`⚠️🌊🔗🎯💎✔⏳📖📝✅⛔🟡📌🔄☁️🟣🕒🧬🏛️💪📉📏]/g, '').replace(/XAUUSD/g, 'Oro Dólar').replace(/EURUSD/g, 'Euro Dólar').replace(/USDJPY/g, 'Dólar Yen').replace(/GBPUSD/g, 'Libra Dólar').replace(/GBPJPY/g, 'Libra Yen').replace(/AUDUSD/g, 'Australiano Dólar').replace(/AUDJPY/g, 'Australiano Yen').replace(/TP1/g, 'Take Profit uno').replace(/\bSL\b/g, 'Stop Loss');
     }
 
     function updateVoiceUI() {
@@ -855,7 +886,9 @@
       box.innerHTML = entries.map(p => {
         const asset = data && data.assets ? data.assets.find(x => x.symbol === p.symbol) : null;
         const dec = asset ? asset.decimals : 5;
+        const pip = asset ? asset.pip : 0.0001;
         const livePrice = asset ? Number(asset.price).toFixed(dec) : '--';
+        const distBadge = asset ? formatEntryDistanceBadge(asset.price, p.entry, pip) : '';
         const isBuy = p.direction === 'BUY';
         const modeBadge = p.mode === 'DAY' ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-bold">⚡ ULTRÓN DAY</span>' : '<span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/50 text-indigo-300 text-[10px] font-bold">🌊 SWING</span>';
         const dirBadge = isBuy ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">COMPRA</span>' : '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold text-[10px]">VENTA</span>';
@@ -866,6 +899,7 @@
               <div class="flex items-center gap-2"><strong class="font-hud text-sm text-white">${p.symbol}</strong>${dirBadge}${modeBadge}</div>
               <span class="text-xs font-bold text-amber-300">ACT: ${livePrice}</span>
             </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">${distBadge}</div>
             <div class="text-[11px] text-sky-200 font-bold">${p.signal_tag || 'OPERACIÓN FIJADA'}</div>
             <div class="grid grid-cols-4 gap-1.5 bg-[#091830] rounded-lg p-2 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${Number(p.entry).toFixed(dec)}</div></div>
@@ -1181,6 +1215,8 @@
         const cautionBadge = (a.has_valid_ob && a.caution_reasons && a.caution_reasons.length) ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">⚠️ CON PRECAUCIÓN</span>` : '';
         const createdTimeBo = a.created_bo || formatBoliviaFromUnix(a.created_at, '');
         const createdChip = a.has_valid_ob && createdTimeBo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">🕒 ${createdTimeBo}</span>` : '';
+        const distBadge = a.has_valid_ob ? formatEntryDistanceBadge(a.price, a.setup.entry, a.pip) : '';
+        const strengthHtml = formatCurrencyStrengthBadges(a.economy_short);
         const runAwayBtn = a.run_away ? `<button type="button" onclick="openAssetInDayChart('${a.symbol}')" class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold">⚡ REENTRADA EN DAY ▸</button>` : '';
         const fp = a.institutional_footprint || {};
         const whyOpen = Boolean(openWhyPanels[a.symbol]);
@@ -1199,7 +1235,8 @@
               <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong>${dirBadge}<span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span></div>
               <div class="text-xs font-bold text-amber-300">${a.price}</div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px]"><span class="text-slate-300">${a.economy_short}</span>${alignBadge}${cautionBadge}${createdChip}</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">${strengthHtml}</div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">${alignBadge}${cautionBadge}${createdChip}${distBadge}</div>
             <div class="text-xs font-bold ${a.has_valid_ob ? 'text-sky-300' : 'text-slate-400'}">${a.confluence.verdict_title} · ${a.setup.signal_tag}</div>
             <div class="grid grid-cols-4 gap-2 bg-[#061021] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${a.setup.entry}</div></div>
@@ -1235,6 +1272,8 @@
         const isBuy = d.direction === 'BUY';
         const isPinnedDay = Boolean(getPinnedRecord(a.symbol, 'DAY'));
         const dayCreatedBo = d.created_bo || formatBoliviaFromUnix(d.created_at, '');
+        const distBadge = formatEntryDistanceBadge(a.price, d.entry, a.pip);
+        const strengthHtml = formatCurrencyStrengthBadges(a.economy_short);
         const whyOpen = Boolean(openDayWhyPanels[a.symbol]);
         const fp = a.institutional_footprint || {};
         const whyBox = whyOpen ? `
@@ -1250,7 +1289,12 @@
               <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'} font-bold">${isBuy ? 'COMPRA' : 'VENTA'}</span><span class="text-xs text-cyan-300 font-bold">${d.win_prob}%</span></div>
               <span class="text-xs font-bold text-amber-300">${a.price}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px]"><span class="text-cyan-200 font-bold">${d.signal_tag}</span>${dayCreatedBo ? `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">🕒 ${dayCreatedBo}</span>` : ''}</div>
+            <div class="text-xs text-cyan-200 font-bold">${d.signal_tag}</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">${strengthHtml}</div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              ${dayCreatedBo ? `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">🕒 ${dayCreatedBo}</span>` : ''}
+              ${distBadge}
+            </div>
             <div class="grid grid-cols-4 gap-2 bg-[#091830] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${d.entry}</div></div>
               <div><div class="text-[9px] text-red-400">SL</div><div class="font-bold text-red-400">${d.sl}</div></div>
@@ -1489,8 +1533,9 @@
 
       const dec = a.decimals;
       const pip = a.pip || 0.0001;
+      const distPips = Math.abs(a.price - eff.entry) / pip;
       document.getElementById('pu-entry').textContent = Number(eff.entry).toFixed(dec);
-      document.getElementById('pu-dist').textContent = `${Math.round(Math.abs(a.price - eff.entry) / pip)} pips`;
+      document.getElementById('pu-dist').textContent = `A ${distPips < 10 ? distPips.toFixed(1) : Math.round(distPips)} pips`;
       document.getElementById('pu-sl').textContent = Number(eff.sl).toFixed(dec);
       document.getElementById('pu-sl-pips').textContent = `${Math.round(Math.abs(eff.entry - eff.sl) / pip)} pips`;
       document.getElementById('pu-be').textContent = Number(eff.be).toFixed(dec);
@@ -2021,7 +2066,7 @@
 
     window.addEventListener('resize', () => { if (isPanelMode) drawUltronChart(); });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=1632').then(reg => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=1633').then(reg => reg.update()).catch(() => {});
     }
     loadMarketData();
     syncAllFromGithub();
