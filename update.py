@@ -1,7 +1,7 @@
 import os
 import json
 import time
-import math
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
@@ -87,16 +87,18 @@ def ensure_weekly_streaks_reset(st_obj):
             "skipped_no_entry": 0,
             "records": []
         }
+    st_obj["skipped_no_entry"] = 0
     return st_obj
 
 
 def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1, outcome, closed_ts):
+    """
+    Registra OBLIGATORIAMENTE cada operación cerrada como WIN (TP1) o LOSS (SL).
+    Ninguna operación queda sin marcar.
+    """
     st_obj = ensure_weekly_streaks_reset(st_obj)
-    if outcome == "SKIPPED":
-        st_obj["skipped_no_entry"] = int(st_obj.get("skipped_no_entry", 0)) + 1
-        return st_obj
-
     is_win = (outcome == "WIN")
+
     if is_win:
         st_obj["wins"] = int(st_obj.get("wins", 0)) + 1
         if st_obj.get("streak_type") == "WIN":
@@ -130,7 +132,7 @@ def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1,
     }
     recs = st_obj.get("records", [])
     recs.insert(0, rec)
-    st_obj["records"] = recs[:60]
+    st_obj["records"] = recs
     return st_obj
 
 
@@ -165,17 +167,16 @@ def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
 
 def evaluate_locked_signal_on_candles(sig, candles_15m, current_price):
     """
-    Audita la señal congelada vela por vela (15m) usando High/Low reales desde created_at.
-    Devuelve: ("ACTIVE", sig_actualizada) o ("WIN" | "LOSS" | "SKIPPED", sig_actualizada)
+    Toda operación congelada permanece ACTIVE hasta que toca TP1 o SL.
+    Solo puede devolver 'WIN', 'LOSS' o 'ACTIVE' (jamás descarta una señal).
     """
     direction = sig["direction"]
-    entry = float(sig["entry"])
     sl = float(sig["sl"])
     tp1 = float(sig["tp1"])
     created_at = int(sig.get("created_at", 0))
-    triggered = bool(sig.get("triggered", False))
 
-    relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 900)]
+    # Revisar desde la vela donde nació la señal (-1800s de margen por apertura de vela 15m/30m)
+    relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 1800)]
     if not relevant and candles_15m:
         relevant = candles_15m[-4:]
 
@@ -184,54 +185,27 @@ def evaluate_locked_signal_on_candles(sig, candles_15m, current_price):
         lo = float(c["l"])
 
         if direction == "BUY":
-            # 1) Si aún no tocó entrada, verificar si se invalidó tocando TP1 o SL antes de entrar
-            if not triggered:
-                if lo <= entry <= hi or lo <= entry:
-                    triggered = True
-                    sig["triggered"] = True
-                elif hi >= tp1 or lo <= sl:
-                    return "SKIPPED", sig
-
-            # 2) Una vez activada la entrada, verificar si tocó SL o TP1 por mecha
-            if triggered:
-                if lo <= sl:
-                    return "LOSS", sig
-                if hi >= tp1:
-                    return "WIN", sig
+            if lo <= sl:
+                return "LOSS", sig
+            if hi >= tp1:
+                return "WIN", sig
         else:
-            # SELL
-            if not triggered:
-                if lo <= entry <= hi or hi >= entry:
-                    triggered = True
-                    sig["triggered"] = True
-                elif lo <= tp1 or hi >= sl:
-                    return "SKIPPED", sig
+            if hi >= sl:
+                return "LOSS", sig
+            if lo <= tp1:
+                return "WIN", sig
 
-            if triggered:
-                if hi >= sl:
-                    return "LOSS", sig
-                if lo <= tp1:
-                    return "WIN", sig
-
-    # Verificación extra con el precio actual en tiempo real
+    # Revisión adicional con el tick actual en vivo
     if direction == "BUY":
-        if not triggered and current_price <= entry:
-            triggered = True
-            sig["triggered"] = True
-        if triggered:
-            if current_price <= sl:
-                return "LOSS", sig
-            if current_price >= tp1:
-                return "WIN", sig
+        if current_price <= sl:
+            return "LOSS", sig
+        if current_price >= tp1:
+            return "WIN", sig
     else:
-        if not triggered and current_price >= entry:
-            triggered = True
-            sig["triggered"] = True
-        if triggered:
-            if current_price >= sl:
-                return "LOSS", sig
-            if current_price <= tp1:
-                return "WIN", sig
+        if current_price >= sl:
+            return "LOSS", sig
+        if current_price <= tp1:
+            return "WIN", sig
 
     return "ACTIVE", sig
 
@@ -266,7 +240,7 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry + risk * 2.0, dec)
         tp2 = round(entry + risk * 3.5, dec)
         dist_atr = abs(price - entry) / atr
-        if dist_atr > 2.2 or price <= sl:
+        if dist_atr > 2.2 or price <= sl or price >= tp1:
             return None
         return {
             "has_valid": True,
@@ -295,7 +269,7 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry - risk * 2.0, dec)
         tp2 = round(entry - risk * 3.5, dec)
         dist_atr = abs(entry - price) / atr
-        if dist_atr > 2.2 or price >= sl:
+        if dist_atr > 2.2 or price >= sl or price <= tp1:
             return None
         return {
             "has_valid": True,
@@ -332,7 +306,6 @@ def detect_weekly_turns(candles_1w, price, dec, pip):
     turns = []
     for i in range(len(candles_1w) - 2, max(1, len(candles_1w) - 12), -1):
         c1, c2 = candles_1w[i - 1], candles_1w[i]
-        # Giro bajista semanal (mecha superior externa -> cuerpo interno bajista)
         if c1["c"] > c1["o"] and c2["c"] < c2["o"]:
             outer_wick = round(max(c1["h"], c2["h"]), dec)
             inner_body = round(min(c1["c"], c2["o"]), dec)
@@ -347,7 +320,6 @@ def detect_weekly_turns(candles_1w, price, dec, pip):
                     "date": fmt_bot_ts(c2["t"])
                 })
                 break
-        # Giro alcista semanal
         if c1["c"] < c1["o"] and c2["c"] > c2["o"]:
             outer_wick = round(min(c1["l"], c2["l"]), dec)
             inner_body = round(max(c1["c"], c2["o"]), dec)
@@ -396,7 +368,6 @@ def main():
     swing_streaks = ensure_weekly_streaks_reset(load_json_file(SWING_STREAKS_FILE, {}))
     day_streaks = ensure_weekly_streaks_reset(load_json_file(DAY_STREAKS_FILE, {}))
 
-    # DXY y US10Y
     c_dxy = fetch_yahoo_candles("DX-Y.NYB", "1d", "1mo")
     dxy_val = round(c_dxy[-1]["c"], 2) if c_dxy else 105.50
     dxy_chg = round(((c_dxy[-1]["c"] - c_dxy[-2]["c"]) / c_dxy[-2]["c"]) * 100, 2) if len(c_dxy) >= 2 else 0.0
@@ -419,7 +390,6 @@ def main():
         if not c_1d:
             continue
 
-        # Construir velas 4H agrupando bloques de 4 en 1H
         candles_4h = []
         for i in range(0, len(c_4h), 4):
             chunk = c_4h[i:i + 4]
@@ -450,11 +420,11 @@ def main():
         hi20 = max(x["h"] for x in c_1d[-20:])
         lo20 = min(x["l"] for x in c_1d[-20:])
 
-        # 1) AUDITAR SEÑAL SWING CONGELADA SI EXISTE
+        # 1) AUDITAR SEÑAL SWING CONGELADA (SOLO SE CIERRA EN WIN O LOSS)
         locked_swing = active_state["swing"].get(sym)
         if locked_swing:
             status_sw, locked_swing = evaluate_locked_signal_on_candles(locked_swing, c_15m or c_4h, price)
-            if status_sw in ("WIN", "LOSS", "SKIPPED"):
+            if status_sw in ("WIN", "LOSS"):
                 swing_streaks = record_streak_outcome(
                     swing_streaks, sym, locked_swing["signal_tag"], locked_swing["direction"],
                     locked_swing["entry"], locked_swing["sl"], locked_swing["tp1"], status_sw, now_unix
@@ -464,11 +434,11 @@ def main():
             else:
                 active_state["swing"][sym] = locked_swing
 
-        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA SI EXISTE
+        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA (SOLO SE CIERRA EN WIN O LOSS)
         locked_day = active_state["day"].get(sym)
         if locked_day:
             status_dy, locked_day = evaluate_locked_signal_on_candles(locked_day, c_15m or c_4h, price)
-            if status_dy in ("WIN", "LOSS", "SKIPPED"):
+            if status_dy in ("WIN", "LOSS"):
                 day_streaks = record_streak_outcome(
                     day_streaks, sym, locked_day["signal_tag"], locked_day["direction"],
                     locked_day["entry"], locked_day["sl"], locked_day["tp1"], status_dy, now_unix
@@ -497,7 +467,6 @@ def main():
             "locked_day": locked_day
         })
 
-    # Normalizar fuerza de divisas
     ccy_scores = {k: round(v, 2) for k, v in ccy_scores.items()}
     ccy_labels = {}
     for k, v in ccy_scores.items():
@@ -540,7 +509,7 @@ def main():
             alignment = "NEUTRAL"
             verdict_title = f"SESGO {chart_bias}"
 
-        # --- SETUP SWING (USA EL CONGELADO SI SIGUE ACTIVO, NO RECALCULA PUNTOS) ---
+        # --- SETUP SWING ---
         l_sw = item["locked_swing"]
         if l_sw:
             has_valid_ob = True
@@ -585,7 +554,6 @@ def main():
                     "created_bo": created_bo
                 }
                 ob_high, ob_low = z_sw["ob_high"], z_sw["ob_low"]
-                # Guardar en estado congelado para que los puntos NO se muevan hasta TP1 o SL
                 active_state["swing"][sym] = {
                     "symbol": sym,
                     "direction": z_sw["direction"],
@@ -598,8 +566,7 @@ def main():
                     "ob_high": z_sw["ob_high"],
                     "ob_low": z_sw["ob_low"],
                     "created_at": created_at,
-                    "created_bo": created_bo,
-                    "triggered": False
+                    "created_bo": created_bo
                 }
             else:
                 has_valid_ob = False
@@ -623,7 +590,7 @@ def main():
                     "created_bo": created_bo
                 }
 
-        # --- SETUP ULTRÓN DAY (USA EL CONGELADO SI SIGUE ACTIVO, NO RECALCULA PUNTOS) ---
+        # --- SETUP ULTRÓN DAY ---
         l_dy = item["locked_day"]
         if l_dy:
             intraday_setup = {
@@ -680,8 +647,7 @@ def main():
                     "ob_low": z_dy["ob_low"],
                     "created_at": now_unix,
                     "created_bo": dy_bo,
-                    "win_prob": dy_wp,
-                    "triggered": False
+                    "win_prob": dy_wp
                 }
             else:
                 intraday_setup = {"has_valid": False, "signal_tag": "SIN ZONA INTRADAY"}
@@ -747,7 +713,6 @@ def main():
             }
         })
 
-    # Foco Principal #1
     valid_sorted = sorted([a for a in assets_out if a["has_valid_ob"]], key=lambda x: x["win_prob"], reverse=True)
     primary_pick = None
     if valid_sorted:
