@@ -136,6 +136,59 @@ def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1,
     return st_obj
 
 
+def fetch_forexfactory_calendar():
+    """
+    Descarga el calendario económico real de ForexFactory y filtra eventos de ALTO impacto de hoy (hora BOT).
+    """
+    events = []
+    try:
+        req = urllib.request.Request(
+            "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        raw = urllib.request.urlopen(req, timeout=10).read()
+        root = ET.fromstring(raw)
+        now_bot = datetime.now(BOT_TZ)
+        today_bot_str = now_bot.strftime("%m-%d-%Y")
+        today_utc_str = datetime.now(timezone.utc).strftime("%m-%d-%Y")
+
+        for ev in root.findall("event"):
+            impact = (ev.findtext("impact") or "").strip()
+            date_txt = (ev.findtext("date") or "").strip()
+            if impact != "High":
+                continue
+            if date_txt not in (today_bot_str, today_utc_str):
+                continue
+
+            ccy = (ev.findtext("country") or "").strip().upper()
+            title = (ev.findtext("title") or "").strip()
+            tm_raw = (ev.findtext("time") or "").strip()
+            forecast = (ev.findtext("forecast") or "").strip()
+            previous = (ev.findtext("previous") or "").strip()
+
+            time_bot_label = tm_raw
+            try:
+                if tm_raw and ("am" in tm_raw.lower() or "pm" in tm_raw.lower()):
+                    dt_utc = datetime.strptime(f"{date_txt} {tm_raw}", "%m-%d-%Y %I:%M%p").replace(tzinfo=timezone.utc)
+                    time_bot_label = dt_utc.astimezone(BOT_TZ).strftime("%H:%M BOT")
+            except Exception:
+                pass
+
+            events.append({
+                "currency": ccy,
+                "title": title,
+                "time": time_bot_label,
+                "date": date_txt,
+                "impact": "ALTO",
+                "forecast": forecast,
+                "previous": previous,
+                "plain_es": f"⚠️ Noticia fuerte en {ccy}: {title} ({time_bot_label}). Operar con cuidado."
+            })
+    except Exception:
+        pass
+    return events
+
+
 def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?interval={interval}&range={range_str}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -175,7 +228,6 @@ def evaluate_locked_signal_on_candles(sig, candles_15m, current_price):
     tp1 = float(sig["tp1"])
     created_at = int(sig.get("created_at", 0))
 
-    # Revisar desde la vela donde nació la señal (-1800s de margen por apertura de vela 15m/30m)
     relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 1800)]
     if not relevant and candles_15m:
         relevant = candles_15m[-4:]
@@ -195,7 +247,6 @@ def evaluate_locked_signal_on_candles(sig, candles_15m, current_price):
             if lo <= tp1:
                 return "WIN", sig
 
-    # Revisión adicional con el tick actual en vivo
     if direction == "BUY":
         if current_price <= sl:
             return "LOSS", sig
@@ -368,6 +419,8 @@ def main():
     swing_streaks = ensure_weekly_streaks_reset(load_json_file(SWING_STREAKS_FILE, {}))
     day_streaks = ensure_weekly_streaks_reset(load_json_file(DAY_STREAKS_FILE, {}))
 
+    calendar_events = fetch_forexfactory_calendar()
+
     c_dxy = fetch_yahoo_candles("DX-Y.NYB", "1d", "1mo")
     dxy_val = round(c_dxy[-1]["c"], 2) if c_dxy else 105.50
     dxy_chg = round(((c_dxy[-1]["c"] - c_dxy[-2]["c"]) / c_dxy[-2]["c"]) * 100, 2) if len(c_dxy) >= 2 else 0.0
@@ -488,6 +541,18 @@ def main():
         b_lbl = ccy_labels.get(base_c, "NEUTRAL")
         q_lbl = ccy_labels.get(quote_c, "NEUTRAL")
 
+        # Detectar si el par tiene noticia fuerte hoy (base o quote)
+        pair_ccys = {base_c, quote_c}
+        if base_c == "XAU":
+            pair_ccys.add("USD")
+        pair_news = [ev for ev in calendar_events if ev.get("currency") in pair_ccys]
+        has_high_news = len(pair_news) > 0
+        news_banner = ""
+        if has_high_news:
+            ev0 = pair_news[0]
+            extra_cnt = f" (+{len(pair_news)-1})" if len(pair_news) > 1 else ""
+            news_banner = f"⚠️ NOTICIA FUERTE {ev0['currency']}: {ev0['title']} ({ev0['time']}){extra_cnt} · OPERAR CON CUIDADO"
+
         macro_bias = "NEUTRAL"
         if b_lbl == "FUERTE" and q_lbl in ("DEBIL", "NEUTRAL"):
             macro_bias = "ALCISTA"
@@ -517,9 +582,12 @@ def main():
             run_away = abs(price - float(l_sw["entry"])) > (item["atr_d"] * 1.15)
             created_at = int(l_sw["created_at"])
             created_bo = l_sw.get("created_bo") or fmt_bot_ts(created_at)
+            sw_tag = f"🔒 ACTIVA · {l_sw['signal_tag']}"
+            if has_high_news:
+                sw_tag = f"{sw_tag} · ⚠️ NOTICIA HOY"
             setup = {
                 "direction": l_sw["direction"],
-                "signal_tag": f"🔒 ACTIVA · {l_sw['signal_tag']}",
+                "signal_tag": sw_tag,
                 "entry": l_sw["entry"],
                 "sl": l_sw["sl"],
                 "be": l_sw["be"],
@@ -528,7 +596,9 @@ def main():
                 "ob_high": l_sw["ob_high"],
                 "ob_low": l_sw["ob_low"],
                 "created_at": created_at,
-                "created_bo": created_bo
+                "created_bo": created_bo,
+                "has_news": has_high_news,
+                "news_alert": news_banner
             }
             ob_high, ob_low = l_sw["ob_high"], l_sw["ob_low"]
         else:
@@ -540,9 +610,10 @@ def main():
                 created_at = now_unix
                 created_bo = fmt_bot_ts(created_at)
                 base_tag = f"{'COMPRA' if z_sw['direction']=='BUY' else 'VENTA'} OB + FVG (4H)"
+                disp_tag = f"{base_tag} · ⚠️ NOTICIA HOY" if has_high_news else base_tag
                 setup = {
                     "direction": z_sw["direction"],
-                    "signal_tag": base_tag,
+                    "signal_tag": disp_tag,
                     "entry": z_sw["entry"],
                     "sl": z_sw["sl"],
                     "be": z_sw["be"],
@@ -551,7 +622,9 @@ def main():
                     "ob_high": z_sw["ob_high"],
                     "ob_low": z_sw["ob_low"],
                     "created_at": created_at,
-                    "created_bo": created_bo
+                    "created_bo": created_bo,
+                    "has_news": has_high_news,
+                    "news_alert": news_banner
                 }
                 ob_high, ob_low = z_sw["ob_high"], z_sw["ob_low"]
                 active_state["swing"][sym] = {
@@ -576,9 +649,10 @@ def main():
                 created_bo = fmt_bot_ts(created_at)
                 ob_high = round(price + item["atr_d"] * 0.25, dec)
                 ob_low = round(price - item["atr_d"] * 0.25, dec)
+                wait_tag = "ESPERANDO BLOQUE LIMPIO · ⚠️ NOTICIA HOY" if has_high_news else "ESPERANDO BLOQUE LIMPIO"
                 setup = {
                     "direction": "BUY" if chart_bias == "ALCISTA" else "SELL",
-                    "signal_tag": "ESPERANDO BLOQUE LIMPIO",
+                    "signal_tag": wait_tag,
                     "entry": price,
                     "sl": round(price - item["atr_d"], dec) if chart_bias == "ALCISTA" else round(price + item["atr_d"], dec),
                     "be": round(price + item["atr_d"], dec) if chart_bias == "ALCISTA" else round(price - item["atr_d"], dec),
@@ -587,17 +661,22 @@ def main():
                     "ob_high": ob_high,
                     "ob_low": ob_low,
                     "created_at": created_at,
-                    "created_bo": created_bo
+                    "created_bo": created_bo,
+                    "has_news": has_high_news,
+                    "news_alert": news_banner
                 }
 
         # --- SETUP ULTRÓN DAY ---
         l_dy = item["locked_day"]
         if l_dy:
+            dy_disp_tag = f"🔒 ACTIVA · {l_dy['signal_tag']}"
+            if has_high_news:
+                dy_disp_tag = f"{dy_disp_tag} · ⚠️ NOTICIA HOY"
             intraday_setup = {
                 "has_valid": True,
                 "tf": l_dy.get("tf", "15M"),
                 "direction": l_dy["direction"],
-                "signal_tag": f"🔒 ACTIVA · {l_dy['signal_tag']}",
+                "signal_tag": dy_disp_tag,
                 "entry": l_dy["entry"],
                 "sl": l_dy["sl"],
                 "be": l_dy["be"],
@@ -608,19 +687,22 @@ def main():
                 "created_at": int(l_dy["created_at"]),
                 "created_bo": l_dy.get("created_bo") or fmt_bot_ts(l_dy["created_at"]),
                 "win_prob": l_dy.get("win_prob", 88),
-                "is_reentry": True
+                "is_reentry": True,
+                "has_news": has_high_news,
+                "news_alert": news_banner
             }
         else:
             z_dy = detect_smc_zone(item["c_15m"], chart_bias, price, item["atr_15m"], dec, pip) if alignment != "OPPOSED" else None
             if z_dy and z_dy["has_valid"]:
                 dy_tag = f"REENTRADA CAMINO A TP1 {'COMPRA' if z_dy['direction']=='BUY' else 'VENTA'} OB + FVG (15M)"
+                dy_disp_tag = f"{dy_tag} · ⚠️ NOTICIA HOY" if has_high_news else dy_tag
                 dy_wp = 93 if alignment == "ALIGNED" else 84
                 dy_bo = fmt_bot_ts(now_unix)
                 intraday_setup = {
                     "has_valid": True,
                     "tf": "15M",
                     "direction": z_dy["direction"],
-                    "signal_tag": dy_tag,
+                    "signal_tag": dy_disp_tag,
                     "entry": z_dy["entry"],
                     "sl": z_dy["sl"],
                     "be": z_dy["be"],
@@ -631,7 +713,9 @@ def main():
                     "created_at": now_unix,
                     "created_bo": dy_bo,
                     "win_prob": dy_wp,
-                    "is_reentry": True
+                    "is_reentry": True,
+                    "has_news": has_high_news,
+                    "news_alert": news_banner
                 }
                 active_state["day"][sym] = {
                     "symbol": sym,
@@ -650,11 +734,18 @@ def main():
                     "win_prob": dy_wp
                 }
             else:
-                intraday_setup = {"has_valid": False, "signal_tag": "SIN ZONA INTRADAY"}
+                intraday_setup = {
+                    "has_valid": False,
+                    "signal_tag": "SIN ZONA INTRADAY · ⚠️ NOTICIA HOY" if has_high_news else "SIN ZONA INTRADAY",
+                    "has_news": has_high_news,
+                    "news_alert": news_banner
+                }
 
         win_prob = (91 if alignment == "ALIGNED" else 80) if has_valid_ob else 55
         weekly_turns = detect_weekly_turns(item["c_1w"], price, dec, pip)
         caution_reasons = []
+        if has_high_news:
+            caution_reasons.append(news_banner)
         if alignment == "OPPOSED":
             caution_reasons.append("Macro y gráfico en direcciones opuestas")
 
@@ -675,6 +766,9 @@ def main():
             "ob_low": ob_low,
             "created_at": created_at,
             "created_bo": created_bo,
+            "has_high_news": has_high_news,
+            "news_alert": news_banner,
+            "high_impact_news": pair_news,
             "caution_reasons": caution_reasons,
             "macro_reason": f"Fuerza relativa {base_c} ({ccy_scores.get(base_c, 0):+.2f}) frente a {quote_c} ({ccy_scores.get(quote_c, 0):+.2f}).",
             "confluence": {
@@ -726,7 +820,9 @@ def main():
             "sl": top["setup"]["sl"],
             "tp1": top["setup"]["tp1"],
             "created_at": top["created_at"],
-            "created_bo": top["created_bo"]
+            "created_bo": top["created_bo"],
+            "has_high_news": top["has_high_news"],
+            "news_alert": top["news_alert"]
         }
 
     strongest = max(ccy_scores.items(), key=lambda x: x[1])
@@ -740,8 +836,8 @@ def main():
         "brief": {
             "dxy": dxy_val,
             "us10y": us10y_val,
-            "headline": f"DXY {dxy_val} ({dxy_chg:+.2f}%) · US10Y {us10y_val}%",
-            "summary": f"Líder actual: {strongest[0]} ({strongest[1]:+.2f}) · Más débil: {weakest[0]} ({weakest[1]:+.2f}). Señales activas auditadas y congeladas hasta TP1 o Stop."
+            "headline": f"DXY {dxy_val} ({dxy_chg:+.2f}%) · US10Y {us10y_val}% · Noticias fuertes hoy: {len(calendar_events)}",
+            "summary": f"Líder actual: {strongest[0]} ({strongest[1]:+.2f}) · Más débil: {weakest[0]} ({weakest[1]:+.2f}). Señales activas auditadas hasta TP1 o Stop."
         },
         "institutional_flow": {
             "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
@@ -760,7 +856,7 @@ def main():
         },
         "streaks": swing_streaks,
         "day_streaks": day_streaks,
-        "calendar": [],
+        "calendar": calendar_events,
         "news": fetch_news_headlines(),
         "assets": assets_out
     }
@@ -769,7 +865,7 @@ def main():
     save_json_file(SWING_STREAKS_FILE, swing_streaks)
     save_json_file(DAY_STREAKS_FILE, day_streaks)
     save_json_file("data.json", out_data)
-    print(f"OK LATICCE actualizado: {now_bot_str} | Swing activas: {len(active_state['swing'])} | Day activas: {len(active_state['day'])}")
+    print(f"OK LATICCE actualizado: {now_bot_str} | Noticias hoy: {len(calendar_events)} | Swing activas: {len(active_state['swing'])} | Day activas: {len(active_state['day'])}")
 
 
 if __name__ == "__main__":
