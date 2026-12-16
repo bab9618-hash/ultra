@@ -93,8 +93,8 @@ def ensure_weekly_streaks_reset(st_obj):
 
 def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1, outcome, closed_ts):
     """
-    Registra OBLIGATORIAMENTE cada operación cerrada como WIN (TP1) o LOSS (SL).
-    Ninguna operación queda sin marcar.
+    Registra OBLIGATORIAMENTE cada operación cerrada como WIN (TP1) o LOSS (SL)
+    usando la hora real de la vela que tocó el nivel.
     """
     st_obj = ensure_weekly_streaks_reset(st_obj)
     is_win = (outcome == "WIN")
@@ -132,6 +132,7 @@ def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1,
     }
     recs = st_obj.get("records", [])
     recs.insert(0, rec)
+    recs.sort(key=lambda r: int(r.get("closed_at", 0)), reverse=True)
     st_obj["records"] = recs
     return st_obj
 
@@ -218,47 +219,79 @@ def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
         return []
 
 
-def evaluate_locked_signal_on_candles(sig, candles_15m, current_price):
+def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix):
     """
-    Toda operación congelada permanece ACTIVE hasta que toca TP1 o SL.
-    Solo puede devolver 'WIN', 'LOSS' o 'ACTIVE' (jamás descarta una señal).
+    Audita ÚNICAMENTE velas posteriores a created_at (sin mirar el pasado).
+    1) Exige que el precio toque la entrada (ENT / zona OB).
+    2) Luego permanece ACTIVE hasta tocar TP1 (WIN) o SL (LOSS).
+    3) Devuelve el timestamp real de la vela que tocó TP1 o SL.
     """
     direction = sig["direction"]
+    entry = float(sig["entry"])
     sl = float(sig["sl"])
     tp1 = float(sig["tp1"])
+    ob_high = float(sig.get("ob_high", entry))
+    ob_low = float(sig.get("ob_low", entry))
     created_at = int(sig.get("created_at", 0))
+    triggered = bool(sig.get("triggered", False))
 
-    relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 1800)]
-    if not relevant and candles_15m:
-        relevant = candles_15m[-4:]
+    zone_top = max(ob_high, ob_low, entry)
+    zone_bot = min(ob_high, ob_low, entry)
+
+    # Solo velas cuyo cierre/apertura pertenece al tiempo posterior a la creación de la señal
+    relevant = [c for c in candles_15m if int(c["t"]) >= created_at]
 
     for c in relevant:
+        c_ts = int(c["t"])
         hi = float(c["h"])
         lo = float(c["l"])
 
         if direction == "BUY":
-            if lo <= sl:
-                return "LOSS", sig
-            if hi >= tp1:
-                return "WIN", sig
+            if not triggered and lo <= zone_top:
+                triggered = True
+                sig["triggered"] = True
+                sig["triggered_at"] = c_ts
+
+            if triggered:
+                if lo <= sl:
+                    return "LOSS", sig, c_ts
+                if hi >= tp1:
+                    return "WIN", sig, c_ts
         else:
-            if hi >= sl:
-                return "LOSS", sig
-            if lo <= tp1:
-                return "WIN", sig
+            if not triggered and hi >= zone_bot:
+                triggered = True
+                sig["triggered"] = True
+                sig["triggered_at"] = c_ts
 
+            if triggered:
+                if hi >= sl:
+                    return "LOSS", sig, c_ts
+                if lo <= tp1:
+                    return "WIN", sig, c_ts
+
+    # Revisión con el último tick en vivo si aún no cerró en vela
     if direction == "BUY":
-        if current_price <= sl:
-            return "LOSS", sig
-        if current_price >= tp1:
-            return "WIN", sig
+        if not triggered and current_price <= zone_top:
+            triggered = True
+            sig["triggered"] = True
+            sig["triggered_at"] = now_unix
+        if triggered:
+            if current_price <= sl:
+                return "LOSS", sig, now_unix
+            if current_price >= tp1:
+                return "WIN", sig, now_unix
     else:
-        if current_price >= sl:
-            return "LOSS", sig
-        if current_price <= tp1:
-            return "WIN", sig
+        if not triggered and current_price >= zone_bot:
+            triggered = True
+            sig["triggered"] = True
+            sig["triggered_at"] = now_unix
+        if triggered:
+            if current_price >= sl:
+                return "LOSS", sig, now_unix
+            if current_price <= tp1:
+                return "WIN", sig, now_unix
 
-    return "ACTIVE", sig
+    return "ACTIVE", sig, None
 
 
 def calc_atr(candles, period=14):
@@ -273,7 +306,7 @@ def calc_atr(candles, period=14):
 
 
 def detect_smc_zone(candles, bias, price, atr, dec, pip):
-    """Detecta un Order Block / FVG limpio a favor del sesgo."""
+    """Detecta un Order Block / FVG limpio pendiente de retroceso a favor del sesgo."""
     if len(candles) < 12 or atr <= 0:
         return None
     recent = candles[-18:-1]
@@ -291,7 +324,8 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry + risk * 2.0, dec)
         tp2 = round(entry + risk * 3.5, dec)
         dist_atr = abs(price - entry) / atr
-        if dist_atr > 2.2 or price <= sl or price >= tp1:
+        # Exige que el precio esté por encima de la entrada esperando retroceso limpio
+        if price <= entry or dist_atr > 2.2 or price <= sl or price >= tp1:
             return None
         return {
             "has_valid": True,
@@ -320,7 +354,8 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry - risk * 2.0, dec)
         tp2 = round(entry - risk * 3.5, dec)
         dist_atr = abs(entry - price) / atr
-        if dist_atr > 2.2 or price >= sl or price <= tp1:
+        # Exige que el precio esté por debajo de la entrada esperando retroceso limpio
+        if price >= entry or dist_atr > 2.2 or price >= sl or price <= tp1:
             return None
         return {
             "has_valid": True,
@@ -473,28 +508,32 @@ def main():
         hi20 = max(x["h"] for x in c_1d[-20:])
         lo20 = min(x["l"] for x in c_1d[-20:])
 
-        # 1) AUDITAR SEÑAL SWING CONGELADA (SOLO SE CIERRA EN WIN O LOSS)
+        # 1) AUDITAR SEÑAL SWING CONGELADA (SOLO VELAS POSTERIORES A SU CREACIÓN)
         locked_swing = active_state["swing"].get(sym)
         if locked_swing:
-            status_sw, locked_swing = evaluate_locked_signal_on_candles(locked_swing, c_15m or c_4h, price)
+            status_sw, locked_swing, hit_ts_sw = evaluate_locked_signal_on_candles(
+                locked_swing, c_15m or c_4h, price, now_unix
+            )
             if status_sw in ("WIN", "LOSS"):
                 swing_streaks = record_streak_outcome(
                     swing_streaks, sym, locked_swing["signal_tag"], locked_swing["direction"],
-                    locked_swing["entry"], locked_swing["sl"], locked_swing["tp1"], status_sw, now_unix
+                    locked_swing["entry"], locked_swing["sl"], locked_swing["tp1"], status_sw, hit_ts_sw or now_unix
                 )
                 active_state["swing"].pop(sym, None)
                 locked_swing = None
             else:
                 active_state["swing"][sym] = locked_swing
 
-        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA (SOLO SE CIERRA EN WIN O LOSS)
+        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA (SOLO VELAS POSTERIORES A SU CREACIÓN)
         locked_day = active_state["day"].get(sym)
         if locked_day:
-            status_dy, locked_day = evaluate_locked_signal_on_candles(locked_day, c_15m or c_4h, price)
+            status_dy, locked_day, hit_ts_dy = evaluate_locked_signal_on_candles(
+                locked_day, c_15m or c_4h, price, now_unix
+            )
             if status_dy in ("WIN", "LOSS"):
                 day_streaks = record_streak_outcome(
                     day_streaks, sym, locked_day["signal_tag"], locked_day["direction"],
-                    locked_day["entry"], locked_day["sl"], locked_day["tp1"], status_dy, now_unix
+                    locked_day["entry"], locked_day["sl"], locked_day["tp1"], status_dy, hit_ts_dy or now_unix
                 )
                 active_state["day"].pop(sym, None)
                 locked_day = None
@@ -541,7 +580,6 @@ def main():
         b_lbl = ccy_labels.get(base_c, "NEUTRAL")
         q_lbl = ccy_labels.get(quote_c, "NEUTRAL")
 
-        # Detectar si el par tiene noticia fuerte hoy (base o quote)
         pair_ccys = {base_c, quote_c}
         if base_c == "XAU":
             pair_ccys.add("USD")
@@ -582,7 +620,8 @@ def main():
             run_away = abs(price - float(l_sw["entry"])) > (item["atr_d"] * 1.15)
             created_at = int(l_sw["created_at"])
             created_bo = l_sw.get("created_bo") or fmt_bot_ts(created_at)
-            sw_tag = f"🔒 ACTIVA · {l_sw['signal_tag']}"
+            state_lbl = "ACTIVA EN CURSO" if l_sw.get("triggered") else "ESPERANDO ENTRADA"
+            sw_tag = f"🔒 {state_lbl} · {l_sw['signal_tag']}"
             if has_high_news:
                 sw_tag = f"{sw_tag} · ⚠️ NOTICIA HOY"
             setup = {
@@ -639,7 +678,8 @@ def main():
                     "ob_high": z_sw["ob_high"],
                     "ob_low": z_sw["ob_low"],
                     "created_at": created_at,
-                    "created_bo": created_bo
+                    "created_bo": created_bo,
+                    "triggered": False
                 }
             else:
                 has_valid_ob = False
@@ -669,7 +709,8 @@ def main():
         # --- SETUP ULTRÓN DAY ---
         l_dy = item["locked_day"]
         if l_dy:
-            dy_disp_tag = f"🔒 ACTIVA · {l_dy['signal_tag']}"
+            dy_state_lbl = "ACTIVA EN CURSO" if l_dy.get("triggered") else "ESPERANDO ENTRADA"
+            dy_disp_tag = f"🔒 {dy_state_lbl} · {l_dy['signal_tag']}"
             if has_high_news:
                 dy_disp_tag = f"{dy_disp_tag} · ⚠️ NOTICIA HOY"
             intraday_setup = {
@@ -731,7 +772,8 @@ def main():
                     "ob_low": z_dy["ob_low"],
                     "created_at": now_unix,
                     "created_bo": dy_bo,
-                    "win_prob": dy_wp
+                    "win_prob": dy_wp,
+                    "triggered": False
                 }
             else:
                 intraday_setup = {
