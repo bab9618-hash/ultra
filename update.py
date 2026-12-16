@@ -47,7 +47,9 @@ def load_json_file(path, default_obj):
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
+                data = json.load(f)
+                if data is not None:
+                    return data
         except Exception:
             pass
     return default_obj
@@ -74,7 +76,12 @@ def current_week_monday_07_bot_ts():
 
 def ensure_weekly_streaks_reset(st_obj):
     wk_ts, wk_label = current_week_monday_07_bot_ts()
-    if not isinstance(st_obj, dict) or st_obj.get("week_start_ts") != wk_ts:
+    if not isinstance(st_obj, dict):
+        st_obj = {}
+
+    saved_wk = st_obj.get("week_start_ts")
+    # Solo reiniciar si realmente pertenece a una semana anterior
+    if saved_wk is not None and int(saved_wk) != wk_ts:
         return {
             "week_start_ts": wk_ts,
             "reset_at": wk_label,
@@ -87,60 +94,85 @@ def ensure_weekly_streaks_reset(st_obj):
             "skipped_no_entry": 0,
             "records": []
         }
+
+    st_obj.setdefault("week_start_ts", wk_ts)
+    st_obj.setdefault("reset_at", wk_label)
+    st_obj.setdefault("wins", 0)
+    st_obj.setdefault("losses", 0)
+    st_obj.setdefault("win_rate", 0)
+    st_obj.setdefault("current_streak", 0)
+    st_obj.setdefault("streak_type", "NONE")
+    st_obj.setdefault("best_win_streak", 0)
     st_obj["skipped_no_entry"] = 0
+    st_obj.setdefault("records", [])
     return st_obj
 
 
-def record_streak_outcome(st_obj, symbol, signal_tag, direction, entry, sl, tp1, outcome, closed_ts):
+def recalculate_streak_stats(st_obj):
+    recs = st_obj.get("records", [])
+    # Orden cronológico antiguo -> nuevo para calcular rachas reales
+    chrono = sorted(recs, key=lambda r: int(r.get("closed_at", 0)))
+    wins = 0
+    losses = 0
+    cur_streak = 0
+    cur_type = "NONE"
+    best_win = 0
+
+    for r in chrono:
+        if r.get("outcome") == "WIN":
+            wins += 1
+            cur_streak = (cur_streak + 1) if cur_type == "WIN" else 1
+            cur_type = "WIN"
+            best_win = max(best_win, cur_streak)
+        elif r.get("outcome") == "LOSS":
+            losses += 1
+            cur_streak = (cur_streak + 1) if cur_type == "LOSS" else 1
+            cur_type = "LOSS"
+
+    total = wins + losses
+    st_obj["wins"] = wins
+    st_obj["losses"] = losses
+    st_obj["win_rate"] = round((wins / total) * 100) if total > 0 else 0
+    st_obj["current_streak"] = cur_streak
+    st_obj["streak_type"] = cur_type
+    st_obj["best_win_streak"] = best_win
+    st_obj["skipped_no_entry"] = 0
+    st_obj["records"] = sorted(recs, key=lambda r: int(r.get("closed_at", 0)), reverse=True)
+    return st_obj
+
+
+def record_streak_outcome(st_obj, sig, outcome, closed_ts):
     """
     Registra OBLIGATORIAMENTE cada operación cerrada como WIN (TP1) o LOSS (SL)
-    usando la hora real de la vela que tocó el nivel.
+    evitando duplicados y recalculando los contadores exactos.
     """
     st_obj = ensure_weekly_streaks_reset(st_obj)
     is_win = (outcome == "WIN")
+    sig_id = f"{sig['symbol']}_{sig['direction']}_{sig['entry']}_{sig.get('created_at', 0)}"
 
-    if is_win:
-        st_obj["wins"] = int(st_obj.get("wins", 0)) + 1
-        if st_obj.get("streak_type") == "WIN":
-            st_obj["current_streak"] = int(st_obj.get("current_streak", 0)) + 1
-        else:
-            st_obj["streak_type"] = "WIN"
-            st_obj["current_streak"] = 1
-        st_obj["best_win_streak"] = max(int(st_obj.get("best_win_streak", 0)), st_obj["current_streak"])
-    else:
-        st_obj["losses"] = int(st_obj.get("losses", 0)) + 1
-        if st_obj.get("streak_type") == "LOSS":
-            st_obj["current_streak"] = int(st_obj.get("current_streak", 0)) + 1
-        else:
-            st_obj["streak_type"] = "LOSS"
-            st_obj["current_streak"] = 1
-
-    total = st_obj["wins"] + st_obj["losses"]
-    st_obj["win_rate"] = round((st_obj["wins"] / total) * 100) if total > 0 else 0
+    recs = st_obj.get("records", [])
+    if any(r.get("sig_id") == sig_id for r in recs):
+        return recalculate_streak_stats(st_obj)
 
     rec = {
-        "symbol": symbol,
-        "signal_tag": signal_tag,
-        "direction": direction,
-        "entry": entry,
-        "sl": sl,
-        "tp1": tp1,
+        "sig_id": sig_id,
+        "symbol": sig["symbol"],
+        "signal_tag": sig["signal_tag"],
+        "direction": sig["direction"],
+        "entry": sig["entry"],
+        "sl": sig["sl"],
+        "tp1": sig["tp1"],
         "outcome": "WIN" if is_win else "LOSS",
         "status_label": "✅ TP1 GANADA" if is_win else "⛔ STOP LOSS",
         "closed_at": int(closed_ts),
         "date": fmt_bot_ts(closed_ts)
     }
-    recs = st_obj.get("records", [])
     recs.insert(0, rec)
-    recs.sort(key=lambda r: int(r.get("closed_at", 0)), reverse=True)
     st_obj["records"] = recs
-    return st_obj
+    return recalculate_streak_stats(st_obj)
 
 
 def fetch_forexfactory_calendar():
-    """
-    Descarga el calendario económico real de ForexFactory y filtra eventos de ALTO impacto de hoy (hora BOT).
-    """
     events = []
     try:
         req = urllib.request.Request(
@@ -221,25 +253,16 @@ def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
 
 def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix):
     """
-    Audita ÚNICAMENTE velas posteriores a created_at (sin mirar el pasado).
-    1) Exige que el precio toque la entrada (ENT / zona OB).
-    2) Luego permanece ACTIVE hasta tocar TP1 (WIN) o SL (LOSS).
-    3) Devuelve el timestamp real de la vela que tocó TP1 o SL.
+    Evalúa la señal congelada desde la vela de su creación (created_at - 900s).
+    Nunca deja una señal atascada: si toca TP1 -> WIN, si toca SL -> LOSS.
     """
     direction = sig["direction"]
-    entry = float(sig["entry"])
     sl = float(sig["sl"])
     tp1 = float(sig["tp1"])
-    ob_high = float(sig.get("ob_high", entry))
-    ob_low = float(sig.get("ob_low", entry))
     created_at = int(sig.get("created_at", 0))
-    triggered = bool(sig.get("triggered", False))
 
-    zone_top = max(ob_high, ob_low, entry)
-    zone_bot = min(ob_high, ob_low, entry)
-
-    # Solo velas cuyo cierre/apertura pertenece al tiempo posterior a la creación de la señal
-    relevant = [c for c in candles_15m if int(c["t"]) >= created_at]
+    # Incluir la vela de 15m en curso en el momento en que nació la señal (-900s)
+    relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 900)]
 
     for c in relevant:
         c_ts = int(c["t"])
@@ -247,49 +270,27 @@ def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix)
         lo = float(c["l"])
 
         if direction == "BUY":
-            if not triggered and lo <= zone_top:
-                triggered = True
-                sig["triggered"] = True
-                sig["triggered_at"] = c_ts
-
-            if triggered:
-                if lo <= sl:
-                    return "LOSS", sig, c_ts
-                if hi >= tp1:
-                    return "WIN", sig, c_ts
+            if lo <= sl:
+                return "LOSS", sig, max(c_ts, created_at)
+            if hi >= tp1:
+                return "WIN", sig, max(c_ts, created_at)
         else:
-            if not triggered and hi >= zone_bot:
-                triggered = True
-                sig["triggered"] = True
-                sig["triggered_at"] = c_ts
+            if hi >= sl:
+                return "LOSS", sig, max(c_ts, created_at)
+            if lo <= tp1:
+                return "WIN", sig, max(c_ts, created_at)
 
-            if triggered:
-                if hi >= sl:
-                    return "LOSS", sig, c_ts
-                if lo <= tp1:
-                    return "WIN", sig, c_ts
-
-    # Revisión con el último tick en vivo si aún no cerró en vela
+    # Revisión inmediata con el último precio vivo (por si acaba de cruzar TP1 o SL)
     if direction == "BUY":
-        if not triggered and current_price <= zone_top:
-            triggered = True
-            sig["triggered"] = True
-            sig["triggered_at"] = now_unix
-        if triggered:
-            if current_price <= sl:
-                return "LOSS", sig, now_unix
-            if current_price >= tp1:
-                return "WIN", sig, now_unix
+        if current_price <= sl:
+            return "LOSS", sig, now_unix
+        if current_price >= tp1:
+            return "WIN", sig, now_unix
     else:
-        if not triggered and current_price >= zone_bot:
-            triggered = True
-            sig["triggered"] = True
-            sig["triggered_at"] = now_unix
-        if triggered:
-            if current_price >= sl:
-                return "LOSS", sig, now_unix
-            if current_price <= tp1:
-                return "WIN", sig, now_unix
+        if current_price >= sl:
+            return "LOSS", sig, now_unix
+        if current_price <= tp1:
+            return "WIN", sig, now_unix
 
     return "ACTIVE", sig, None
 
@@ -306,7 +307,7 @@ def calc_atr(candles, period=14):
 
 
 def detect_smc_zone(candles, bias, price, atr, dec, pip):
-    """Detecta un Order Block / FVG limpio pendiente de retroceso a favor del sesgo."""
+    """Detecta un Order Block / FVG limpio a favor del sesgo."""
     if len(candles) < 12 or atr <= 0:
         return None
     recent = candles[-18:-1]
@@ -324,8 +325,7 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry + risk * 2.0, dec)
         tp2 = round(entry + risk * 3.5, dec)
         dist_atr = abs(price - entry) / atr
-        # Exige que el precio esté por encima de la entrada esperando retroceso limpio
-        if price <= entry or dist_atr > 2.2 or price <= sl or price >= tp1:
+        if dist_atr > 2.2 or price <= sl or price >= tp1:
             return None
         return {
             "has_valid": True,
@@ -354,8 +354,7 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         tp1 = round(entry - risk * 2.0, dec)
         tp2 = round(entry - risk * 3.5, dec)
         dist_atr = abs(entry - price) / atr
-        # Exige que el precio esté por debajo de la entrada esperando retroceso limpio
-        if price >= entry or dist_atr > 2.2 or price >= sl or price <= tp1:
+        if dist_atr > 2.2 or price >= sl or price <= tp1:
             return None
         return {
             "has_valid": True,
@@ -446,10 +445,10 @@ def main():
     now_bot_str = datetime.now(BOT_TZ).strftime("%Y-%m-%d %H:%M BOT")
 
     active_state = load_json_file(ACTIVE_STATE_FILE, {"swing": {}, "day": {}})
-    if "swing" not in active_state:
-        active_state["swing"] = {}
-    if "day" not in active_state:
-        active_state["day"] = {}
+    if not isinstance(active_state, dict):
+        active_state = {"swing": {}, "day": {}}
+    active_state.setdefault("swing", {})
+    active_state.setdefault("day", {})
 
     swing_streaks = ensure_weekly_streaks_reset(load_json_file(SWING_STREAKS_FILE, {}))
     day_streaks = ensure_weekly_streaks_reset(load_json_file(DAY_STREAKS_FILE, {}))
@@ -508,7 +507,7 @@ def main():
         hi20 = max(x["h"] for x in c_1d[-20:])
         lo20 = min(x["l"] for x in c_1d[-20:])
 
-        # 1) AUDITAR SEÑAL SWING CONGELADA (SOLO VELAS POSTERIORES A SU CREACIÓN)
+        # 1) AUDITAR SEÑAL SWING CONGELADA
         locked_swing = active_state["swing"].get(sym)
         if locked_swing:
             status_sw, locked_swing, hit_ts_sw = evaluate_locked_signal_on_candles(
@@ -516,15 +515,14 @@ def main():
             )
             if status_sw in ("WIN", "LOSS"):
                 swing_streaks = record_streak_outcome(
-                    swing_streaks, sym, locked_swing["signal_tag"], locked_swing["direction"],
-                    locked_swing["entry"], locked_swing["sl"], locked_swing["tp1"], status_sw, hit_ts_sw or now_unix
+                    swing_streaks, locked_swing, status_sw, hit_ts_sw or now_unix
                 )
                 active_state["swing"].pop(sym, None)
                 locked_swing = None
             else:
                 active_state["swing"][sym] = locked_swing
 
-        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA (SOLO VELAS POSTERIORES A SU CREACIÓN)
+        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA
         locked_day = active_state["day"].get(sym)
         if locked_day:
             status_dy, locked_day, hit_ts_dy = evaluate_locked_signal_on_candles(
@@ -532,8 +530,7 @@ def main():
             )
             if status_dy in ("WIN", "LOSS"):
                 day_streaks = record_streak_outcome(
-                    day_streaks, sym, locked_day["signal_tag"], locked_day["direction"],
-                    locked_day["entry"], locked_day["sl"], locked_day["tp1"], status_dy, hit_ts_dy or now_unix
+                    day_streaks, locked_day, status_dy, hit_ts_dy or now_unix
                 )
                 active_state["day"].pop(sym, None)
                 locked_day = None
@@ -620,8 +617,7 @@ def main():
             run_away = abs(price - float(l_sw["entry"])) > (item["atr_d"] * 1.15)
             created_at = int(l_sw["created_at"])
             created_bo = l_sw.get("created_bo") or fmt_bot_ts(created_at)
-            state_lbl = "ACTIVA EN CURSO" if l_sw.get("triggered") else "ESPERANDO ENTRADA"
-            sw_tag = f"🔒 {state_lbl} · {l_sw['signal_tag']}"
+            sw_tag = f"🔒 ACTIVA · {l_sw['signal_tag']}"
             if has_high_news:
                 sw_tag = f"{sw_tag} · ⚠️ NOTICIA HOY"
             setup = {
@@ -678,8 +674,7 @@ def main():
                     "ob_high": z_sw["ob_high"],
                     "ob_low": z_sw["ob_low"],
                     "created_at": created_at,
-                    "created_bo": created_bo,
-                    "triggered": False
+                    "created_bo": created_bo
                 }
             else:
                 has_valid_ob = False
@@ -709,8 +704,7 @@ def main():
         # --- SETUP ULTRÓN DAY ---
         l_dy = item["locked_day"]
         if l_dy:
-            dy_state_lbl = "ACTIVA EN CURSO" if l_dy.get("triggered") else "ESPERANDO ENTRADA"
-            dy_disp_tag = f"🔒 {dy_state_lbl} · {l_dy['signal_tag']}"
+            dy_disp_tag = f"🔒 ACTIVA · {l_dy['signal_tag']}"
             if has_high_news:
                 dy_disp_tag = f"{dy_disp_tag} · ⚠️ NOTICIA HOY"
             intraday_setup = {
@@ -772,8 +766,7 @@ def main():
                     "ob_low": z_dy["ob_low"],
                     "created_at": now_unix,
                     "created_bo": dy_bo,
-                    "win_prob": dy_wp,
-                    "triggered": False
+                    "win_prob": dy_wp
                 }
             else:
                 intraday_setup = {
@@ -907,7 +900,7 @@ def main():
     save_json_file(SWING_STREAKS_FILE, swing_streaks)
     save_json_file(DAY_STREAKS_FILE, day_streaks)
     save_json_file("data.json", out_data)
-    print(f"OK LATICCE actualizado: {now_bot_str} | Noticias hoy: {len(calendar_events)} | Swing activas: {len(active_state['swing'])} | Day activas: {len(active_state['day'])}")
+    print(f"OK LATICCE actualizado: {now_bot_str} | Swing: {swing_streaks['wins']}W/{swing_streaks['losses']}L | Day: {day_streaks['wins']}W/{day_streaks['losses']}L")
 
 
 if __name__ == "__main__":
