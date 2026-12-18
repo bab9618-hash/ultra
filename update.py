@@ -10,6 +10,8 @@ BOT_TZ = timezone(timedelta(hours=-4))
 ACTIVE_STATE_FILE = "active_signals_state.json"
 SWING_STREAKS_FILE = "streaks.json"
 DAY_STREAKS_FILE = "day_streaks.json"
+ALERTS_SENT_FILE = "alerts_sent.json"
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 
 ASSETS_CONFIG = [
     {"symbol": "XAUUSD", "yahoo": "GC=F", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
@@ -60,6 +62,21 @@ def save_json_file(path, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
+def send_ntfy(message):
+    if not NTFY_TOPIC:
+        return
+    try:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{urllib.parse.quote(NTFY_TOPIC)}",
+            data=message.encode("utf-8"),
+            headers={"Title": "LATICCE ALERTA", "Priority": "high"},
+            method="POST"
+        )
+        urllib.request.urlopen(req, timeout=8)
+    except Exception:
+        pass
+
+
 def fmt_bot_ts(unix_ts):
     dt = datetime.fromtimestamp(int(unix_ts), tz=timezone.utc).astimezone(BOT_TZ)
     return dt.strftime("%d/%m %H:%M BOT")
@@ -80,7 +97,6 @@ def ensure_weekly_streaks_reset(st_obj):
         st_obj = {}
 
     saved_wk = st_obj.get("week_start_ts")
-    # Solo reiniciar si realmente pertenece a una semana anterior
     if saved_wk is not None and int(saved_wk) != wk_ts:
         return {
             "week_start_ts": wk_ts,
@@ -110,7 +126,6 @@ def ensure_weekly_streaks_reset(st_obj):
 
 def recalculate_streak_stats(st_obj):
     recs = st_obj.get("records", [])
-    # Orden cronológico antiguo -> nuevo para calcular rachas reales
     chrono = sorted(recs, key=lambda r: int(r.get("closed_at", 0)))
     wins = 0
     losses = 0
@@ -142,10 +157,6 @@ def recalculate_streak_stats(st_obj):
 
 
 def record_streak_outcome(st_obj, sig, outcome, closed_ts):
-    """
-    Registra OBLIGATORIAMENTE cada operación cerrada como WIN (TP1) o LOSS (SL)
-    evitando duplicados y recalculando los contadores exactos.
-    """
     st_obj = ensure_weekly_streaks_reset(st_obj)
     is_win = (outcome == "WIN")
     sig_id = f"{sig['symbol']}_{sig['direction']}_{sig['entry']}_{sig.get('created_at', 0)}"
@@ -252,16 +263,11 @@ def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
 
 
 def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix):
-    """
-    Evalúa la señal congelada desde la vela de su creación (created_at - 900s).
-    Nunca deja una señal atascada: si toca TP1 -> WIN, si toca SL -> LOSS.
-    """
     direction = sig["direction"]
     sl = float(sig["sl"])
     tp1 = float(sig["tp1"])
     created_at = int(sig.get("created_at", 0))
 
-    # Incluir la vela de 15m en curso en el momento en que nació la señal (-900s)
     relevant = [c for c in candles_15m if int(c["t"]) >= (created_at - 900)]
 
     for c in relevant:
@@ -280,7 +286,6 @@ def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix)
             if lo <= tp1:
                 return "WIN", sig, max(c_ts, created_at)
 
-    # Revisión inmediata con el último precio vivo (por si acaba de cruzar TP1 o SL)
     if direction == "BUY":
         if current_price <= sl:
             return "LOSS", sig, now_unix
@@ -306,8 +311,52 @@ def calc_atr(candles, period=14):
     return sum(sub) / max(len(sub), 1)
 
 
-def detect_smc_zone(candles, bias, price, atr, dec, pip):
-    """Detecta un Order Block / FVG limpio a favor del sesgo."""
+def apply_atr_sl_padding(direction, entry, structural_sl, atr, mult=0.5):
+    if atr <= 0:
+        return structural_sl
+    pad = atr * mult
+    if direction == "BUY":
+        return min(structural_sl, entry - pad) if structural_sl > entry else structural_sl - pad
+    return max(structural_sl, entry + pad) if structural_sl < entry else structural_sl + pad
+
+
+def has_post_touch_reaction(candles, direction, entry):
+    """Confirmación extra: tras tocar/acercarse a la zona, exige cierre a favor."""
+    if not candles or len(candles) < 2:
+        return False
+    last_c = candles[-1]
+    if direction == "BUY":
+        return last_c["c"] > last_c["o"] and last_c["c"] >= entry
+    return last_c["c"] < last_c["o"] and last_c["c"] <= entry
+
+
+def detect_trend_reversal_alert(locked_sig, base_strength, quote_strength, candles_ref, current_price, threshold=0.25):
+    """
+    Alerta de precaución (NO descongela ni cambia la señal a dirección opuesta).
+    """
+    if not locked_sig:
+        return False, ""
+    s_dir = locked_sig.get("direction")
+    s_entry = float(locked_sig.get("entry", current_price))
+    strength_diff = float(base_strength) - float(quote_strength)
+
+    price_moving_against = False
+    if candles_ref and len(candles_ref) >= 3:
+        closes = [float(c["c"]) for c in candles_ref[-3:]]
+        if s_dir == "SELL":
+            price_moving_against = (closes[-1] > closes[0]) and (current_price > s_entry)
+        elif s_dir == "BUY":
+            price_moving_against = (closes[-1] < closes[0]) and (current_price < s_entry)
+
+    if s_dir == "SELL" and strength_diff > threshold and price_moving_against:
+        return True, "ALERTA CAMBIO DE TENDENCIA · Fuerza giró a COMPRA"
+    if s_dir == "BUY" and strength_diff < -threshold and price_moving_against:
+        return True, "ALERTA CAMBIO DE TENDENCIA · Fuerza giró a VENTA"
+
+    return False, ""
+
+
+def detect_smc_zone(candles, bias, price, atr, dec, pip, is_day=False):
     if len(candles) < 12 or atr <= 0:
         return None
     recent = candles[-18:-1]
@@ -319,7 +368,10 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         ob_high = round(max(ob["o"], ob["c"]), dec)
         ob_low = round(ob["l"], dec)
         entry = round((ob_high + ob_low) / 2.0, dec)
-        sl = round(ob_low - max(atr * 0.45, pip * 8), dec)
+        raw_sl = ob_low - max(atr * 0.45, pip * 8)
+        if is_day:
+            raw_sl = apply_atr_sl_padding("BUY", entry, raw_sl, atr, mult=0.5)
+        sl = round(raw_sl, dec)
         risk = max(entry - sl, pip * 6)
         be = round(entry + risk, dec)
         tp1 = round(entry + risk * 2.0, dec)
@@ -348,7 +400,10 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip):
         ob_high = round(ob["h"], dec)
         ob_low = round(min(ob["o"], ob["c"]), dec)
         entry = round((ob_high + ob_low) / 2.0, dec)
-        sl = round(ob_high + max(atr * 0.45, pip * 8), dec)
+        raw_sl = ob_high + max(atr * 0.45, pip * 8)
+        if is_day:
+            raw_sl = apply_atr_sl_padding("SELL", entry, raw_sl, atr, mult=0.5)
+        sl = round(raw_sl, dec)
         risk = max(sl - entry, pip * 6)
         be = round(entry - risk, dec)
         tp1 = round(entry - risk * 2.0, dec)
@@ -444,11 +499,17 @@ def main():
     now_unix = int(time.time())
     now_bot_str = datetime.now(BOT_TZ).strftime("%Y-%m-%d %H:%M BOT")
 
-    active_state = load_json_file(ACTIVE_STATE_FILE, {"swing": {}, "day": {}})
+    active_state = load_json_file(ACTIVE_STATE_FILE, {"swing": {}, "day": {}, "cooldowns": {}})
     if not isinstance(active_state, dict):
-        active_state = {"swing": {}, "day": {}}
+        active_state = {"swing": {}, "day": {}, "cooldowns": {}}
     active_state.setdefault("swing", {})
     active_state.setdefault("day", {})
+    active_state.setdefault("cooldowns", {})
+
+    alerts_sent = load_json_file(ALERTS_SENT_FILE, {"sent": {}})
+    if not isinstance(alerts_sent, dict):
+        alerts_sent = {"sent": {}}
+    alerts_sent.setdefault("sent", {})
 
     swing_streaks = ensure_weekly_streaks_reset(load_json_file(SWING_STREAKS_FILE, {}))
     day_streaks = ensure_weekly_streaks_reset(load_json_file(DAY_STREAKS_FILE, {}))
@@ -507,7 +568,6 @@ def main():
         hi20 = max(x["h"] for x in c_1d[-20:])
         lo20 = min(x["l"] for x in c_1d[-20:])
 
-        # 1) AUDITAR SEÑAL SWING CONGELADA
         locked_swing = active_state["swing"].get(sym)
         if locked_swing:
             status_sw, locked_swing, hit_ts_sw = evaluate_locked_signal_on_candles(
@@ -517,12 +577,13 @@ def main():
                 swing_streaks = record_streak_outcome(
                     swing_streaks, locked_swing, status_sw, hit_ts_sw or now_unix
                 )
+                if status_sw == "LOSS":
+                    active_state["cooldowns"][f"SWING_{sym}_{locked_swing['direction']}"] = now_unix + 4 * 3600
                 active_state["swing"].pop(sym, None)
                 locked_swing = None
             else:
                 active_state["swing"][sym] = locked_swing
 
-        # 2) AUDITAR SEÑAL ULTRÓN DAY CONGELADA
         locked_day = active_state["day"].get(sym)
         if locked_day:
             status_dy, locked_day, hit_ts_dy = evaluate_locked_signal_on_candles(
@@ -532,6 +593,8 @@ def main():
                 day_streaks = record_streak_outcome(
                     day_streaks, locked_day, status_dy, hit_ts_dy or now_unix
                 )
+                if status_dy == "LOSS":
+                    active_state["cooldowns"][f"DAY_{sym}_{locked_day['direction']}"] = now_unix + 3 * 3600
                 active_state["day"].pop(sym, None)
                 locked_day = None
             else:
@@ -637,8 +700,10 @@ def main():
             }
             ob_high, ob_low = l_sw["ob_high"], l_sw["ob_low"]
         else:
-            z_sw = detect_smc_zone(item["candles_4h"], chart_bias, price, item["atr_d"], dec, pip) if alignment != "OPPOSED" else None
-            if z_sw and z_sw["has_valid"]:
+            z_sw = detect_smc_zone(item["candles_4h"], chart_bias, price, item["atr_d"], dec, pip, is_day=False) if alignment != "OPPOSED" else None
+            cd_key_sw = f"SWING_{sym}_{z_sw['direction']}" if z_sw else ""
+            in_cd_sw = bool(cd_key_sw and int(active_state["cooldowns"].get(cd_key_sw, 0)) > now_unix)
+            if z_sw and z_sw["has_valid"] and not in_cd_sw and has_post_touch_reaction(item["candles_4h"], z_sw["direction"], z_sw["entry"]):
                 has_valid_ob = True
                 near_entry = z_sw["near_entry"]
                 run_away = z_sw["run_away"]
@@ -727,8 +792,10 @@ def main():
                 "news_alert": news_banner
             }
         else:
-            z_dy = detect_smc_zone(item["c_15m"], chart_bias, price, item["atr_15m"], dec, pip) if alignment != "OPPOSED" else None
-            if z_dy and z_dy["has_valid"]:
+            z_dy = detect_smc_zone(item["c_15m"], chart_bias, price, item["atr_15m"], dec, pip, is_day=True) if alignment != "OPPOSED" else None
+            cd_key_dy = f"DAY_{sym}_{z_dy['direction']}" if z_dy else ""
+            in_cd_dy = bool(cd_key_dy and int(active_state["cooldowns"].get(cd_key_dy, 0)) > now_unix)
+            if z_dy and z_dy["has_valid"] and not in_cd_dy and has_post_touch_reaction(item["c_15m"], z_dy["direction"], z_dy["entry"]):
                 dy_tag = f"REENTRADA CAMINO A TP1 {'COMPRA' if z_dy['direction']=='BUY' else 'VENTA'} OB + FVG (15M)"
                 dy_disp_tag = f"{dy_tag} · ⚠️ NOTICIA HOY" if has_high_news else dy_tag
                 dy_wp = 93 if alignment == "ALIGNED" else 84
@@ -776,6 +843,21 @@ def main():
                     "news_alert": news_banner
                 }
 
+        active_ref = l_sw or l_dy
+        rev_alert, rev_msg = detect_trend_reversal_alert(
+            active_ref,
+            ccy_scores.get(base_c, 0.0),
+            ccy_scores.get(quote_c, 0.0),
+            item["candles_4h"] if l_sw else item["c_15m"],
+            price,
+            threshold=0.25
+        )
+        if rev_alert and active_ref:
+            alert_key = f"rev_{sym}_{active_ref.get('direction')}_{active_ref.get('created_at', 0)}"
+            if alert_key not in alerts_sent["sent"]:
+                send_ntfy(f"{sym} | {rev_msg} — Evalúa cerrar o proteger en BE.")
+                alerts_sent["sent"][alert_key] = now_unix
+
         win_prob = (91 if alignment == "ALIGNED" else 80) if has_valid_ob else 55
         weekly_turns = detect_weekly_turns(item["c_1w"], price, dec, pip)
         caution_reasons = []
@@ -797,6 +879,8 @@ def main():
             "has_valid_ob": has_valid_ob,
             "near_entry": near_entry,
             "run_away": run_away,
+            "reversal_alert": rev_alert,
+            "reversal_msg": rev_msg,
             "ob_high": ob_high,
             "ob_low": ob_low,
             "created_at": created_at,
@@ -899,6 +983,7 @@ def main():
     save_json_file(ACTIVE_STATE_FILE, active_state)
     save_json_file(SWING_STREAKS_FILE, swing_streaks)
     save_json_file(DAY_STREAKS_FILE, day_streaks)
+    save_json_file(ALERTS_SENT_FILE, alerts_sent)
     save_json_file("data.json", out_data)
     print(f"OK LATICCE actualizado: {now_bot_str} | Swing: {swing_streaks['wins']}W/{swing_streaks['losses']}L | Day: {day_streaks['wins']}W/{day_streaks['losses']}L")
 
