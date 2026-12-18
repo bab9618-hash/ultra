@@ -277,6 +277,8 @@
         <button type="button" onclick="openUltronZoom()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-200 font-bold text-xs">⛶ AMPLIAR GRÁFICO</button>
       </div>
 
+      <div id="pu-reversal-banner" class="hidden rounded-xl px-4 py-2.5 bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-mono font-bold"></div>
+
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
           <span>ESTADO OPERATIVO DE ACTIVOS:</span>
@@ -464,6 +466,12 @@
         return `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">🟡 A ${pips} pips de ENT</span>`;
       }
       return `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">📏 A ${pips} pips de ENT</span>`;
+    }
+
+    function renderReversalBannerHtml(asset, contextLabel = '') {
+      if (!asset || !asset.reversal_alert || !asset.reversal_msg) return '';
+      const ctx = contextLabel ? `${contextLabel} · ` : '';
+      return `<div class="rounded-xl px-3 py-2 bg-amber-500/20 border border-amber-400 text-amber-200 text-[11px] font-bold flex items-center gap-2"><span>⚠️</span><span>${ctx}${asset.reversal_msg} · Señal congelada: evalúa proteger en BE o cerrar.</span></div>`;
     }
 
     (function initBootNeuralNet() {
@@ -889,6 +897,7 @@
         const pip = asset ? asset.pip : 0.0001;
         const livePrice = asset ? Number(asset.price).toFixed(dec) : '--';
         const distBadge = asset ? formatEntryDistanceBadge(asset.price, p.entry, pip) : '';
+        const revBanner = renderReversalBannerHtml(asset, p.mode === 'DAY' ? 'DAY' : 'SWING');
         const isBuy = p.direction === 'BUY';
         const modeBadge = p.mode === 'DAY' ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-bold">⚡ ULTRÓN DAY</span>' : '<span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/50 text-indigo-300 text-[10px] font-bold">🌊 SWING</span>';
         const dirBadge = isBuy ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">COMPRA</span>' : '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold text-[10px]">VENTA</span>';
@@ -900,6 +909,7 @@
               <span class="text-xs font-bold text-amber-300">ACT: ${livePrice}</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">${distBadge}</div>
+            ${revBanner}
             <div class="text-[11px] text-sky-200 font-bold">${p.signal_tag || 'OPERACIÓN FIJADA'}</div>
             <div class="grid grid-cols-4 gap-1.5 bg-[#091830] rounded-lg p-2 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${Number(p.entry).toFixed(dec)}</div></div>
@@ -1055,7 +1065,8 @@
       if (agentKey === 'ultron') {
         const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
         const fp = a.institutional_footprint || {};
-        return `${a.symbol} cotiza en ${a.price} (${a.economy_short}). ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. ${a.confluence.verdict_title}.`;
+        const revTxt = a.reversal_alert ? ` Atención: ${a.reversal_msg}.` : '';
+        return `${a.symbol} cotiza en ${a.price} (${a.economy_short}). ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. ${a.confluence.verdict_title}.${revTxt}`;
       }
       if (agentKey === 'friday') {
         return `Academia LATICCE actualizada con 28 módulos (incluyendo 5 módulos de Macro Experto: Consenso Fed, Crédito Corporativo IA, Yield Spreads, Reporte COT y Liquidez Neta/Gamma) en aula externa con narración de audio. Has completado ${completedLessons.length} de 28.`;
@@ -1166,8 +1177,9 @@
       const flChip = fl.liquidity_regime ? `<span class="text-cyan-300 font-bold">🌊 ${fl.liquidity_regime} · ${fl.risk_regime || ''}</span>` : '';
       const items = data.assets.map(a => {
         const cls = a.chg_day >= 0 ? 'text-emerald-400' : 'text-red-400';
+        const revTag = a.reversal_alert ? '⚠️' : '';
         const tag = a.has_valid_ob ? (a.run_away ? '⚡DAY' : '💎') : '';
-        return `<span onclick="openAssetInUltron('${a.symbol}')" class="cursor-pointer hover:text-white">${tag}${a.symbol} <strong class="${cls}">${a.price}</strong></span>`;
+        return `<span onclick="openAssetInUltron('${a.symbol}')" class="cursor-pointer hover:text-white">${revTag}${tag}${a.symbol} <strong class="${cls}">${a.price}</strong></span>`;
       }).join('<span class="text-blue-900">•</span>');
       const fullStrip = flChip ? `${flChip}<span class="text-blue-900">•</span>${items}` : items;
       track.innerHTML = fullStrip + '<span class="text-blue-900">•</span>' + fullStrip;
@@ -1213,6 +1225,7 @@
         const dirBadge = !a.has_valid_ob ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">ESPERAR</span>` : (isBuy ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">COMPRA</span>` : `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">VENTA</span>`);
         const alignBadge = a.confluence.alignment === 'ALIGNED' ? `<span class="text-emerald-400 font-bold">✔ VAN JUNTOS</span>` : (a.confluence.alignment === 'OPPOSED' ? `<span class="text-rose-400 font-bold">⛔ CHOCAN</span>` : `<span class="text-slate-400">● NEUTRAL</span>`);
         const cautionBadge = (a.has_valid_ob && a.caution_reasons && a.caution_reasons.length) ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">⚠️ CON PRECAUCIÓN</span>` : '';
+        const revBanner = renderReversalBannerHtml(a, 'JARVIS');
         const createdTimeBo = a.created_bo || formatBoliviaFromUnix(a.created_at, '');
         const createdChip = a.has_valid_ob && createdTimeBo ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">🕒 ${createdTimeBo}</span>` : '';
         const distBadge = a.has_valid_ob ? formatEntryDistanceBadge(a.price, a.setup.entry, a.pip) : '';
@@ -1230,13 +1243,14 @@
           </div>` : '';
 
         return `
-          <div class="hud-panel rounded-2xl p-4 space-y-3 ${isPinnedSwing ? 'border-emerald-400/75' : (a.has_valid_ob ? 'border-sky-500/40' : 'opacity-85')}">
+          <div class="hud-panel rounded-2xl p-4 space-y-3 ${a.reversal_alert ? 'border-amber-400/80' : (isPinnedSwing ? 'border-emerald-400/75' : (a.has_valid_ob ? 'border-sky-500/40' : 'opacity-85'))}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong>${dirBadge}<span class="text-xs font-bold text-cyan-300">${a.win_prob}%</span></div>
               <div class="text-xs font-bold text-amber-300">${a.price}</div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">${strengthHtml}</div>
             <div class="flex flex-wrap items-center gap-2 text-[11px]">${alignBadge}${cautionBadge}${createdChip}${distBadge}</div>
+            ${revBanner}
             <div class="text-xs font-bold ${a.has_valid_ob ? 'text-sky-300' : 'text-slate-400'}">${a.confluence.verdict_title} · ${a.setup.signal_tag}</div>
             <div class="grid grid-cols-4 gap-2 bg-[#061021] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${a.setup.entry}</div></div>
@@ -1273,6 +1287,7 @@
         const isPinnedDay = Boolean(getPinnedRecord(a.symbol, 'DAY'));
         const dayCreatedBo = d.created_bo || formatBoliviaFromUnix(d.created_at, '');
         const distBadge = formatEntryDistanceBadge(a.price, d.entry, a.pip);
+        const revBanner = renderReversalBannerHtml(a, 'ULTRÓN DAY');
         const strengthHtml = formatCurrencyStrengthBadges(a.economy_short);
         const whyOpen = Boolean(openDayWhyPanels[a.symbol]);
         const fp = a.institutional_footprint || {};
@@ -1284,7 +1299,7 @@
           </div>` : '';
 
         return `
-          <div class="bg-[#061021] border ${isPinnedDay ? 'border-emerald-400/80' : (a.run_away ? 'border-amber-400/70' : 'border-cyan-500/40')} rounded-2xl p-4 space-y-3">
+          <div class="bg-[#061021] border ${a.reversal_alert ? 'border-amber-400' : (isPinnedDay ? 'border-emerald-400/80' : (a.run_away ? 'border-amber-400/70' : 'border-cyan-500/40'))} rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2"><strong class="font-hud text-base text-white">${a.symbol}</strong><span class="px-2 py-0.5 rounded ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'} font-bold">${isBuy ? 'COMPRA' : 'VENTA'}</span><span class="text-xs text-cyan-300 font-bold">${d.win_prob}%</span></div>
               <span class="text-xs font-bold text-amber-300">${a.price}</span>
@@ -1295,6 +1310,7 @@
               ${dayCreatedBo ? `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">🕒 ${dayCreatedBo}</span>` : ''}
               ${distBadge}
             </div>
+            ${revBanner}
             <div class="grid grid-cols-4 gap-2 bg-[#091830] rounded-xl p-2.5 text-center text-[11px]">
               <div><div class="text-[9px] text-sky-400">ENT</div><div class="font-bold text-white">${d.entry}</div></div>
               <div><div class="text-[9px] text-red-400">SL</div><div class="font-bold text-red-400">${d.sl}</div></div>
@@ -1504,6 +1520,17 @@
       if (!data || !data.assets) return;
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       if (!a) return;
+
+      const revEl = document.getElementById('pu-reversal-banner');
+      if (revEl) {
+        if (a.reversal_alert && a.reversal_msg) {
+          revEl.classList.remove('hidden');
+          revEl.textContent = `⚠️ ${a.reversal_msg} · Señal congelada: evalúa proteger en BE o cerrar.`;
+        } else {
+          revEl.classList.add('hidden');
+          revEl.textContent = '';
+        }
+      }
 
       const eff = getEffectiveLevels(a);
       updatePinButtonUI();
@@ -1908,10 +1935,10 @@
       const brief = data.brief || {};
       const scores = (data.currency_strength && data.currency_strength.scores) || {};
       const labels = (data.currency_strength && data.currency_strength.labels) || {};
-      const topSwing = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6).map(a => `${a.symbol} (${a.setup.direction}, ${a.win_prob}%, ENT ${a.setup.entry}, SL ${a.setup.sl}, BE ${a.setup.be}, TP1 ${a.setup.tp1}, ${a.economy_short})`).join(' | ');
+      const topSwing = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6).map(a => `${a.symbol} (${a.setup.direction}, ${a.win_prob}%, ENT ${a.setup.entry}, SL ${a.setup.sl}, BE ${a.setup.be}, TP1 ${a.setup.tp1}, ${a.economy_short}${a.reversal_alert ? ', ALERTA_REVERSION' : ''})`).join(' | ');
       const topDay = (data.assets || []).filter(a => a.intraday_setup && a.intraday_setup.has_valid).slice(0, 5).map(a => `${a.symbol} (${a.intraday_setup.direction}, ${a.intraday_setup.win_prob}%, ENT ${a.intraday_setup.entry}, SL ${a.intraday_setup.sl}, TP1 ${a.intraday_setup.tp1})`).join(' | ');
       const curAsset = (data.assets || []).find(a => a.symbol === selectedSymbol);
-      const curStr = curAsset ? `Activo seleccionado: ${curAsset.symbol} @ ${curAsset.price}, sesgo ${curAsset.chart_bias}, ${curAsset.confluence.verdict_title}, ENT ${curAsset.setup.entry}, SL ${curAsset.setup.sl}, BE ${curAsset.setup.be}, TP1 ${curAsset.setup.tp1}, TP2 ${curAsset.setup.tp2}.` : '';
+      const curStr = curAsset ? `Activo seleccionado: ${curAsset.symbol} @ ${curAsset.price}, sesgo ${curAsset.chart_bias}, ${curAsset.confluence.verdict_title}, ENT ${curAsset.setup.entry}, SL ${curAsset.setup.sl}, BE ${curAsset.setup.be}, TP1 ${curAsset.setup.tp1}, TP2 ${curAsset.setup.tp2}${curAsset.reversal_alert ? ` | ALERTA: ${curAsset.reversal_msg}` : ''}.` : '';
       const sw = data.streaks || {};
       const dy = data.day_streaks || {};
       return [
@@ -2019,7 +2046,8 @@
         const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
         if (asset) {
           const fp = asset.institutional_footprint || {};
-          typeDialogue(`${asset.symbol} (${asset.economy_short}): ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. Entrada ${asset.setup.entry}, Stop ${asset.setup.sl}, BE ${asset.setup.be}, TP1 ${asset.setup.tp1}.`, true);
+          const revTxt = asset.reversal_alert ? ` Atención: ${asset.reversal_msg}.` : '';
+          typeDialogue(`${asset.symbol} (${asset.economy_short}): ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. Entrada ${asset.setup.entry}, Stop ${asset.setup.sl}, BE ${asset.setup.be}, TP1 ${asset.setup.tp1}.${revTxt}`, true);
           return;
         }
       }
