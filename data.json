@@ -1,34 +1,34 @@
 {
-  "updated_ts": 1797608059,
-  "last_updated": "2026-12-18 11:34 BOT",
-  "last_updated_utc": "2026-12-18 15:34 UTC",
+  "updated_ts": 1797608731,
+  "last_updated": "2026-12-18 11:45 BOT",
+  "last_updated_utc": "2026-12-18 15:45 UTC",
   "brief": {
-    "dxy": 106.34,
+    "dxy": 106.4,
     "us10y": 4.98,
-    "headline": "DXY 106.34 (+0.27%) · US10Y 4.98% · Noticias fuertes hoy: 3",
-    "summary": "Líder actual: AUD (+5.51) · Más débil: EUR (-2.19). Señales activas auditadas hasta TP1 o Stop."
+    "headline": "DXY 106.4 (+0.33%) · US10Y 4.98% · Noticias fuertes hoy: 3",
+    "summary": "Líder actual: AUD (+5.97) · Más débil: EUR (-2.58). Señales activas auditadas hasta TP1 o Stop."
   },
   "institutional_flow": {
     "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
     "liquidity_detail": "Sin drenaje agresivo de bonos: los fondos rotan de forma selectiva por diferencial de tasas.",
     "risk_regime": "RISK-ON (APETITO POR RIESGO)",
     "risk_detail": "Rotación hacia AUD mientras se distribuye EUR.",
-    "net_positioning": "Acumulación neta en AUD (+5.51) · Distribución neta en EUR (-2.19).",
+    "net_positioning": "Acumulación neta en AUD (+5.97) · Distribución neta en EUR (-2.58).",
     "smt_alerts": []
   },
   "currency_strength": {
     "scores": {
-      "USD": -0.55,
-      "EUR": -2.19,
-      "GBP": -1.99,
-      "JPY": -0.58,
-      "CHF": 0.42,
-      "CAD": -0.13,
-      "AUD": 5.51,
-      "NZD": 1.65
+      "USD": -0.38,
+      "EUR": -2.58,
+      "GBP": -2.05,
+      "JPY": -0.64,
+      "CHF": 0.26,
+      "CAD": -0.21,
+      "AUD": 5.97,
+      "NZD": 1.8
     },
     "labels": {
-      "USD": "DEBIL",
+      "USD": "NEUTRAL",
       "EUR": "DEBIL",
       "GBP": "DEBIL",
       "JPY": "DEBIL",
@@ -40,15 +40,15 @@
   },
   "focus_pick": {
     "primary": {
-      "symbol": "EURAUD",
+      "symbol": "EURUSD",
       "dir_label": "VENTA",
       "probability": 91,
       "signal_tag": "🔒 ACTIVA · VENTA OB + FVG (4H)",
-      "entry": 1.66392,
-      "sl": 1.67036,
-      "tp1": 1.65104,
-      "created_at": 1797580835,
-      "created_bo": "18/12 04:00 BOT",
+      "entry": 1.07591,
+      "sl": 1.08096,
+      "tp1": 1.06581,
+      "created_at": 1797388017,
+      "created_bo": "15/12 22:26 BOT",
       "has_high_news": false,
       "news_alert": ""
     }
@@ -56,14 +56,27 @@
   "streaks": {
     "week_start_ts": 1797246000,
     "reset_at": "2026-12-14 07:00 BOT",
-    "wins": 21,
+    "wins": 22,
     "losses": 24,
-    "win_rate": 47,
-    "current_streak": 1,
+    "win_rate": 48,
+    "current_streak": 2,
     "streak_type": "WIN",
     "best_win_streak": 4,
     "skipped_no_entry": 0,
     "records": [
+      {
+        "sig_id": "EURNZD_SELL_2.00862_1797420740",
+        "symbol": "EURNZD",
+        "signal_tag": "VENTA OB + FVG (4H)",
+        "direction": "SELL",
+        "entry": 2.00862,
+        "sl": 2.01505,
+        "tp1": 1.99576,
+        "outcome": "WIN",
+        "status_label": "✅ TP1 GANADA",
+        "closed_at": 1797608736,
+        "date": "18/12 11:45 BOT"
+      },
       {
         "sig_id": "EURCAD_SELL_1.55177_1797428009",
         "symbol": "EURCAD",
@@ -4827,12 +4840,12 @@
   "assets": [
     {
       "symbol": "XAUUSD",
-      "price": 3654.8,
-      "chg_day": -2.14,
+      "price": 3653.7,
+      "chg_day": -2.17,
       "decimals": 2,
       "pip": 0.1,
-      "economy_short": "XAU (NEUTRAL) vs USD (DEBIL)",
-      "macro_bias": "ALCISTA",
+      "economy_short": "XAU (NEUTRAL) vs USD (NEUTRAL)",
+      "macro_bias": "NEUTRAL",
       "chart_bias": "BAJISTA",
       "win_prob": 80,
       "has_valid_ob": true,
@@ -4845,13 +4858,11 @@
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
-      "caution_reasons": [
-        "Macro y gráfico en direcciones opuestas"
-      ],
-      "macro_reason": "Fuerza relativa XAU (+0.00) frente a USD (-0.55).",
+      "caution_reasons": [],
+      "macro_reason": "Fuerza relativa XAU (+0.00) frente a USD (-0.38).",
       "confluence": {
-        "alignment": "OPPOSED",
-        "verdict_title": "MACRO VS GRÁFICO CHOCAN"
+        "alignment": "NEUTRAL",
+        "verdict_title": "SESGO BAJISTA"
       },
       "swing_potential": {
         "active": false
@@ -4888,8 +4899,21 @@
         "news_alert": ""
       },
       "intraday_setup": {
-        "has_valid": false,
-        "signal_tag": "SIN ZONA INTRADAY",
+        "has_valid": true,
+        "tf": "15M",
+        "direction": "SELL",
+        "signal_tag": "REENTRADA CAMINO A TP1 VENTA OB + FVG (15M)",
+        "entry": 3654.0,
+        "sl": 3659.05,
+        "be": 3648.95,
+        "tp1": 3643.9,
+        "tp2": 3636.32,
+        "ob_high": 3655.3,
+        "ob_low": 3652.7,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
+        "win_prob": 84,
+        "is_reentry": true,
         "has_news": false,
         "news_alert": ""
       },
@@ -4899,7 +4923,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 3881.2,
         "inner_body": 3783.3,
-        "dist_pips": 2264,
+        "dist_pips": 2275,
         "date": "07/12 01:00 BOT"
       },
       "weekly_turns": [
@@ -4909,7 +4933,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 3881.2,
           "inner_body": 3783.3,
-          "dist_pips": 2264,
+          "dist_pips": 2275,
           "date": "07/12 01:00 BOT"
         }
       ],
@@ -5105,11 +5129,11 @@
             "c": 3734.60009765625
           },
           {
-            "t": 1797607454,
+            "t": 1797608128,
             "o": 3717.5,
             "h": 3731.800048828125,
             "l": 3644.199951171875,
-            "c": 3654.800048828125
+            "c": 3653.699951171875
           }
         ],
         "1d": [
@@ -5496,7 +5520,7 @@
             "o": 3717.5,
             "h": 3731.800048828125,
             "l": 3644.199951171875,
-            "c": 3654.800048828125
+            "c": 3653.699951171875
           }
         ],
         "4h": [
@@ -5916,9 +5940,9 @@
           {
             "t": 1797606000,
             "o": 3650.0,
-            "h": 3657.199951171875,
+            "h": 3657.60009765625,
             "l": 3644.199951171875,
-            "c": 3655.10009765625
+            "c": 3653.699951171875
           }
         ],
         "1h": [
@@ -6366,26 +6390,19 @@
           {
             "t": 1797606000,
             "o": 3650.0,
-            "h": 3657.199951171875,
+            "h": 3657.60009765625,
             "l": 3644.199951171875,
-            "c": 3654.0
+            "c": 3654.10009765625
           },
           {
-            "t": 1797607458,
-            "o": 3655.10009765625,
-            "h": 3655.10009765625,
-            "l": 3655.10009765625,
-            "c": 3655.10009765625
+            "t": 1797608128,
+            "o": 3653.699951171875,
+            "h": 3653.699951171875,
+            "l": 3653.699951171875,
+            "c": 3653.699951171875
           }
         ],
         "15m": [
-          {
-            "t": 1797542100,
-            "o": 3718.800048828125,
-            "h": 3721.10009765625,
-            "l": 3718.800048828125,
-            "c": 3719.199951171875
-          },
           {
             "t": 1797543000,
             "o": 3719.5,
@@ -6858,33 +6875,40 @@
           {
             "t": 1797606900,
             "o": 3650.300048828125,
-            "h": 3657.199951171875,
+            "h": 3657.60009765625,
             "l": 3647.300048828125,
-            "c": 3654.0
+            "c": 3652.5
           },
           {
-            "t": 1797607454,
-            "o": 3654.800048828125,
-            "h": 3654.800048828125,
-            "l": 3654.800048828125,
-            "c": 3654.800048828125
+            "t": 1797607800,
+            "o": 3652.699951171875,
+            "h": 3655.300048828125,
+            "l": 3652.0,
+            "c": 3654.10009765625
+          },
+          {
+            "t": 1797608128,
+            "o": 3653.699951171875,
+            "h": 3653.699951171875,
+            "l": 3653.699951171875,
+            "c": 3653.699951171875
           }
         ]
       }
     },
     {
       "symbol": "EURUSD",
-      "price": 1.06792,
-      "chg_day": 0.07,
+      "price": 1.06724,
+      "chg_day": 0.01,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "EUR (DEBIL) vs USD (DEBIL)",
-      "macro_bias": "NEUTRAL",
+      "economy_short": "EUR (DEBIL) vs USD (NEUTRAL)",
+      "macro_bias": "BAJISTA",
       "chart_bias": "BAJISTA",
-      "win_prob": 80,
+      "win_prob": 91,
       "has_valid_ob": true,
       "near_entry": false,
-      "run_away": false,
+      "run_away": true,
       "ob_high": 1.07793,
       "ob_low": 1.07388,
       "created_at": 1797388017,
@@ -6893,13 +6917,13 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a USD (-0.55).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a USD (-0.38).",
       "confluence": {
-        "alignment": "NEUTRAL",
-        "verdict_title": "SESGO BAJISTA"
+        "alignment": "ALIGNED",
+        "verdict_title": "CONFLUENCIA BAJISTA"
       },
       "swing_potential": {
-        "active": false
+        "active": true
       },
       "institutional_footprint": {
         "chart_footprint": "Bloque Institucional 1.07388 - 1.07793",
@@ -6957,7 +6981,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.12701,
         "inner_body": 1.12291,
-        "dist_pips": 591,
+        "dist_pips": 598,
         "date": "18/10 19:00 BOT"
       },
       "weekly_turns": [
@@ -6967,7 +6991,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.12701,
           "inner_body": 1.12291,
-          "dist_pips": 591,
+          "dist_pips": 598,
           "date": "18/10 19:00 BOT"
         }
       ],
@@ -7163,11 +7187,11 @@
             "c": 1.0671675205230713
           },
           {
-            "t": 1797608022,
+            "t": 1797608682,
             "o": 1.0731916427612305,
             "h": 1.074806571006775,
-            "l": 1.0675777196884155,
-            "c": 1.0679197311401367
+            "l": 1.0672358274459839,
+            "c": 1.0672358274459839
           }
         ],
         "1d": [
@@ -7553,8 +7577,8 @@
             "t": 1797552000,
             "o": 1.0731916427612305,
             "h": 1.074806571006775,
-            "l": 1.0675777196884155,
-            "c": 1.0679197311401367
+            "l": 1.0672358274459839,
+            "c": 1.0672358274459839
           }
         ],
         "4h": [
@@ -7975,8 +7999,8 @@
             "t": 1797606000,
             "o": 1.0681477785110474,
             "h": 1.0687185525894165,
-            "l": 1.0675777196884155,
-            "c": 1.0679197311401367
+            "l": 1.0672358274459839,
+            "c": 1.0672358274459839
           }
         ],
         "1h": [
@@ -8425,15 +8449,15 @@
             "t": 1797606000,
             "o": 1.0681477785110474,
             "h": 1.0687185525894165,
-            "l": 1.0675777196884155,
-            "c": 1.0679197311401367
+            "l": 1.0673497915267944,
+            "c": 1.0673497915267944
           },
           {
-            "t": 1797608022,
-            "o": 1.0679197311401367,
-            "h": 1.0679197311401367,
-            "l": 1.0679197311401367,
-            "c": 1.0679197311401367
+            "t": 1797608682,
+            "o": 1.0672358274459839,
+            "h": 1.0672358274459839,
+            "l": 1.0672358274459839,
+            "c": 1.0672358274459839
           }
         ],
         "15m": [
@@ -8917,29 +8941,29 @@
             "t": 1797607800,
             "o": 1.0676915645599365,
             "h": 1.0679197311401367,
-            "l": 1.0676915645599365,
-            "c": 1.0679197311401367
+            "l": 1.0673497915267944,
+            "c": 1.0673497915267944
           },
           {
-            "t": 1797608022,
-            "o": 1.0679197311401367,
-            "h": 1.0679197311401367,
-            "l": 1.0679197311401367,
-            "c": 1.0679197311401367
+            "t": 1797608682,
+            "o": 1.0672358274459839,
+            "h": 1.0672358274459839,
+            "l": 1.0672358274459839,
+            "c": 1.0672358274459839
           }
         ]
       }
     },
     {
       "symbol": "GBPUSD",
-      "price": 1.27701,
-      "chg_day": 0.08,
+      "price": 1.2766,
+      "chg_day": 0.04,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "GBP (DEBIL) vs USD (DEBIL)",
-      "macro_bias": "NEUTRAL",
+      "economy_short": "GBP (DEBIL) vs USD (NEUTRAL)",
+      "macro_bias": "BAJISTA",
       "chart_bias": "BAJISTA",
-      "win_prob": 80,
+      "win_prob": 91,
       "has_valid_ob": true,
       "near_entry": true,
       "run_away": false,
@@ -8951,13 +8975,13 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a USD (-0.55).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a USD (-0.38).",
       "confluence": {
-        "alignment": "NEUTRAL",
-        "verdict_title": "SESGO BAJISTA"
+        "alignment": "ALIGNED",
+        "verdict_title": "CONFLUENCIA BAJISTA"
       },
       "swing_potential": {
-        "active": false
+        "active": true
       },
       "institutional_footprint": {
         "chart_footprint": "Bloque Institucional 1.27774 - 1.28007",
@@ -9015,7 +9039,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.31432,
         "inner_body": 1.30953,
-        "dist_pips": 373,
+        "dist_pips": 377,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -9025,7 +9049,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.31432,
           "inner_body": 1.30953,
-          "dist_pips": 373,
+          "dist_pips": 377,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -9221,11 +9245,11 @@
             "c": 1.2760473489761353
           },
           {
-            "t": 1797608022,
+            "t": 1797608682,
             "o": 1.2790504693984985,
             "h": 1.2817391157150269,
-            "l": 1.2765848636627197,
-            "c": 1.2770087718963623
+            "l": 1.2765523195266724,
+            "c": 1.2766011953353882
           }
         ],
         "1d": [
@@ -9611,8 +9635,8 @@
             "t": 1797552000,
             "o": 1.2790504693984985,
             "h": 1.2817391157150269,
-            "l": 1.2765848636627197,
-            "c": 1.2770087718963623
+            "l": 1.2765523195266724,
+            "c": 1.2766011953353882
           }
         ],
         "4h": [
@@ -10033,8 +10057,8 @@
             "t": 1797606000,
             "o": 1.2776939868927002,
             "h": 1.2780042886734009,
-            "l": 1.2768783569335938,
-            "c": 1.2770087718963623
+            "l": 1.2765523195266724,
+            "c": 1.2766011953353882
           }
         ],
         "1h": [
@@ -10483,15 +10507,15 @@
             "t": 1797606000,
             "o": 1.2776939868927002,
             "h": 1.2780042886734009,
-            "l": 1.2768783569335938,
-            "c": 1.2769761085510254
+            "l": 1.2765523195266724,
+            "c": 1.2765848636627197
           },
           {
-            "t": 1797608022,
-            "o": 1.2770087718963623,
-            "h": 1.2770087718963623,
-            "l": 1.2770087718963623,
-            "c": 1.2770087718963623
+            "t": 1797608682,
+            "o": 1.2766011953353882,
+            "h": 1.2766011953353882,
+            "l": 1.2766011953353882,
+            "c": 1.2766011953353882
           }
         ],
         "15m": [
@@ -10975,29 +10999,29 @@
             "t": 1797607800,
             "o": 1.2769109010696411,
             "h": 1.2770576477050781,
-            "l": 1.2769109010696411,
-            "c": 1.2769761085510254
+            "l": 1.2765523195266724,
+            "c": 1.2765848636627197
           },
           {
-            "t": 1797608022,
-            "o": 1.2770087718963623,
-            "h": 1.2770087718963623,
-            "l": 1.2770087718963623,
-            "c": 1.2770087718963623
+            "t": 1797608682,
+            "o": 1.2766011953353882,
+            "h": 1.2766011953353882,
+            "l": 1.2766011953353882,
+            "c": 1.2766011953353882
           }
         ]
       }
     },
     {
       "symbol": "USDJPY",
-      "price": 161.733,
-      "chg_day": -0.25,
+      "price": 161.76,
+      "chg_day": -0.24,
       "decimals": 3,
       "pip": 0.01,
-      "economy_short": "USD (DEBIL) vs JPY (DEBIL)",
-      "macro_bias": "NEUTRAL",
+      "economy_short": "USD (NEUTRAL) vs JPY (DEBIL)",
+      "macro_bias": "ALCISTA",
       "chart_bias": "ALCISTA",
-      "win_prob": 80,
+      "win_prob": 91,
       "has_valid_ob": true,
       "near_entry": true,
       "run_away": false,
@@ -11042,13 +11066,13 @@
       "caution_reasons": [
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO"
       ],
-      "macro_reason": "Fuerza relativa USD (-0.55) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa USD (-0.38) frente a JPY (-0.64).",
       "confluence": {
-        "alignment": "NEUTRAL",
-        "verdict_title": "SESGO ALCISTA"
+        "alignment": "ALIGNED",
+        "verdict_title": "CONFLUENCIA ALCISTA"
       },
       "swing_potential": {
-        "active": false
+        "active": true
       },
       "institutional_footprint": {
         "chart_footprint": "Bloque Institucional 161.04 - 161.962",
@@ -11106,7 +11130,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 158.54,
         "inner_body": 158.939,
-        "dist_pips": 319,
+        "dist_pips": 322,
         "date": "22/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -11116,7 +11140,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 158.54,
           "inner_body": 158.939,
-          "dist_pips": 319,
+          "dist_pips": 322,
           "date": "22/11 20:00 BOT"
         }
       ],
@@ -11312,11 +11336,11 @@
             "c": 162.1439971923828
           },
           {
-            "t": 1797608059,
+            "t": 1797608731,
             "o": 161.47799682617188,
-            "h": 161.76400756835938,
+            "h": 161.77200317382812,
             "l": 160.7740020751953,
-            "c": 161.73199462890625
+            "c": 161.75999450683594
           }
         ],
         "1d": [
@@ -11701,9 +11725,9 @@
           {
             "t": 1797552000,
             "o": 161.47799682617188,
-            "h": 161.76400756835938,
+            "h": 161.77200317382812,
             "l": 160.7740020751953,
-            "c": 161.73300170898438
+            "c": 161.75999450683594
           }
         ],
         "4h": [
@@ -12123,9 +12147,9 @@
           {
             "t": 1797602400,
             "o": 161.6540069580078,
-            "h": 161.76400756835938,
+            "h": 161.77099609375,
             "l": 161.57000732421875,
-            "c": 161.73199462890625
+            "c": 161.75999450683594
           }
         ],
         "1h": [
@@ -12573,16 +12597,16 @@
           {
             "t": 1797606000,
             "o": 161.6999969482422,
-            "h": 161.76400756835938,
+            "h": 161.77099609375,
             "l": 161.6790008544922,
-            "c": 161.718994140625
+            "c": 161.76100158691406
           },
           {
-            "t": 1797608059,
-            "o": 161.73199462890625,
-            "h": 161.73199462890625,
-            "l": 161.73199462890625,
-            "c": 161.73199462890625
+            "t": 1797608731,
+            "o": 161.75999450683594,
+            "h": 161.75999450683594,
+            "l": 161.75999450683594,
+            "c": 161.75999450683594
           }
         ],
         "15m": [
@@ -13065,28 +13089,28 @@
           {
             "t": 1797607800,
             "o": 161.74400329589844,
-            "h": 161.76400756835938,
+            "h": 161.77099609375,
             "l": 161.697998046875,
-            "c": 161.718994140625
+            "c": 161.76100158691406
           },
           {
-            "t": 1797608059,
-            "o": 161.73300170898438,
-            "h": 161.73300170898438,
-            "l": 161.73300170898438,
-            "c": 161.73300170898438
+            "t": 1797608731,
+            "o": 161.75999450683594,
+            "h": 161.75999450683594,
+            "l": 161.75999450683594,
+            "c": 161.75999450683594
           }
         ]
       }
     },
     {
       "symbol": "USDCHF",
-      "price": 0.86953,
-      "chg_day": -0.36,
+      "price": 0.86986,
+      "chg_day": -0.32,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "USD (DEBIL) vs CHF (NEUTRAL)",
-      "macro_bias": "BAJISTA",
+      "economy_short": "USD (NEUTRAL) vs CHF (NEUTRAL)",
+      "macro_bias": "NEUTRAL",
       "chart_bias": "ALCISTA",
       "win_prob": 80,
       "has_valid_ob": true,
@@ -13099,13 +13123,11 @@
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
-      "caution_reasons": [
-        "Macro y gráfico en direcciones opuestas"
-      ],
-      "macro_reason": "Fuerza relativa USD (-0.55) frente a CHF (+0.42).",
+      "caution_reasons": [],
+      "macro_reason": "Fuerza relativa USD (-0.38) frente a CHF (+0.26).",
       "confluence": {
-        "alignment": "OPPOSED",
-        "verdict_title": "MACRO VS GRÁFICO CHOCAN"
+        "alignment": "NEUTRAL",
+        "verdict_title": "SESGO ALCISTA"
       },
       "swing_potential": {
         "active": false
@@ -13142,8 +13164,21 @@
         "news_alert": ""
       },
       "intraday_setup": {
-        "has_valid": false,
-        "signal_tag": "SIN ZONA INTRADAY",
+        "has_valid": true,
+        "tf": "15M",
+        "direction": "BUY",
+        "signal_tag": "REENTRADA CAMINO A TP1 COMPRA OB + FVG (15M)",
+        "entry": 0.86969,
+        "sl": 0.86859,
+        "be": 0.87079,
+        "tp1": 0.87189,
+        "tp2": 0.87354,
+        "ob_high": 0.86998,
+        "ob_low": 0.86939,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
+        "win_prob": 84,
+        "is_reentry": true,
         "has_news": false,
         "news_alert": ""
       },
@@ -13153,7 +13188,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 0.82858,
         "inner_body": 0.83661,
-        "dist_pips": 410,
+        "dist_pips": 413,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -13163,7 +13198,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 0.82858,
           "inner_body": 0.83661,
-          "dist_pips": 410,
+          "dist_pips": 413,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -13359,11 +13394,11 @@
             "c": 0.8726300001144409
           },
           {
-            "t": 1797608060,
+            "t": 1797608732,
             "o": 0.8665599822998047,
-            "h": 0.8700399994850159,
+            "h": 0.8702700138092041,
             "l": 0.8647800087928772,
-            "c": 0.8695200085639954
+            "c": 0.8698599934577942
           }
         ],
         "1d": [
@@ -13748,9 +13783,9 @@
           {
             "t": 1797552000,
             "o": 0.8665599822998047,
-            "h": 0.8700399994850159,
+            "h": 0.8702700138092041,
             "l": 0.8647800087928772,
-            "c": 0.8695300221443176
+            "c": 0.8698599934577942
           }
         ],
         "4h": [
@@ -14170,9 +14205,9 @@
           {
             "t": 1797606000,
             "o": 0.8696200251579285,
-            "h": 0.8700399994850159,
+            "h": 0.8702700138092041,
             "l": 0.8689900040626526,
-            "c": 0.8695200085639954
+            "c": 0.8698599934577942
           }
         ],
         "1h": [
@@ -14620,16 +14655,16 @@
           {
             "t": 1797606000,
             "o": 0.8696200251579285,
-            "h": 0.8700399994850159,
+            "h": 0.8702700138092041,
             "l": 0.8689900040626526,
-            "c": 0.8694700002670288
+            "c": 0.8698800206184387
           },
           {
-            "t": 1797608060,
-            "o": 0.8695200085639954,
-            "h": 0.8695200085639954,
-            "l": 0.8695200085639954,
-            "c": 0.8695200085639954
+            "t": 1797608732,
+            "o": 0.8698599934577942,
+            "h": 0.8698599934577942,
+            "l": 0.8698599934577942,
+            "c": 0.8698599934577942
           }
         ],
         "15m": [
@@ -15112,28 +15147,28 @@
           {
             "t": 1797607800,
             "o": 0.869979977607727,
-            "h": 0.8700199723243713,
+            "h": 0.8702700138092041,
             "l": 0.8693900108337402,
-            "c": 0.8694700002670288
+            "c": 0.8698800206184387
           },
           {
-            "t": 1797608059,
-            "o": 0.8695300221443176,
-            "h": 0.8695300221443176,
-            "l": 0.8695300221443176,
-            "c": 0.8695300221443176
+            "t": 1797608732,
+            "o": 0.8698599934577942,
+            "h": 0.8698599934577942,
+            "l": 0.8698599934577942,
+            "c": 0.8698599934577942
           }
         ]
       }
     },
     {
       "symbol": "USDCAD",
-      "price": 1.44355,
-      "chg_day": -0.31,
+      "price": 1.44381,
+      "chg_day": -0.29,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "USD (DEBIL) vs CAD (NEUTRAL)",
-      "macro_bias": "BAJISTA",
+      "economy_short": "USD (NEUTRAL) vs CAD (NEUTRAL)",
+      "macro_bias": "NEUTRAL",
       "chart_bias": "ALCISTA",
       "win_prob": 80,
       "has_valid_ob": true,
@@ -15146,13 +15181,11 @@
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
-      "caution_reasons": [
-        "Macro y gráfico en direcciones opuestas"
-      ],
-      "macro_reason": "Fuerza relativa USD (-0.55) frente a CAD (-0.13).",
+      "caution_reasons": [],
+      "macro_reason": "Fuerza relativa USD (-0.38) frente a CAD (-0.21).",
       "confluence": {
-        "alignment": "OPPOSED",
-        "verdict_title": "MACRO VS GRÁFICO CHOCAN"
+        "alignment": "NEUTRAL",
+        "verdict_title": "SESGO ALCISTA"
       },
       "swing_potential": {
         "active": false
@@ -15213,7 +15246,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 1.41796,
         "inner_body": 1.4237,
-        "dist_pips": 256,
+        "dist_pips": 258,
         "date": "06/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -15223,7 +15256,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 1.41796,
           "inner_body": 1.4237,
-          "dist_pips": 256,
+          "dist_pips": 258,
           "date": "06/12 20:00 BOT"
         }
       ],
@@ -15419,11 +15452,11 @@
             "c": 1.4480799436569214
           },
           {
-            "t": 1797608059,
+            "t": 1797608731,
             "o": 1.4437400102615356,
             "h": 1.445039987564087,
             "l": 1.4404000043869019,
-            "c": 1.44350004196167
+            "c": 1.4437600374221802
           }
         ],
         "1d": [
@@ -15810,7 +15843,7 @@
             "o": 1.4437400102615356,
             "h": 1.445039987564087,
             "l": 1.4404000043869019,
-            "c": 1.4435499906539917
+            "c": 1.4437600374221802
           }
         ],
         "4h": [
@@ -16225,14 +16258,14 @@
             "o": 1.4444400072097778,
             "h": 1.445039987564087,
             "l": 1.4420000314712524,
-            "c": 1.4431999921798706
+            "c": 1.4437099695205688
           },
           {
-            "t": 1797608060,
-            "o": 1.4435499906539917,
-            "h": 1.4435499906539917,
-            "l": 1.4435499906539917,
-            "c": 1.4435499906539917
+            "t": 1797608731,
+            "o": 1.4437600374221802,
+            "h": 1.4437600374221802,
+            "l": 1.4437600374221802,
+            "c": 1.4437600374221802
           }
         ],
         "1h": [
@@ -16682,14 +16715,14 @@
             "o": 1.4443800449371338,
             "h": 1.4444999694824219,
             "l": 1.4420000314712524,
-            "c": 1.4431999921798706
+            "c": 1.4437099695205688
           },
           {
-            "t": 1797608060,
-            "o": 1.4435499906539917,
-            "h": 1.4435499906539917,
-            "l": 1.4435499906539917,
-            "c": 1.4435499906539917
+            "t": 1797608731,
+            "o": 1.4437600374221802,
+            "h": 1.4437600374221802,
+            "l": 1.4437600374221802,
+            "c": 1.4437600374221802
           }
         ],
         "15m": [
@@ -17172,44 +17205,44 @@
           {
             "t": 1797607800,
             "o": 1.4431099891662598,
-            "h": 1.4435399770736694,
+            "h": 1.4443000555038452,
             "l": 1.4427000284194946,
-            "c": 1.4431999921798706
+            "c": 1.4437099695205688
           },
           {
-            "t": 1797608060,
-            "o": 1.4435499906539917,
-            "h": 1.4435499906539917,
-            "l": 1.4435499906539917,
-            "c": 1.4435499906539917
+            "t": 1797608732,
+            "o": 1.443809986114502,
+            "h": 1.443809986114502,
+            "l": 1.443809986114502,
+            "c": 1.443809986114502
           }
         ]
       }
     },
     {
       "symbol": "AUDUSD",
-      "price": 0.64587,
-      "chg_day": 1.04,
+      "price": 0.64608,
+      "chg_day": 1.07,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "AUD (FUERTE) vs USD (DEBIL)",
+      "economy_short": "AUD (FUERTE) vs USD (NEUTRAL)",
       "macro_bias": "ALCISTA",
       "chart_bias": "BAJISTA",
       "win_prob": 55,
       "has_valid_ob": false,
       "near_entry": false,
       "run_away": false,
-      "ob_high": 0.6475,
-      "ob_low": 0.64424,
-      "created_at": 1797608059,
-      "created_bo": "18/12 11:34 BOT",
+      "ob_high": 0.64771,
+      "ob_low": 0.64445,
+      "created_at": 1797608731,
+      "created_bo": "18/12 11:45 BOT",
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa AUD (+5.51) frente a USD (-0.55).",
+      "macro_reason": "Fuerza relativa AUD (+5.97) frente a USD (-0.38).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -17218,7 +17251,7 @@
         "active": false
       },
       "institutional_footprint": {
-        "chart_footprint": "Bloque Institucional 0.64424 - 0.6475",
+        "chart_footprint": "Bloque Institucional 0.64445 - 0.64771",
         "fund_flow": "Flujo neto favorece USD",
         "equilibrium_zone": "Zona Prima",
         "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
@@ -17236,15 +17269,15 @@
       "setup": {
         "direction": "SELL",
         "signal_tag": "ESPERANDO BLOQUE LIMPIO",
-        "entry": 0.64587,
-        "sl": 0.65237,
-        "be": 0.63937,
-        "tp1": 0.63286,
-        "tp2": 0.62636,
-        "ob_high": 0.6475,
-        "ob_low": 0.64424,
-        "created_at": 1797608059,
-        "created_bo": "18/12 11:34 BOT",
+        "entry": 0.64608,
+        "sl": 0.65258,
+        "be": 0.63958,
+        "tp1": 0.63307,
+        "tp2": 0.62657,
+        "ob_high": 0.64771,
+        "ob_low": 0.64445,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
         "has_news": false,
         "news_alert": ""
       },
@@ -17260,7 +17293,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 0.66807,
         "inner_body": 0.66436,
-        "dist_pips": 222,
+        "dist_pips": 220,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -17270,7 +17303,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 0.66807,
           "inner_body": 0.66436,
-          "dist_pips": 222,
+          "dist_pips": 220,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -17466,11 +17499,11 @@
             "c": 0.639210045337677
           },
           {
-            "t": 1797608022,
+            "t": 1797608622,
             "o": 0.6447868943214417,
             "h": 0.6480461359024048,
             "l": 0.6446622014045715,
-            "c": 0.6458696722984314
+            "c": 0.64607834815979
           }
         ],
         "1d": [
@@ -17857,7 +17890,7 @@
             "o": 0.6447868943214417,
             "h": 0.6480461359024048,
             "l": 0.6446622014045715,
-            "c": 0.6458696722984314
+            "c": 0.64607834815979
           }
         ],
         "4h": [
@@ -18272,14 +18305,14 @@
             "o": 0.6470397710800171,
             "h": 0.6474168300628662,
             "l": 0.6457028388977051,
-            "c": 0.6459531188011169
+            "c": 0.6459113955497742
           },
           {
-            "t": 1797608022,
-            "o": 0.6458696722984314,
-            "h": 0.6458696722984314,
-            "l": 0.6458696722984314,
-            "c": 0.6458696722984314
+            "t": 1797608622,
+            "o": 0.64607834815979,
+            "h": 0.64607834815979,
+            "l": 0.64607834815979,
+            "c": 0.64607834815979
           }
         ],
         "1h": [
@@ -18729,14 +18762,14 @@
             "o": 0.6458696722984314,
             "h": 0.6464541554450989,
             "l": 0.6457028388977051,
-            "c": 0.6459531188011169
+            "c": 0.6459113955497742
           },
           {
-            "t": 1797608022,
-            "o": 0.6458696722984314,
-            "h": 0.6458696722984314,
-            "l": 0.6458696722984314,
-            "c": 0.6458696722984314
+            "t": 1797608622,
+            "o": 0.64607834815979,
+            "h": 0.64607834815979,
+            "l": 0.64607834815979,
+            "c": 0.64607834815979
           }
         ],
         "15m": [
@@ -19219,44 +19252,44 @@
           {
             "t": 1797607800,
             "o": 0.6459531188011169,
-            "h": 0.6459531188011169,
-            "l": 0.6459531188011169,
-            "c": 0.6459531188011169
+            "h": 0.6460365653038025,
+            "l": 0.6458696722984314,
+            "c": 0.6459113955497742
           },
           {
-            "t": 1797608022,
-            "o": 0.6458696722984314,
-            "h": 0.6458696722984314,
-            "l": 0.6458696722984314,
-            "c": 0.6458696722984314
+            "t": 1797608622,
+            "o": 0.64607834815979,
+            "h": 0.64607834815979,
+            "l": 0.64607834815979,
+            "c": 0.64607834815979
           }
         ]
       }
     },
     {
       "symbol": "NZDUSD",
-      "price": 0.53465,
+      "price": 0.53467,
       "chg_day": 0.58,
       "decimals": 5,
       "pip": 0.0001,
-      "economy_short": "NZD (FUERTE) vs USD (DEBIL)",
+      "economy_short": "NZD (FUERTE) vs USD (NEUTRAL)",
       "macro_bias": "ALCISTA",
       "chart_bias": "BAJISTA",
       "win_prob": 55,
       "has_valid_ob": false,
       "near_entry": false,
       "run_away": false,
-      "ob_high": 0.53589,
-      "ob_low": 0.53341,
-      "created_at": 1797608059,
-      "created_bo": "18/12 11:34 BOT",
+      "ob_high": 0.53591,
+      "ob_low": 0.53343,
+      "created_at": 1797608731,
+      "created_bo": "18/12 11:45 BOT",
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa NZD (+1.65) frente a USD (-0.55).",
+      "macro_reason": "Fuerza relativa NZD (+1.80) frente a USD (-0.38).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -19265,7 +19298,7 @@
         "active": false
       },
       "institutional_footprint": {
-        "chart_footprint": "Bloque Institucional 0.53341 - 0.53589",
+        "chart_footprint": "Bloque Institucional 0.53343 - 0.53591",
         "fund_flow": "Flujo neto favorece USD",
         "equilibrium_zone": "Zona Prima",
         "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
@@ -19283,15 +19316,15 @@
       "setup": {
         "direction": "SELL",
         "signal_tag": "ESPERANDO BLOQUE LIMPIO",
-        "entry": 0.53465,
-        "sl": 0.5396,
-        "be": 0.5297,
-        "tp1": 0.52476,
-        "tp2": 0.51981,
-        "ob_high": 0.53589,
-        "ob_low": 0.53341,
-        "created_at": 1797608059,
-        "created_bo": "18/12 11:34 BOT",
+        "entry": 0.53467,
+        "sl": 0.53962,
+        "be": 0.52972,
+        "tp1": 0.52478,
+        "tp2": 0.51983,
+        "ob_high": 0.53591,
+        "ob_low": 0.53343,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
         "has_news": false,
         "news_alert": ""
       },
@@ -19513,11 +19546,11 @@
             "c": 0.5315812230110168
           },
           {
-            "t": 1797608022,
+            "t": 1797608622,
             "o": 0.5349310040473938,
             "h": 0.5366822481155396,
             "l": 0.534273624420166,
-            "c": 0.5346450209617615
+            "c": 0.5346735715866089
           }
         ],
         "1d": [
@@ -19904,7 +19937,7 @@
             "o": 0.5349310040473938,
             "h": 0.5366822481155396,
             "l": 0.534273624420166,
-            "c": 0.5346450209617615
+            "c": 0.5346735715866089
           }
         ],
         "4h": [
@@ -20319,14 +20352,14 @@
             "o": 0.5356473326683044,
             "h": 0.5361930131912231,
             "l": 0.534273624420166,
-            "c": 0.5346735715866089
+            "c": 0.5345592498779297
           },
           {
-            "t": 1797608022,
-            "o": 0.5346450209617615,
-            "h": 0.5346450209617615,
-            "l": 0.5346450209617615,
-            "c": 0.5346450209617615
+            "t": 1797608622,
+            "o": 0.5346735715866089,
+            "h": 0.5346735715866089,
+            "l": 0.5346735715866089,
+            "c": 0.5346735715866089
           }
         ],
         "1h": [
@@ -20776,14 +20809,14 @@
             "o": 0.5343307256698608,
             "h": 0.5351313948631287,
             "l": 0.5343307256698608,
-            "c": 0.5346735715866089
+            "c": 0.5345592498779297
           },
           {
-            "t": 1797608022,
-            "o": 0.5346450209617615,
-            "h": 0.5346450209617615,
-            "l": 0.5346450209617615,
-            "c": 0.5346450209617615
+            "t": 1797608622,
+            "o": 0.5346735715866089,
+            "h": 0.5346735715866089,
+            "l": 0.5346735715866089,
+            "c": 0.5346735715866089
           }
         ],
         "15m": [
@@ -21267,23 +21300,23 @@
             "t": 1797607800,
             "o": 0.5346735715866089,
             "h": 0.5346735715866089,
-            "l": 0.5346735715866089,
-            "c": 0.5346735715866089
+            "l": 0.5345020890235901,
+            "c": 0.5345592498779297
           },
           {
-            "t": 1797608022,
-            "o": 0.5346450209617615,
-            "h": 0.5346450209617615,
-            "l": 0.5346450209617615,
-            "c": 0.5346450209617615
+            "t": 1797608622,
+            "o": 0.5346735715866089,
+            "h": 0.5346735715866089,
+            "l": 0.5346735715866089,
+            "c": 0.5346735715866089
           }
         ]
       }
     },
     {
       "symbol": "EURJPY",
-      "price": 172.666,
-      "chg_day": -0.21,
+      "price": 172.597,
+      "chg_day": -0.25,
       "decimals": 3,
       "pip": 0.01,
       "economy_short": "EUR (DEBIL) vs JPY (DEBIL)",
@@ -21334,7 +21367,7 @@
       "caution_reasons": [
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO"
       ],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "NEUTRAL",
         "verdict_title": "SESGO BAJISTA"
@@ -21352,7 +21385,7 @@
       "tf_bias": {
         "weekly": "BAJISTA",
         "daily": "BAJISTA",
-        "h4": "NEUTRAL"
+        "h4": "BAJISTA"
       },
       "volatility": {
         "atr_units": 103,
@@ -21398,7 +21431,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 175.469,
         "inner_body": 174.416,
-        "dist_pips": 280,
+        "dist_pips": 287,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -21408,7 +21441,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 175.469,
           "inner_body": 174.416,
-          "dist_pips": 280,
+          "dist_pips": 287,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -21604,11 +21637,11 @@
             "c": 173.031005859375
           },
           {
-            "t": 1797608060,
+            "t": 1797608733,
             "o": 173.197998046875,
             "h": 173.36599731445312,
             "l": 172.5780029296875,
-            "c": 172.66600036621094
+            "c": 172.5970001220703
           }
         ],
         "1d": [
@@ -21995,7 +22028,7 @@
             "o": 173.197998046875,
             "h": 173.36599731445312,
             "l": 172.5780029296875,
-            "c": 172.66600036621094
+            "c": 172.5970001220703
           }
         ],
         "4h": [
@@ -22417,7 +22450,7 @@
             "o": 172.63600158691406,
             "h": 172.77999877929688,
             "l": 172.5780029296875,
-            "c": 172.66600036621094
+            "c": 172.60499572753906
           }
         ],
         "1h": [
@@ -22867,14 +22900,14 @@
             "o": 172.63600158691406,
             "h": 172.77999877929688,
             "l": 172.5780029296875,
-            "c": 172.65899658203125
+            "c": 172.60000610351562
           },
           {
-            "t": 1797608061,
-            "o": 172.66600036621094,
-            "h": 172.66600036621094,
-            "l": 172.66600036621094,
-            "c": 172.66600036621094
+            "t": 1797608732,
+            "o": 172.60499572753906,
+            "h": 172.60499572753906,
+            "l": 172.60499572753906,
+            "c": 172.60499572753906
           }
         ],
         "15m": [
@@ -23358,22 +23391,22 @@
             "t": 1797607800,
             "o": 172.6269989013672,
             "h": 172.67100524902344,
-            "l": 172.61199951171875,
-            "c": 172.65899658203125
+            "l": 172.58599853515625,
+            "c": 172.60000610351562
           },
           {
-            "t": 1797608061,
-            "o": 172.66600036621094,
-            "h": 172.66600036621094,
-            "l": 172.66600036621094,
-            "c": 172.66600036621094
+            "t": 1797608733,
+            "o": 172.5970001220703,
+            "h": 172.5970001220703,
+            "l": 172.5970001220703,
+            "c": 172.5970001220703
           }
         ]
       }
     },
     {
       "symbol": "GBPJPY",
-      "price": 206.514,
+      "price": 206.522,
       "chg_day": -0.18,
       "decimals": 3,
       "pip": 0.01,
@@ -23425,7 +23458,7 @@
       "caution_reasons": [
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO"
       ],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "NEUTRAL",
         "verdict_title": "SESGO BAJISTA"
@@ -23489,7 +23522,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 210.404,
         "inner_body": 208.924,
-        "dist_pips": 389,
+        "dist_pips": 388,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -23499,7 +23532,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 210.404,
           "inner_body": 208.924,
-          "dist_pips": 389,
+          "dist_pips": 388,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -23695,11 +23728,11 @@
             "c": 206.8939971923828
           },
           {
-            "t": 1797608061,
+            "t": 1797608734,
             "o": 206.22799682617188,
             "h": 207.0019989013672,
             "l": 205.80999755859375,
-            "c": 206.51400756835938
+            "c": 206.52200317382812
           }
         ],
         "1d": [
@@ -24086,7 +24119,7 @@
             "o": 206.22799682617188,
             "h": 207.0019989013672,
             "l": 205.80999755859375,
-            "c": 206.51400756835938
+            "c": 206.52200317382812
           }
         ],
         "4h": [
@@ -24507,8 +24540,8 @@
             "t": 1797606000,
             "o": 206.48699951171875,
             "h": 206.677001953125,
-            "l": 206.46299743652344,
-            "c": 206.51400756835938
+            "l": 206.4530029296875,
+            "c": 206.52200317382812
           }
         ],
         "1h": [
@@ -24957,15 +24990,15 @@
             "t": 1797606000,
             "o": 206.48699951171875,
             "h": 206.677001953125,
-            "l": 206.46299743652344,
-            "c": 206.51100158691406
+            "l": 206.4530029296875,
+            "c": 206.4949951171875
           },
           {
-            "t": 1797608061,
-            "o": 206.51400756835938,
-            "h": 206.51400756835938,
-            "l": 206.51400756835938,
-            "c": 206.51400756835938
+            "t": 1797608734,
+            "o": 206.52200317382812,
+            "h": 206.52200317382812,
+            "l": 206.52200317382812,
+            "c": 206.52200317382812
           }
         ],
         "15m": [
@@ -25449,23 +25482,23 @@
             "t": 1797607800,
             "o": 206.4980010986328,
             "h": 206.55799865722656,
-            "l": 206.46600341796875,
-            "c": 206.51100158691406
+            "l": 206.4530029296875,
+            "c": 206.4949951171875
           },
           {
-            "t": 1797608061,
-            "o": 206.51400756835938,
-            "h": 206.51400756835938,
-            "l": 206.51400756835938,
-            "c": 206.51400756835938
+            "t": 1797608734,
+            "o": 206.52200317382812,
+            "h": 206.52200317382812,
+            "l": 206.52200317382812,
+            "c": 206.52200317382812
           }
         ]
       }
     },
     {
       "symbol": "AUDJPY",
-      "price": 104.425,
-      "chg_day": 0.76,
+      "price": 104.493,
+      "chg_day": 0.83,
       "decimals": 3,
       "pip": 0.01,
       "economy_short": "AUD (FUERTE) vs JPY (DEBIL)",
@@ -25517,7 +25550,7 @@
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO",
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa AUD (+5.51) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa AUD (+5.97) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -25568,7 +25601,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 107.151,
         "inner_body": 105.99,
-        "dist_pips": 273,
+        "dist_pips": 266,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -25578,7 +25611,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 107.151,
           "inner_body": 105.99,
-          "dist_pips": 273,
+          "dist_pips": 266,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -25774,11 +25807,11 @@
             "c": 103.63600158691406
           },
           {
-            "t": 1797608061,
+            "t": 1797608733,
             "o": 104.0250015258789,
             "h": 104.53600311279297,
             "l": 103.9219970703125,
-            "c": 104.42500305175781
+            "c": 104.49299621582031
           }
         ],
         "1d": [
@@ -26165,7 +26198,7 @@
             "o": 104.0250015258789,
             "h": 104.53600311279297,
             "l": 103.9219970703125,
-            "c": 104.42500305175781
+            "c": 104.49299621582031
           }
         ],
         "4h": [
@@ -26587,7 +26620,7 @@
             "o": 104.38800048828125,
             "h": 104.51200103759766,
             "l": 104.36000061035156,
-            "c": 104.42500305175781
+            "c": 104.49299621582031
           }
         ],
         "1h": [
@@ -27037,14 +27070,14 @@
             "o": 104.38800048828125,
             "h": 104.51200103759766,
             "l": 104.36000061035156,
-            "c": 104.41999816894531
+            "c": 104.4800033569336
           },
           {
-            "t": 1797608061,
-            "o": 104.42500305175781,
-            "h": 104.42500305175781,
-            "l": 104.42500305175781,
-            "c": 104.42500305175781
+            "t": 1797608733,
+            "o": 104.49299621582031,
+            "h": 104.49299621582031,
+            "l": 104.49299621582031,
+            "c": 104.49299621582031
           }
         ],
         "15m": [
@@ -27527,24 +27560,24 @@
           {
             "t": 1797607800,
             "o": 104.4520034790039,
-            "h": 104.46800231933594,
+            "h": 104.49299621582031,
             "l": 104.39399719238281,
-            "c": 104.41999816894531
+            "c": 104.4800033569336
           },
           {
-            "t": 1797608061,
-            "o": 104.42500305175781,
-            "h": 104.42500305175781,
-            "l": 104.42500305175781,
-            "c": 104.42500305175781
+            "t": 1797608733,
+            "o": 104.49299621582031,
+            "h": 104.49299621582031,
+            "l": 104.49299621582031,
+            "c": 104.49299621582031
           }
         ]
       }
     },
     {
       "symbol": "NZDJPY",
-      "price": 86.436,
-      "chg_day": 0.31,
+      "price": 86.464,
+      "chg_day": 0.34,
       "decimals": 3,
       "pip": 0.01,
       "economy_short": "NZD (FUERTE) vs JPY (DEBIL)",
@@ -27554,10 +27587,10 @@
       "has_valid_ob": false,
       "near_entry": false,
       "run_away": false,
-      "ob_high": 86.624,
-      "ob_low": 86.248,
-      "created_at": 1797608059,
-      "created_bo": "18/12 11:34 BOT",
+      "ob_high": 86.652,
+      "ob_low": 86.276,
+      "created_at": 1797608731,
+      "created_bo": "18/12 11:45 BOT",
       "has_high_news": true,
       "news_alert": "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO",
       "high_impact_news": [
@@ -27596,7 +27629,7 @@
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO",
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa NZD (+1.65) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa NZD (+1.80) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -27605,7 +27638,7 @@
         "active": false
       },
       "institutional_footprint": {
-        "chart_footprint": "Bloque Institucional 86.248 - 86.624",
+        "chart_footprint": "Bloque Institucional 86.276 - 86.652",
         "fund_flow": "Flujo neto favorece JPY",
         "equilibrium_zone": "Zona Prima",
         "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
@@ -27623,15 +27656,15 @@
       "setup": {
         "direction": "SELL",
         "signal_tag": "ESPERANDO BLOQUE LIMPIO · ⚠️ NOTICIA HOY",
-        "entry": 86.436,
-        "sl": 87.186,
-        "be": 85.686,
-        "tp1": 84.935,
-        "tp2": 84.185,
-        "ob_high": 86.624,
-        "ob_low": 86.248,
-        "created_at": 1797608059,
-        "created_bo": "18/12 11:34 BOT",
+        "entry": 86.464,
+        "sl": 87.214,
+        "be": 85.714,
+        "tp1": 84.963,
+        "tp2": 84.213,
+        "ob_high": 86.652,
+        "ob_low": 86.276,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
         "has_news": true,
         "news_alert": "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO"
       },
@@ -27647,7 +27680,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 87.705,
         "inner_body": 86.873,
-        "dist_pips": 127,
+        "dist_pips": 124,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -27657,7 +27690,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 87.705,
           "inner_body": 86.873,
-          "dist_pips": 127,
+          "dist_pips": 124,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -27853,11 +27886,11 @@
             "c": 86.16899871826172
           },
           {
-            "t": 1797608062,
+            "t": 1797608734,
             "o": 86.31700134277344,
             "h": 86.5989990234375,
             "l": 86.14700317382812,
-            "c": 86.43499755859375
+            "c": 86.46600341796875
           }
         ],
         "1d": [
@@ -28244,7 +28277,7 @@
             "o": 86.31700134277344,
             "h": 86.5989990234375,
             "l": 86.14700317382812,
-            "c": 86.43499755859375
+            "c": 86.46600341796875
           }
         ],
         "4h": [
@@ -28666,7 +28699,7 @@
             "o": 86.35399627685547,
             "h": 86.50700378417969,
             "l": 86.3280029296875,
-            "c": 86.43499755859375
+            "c": 86.46600341796875
           }
         ],
         "1h": [
@@ -29116,14 +29149,14 @@
             "o": 86.35399627685547,
             "h": 86.50700378417969,
             "l": 86.3280029296875,
-            "c": 86.43699645996094
+            "c": 86.45899963378906
           },
           {
-            "t": 1797608062,
-            "o": 86.43499755859375,
-            "h": 86.43499755859375,
-            "l": 86.43499755859375,
-            "c": 86.43499755859375
+            "t": 1797608734,
+            "o": 86.46600341796875,
+            "h": 86.46600341796875,
+            "l": 86.46600341796875,
+            "c": 86.46600341796875
           }
         ],
         "15m": [
@@ -29606,24 +29639,24 @@
           {
             "t": 1797607800,
             "o": 86.45600128173828,
-            "h": 86.46299743652344,
-            "l": 86.41999816894531,
-            "c": 86.43699645996094
+            "h": 86.46700286865234,
+            "l": 86.41799926757812,
+            "c": 86.45899963378906
           },
           {
-            "t": 1797608063,
-            "o": 86.43599700927734,
-            "h": 86.43599700927734,
-            "l": 86.43599700927734,
-            "c": 86.43599700927734
+            "t": 1797608735,
+            "o": 86.46399688720703,
+            "h": 86.46399688720703,
+            "l": 86.46399688720703,
+            "c": 86.46399688720703
           }
         ]
       }
     },
     {
       "symbol": "CADJPY",
-      "price": 112.037,
-      "chg_day": 0.05,
+      "price": 112.042,
+      "chg_day": 0.06,
       "decimals": 3,
       "pip": 0.01,
       "economy_short": "CAD (NEUTRAL) vs JPY (DEBIL)",
@@ -29675,7 +29708,7 @@
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO",
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa CAD (-0.13) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa CAD (-0.21) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -29932,7 +29965,7 @@
             "c": 111.97899627685547
           },
           {
-            "t": 1797608063,
+            "t": 1797608734,
             "o": 111.76699829101562,
             "h": 112.12200164794922,
             "l": 111.5459976196289,
@@ -30323,7 +30356,7 @@
             "o": 111.76699829101562,
             "h": 112.12200164794922,
             "l": 111.5459976196289,
-            "c": 112.03700256347656
+            "c": 112.03600311279297
           }
         ],
         "4h": [
@@ -30745,7 +30778,7 @@
             "o": 111.947998046875,
             "h": 112.12200164794922,
             "l": 111.94000244140625,
-            "c": 112.03700256347656
+            "c": 112.03600311279297
           }
         ],
         "1h": [
@@ -31195,14 +31228,14 @@
             "o": 111.947998046875,
             "h": 112.12200164794922,
             "l": 111.94000244140625,
-            "c": 112.03700256347656
+            "c": 112.04499816894531
           },
           {
-            "t": 1797608063,
-            "o": 112.03700256347656,
-            "h": 112.03700256347656,
-            "l": 112.03700256347656,
-            "c": 112.03700256347656
+            "t": 1797608734,
+            "o": 112.03600311279297,
+            "h": 112.03600311279297,
+            "l": 112.03600311279297,
+            "c": 112.03600311279297
           }
         ],
         "15m": [
@@ -31686,23 +31719,23 @@
             "t": 1797607800,
             "o": 112.07499694824219,
             "h": 112.08000183105469,
-            "l": 112.0270004272461,
-            "c": 112.03700256347656
+            "l": 111.98699951171875,
+            "c": 112.04499816894531
           },
           {
-            "t": 1797608063,
-            "o": 112.03700256347656,
-            "h": 112.03700256347656,
-            "l": 112.03700256347656,
-            "c": 112.03700256347656
+            "t": 1797608735,
+            "o": 112.04199981689453,
+            "h": 112.04199981689453,
+            "l": 112.04199981689453,
+            "c": 112.04199981689453
           }
         ]
       }
     },
     {
       "symbol": "CHFJPY",
-      "price": 185.978,
-      "chg_day": 0.1,
+      "price": 185.945,
+      "chg_day": 0.08,
       "decimals": 3,
       "pip": 0.01,
       "economy_short": "CHF (NEUTRAL) vs JPY (DEBIL)",
@@ -31754,7 +31787,7 @@
         "⚠️ NOTICIA FUERTE JPY: BOJ Policy Rate (22:53 BOT) (+2) · OPERAR CON CUIDADO",
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa CHF (+0.42) frente a JPY (-0.58).",
+      "macro_reason": "Fuerza relativa CHF (+0.26) frente a JPY (-0.64).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -31805,7 +31838,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 192.134,
         "inner_body": 190.673,
-        "dist_pips": 616,
+        "dist_pips": 619,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -31815,7 +31848,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 192.134,
           "inner_body": 190.673,
-          "dist_pips": 616,
+          "dist_pips": 619,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -32011,11 +32044,11 @@
             "c": 185.7910614013672
           },
           {
-            "t": 1797608063,
+            "t": 1797608734,
             "o": 185.927001953125,
             "h": 186.35299682617188,
             "l": 185.72300720214844,
-            "c": 185.97799682617188
+            "c": 185.94500732421875
           }
         ],
         "1d": [
@@ -32402,7 +32435,7 @@
             "o": 185.927001953125,
             "h": 186.35299682617188,
             "l": 185.72300720214844,
-            "c": 185.97799682617188
+            "c": 185.94500732421875
           }
         ],
         "4h": [
@@ -32823,8 +32856,8 @@
             "t": 1797606000,
             "o": 185.86199951171875,
             "h": 186.05299377441406,
-            "l": 185.86199951171875,
-            "c": 185.97900390625
+            "l": 185.83999633789062,
+            "c": 185.94500732421875
           }
         ],
         "1h": [
@@ -33273,15 +33306,15 @@
             "t": 1797606000,
             "o": 185.86199951171875,
             "h": 186.05299377441406,
-            "l": 185.86199951171875,
-            "c": 185.97999572753906
+            "l": 185.83999633789062,
+            "c": 185.94000244140625
           },
           {
-            "t": 1797608062,
-            "o": 185.97900390625,
-            "h": 185.97900390625,
-            "l": 185.97900390625,
-            "c": 185.97900390625
+            "t": 1797608734,
+            "o": 185.94500732421875,
+            "h": 185.94500732421875,
+            "l": 185.94500732421875,
+            "c": 185.94500732421875
           }
         ],
         "15m": [
@@ -33765,23 +33798,23 @@
             "t": 1797607800,
             "o": 185.89500427246094,
             "h": 185.99899291992188,
-            "l": 185.88999938964844,
-            "c": 185.97999572753906
+            "l": 185.83999633789062,
+            "c": 185.94000244140625
           },
           {
-            "t": 1797608063,
-            "o": 185.97799682617188,
-            "h": 185.97799682617188,
-            "l": 185.97799682617188,
-            "c": 185.97799682617188
+            "t": 1797608734,
+            "o": 185.94500732421875,
+            "h": 185.94500732421875,
+            "l": 185.94500732421875,
+            "c": 185.94500732421875
           }
         ]
       }
     },
     {
       "symbol": "EURGBP",
-      "price": 0.83606,
-      "chg_day": -0.03,
+      "price": 0.83569,
+      "chg_day": -0.07,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "EUR (DEBIL) vs GBP (DEBIL)",
@@ -33790,7 +33823,7 @@
       "win_prob": 80,
       "has_valid_ob": true,
       "near_entry": false,
-      "run_away": false,
+      "run_away": true,
       "ob_high": 0.84031,
       "ob_low": 0.83833,
       "created_at": 1797602442,
@@ -33799,7 +33832,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a GBP (-1.99).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a GBP (-2.05).",
       "confluence": {
         "alignment": "NEUTRAL",
         "verdict_title": "SESGO ALCISTA"
@@ -33815,7 +33848,7 @@
         "risk_regime": "RISK-ON"
       },
       "tf_bias": {
-        "weekly": "ALCISTA",
+        "weekly": "NEUTRAL",
         "daily": "ALCISTA",
         "h4": "BAJISTA"
       },
@@ -33863,7 +33896,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 0.82696,
         "inner_body": 0.8335,
-        "dist_pips": 91,
+        "dist_pips": 87,
         "date": "06/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -33873,7 +33906,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 0.82696,
           "inner_body": 0.8335,
-          "dist_pips": 91,
+          "dist_pips": 87,
           "date": "06/12 20:00 BOT"
         }
       ],
@@ -34069,11 +34102,11 @@
             "c": 0.8362799882888794
           },
           {
-            "t": 1797608063,
+            "t": 1797608735,
             "o": 0.8382300138473511,
             "h": 0.8392000198364258,
             "l": 0.8349499702453613,
-            "c": 0.8360599875450134
+            "c": 0.8356900215148926
           }
         ],
         "1d": [
@@ -34460,7 +34493,7 @@
             "o": 0.8382300138473511,
             "h": 0.8392000198364258,
             "l": 0.8349499702453613,
-            "c": 0.8360599875450134
+            "c": 0.8356900215148926
           }
         ],
         "4h": [
@@ -34882,7 +34915,7 @@
             "o": 0.835889995098114,
             "h": 0.83610999584198,
             "l": 0.8354700207710266,
-            "c": 0.8360599875450134
+            "c": 0.8356900215148926
           }
         ],
         "1h": [
@@ -35332,14 +35365,14 @@
             "o": 0.835889995098114,
             "h": 0.83610999584198,
             "l": 0.8354700207710266,
-            "c": 0.8360400199890137
+            "c": 0.8357899785041809
           },
           {
-            "t": 1797608063,
-            "o": 0.8360599875450134,
-            "h": 0.8360599875450134,
-            "l": 0.8360599875450134,
-            "c": 0.8360599875450134
+            "t": 1797608735,
+            "o": 0.8356900215148926,
+            "h": 0.8356900215148926,
+            "l": 0.8356900215148926,
+            "c": 0.8356900215148926
           }
         ],
         "15m": [
@@ -35823,23 +35856,23 @@
             "t": 1797607800,
             "o": 0.8359299898147583,
             "h": 0.83610999584198,
-            "l": 0.8358100056648254,
-            "c": 0.8360400199890137
+            "l": 0.8357399702072144,
+            "c": 0.8357899785041809
           },
           {
-            "t": 1797608064,
-            "o": 0.8360599875450134,
-            "h": 0.8360599875450134,
-            "l": 0.8360599875450134,
-            "c": 0.8360599875450134
+            "t": 1797608735,
+            "o": 0.8356900215148926,
+            "h": 0.8356900215148926,
+            "l": 0.8356900215148926,
+            "c": 0.8356900215148926
           }
         ]
       }
     },
     {
       "symbol": "EURAUD",
-      "price": 1.65344,
-      "chg_day": -0.95,
+      "price": 1.65162,
+      "chg_day": -1.06,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "EUR (DEBIL) vs AUD (FUERTE)",
@@ -35857,7 +35890,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a AUD (+5.51).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a AUD (+5.97).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -35874,11 +35907,11 @@
       },
       "tf_bias": {
         "weekly": "ALCISTA",
-        "daily": "NEUTRAL",
+        "daily": "BAJISTA",
         "h4": "BAJISTA"
       },
       "volatility": {
-        "atr_units": 126,
+        "atr_units": 127,
         "range20_units": 451
       },
       "setup": {
@@ -35921,7 +35954,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 1.5957,
         "inner_body": 1.6449,
-        "dist_pips": 577,
+        "dist_pips": 559,
         "date": "06/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -35931,7 +35964,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 1.5957,
           "inner_body": 1.6449,
-          "dist_pips": 577,
+          "dist_pips": 559,
           "date": "06/12 20:00 BOT"
         }
       ],
@@ -36127,11 +36160,11 @@
             "c": 1.6693799495697021
           },
           {
-            "t": 1797608063,
+            "t": 1797608735,
             "o": 1.6631699800491333,
             "h": 1.664870023727417,
-            "l": 1.652169942855835,
-            "c": 1.6533399820327759
+            "l": 1.651520013809204,
+            "c": 1.6516200304031372
           }
         ],
         "1d": [
@@ -36517,8 +36550,8 @@
             "t": 1797552000,
             "o": 1.6631699800491333,
             "h": 1.664870023727417,
-            "l": 1.652169942855835,
-            "c": 1.6533399820327759
+            "l": 1.651520013809204,
+            "c": 1.6516200304031372
           }
         ],
         "4h": [
@@ -36939,8 +36972,8 @@
             "t": 1797606000,
             "o": 1.653499960899353,
             "h": 1.6538599729537964,
-            "l": 1.652169942855835,
-            "c": 1.653439998626709
+            "l": 1.6516200304031372,
+            "c": 1.6516200304031372
           }
         ],
         "1h": [
@@ -37389,15 +37422,15 @@
             "t": 1797606000,
             "o": 1.653499960899353,
             "h": 1.6538599729537964,
-            "l": 1.652169942855835,
-            "c": 1.6534299850463867
+            "l": 1.651669979095459,
+            "c": 1.651919960975647
           },
           {
-            "t": 1797608064,
-            "o": 1.653439998626709,
-            "h": 1.653439998626709,
-            "l": 1.653439998626709,
-            "c": 1.653439998626709
+            "t": 1797608735,
+            "o": 1.6516200304031372,
+            "h": 1.6516200304031372,
+            "l": 1.6516200304031372,
+            "c": 1.6516200304031372
           }
         ],
         "15m": [
@@ -37881,50 +37914,50 @@
             "t": 1797607800,
             "o": 1.6526299715042114,
             "h": 1.6536999940872192,
-            "l": 1.652340054512024,
-            "c": 1.6534299850463867
+            "l": 1.651669979095459,
+            "c": 1.651919960975647
           },
           {
-            "t": 1797608064,
-            "o": 1.653439998626709,
-            "h": 1.653439998626709,
-            "l": 1.653439998626709,
-            "c": 1.653439998626709
+            "t": 1797608735,
+            "o": 1.6516200304031372,
+            "h": 1.6516200304031372,
+            "l": 1.6516200304031372,
+            "c": 1.6516200304031372
           }
         ]
       }
     },
     {
       "symbol": "EURNZD",
-      "price": 1.99716,
-      "chg_day": -0.5,
+      "price": 1.99568,
+      "chg_day": -0.58,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "EUR (DEBIL) vs NZD (FUERTE)",
       "macro_bias": "BAJISTA",
       "chart_bias": "BAJISTA",
-      "win_prob": 91,
-      "has_valid_ob": true,
+      "win_prob": 55,
+      "has_valid_ob": false,
       "near_entry": false,
       "run_away": false,
-      "ob_high": 2.01005,
-      "ob_low": 2.00719,
-      "created_at": 1797420740,
-      "created_bo": "16/12 07:32 BOT",
+      "ob_high": 1.99836,
+      "ob_low": 1.993,
+      "created_at": 1797608731,
+      "created_bo": "18/12 11:45 BOT",
       "has_high_news": false,
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a NZD (+1.65).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a NZD (+1.80).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
       },
       "swing_potential": {
-        "active": true
+        "active": false
       },
       "institutional_footprint": {
-        "chart_footprint": "Bloque Institucional 2.00719 - 2.01005",
+        "chart_footprint": "Bloque Institucional 1.993 - 1.99836",
         "fund_flow": "Flujo neto favorece NZD",
         "equilibrium_zone": "Zona Prima",
         "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
@@ -37941,16 +37974,16 @@
       },
       "setup": {
         "direction": "SELL",
-        "signal_tag": "🔒 ACTIVA · VENTA OB + FVG (4H)",
-        "entry": 2.00862,
-        "sl": 2.01505,
-        "be": 2.00219,
-        "tp1": 1.99576,
-        "tp2": 1.98612,
-        "ob_high": 2.01005,
-        "ob_low": 2.00719,
-        "created_at": 1797420740,
-        "created_bo": "16/12 07:32 BOT",
+        "signal_tag": "ESPERANDO BLOQUE LIMPIO",
+        "entry": 1.99568,
+        "sl": 2.0064,
+        "be": 1.98496,
+        "tp1": 1.97424,
+        "tp2": 1.96352,
+        "ob_high": 1.99836,
+        "ob_low": 1.993,
+        "created_at": 1797608731,
+        "created_bo": "18/12 11:45 BOT",
         "has_news": false,
         "news_alert": ""
       },
@@ -37979,7 +38012,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 1.99475,
         "inner_body": 2.0026,
-        "dist_pips": 24,
+        "dist_pips": 9,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -37989,7 +38022,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 1.99475,
           "inner_body": 2.0026,
-          "dist_pips": 24,
+          "dist_pips": 9,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -38185,11 +38218,11 @@
             "c": 2.0072500705718994
           },
           {
-            "t": 1797608063,
+            "t": 1797608736,
             "o": 2.005419969558716,
             "h": 2.00750994682312,
-            "l": 1.99576997756958,
-            "c": 1.9972100257873535
+            "l": 1.9955999851226807,
+            "c": 1.9956799745559692
           }
         ],
         "1d": [
@@ -38575,8 +38608,8 @@
             "t": 1797552000,
             "o": 2.005419969558716,
             "h": 2.00750994682312,
-            "l": 1.99576997756958,
-            "c": 1.9971599578857422
+            "l": 1.9955999851226807,
+            "c": 1.9956799745559692
           }
         ],
         "4h": [
@@ -38997,8 +39030,8 @@
             "t": 1797606000,
             "o": 1.997730016708374,
             "h": 1.9988499879837036,
-            "l": 1.9959700107574463,
-            "c": 1.9971599578857422
+            "l": 1.9956799745559692,
+            "c": 1.9956799745559692
           }
         ],
         "1h": [
@@ -39447,15 +39480,15 @@
             "t": 1797606000,
             "o": 1.997730016708374,
             "h": 1.9988499879837036,
-            "l": 1.9959700107574463,
-            "c": 1.9973200559616089
+            "l": 1.9958499670028687,
+            "c": 1.995959997177124
           },
           {
-            "t": 1797608064,
-            "o": 1.9971599578857422,
-            "h": 1.9971599578857422,
-            "l": 1.9971599578857422,
-            "c": 1.9971599578857422
+            "t": 1797608736,
+            "o": 1.9956799745559692,
+            "h": 1.9956799745559692,
+            "l": 1.9956799745559692,
+            "c": 1.9956799745559692
           }
         ],
         "15m": [
@@ -39938,24 +39971,24 @@
           {
             "t": 1797607800,
             "o": 1.9963099956512451,
-            "h": 1.9974499940872192,
-            "l": 1.9960600137710571,
-            "c": 1.9973200559616089
+            "h": 1.9974900484085083,
+            "l": 1.9958499670028687,
+            "c": 1.995959997177124
           },
           {
-            "t": 1797608064,
-            "o": 1.9971599578857422,
-            "h": 1.9971599578857422,
-            "l": 1.9971599578857422,
-            "c": 1.9971599578857422
+            "t": 1797608736,
+            "o": 1.9956799745559692,
+            "h": 1.9956799745559692,
+            "l": 1.9956799745559692,
+            "c": 1.9956799745559692
           }
         ]
       }
     },
     {
       "symbol": "EURCAD",
-      "price": 1.54104,
-      "chg_day": -0.26,
+      "price": 1.54032,
+      "chg_day": -0.3,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "EUR (DEBIL) vs CAD (NEUTRAL)",
@@ -39973,7 +40006,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a CAD (-0.13).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a CAD (-0.21).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -40016,7 +40049,7 @@
         "has_valid": true,
         "tf": "15M",
         "direction": "SELL",
-        "signal_tag": "REENTRADA CAMINO A TP1 VENTA OB + FVG (15M)",
+        "signal_tag": "🔒 ACTIVA · REENTRADA CAMINO A TP1 VENTA OB + FVG (15M)",
         "entry": 1.54061,
         "sl": 1.54187,
         "be": 1.53935,
@@ -40037,7 +40070,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.55652,
         "inner_body": 1.55,
-        "dist_pips": 155,
+        "dist_pips": 162,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -40047,7 +40080,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.55652,
           "inner_body": 1.55,
-          "dist_pips": 155,
+          "dist_pips": 162,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -40243,11 +40276,11 @@
             "c": 1.5449999570846558
           },
           {
-            "t": 1797608064,
+            "t": 1797608735,
             "o": 1.5483100414276123,
             "h": 1.549299955368042,
             "l": 1.5399399995803833,
-            "c": 1.5410399436950684
+            "c": 1.5403200387954712
           }
         ],
         "1d": [
@@ -40634,7 +40667,7 @@
             "o": 1.5483100414276123,
             "h": 1.549299955368042,
             "l": 1.5399399995803833,
-            "c": 1.5410399436950684
+            "c": 1.5403200387954712
           }
         ],
         "4h": [
@@ -41056,7 +41089,7 @@
             "o": 1.5418800115585327,
             "h": 1.5421600341796875,
             "l": 1.5399399995803833,
-            "c": 1.5410399436950684
+            "c": 1.5403200387954712
           }
         ],
         "1h": [
@@ -41506,14 +41539,14 @@
             "o": 1.5418800115585327,
             "h": 1.5421600341796875,
             "l": 1.5399399995803833,
-            "c": 1.5409899950027466
+            "c": 1.5403200387954712
           },
           {
-            "t": 1797608064,
-            "o": 1.5410399436950684,
-            "h": 1.5410399436950684,
-            "l": 1.5410399436950684,
-            "c": 1.5410399436950684
+            "t": 1797608735,
+            "o": 1.5403200387954712,
+            "h": 1.5403200387954712,
+            "l": 1.5403200387954712,
+            "c": 1.5403200387954712
           }
         ],
         "15m": [
@@ -41996,24 +42029,24 @@
           {
             "t": 1797607800,
             "o": 1.5401500463485718,
-            "h": 1.5410699844360352,
+            "h": 1.541159987449646,
             "l": 1.5400700569152832,
-            "c": 1.5409899950027466
+            "c": 1.5403200387954712
           },
           {
-            "t": 1797608064,
-            "o": 1.5410399436950684,
-            "h": 1.5410399436950684,
-            "l": 1.5410399436950684,
-            "c": 1.5410399436950684
+            "t": 1797608735,
+            "o": 1.5403200387954712,
+            "h": 1.5403200387954712,
+            "l": 1.5403200387954712,
+            "c": 1.5403200387954712
           }
         ]
       }
     },
     {
       "symbol": "EURCHF",
-      "price": 0.9283,
-      "chg_day": -0.31,
+      "price": 0.92812,
+      "chg_day": -0.33,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "EUR (DEBIL) vs CHF (NEUTRAL)",
@@ -42031,7 +42064,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa EUR (-2.19) frente a CHF (+0.42).",
+      "macro_reason": "Fuerza relativa EUR (-2.58) frente a CHF (+0.26).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -42095,7 +42128,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 0.90733,
         "inner_body": 0.9148,
-        "dist_pips": 210,
+        "dist_pips": 208,
         "date": "29/11 20:00 BOT"
       },
       "weekly_turns": [
@@ -42105,7 +42138,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 0.90733,
           "inner_body": 0.9148,
-          "dist_pips": 210,
+          "dist_pips": 208,
           "date": "29/11 20:00 BOT"
         }
       ],
@@ -42301,11 +42334,11 @@
             "c": 0.931190013885498
           },
           {
-            "t": 1797608064,
+            "t": 1797608735,
             "o": 0.9298200011253357,
             "h": 0.9305099844932556,
             "l": 0.9272199869155884,
-            "c": 0.9282900094985962
+            "c": 0.9281100034713745
           }
         ],
         "1d": [
@@ -42692,7 +42725,7 @@
             "o": 0.9298200011253357,
             "h": 0.9305099844932556,
             "l": 0.9272199869155884,
-            "c": 0.9282900094985962
+            "c": 0.9281100034713745
           }
         ],
         "4h": [
@@ -43114,7 +43147,7 @@
             "o": 0.9284800291061401,
             "h": 0.9287499785423279,
             "l": 0.92781001329422,
-            "c": 0.9282900094985962
+            "c": 0.9281100034713745
           }
         ],
         "1h": [
@@ -43564,14 +43597,14 @@
             "o": 0.9284800291061401,
             "h": 0.9287499785423279,
             "l": 0.92781001329422,
-            "c": 0.9282699823379517
+            "c": 0.9281299710273743
           },
           {
-            "t": 1797608064,
-            "o": 0.9282900094985962,
-            "h": 0.9282900094985962,
-            "l": 0.9282900094985962,
-            "c": 0.9282900094985962
+            "t": 1797608735,
+            "o": 0.9281100034713745,
+            "h": 0.9281100034713745,
+            "l": 0.9281100034713745,
+            "c": 0.9281100034713745
           }
         ],
         "15m": [
@@ -44054,24 +44087,24 @@
           {
             "t": 1797607800,
             "o": 0.9285100102424622,
-            "h": 0.9285200238227844,
+            "h": 0.9286999702453613,
             "l": 0.9278200268745422,
-            "c": 0.9282699823379517
+            "c": 0.9281299710273743
           },
           {
-            "t": 1797608065,
-            "o": 0.9283000230789185,
-            "h": 0.9283000230789185,
-            "l": 0.9283000230789185,
-            "c": 0.9283000230789185
+            "t": 1797608737,
+            "o": 0.9281200170516968,
+            "h": 0.9281200170516968,
+            "l": 0.9281200170516968,
+            "c": 0.9281200170516968
           }
         ]
       }
     },
     {
       "symbol": "GBPAUD",
-      "price": 1.97755,
-      "chg_day": -0.92,
+      "price": 1.97617,
+      "chg_day": -0.99,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "GBP (DEBIL) vs AUD (FUERTE)",
@@ -44089,7 +44122,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a AUD (+5.51).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a AUD (+5.97).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -44153,7 +44186,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 1.92329,
         "inner_body": 1.98011,
-        "dist_pips": 543,
+        "dist_pips": 529,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -44163,7 +44196,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 1.92329,
           "inner_body": 1.98011,
-          "dist_pips": 543,
+          "dist_pips": 529,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -44359,11 +44392,11 @@
             "c": 1.996000051498413
           },
           {
-            "t": 1797608064,
+            "t": 1797608736,
             "o": 1.9826799631118774,
             "h": 1.9846099615097046,
             "l": 1.9747099876403809,
-            "c": 1.9775300025939941
+            "c": 1.9762400388717651
           }
         ],
         "1d": [
@@ -44750,7 +44783,7 @@
             "o": 1.9826799631118774,
             "h": 1.9846099615097046,
             "l": 1.9747099876403809,
-            "c": 1.9775300025939941
+            "c": 1.9762400388717651
           }
         ],
         "4h": [
@@ -45165,14 +45198,14 @@
             "o": 1.9780800342559814,
             "h": 1.9812599420547485,
             "l": 1.9759999513626099,
-            "c": 1.9775199890136719
+            "c": 1.9762300252914429
           },
           {
-            "t": 1797608065,
-            "o": 1.9775500297546387,
-            "h": 1.9775500297546387,
-            "l": 1.9775500297546387,
-            "c": 1.9775500297546387
+            "t": 1797608736,
+            "o": 1.9762400388717651,
+            "h": 1.9762400388717651,
+            "l": 1.9762400388717651,
+            "c": 1.9762400388717651
           }
         ],
         "1h": [
@@ -45621,15 +45654,15 @@
             "t": 1797606000,
             "o": 1.9778200387954712,
             "h": 1.9786700010299683,
-            "l": 1.9766900539398193,
-            "c": 1.9775199890136719
+            "l": 1.9759999513626099,
+            "c": 1.9762300252914429
           },
           {
-            "t": 1797608065,
-            "o": 1.9775500297546387,
-            "h": 1.9775500297546387,
-            "l": 1.9775500297546387,
-            "c": 1.9775500297546387
+            "t": 1797608736,
+            "o": 1.9762400388717651,
+            "h": 1.9762400388717651,
+            "l": 1.9762400388717651,
+            "c": 1.9762400388717651
           }
         ],
         "15m": [
@@ -46113,23 +46146,23 @@
             "t": 1797607800,
             "o": 1.9769200086593628,
             "h": 1.9778499603271484,
-            "l": 1.9767299890518188,
-            "c": 1.9775199890136719
+            "l": 1.9759999513626099,
+            "c": 1.9762300252914429
           },
           {
-            "t": 1797608065,
-            "o": 1.9775500297546387,
-            "h": 1.9775500297546387,
-            "l": 1.9775500297546387,
-            "c": 1.9775500297546387
+            "t": 1797608737,
+            "o": 1.9761699438095093,
+            "h": 1.9761699438095093,
+            "l": 1.9761699438095093,
+            "c": 1.9761699438095093
           }
         ]
       }
     },
     {
       "symbol": "GBPNZD",
-      "price": 2.38897,
-      "chg_day": -0.47,
+      "price": 2.3882,
+      "chg_day": -0.5,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "GBP (DEBIL) vs NZD (FUERTE)",
@@ -46147,7 +46180,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a NZD (+1.65).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a NZD (+1.80).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -46190,7 +46223,7 @@
         "has_valid": true,
         "tf": "15M",
         "direction": "SELL",
-        "signal_tag": "REENTRADA CAMINO A TP1 VENTA OB + FVG (15M)",
+        "signal_tag": "🔒 ACTIVA · REENTRADA CAMINO A TP1 VENTA OB + FVG (15M)",
         "entry": 2.38864,
         "sl": 2.3902,
         "be": 2.38708,
@@ -46211,7 +46244,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 2.38669,
         "inner_body": 2.4022,
-        "dist_pips": 23,
+        "dist_pips": 15,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -46221,7 +46254,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 2.38669,
           "inner_body": 2.4022,
-          "dist_pips": 23,
+          "dist_pips": 15,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -46417,11 +46450,11 @@
             "c": 2.4002699851989746
           },
           {
-            "t": 1797608065,
+            "t": 1797608737,
             "o": 2.390209913253784,
             "h": 2.392940044403076,
             "l": 2.3849599361419678,
-            "c": 2.388969898223877
+            "c": 2.388200044631958
           }
         ],
         "1d": [
@@ -46808,7 +46841,7 @@
             "o": 2.390209913253784,
             "h": 2.392940044403076,
             "l": 2.3849599361419678,
-            "c": 2.388969898223877
+            "c": 2.388200044631958
           }
         ],
         "4h": [
@@ -47223,14 +47256,14 @@
             "o": 2.388969898223877,
             "h": 2.3916099071502686,
             "l": 2.386320114135742,
-            "c": 2.3888700008392334
+            "c": 2.3881099224090576
           },
           {
-            "t": 1797608065,
-            "o": 2.388969898223877,
-            "h": 2.388969898223877,
-            "l": 2.388969898223877,
-            "c": 2.388969898223877
+            "t": 1797608737,
+            "o": 2.388200044631958,
+            "h": 2.388200044631958,
+            "l": 2.388200044631958,
+            "c": 2.388200044631958
           }
         ],
         "1h": [
@@ -47680,14 +47713,14 @@
             "o": 2.3906900882720947,
             "h": 2.3916099071502686,
             "l": 2.386320114135742,
-            "c": 2.3888700008392334
+            "c": 2.3881099224090576
           },
           {
-            "t": 1797608065,
-            "o": 2.388969898223877,
-            "h": 2.388969898223877,
-            "l": 2.388969898223877,
-            "c": 2.388969898223877
+            "t": 1797608737,
+            "o": 2.388200044631958,
+            "h": 2.388200044631958,
+            "l": 2.388200044631958,
+            "c": 2.388200044631958
           }
         ],
         "15m": [
@@ -48170,24 +48203,24 @@
           {
             "t": 1797607800,
             "o": 2.3880701065063477,
-            "h": 2.3892099857330322,
+            "h": 2.3896100521087646,
             "l": 2.386320114135742,
-            "c": 2.3888700008392334
+            "c": 2.3881099224090576
           },
           {
-            "t": 1797608065,
-            "o": 2.388969898223877,
-            "h": 2.388969898223877,
-            "l": 2.388969898223877,
-            "c": 2.388969898223877
+            "t": 1797608737,
+            "o": 2.388200044631958,
+            "h": 2.388200044631958,
+            "l": 2.388200044631958,
+            "c": 2.388200044631958
           }
         ]
       }
     },
     {
       "symbol": "GBPCAD",
-      "price": 1.84304,
-      "chg_day": -0.24,
+      "price": 1.84316,
+      "chg_day": -0.23,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "GBP (DEBIL) vs CAD (NEUTRAL)",
@@ -48205,7 +48238,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a CAD (-0.13).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a CAD (-0.21).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -48269,7 +48302,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.86681,
         "inner_body": 1.85578,
-        "dist_pips": 238,
+        "dist_pips": 237,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -48279,7 +48312,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.86681,
           "inner_body": 1.85578,
-          "dist_pips": 238,
+          "dist_pips": 237,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -48475,11 +48508,11 @@
             "c": 1.8474899530410767
           },
           {
-            "t": 1797608065,
+            "t": 1797608738,
             "o": 1.8459399938583374,
             "h": 1.8491699695587158,
             "l": 1.8422900438308716,
-            "c": 1.8430399894714355
+            "c": 1.843150019645691
           }
         ],
         "1d": [
@@ -48866,7 +48899,7 @@
             "o": 1.8459399938583374,
             "h": 1.8491699695587158,
             "l": 1.8422900438308716,
-            "c": 1.8430399894714355
+            "c": 1.843150019645691
           }
         ],
         "4h": [
@@ -49281,14 +49314,14 @@
             "o": 1.847730040550232,
             "h": 1.8491699695587158,
             "l": 1.8422900438308716,
-            "c": 1.84306001663208
+            "c": 1.842900037765503
           },
           {
-            "t": 1797608065,
-            "o": 1.8430399894714355,
-            "h": 1.8430399894714355,
-            "l": 1.8430399894714355,
-            "c": 1.8430399894714355
+            "t": 1797608738,
+            "o": 1.843150019645691,
+            "h": 1.843150019645691,
+            "l": 1.843150019645691,
+            "c": 1.843150019645691
           }
         ],
         "1h": [
@@ -49738,14 +49771,14 @@
             "o": 1.8443200588226318,
             "h": 1.8449000120162964,
             "l": 1.8422900438308716,
-            "c": 1.84306001663208
+            "c": 1.842900037765503
           },
           {
-            "t": 1797608065,
-            "o": 1.8430399894714355,
-            "h": 1.8430399894714355,
-            "l": 1.8430399894714355,
-            "c": 1.8430399894714355
+            "t": 1797608738,
+            "o": 1.843150019645691,
+            "h": 1.843150019645691,
+            "l": 1.843150019645691,
+            "c": 1.843150019645691
           }
         ],
         "15m": [
@@ -50228,24 +50261,24 @@
           {
             "t": 1797607800,
             "o": 1.8423899412155151,
-            "h": 1.8431899547576904,
+            "h": 1.8435699939727783,
             "l": 1.8423099517822266,
-            "c": 1.84306001663208
+            "c": 1.842900037765503
           },
           {
-            "t": 1797608065,
-            "o": 1.8430399894714355,
-            "h": 1.8430399894714355,
-            "l": 1.8430399894714355,
-            "c": 1.8430399894714355
+            "t": 1797608738,
+            "o": 1.8431600332260132,
+            "h": 1.8431600332260132,
+            "l": 1.8431600332260132,
+            "c": 1.8431600332260132
           }
         ]
       }
     },
     {
       "symbol": "GBPCHF",
-      "price": 1.11021,
-      "chg_day": -0.29,
+      "price": 1.1105,
+      "chg_day": -0.26,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "GBP (DEBIL) vs CHF (NEUTRAL)",
@@ -50263,7 +50296,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa GBP (-1.99) frente a CHF (+0.42).",
+      "macro_reason": "Fuerza relativa GBP (-2.05) frente a CHF (+0.26).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA BAJISTA"
@@ -50327,7 +50360,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.11997,
         "inner_body": 1.11413,
-        "dist_pips": 98,
+        "dist_pips": 95,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -50337,7 +50370,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.11997,
           "inner_body": 1.11413,
-          "dist_pips": 98,
+          "dist_pips": 95,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -50533,11 +50566,11 @@
             "c": 1.1133899688720703
           },
           {
-            "t": 1797608065,
+            "t": 1797608738,
             "o": 1.1088000535964966,
             "h": 1.1126999855041504,
             "l": 1.1061400175094604,
-            "c": 1.1102099418640137
+            "c": 1.1104999780654907
           }
         ],
         "1d": [
@@ -50924,7 +50957,7 @@
             "o": 1.1088000535964966,
             "h": 1.1126999855041504,
             "l": 1.1061400175094604,
-            "c": 1.1102099418640137
+            "c": 1.1104999780654907
           }
         ],
         "4h": [
@@ -51346,7 +51379,7 @@
             "o": 1.1122900247573853,
             "h": 1.1123299598693848,
             "l": 1.1097300052642822,
-            "c": 1.1102099418640137
+            "c": 1.1104999780654907
           }
         ],
         "1h": [
@@ -51796,14 +51829,14 @@
             "o": 1.110610008239746,
             "h": 1.1110299825668335,
             "l": 1.1098999977111816,
-            "c": 1.110200047492981
+            "c": 1.1103500127792358
           },
           {
-            "t": 1797608065,
-            "o": 1.1102099418640137,
-            "h": 1.1102099418640137,
-            "l": 1.1102099418640137,
-            "c": 1.1102099418640137
+            "t": 1797608738,
+            "o": 1.1104999780654907,
+            "h": 1.1104999780654907,
+            "l": 1.1104999780654907,
+            "c": 1.1104999780654907
           }
         ],
         "15m": [
@@ -52286,24 +52319,24 @@
           {
             "t": 1797607800,
             "o": 1.1106899976730347,
-            "h": 1.1107699871063232,
+            "h": 1.1109299659729004,
             "l": 1.1098999977111816,
-            "c": 1.110200047492981
+            "c": 1.1103500127792358
           },
           {
-            "t": 1797608065,
-            "o": 1.1102099418640137,
-            "h": 1.1102099418640137,
-            "l": 1.1102099418640137,
-            "c": 1.1102099418640137
+            "t": 1797608738,
+            "o": 1.1104999780654907,
+            "h": 1.1104999780654907,
+            "l": 1.1104999780654907,
+            "c": 1.1104999780654907
           }
         ]
       }
     },
     {
       "symbol": "AUDNZD",
-      "price": 1.20799,
-      "chg_day": 0.46,
+      "price": 1.2084,
+      "chg_day": 0.49,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "AUD (FUERTE) vs NZD (FUERTE)",
@@ -52321,7 +52354,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa AUD (+5.51) frente a NZD (+1.65).",
+      "macro_reason": "Fuerza relativa AUD (+5.97) frente a NZD (+1.80).",
       "confluence": {
         "alignment": "NEUTRAL",
         "verdict_title": "SESGO BAJISTA"
@@ -52385,7 +52418,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 1.22942,
         "inner_body": 1.22356,
-        "dist_pips": 214,
+        "dist_pips": 210,
         "date": "06/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -52395,7 +52428,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 1.22942,
           "inner_body": 1.22356,
-          "dist_pips": 214,
+          "dist_pips": 210,
           "date": "06/12 20:00 BOT"
         }
       ],
@@ -52591,11 +52624,11 @@
             "c": 1.2024699449539185
           },
           {
-            "t": 1797608065,
+            "t": 1797608738,
             "o": 1.204509973526001,
             "h": 1.209149956703186,
             "l": 1.203510046005249,
-            "c": 1.2079600095748901
+            "c": 1.208400011062622
           }
         ],
         "1d": [
@@ -52982,7 +53015,7 @@
             "o": 1.204509973526001,
             "h": 1.209149956703186,
             "l": 1.203510046005249,
-            "c": 1.2079600095748901
+            "c": 1.208400011062622
           }
         ],
         "4h": [
@@ -53397,14 +53430,14 @@
             "o": 1.2076499462127686,
             "h": 1.2090100049972534,
             "l": 1.2063499689102173,
-            "c": 1.2079399824142456
+            "c": 1.2083100080490112
           },
           {
-            "t": 1797608065,
-            "o": 1.2079600095748901,
-            "h": 1.2079600095748901,
-            "l": 1.2079600095748901,
-            "c": 1.2079600095748901
+            "t": 1797608738,
+            "o": 1.208400011062622,
+            "h": 1.208400011062622,
+            "l": 1.208400011062622,
+            "c": 1.208400011062622
           }
         ],
         "1h": [
@@ -53854,14 +53887,14 @@
             "o": 1.2085700035095215,
             "h": 1.2088600397109985,
             "l": 1.2074799537658691,
-            "c": 1.2079399824142456
+            "c": 1.2083100080490112
           },
           {
-            "t": 1797608065,
-            "o": 1.2079600095748901,
-            "h": 1.2079600095748901,
-            "l": 1.2079600095748901,
-            "c": 1.2079600095748901
+            "t": 1797608738,
+            "o": 1.208400011062622,
+            "h": 1.208400011062622,
+            "l": 1.208400011062622,
+            "c": 1.208400011062622
           }
         ],
         "15m": [
@@ -54344,24 +54377,24 @@
           {
             "t": 1797607800,
             "o": 1.2079499959945679,
-            "h": 1.2082200050354004,
+            "h": 1.2084599733352661,
             "l": 1.207550048828125,
-            "c": 1.2079399824142456
+            "c": 1.2083100080490112
           },
           {
-            "t": 1797608066,
-            "o": 1.207990050315857,
-            "h": 1.207990050315857,
-            "l": 1.207990050315857,
-            "c": 1.207990050315857
+            "t": 1797608738,
+            "o": 1.208400011062622,
+            "h": 1.208400011062622,
+            "l": 1.208400011062622,
+            "c": 1.208400011062622
           }
         ]
       }
     },
     {
       "symbol": "AUDCAD",
-      "price": 0.93199,
-      "chg_day": 0.71,
+      "price": 0.9326,
+      "chg_day": 0.78,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "AUD (FUERTE) vs CAD (NEUTRAL)",
@@ -54381,7 +54414,7 @@
       "caution_reasons": [
         "Macro y gráfico en direcciones opuestas"
       ],
-      "macro_reason": "Fuerza relativa AUD (+5.51) frente a CAD (-0.13).",
+      "macro_reason": "Fuerza relativa AUD (+5.97) frente a CAD (-0.21).",
       "confluence": {
         "alignment": "OPPOSED",
         "verdict_title": "MACRO VS GRÁFICO CHOCAN"
@@ -54432,7 +54465,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 0.94437,
         "inner_body": 0.93792,
-        "dist_pips": 124,
+        "dist_pips": 118,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -54442,7 +54475,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 0.94437,
           "inner_body": 0.93792,
-          "dist_pips": 124,
+          "dist_pips": 118,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -54638,11 +54671,11 @@
             "c": 0.9254099726676941
           },
           {
-            "t": 1797608066,
+            "t": 1797608739,
             "o": 0.9297800064086914,
             "h": 0.9344000220298767,
             "l": 0.9295300245285034,
-            "c": 0.9319900274276733
+            "c": 0.9326000213623047
           }
         ],
         "1d": [
@@ -55029,7 +55062,7 @@
             "o": 0.9297800064086914,
             "h": 0.9344000220298767,
             "l": 0.9295300245285034,
-            "c": 0.9319900274276733
+            "c": 0.9326000213623047
           }
         ],
         "4h": [
@@ -55444,14 +55477,14 @@
             "o": 0.9340400099754333,
             "h": 0.9344000220298767,
             "l": 0.930899977684021,
-            "c": 0.9319800138473511
+            "c": 0.9324100017547607
           },
           {
-            "t": 1797608066,
-            "o": 0.9319900274276733,
-            "h": 0.9319900274276733,
-            "l": 0.9319900274276733,
-            "c": 0.9319900274276733
+            "t": 1797608739,
+            "o": 0.9326000213623047,
+            "h": 0.9326000213623047,
+            "l": 0.9326000213623047,
+            "c": 0.9326000213623047
           }
         ],
         "1h": [
@@ -55901,14 +55934,14 @@
             "o": 0.9324399828910828,
             "h": 0.932669997215271,
             "l": 0.930899977684021,
-            "c": 0.9319800138473511
+            "c": 0.9324100017547607
           },
           {
-            "t": 1797608066,
-            "o": 0.9319900274276733,
-            "h": 0.9319900274276733,
-            "l": 0.9319900274276733,
-            "c": 0.9319900274276733
+            "t": 1797608739,
+            "o": 0.9326000213623047,
+            "h": 0.9326000213623047,
+            "l": 0.9326000213623047,
+            "c": 0.9326000213623047
           }
         ],
         "15m": [
@@ -56391,24 +56424,24 @@
           {
             "t": 1797607800,
             "o": 0.931879997253418,
-            "h": 0.9320899844169617,
+            "h": 0.9325699806213379,
             "l": 0.930899977684021,
-            "c": 0.9319800138473511
+            "c": 0.9324100017547607
           },
           {
-            "t": 1797608066,
-            "o": 0.9319900274276733,
-            "h": 0.9319900274276733,
-            "l": 0.9319900274276733,
-            "c": 0.9319900274276733
+            "t": 1797608739,
+            "o": 0.9326000213623047,
+            "h": 0.9326000213623047,
+            "l": 0.9326000213623047,
+            "c": 0.9326000213623047
           }
         ]
       }
     },
     {
       "symbol": "AUDCHF",
-      "price": 0.56145,
-      "chg_day": 0.67,
+      "price": 0.5619,
+      "chg_day": 0.75,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "AUD (FUERTE) vs CHF (NEUTRAL)",
@@ -56426,7 +56459,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa AUD (+5.51) frente a CHF (+0.42).",
+      "macro_reason": "Fuerza relativa AUD (+5.97) frente a CHF (+0.26).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA ALCISTA"
@@ -56490,7 +56523,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 0.56618,
         "inner_body": 0.5606,
-        "dist_pips": 47,
+        "dist_pips": 43,
         "date": "06/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -56500,7 +56533,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 0.56618,
           "inner_body": 0.5606,
-          "dist_pips": 47,
+          "dist_pips": 43,
           "date": "06/12 20:00 BOT"
         }
       ],
@@ -56696,11 +56729,11 @@
             "c": 0.5577300190925598
           },
           {
-            "t": 1797608067,
+            "t": 1797608738,
             "o": 0.5587599873542786,
             "h": 0.5620999932289124,
             "l": 0.5578200221061707,
-            "c": 0.5614500045776367
+            "c": 0.5618799924850464
           }
         ],
         "1d": [
@@ -57087,7 +57120,7 @@
             "o": 0.5587599873542786,
             "h": 0.5620999932289124,
             "l": 0.5578200221061707,
-            "c": 0.5614500045776367
+            "c": 0.5618799924850464
           }
         ],
         "4h": [
@@ -57509,7 +57542,7 @@
             "o": 0.5618199706077576,
             "h": 0.5620999932289124,
             "l": 0.5606899857521057,
-            "c": 0.5614500045776367
+            "c": 0.5619000196456909
           }
         ],
         "1h": [
@@ -57957,16 +57990,16 @@
           {
             "t": 1797606000,
             "o": 0.5613999962806702,
-            "h": 0.5618399977684021,
+            "h": 0.561959981918335,
             "l": 0.5607100129127502,
-            "c": 0.5613999962806702
+            "c": 0.5618199706077576
           },
           {
-            "t": 1797608067,
-            "o": 0.5614500045776367,
-            "h": 0.5614500045776367,
-            "l": 0.5614500045776367,
-            "c": 0.5614500045776367
+            "t": 1797608739,
+            "o": 0.5619000196456909,
+            "h": 0.5619000196456909,
+            "l": 0.5619000196456909,
+            "c": 0.5619000196456909
           }
         ],
         "15m": [
@@ -58449,24 +58482,24 @@
           {
             "t": 1797607800,
             "o": 0.5618199706077576,
-            "h": 0.5618399977684021,
-            "l": 0.5608000159263611,
-            "c": 0.5613999962806702
+            "h": 0.561959981918335,
+            "l": 0.5607600212097168,
+            "c": 0.5618199706077576
           },
           {
-            "t": 1797608067,
-            "o": 0.5614500045776367,
-            "h": 0.5614500045776367,
-            "l": 0.5614500045776367,
-            "c": 0.5614500045776367
+            "t": 1797608739,
+            "o": 0.5619000196456909,
+            "h": 0.5619000196456909,
+            "l": 0.5619000196456909,
+            "c": 0.5619000196456909
           }
         ]
       }
     },
     {
       "symbol": "NZDCAD",
-      "price": 0.77141,
-      "chg_day": 0.25,
+      "price": 0.77166,
+      "chg_day": 0.29,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "NZD (FUERTE) vs CAD (NEUTRAL)",
@@ -58484,7 +58517,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa NZD (+1.65) frente a CAD (-0.13).",
+      "macro_reason": "Fuerza relativa NZD (+1.80) frente a CAD (-0.21).",
       "confluence": {
         "alignment": "ALIGNED",
         "verdict_title": "CONFLUENCIA ALCISTA"
@@ -58548,7 +58581,7 @@
         "box_label": "GIRO BAJISTA 1S",
         "outer_wick": 0.777,
         "inner_body": 0.7747,
-        "dist_pips": 56,
+        "dist_pips": 53,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -58558,7 +58591,7 @@
           "box_label": "GIRO BAJISTA 1S",
           "outer_wick": 0.777,
           "inner_body": 0.7747,
-          "dist_pips": 56,
+          "dist_pips": 53,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -58754,11 +58787,11 @@
             "c": 0.7694600224494934
           },
           {
-            "t": 1797608066,
+            "t": 1797608739,
             "o": 0.7718200087547302,
             "h": 0.773639976978302,
             "l": 0.7705299854278564,
-            "c": 0.7714499831199646
+            "c": 0.7716599702835083
           }
         ],
         "1d": [
@@ -59145,7 +59178,7 @@
             "o": 0.7718200087547302,
             "h": 0.773639976978302,
             "l": 0.7705299854278564,
-            "c": 0.7714099884033203
+            "c": 0.7716599702835083
           }
         ],
         "4h": [
@@ -59560,14 +59593,14 @@
             "o": 0.7733399868011475,
             "h": 0.7736200094223022,
             "l": 0.7707899808883667,
-            "c": 0.7714200019836426
+            "c": 0.7716000080108643
           },
           {
-            "t": 1797608067,
-            "o": 0.7714099884033203,
-            "h": 0.7714099884033203,
-            "l": 0.7714099884033203,
-            "c": 0.7714099884033203
+            "t": 1797608739,
+            "o": 0.7716599702835083,
+            "h": 0.7716599702835083,
+            "l": 0.7716599702835083,
+            "c": 0.7716599702835083
           }
         ],
         "1h": [
@@ -60017,14 +60050,14 @@
             "o": 0.7707899808883667,
             "h": 0.7718200087547302,
             "l": 0.7707899808883667,
-            "c": 0.7714200019836426
+            "c": 0.7716000080108643
           },
           {
-            "t": 1797608067,
-            "o": 0.7714099884033203,
-            "h": 0.7714099884033203,
-            "l": 0.7714099884033203,
-            "c": 0.7714099884033203
+            "t": 1797608739,
+            "o": 0.7716599702835083,
+            "h": 0.7716599702835083,
+            "l": 0.7716599702835083,
+            "c": 0.7716599702835083
           }
         ],
         "15m": [
@@ -60507,24 +60540,24 @@
           {
             "t": 1797607800,
             "o": 0.7713299989700317,
-            "h": 0.7714999914169312,
+            "h": 0.7717099785804749,
             "l": 0.7711600065231323,
-            "c": 0.7714200019836426
+            "c": 0.7716000080108643
           },
           {
-            "t": 1797608067,
-            "o": 0.7714099884033203,
-            "h": 0.7714099884033203,
-            "l": 0.7714099884033203,
-            "c": 0.7714099884033203
+            "t": 1797608739,
+            "o": 0.7716599702835083,
+            "h": 0.7716599702835083,
+            "l": 0.7716599702835083,
+            "c": 0.7716599702835083
           }
         ]
       }
     },
     {
       "symbol": "CADCHF",
-      "price": 0.60239,
-      "chg_day": -0.03,
+      "price": 0.60245,
+      "chg_day": -0.02,
       "decimals": 5,
       "pip": 0.0001,
       "economy_short": "CAD (NEUTRAL) vs CHF (NEUTRAL)",
@@ -60542,7 +60575,7 @@
       "news_alert": "",
       "high_impact_news": [],
       "caution_reasons": [],
-      "macro_reason": "Fuerza relativa CAD (-0.13) frente a CHF (+0.42).",
+      "macro_reason": "Fuerza relativa CAD (-0.21) frente a CHF (+0.26).",
       "confluence": {
         "alignment": "NEUTRAL",
         "verdict_title": "SESGO ALCISTA"
@@ -60606,7 +60639,7 @@
         "box_label": "GIRO ALCISTA 1S",
         "outer_wick": 0.595,
         "inner_body": 0.59986,
-        "dist_pips": 74,
+        "dist_pips": 75,
         "date": "13/12 20:00 BOT"
       },
       "weekly_turns": [
@@ -60616,7 +60649,7 @@
           "box_label": "GIRO ALCISTA 1S",
           "outer_wick": 0.595,
           "inner_body": 0.59986,
-          "dist_pips": 74,
+          "dist_pips": 75,
           "date": "13/12 20:00 BOT"
         }
       ],
@@ -60812,11 +60845,11 @@
             "c": 0.6025999784469604
           },
           {
-            "t": 1797608067,
+            "t": 1797608737,
             "o": 0.6000499725341797,
             "h": 0.6029000282287598,
             "l": 0.5990999937057495,
-            "c": 0.6023899912834167
+            "c": 0.6024500131607056
           }
         ],
         "1d": [
@@ -61203,7 +61236,7 @@
             "o": 0.6000499725341797,
             "h": 0.6029000282287598,
             "l": 0.5990999937057495,
-            "c": 0.6023899912834167
+            "c": 0.6024500131607056
           }
         ],
         "4h": [
@@ -61625,7 +61658,7 @@
             "o": 0.6020900011062622,
             "h": 0.6029000282287598,
             "l": 0.6014500260353088,
-            "c": 0.6023899912834167
+            "c": 0.6024500131607056
           }
         ],
         "1h": [
@@ -62075,14 +62108,14 @@
             "o": 0.6020900011062622,
             "h": 0.6029000282287598,
             "l": 0.6014500260353088,
-            "c": 0.6023399829864502
+            "c": 0.6025400161743164
           },
           {
-            "t": 1797608067,
-            "o": 0.6023899912834167,
-            "h": 0.6023899912834167,
-            "l": 0.6023899912834167,
-            "c": 0.6023899912834167
+            "t": 1797608737,
+            "o": 0.6024500131607056,
+            "h": 0.6024500131607056,
+            "l": 0.6024500131607056,
+            "c": 0.6024500131607056
           }
         ],
         "15m": [
@@ -62566,15 +62599,15 @@
             "t": 1797607800,
             "o": 0.602840006351471,
             "h": 0.602840006351471,
-            "l": 0.601830005645752,
-            "c": 0.6023399829864502
+            "l": 0.6016499996185303,
+            "c": 0.6025400161743164
           },
           {
-            "t": 1797608067,
-            "o": 0.6023899912834167,
-            "h": 0.6023899912834167,
-            "l": 0.6023899912834167,
-            "c": 0.6023899912834167
+            "t": 1797608737,
+            "o": 0.6024500131607056,
+            "h": 0.6024500131607056,
+            "l": 0.6024500131607056,
+            "c": 0.6024500131607056
           }
         ]
       }
