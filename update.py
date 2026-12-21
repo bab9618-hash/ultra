@@ -335,14 +335,26 @@ def apply_atr_sl_padding(direction, entry, structural_sl, atr, mult=0.5):
     return max(structural_sl, entry + pad) if structural_sl < entry else structural_sl + pad
 
 
-def has_post_touch_reaction(candles, direction, entry):
-    """Confirmación extra: tras tocar/acercarse a la zona, exige cierre a favor."""
+def has_post_touch_reaction(candles, direction, entry, zone_high=None, zone_low=None):
+    """
+    Confirma que el precio tocó/penetró la zona y reaccionó con cierre a favor
+    (indicio de freno / finalización del retroceso).
+    """
     if not candles or len(candles) < 2:
         return False
+    prev_c = candles[-2]
     last_c = candles[-1]
+    z_hi = float(zone_high) if zone_high is not None else float(entry)
+    z_lo = float(zone_low) if zone_low is not None else float(entry)
+
     if direction == "BUY":
-        return last_c["c"] > last_c["o"] and last_c["c"] >= entry
-    return last_c["c"] < last_c["o"] and last_c["c"] <= entry
+        touched = (prev_c["l"] <= z_hi) or (last_c["l"] <= z_hi)
+        rejected = (last_c["c"] > last_c["o"]) and (last_c["c"] >= max(entry, z_lo))
+        return touched and rejected
+
+    touched = (prev_c["h"] >= z_lo) or (last_c["h"] >= z_lo)
+    rejected = (last_c["c"] < last_c["o"]) and (last_c["c"] <= min(entry, z_hi))
+    return touched and rejected
 
 
 def detect_trend_reversal_alert(locked_sig, base_strength, quote_strength, candles_ref, current_price, threshold=0.25):
@@ -371,19 +383,70 @@ def detect_trend_reversal_alert(locked_sig, base_strength, quote_strength, candl
     return False, ""
 
 
+def find_latest_fvg(candles, bias, dec, pip):
+    """Detecta el FVG de 3 velas más reciente sin mitigar."""
+    if len(candles) < 5:
+        return None
+    for i in range(len(candles) - 2, max(1, len(candles) - 18), -1):
+        c1, c2, c3 = candles[i - 1], candles[i], candles[i + 1]
+        if bias == "ALCISTA" and c1["h"] < c3["l"]:
+            gap_low = round(c1["h"], dec)
+            gap_high = round(c3["l"], dec)
+            if (gap_high - gap_low) >= pip * 2:
+                later = candles[i + 2:]
+                if not any(x["l"] <= gap_low for x in later):
+                    return {"low": gap_low, "high": gap_high, "mid": round((gap_high + gap_low) / 2.0, dec), "idx": i}
+        if bias == "BAJISTA" and c1["l"] > c3["h"]:
+            gap_low = round(c3["h"], dec)
+            gap_high = round(c1["l"], dec)
+            if (gap_high - gap_low) >= pip * 2:
+                later = candles[i + 2:]
+                if not any(x["h"] >= gap_high for x in later):
+                    return {"low": gap_low, "high": gap_high, "mid": round((gap_high + gap_low) / 2.0, dec), "idx": i}
+    return None
+
+
 def detect_smc_zone(candles, bias, price, atr, dec, pip, is_day=False):
+    """
+    Cascada real:
+    1) OB + FVG
+    2) OB Estructural
+    3) FVG aislado
+    """
     if len(candles) < 12 or atr <= 0:
         return None
     recent = candles[-18:-1]
+    fvg = find_latest_fvg(candles, bias, dec, pip)
+
     if bias == "ALCISTA":
         candidates = [c for c in recent if c["c"] < c["o"] and c["l"] < price]
-        if not candidates:
+        ob_zone = None
+        if candidates:
+            ob = candidates[-1]
+            ob_high = round(max(ob["o"], ob["c"]), dec)
+            ob_low = round(ob["l"], dec)
+            ob_zone = {"high": ob_high, "low": ob_low, "mid": round((ob_high + ob_low) / 2.0, dec)}
+
+        if ob_zone and fvg and abs(ob_zone["mid"] - fvg["mid"]) <= atr * 1.1:
+            zone_type = "OB + FVG"
+            z_high = max(ob_zone["high"], fvg["high"])
+            z_low = min(ob_zone["low"], fvg["low"])
+            entry = round((z_high + z_low) / 2.0, dec)
+            zone_detail = f"OB {ob_zone['low']}-{ob_zone['high']} confluente con FVG {fvg['low']}-{fvg['high']}"
+        elif ob_zone:
+            zone_type = "OB"
+            z_high, z_low = ob_zone["high"], ob_zone["low"]
+            entry = ob_zone["mid"]
+            zone_detail = f"OB estructural {z_low}-{z_high} sin FVG activo"
+        elif fvg:
+            zone_type = "FVG"
+            z_high, z_low = fvg["high"], fvg["low"]
+            entry = fvg["mid"]
+            zone_detail = f"FVG aislado {z_low}-{z_high} de retroceso"
+        else:
             return None
-        ob = candidates[-1]
-        ob_high = round(max(ob["o"], ob["c"]), dec)
-        ob_low = round(ob["l"], dec)
-        entry = round((ob_high + ob_low) / 2.0, dec)
-        raw_sl = ob_low - max(atr * 0.45, pip * 8)
+
+        raw_sl = z_low - max(atr * 0.45, pip * 8)
         if is_day:
             raw_sl = apply_atr_sl_padding("BUY", entry, raw_sl, atr, mult=0.5)
         sl = round(raw_sl, dec)
@@ -397,25 +460,48 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip, is_day=False):
         return {
             "has_valid": True,
             "direction": "BUY",
+            "zone_type": zone_type,
+            "zone_detail": zone_detail,
             "entry": entry,
             "sl": sl,
             "be": be,
             "tp1": tp1,
             "tp2": tp2,
-            "ob_high": ob_high,
-            "ob_low": ob_low,
+            "ob_high": z_high,
+            "ob_low": z_low,
             "near_entry": dist_atr <= 0.45,
             "run_away": dist_atr > 1.15
         }
+
     elif bias == "BAJISTA":
         candidates = [c for c in recent if c["c"] > c["o"] and c["h"] > price]
-        if not candidates:
+        ob_zone = None
+        if candidates:
+            ob = candidates[-1]
+            ob_high = round(ob["h"], dec)
+            ob_low = round(min(ob["o"], ob["c"]), dec)
+            ob_zone = {"high": ob_high, "low": ob_low, "mid": round((ob_high + ob_low) / 2.0, dec)}
+
+        if ob_zone and fvg and abs(ob_zone["mid"] - fvg["mid"]) <= atr * 1.1:
+            zone_type = "OB + FVG"
+            z_high = max(ob_zone["high"], fvg["high"])
+            z_low = min(ob_zone["low"], fvg["low"])
+            entry = round((z_high + z_low) / 2.0, dec)
+            zone_detail = f"OB {ob_zone['low']}-{ob_zone['high']} confluente con FVG {fvg['low']}-{fvg['high']}"
+        elif ob_zone:
+            zone_type = "OB"
+            z_high, z_low = ob_zone["high"], ob_zone["low"]
+            entry = ob_zone["mid"]
+            zone_detail = f"OB estructural {z_low}-{z_high} sin FVG activo"
+        elif fvg:
+            zone_type = "FVG"
+            z_high, z_low = fvg["high"], fvg["low"]
+            entry = fvg["mid"]
+            zone_detail = f"FVG aislado {z_low}-{z_high} de retroceso"
+        else:
             return None
-        ob = candidates[-1]
-        ob_high = round(ob["h"], dec)
-        ob_low = round(min(ob["o"], ob["c"]), dec)
-        entry = round((ob_high + ob_low) / 2.0, dec)
-        raw_sl = ob_high + max(atr * 0.45, pip * 8)
+
+        raw_sl = z_high + max(atr * 0.45, pip * 8)
         if is_day:
             raw_sl = apply_atr_sl_padding("SELL", entry, raw_sl, atr, mult=0.5)
         sl = round(raw_sl, dec)
@@ -429,13 +515,15 @@ def detect_smc_zone(candles, bias, price, atr, dec, pip, is_day=False):
         return {
             "has_valid": True,
             "direction": "SELL",
+            "zone_type": zone_type,
+            "zone_detail": zone_detail,
             "entry": entry,
             "sl": sl,
             "be": be,
             "tp1": tp1,
             "tp2": tp2,
-            "ob_high": ob_high,
-            "ob_low": ob_low,
+            "ob_high": z_high,
+            "ob_low": z_low,
             "near_entry": dist_atr <= 0.45,
             "run_away": dist_atr > 1.15
         }
@@ -695,18 +783,27 @@ def main():
 
         # --- SETUP SWING ---
         l_sw = item["locked_swing"]
+        sw_zone_type = "OB"
+        sw_zone_detail = "Sin zona válida confirmada"
+        sw_reaction_ok = False
         if l_sw:
             has_valid_ob = True
             near_entry = abs(price - float(l_sw["entry"])) <= (item["atr_d"] * 0.45)
             run_away = abs(price - float(l_sw["entry"])) > (item["atr_d"] * 1.15)
             created_at = int(l_sw["created_at"])
             created_bo = l_sw.get("created_bo") or fmt_bot_ts(created_at)
+            sw_zone_type = l_sw.get("zone_type", "OB")
+            sw_zone_detail = l_sw.get("zone_detail", f"Zona {l_sw['ob_low']}-{l_sw['ob_high']}")
+            sw_reaction_ok = True
             sw_tag = f"🔒 ACTIVA · {l_sw['signal_tag']}"
             if has_high_news:
                 sw_tag = f"{sw_tag} · ⚠️ NOTICIA HOY"
             setup = {
                 "direction": l_sw["direction"],
                 "signal_tag": sw_tag,
+                "zone_type": sw_zone_type,
+                "zone_detail": sw_zone_detail,
+                "reaction_confirmed": True,
                 "entry": l_sw["entry"],
                 "sl": l_sw["sl"],
                 "be": l_sw["be"],
@@ -724,17 +821,23 @@ def main():
             z_sw = detect_smc_zone(item["candles_4h"], chart_bias, price, item["atr_d"], dec, pip, is_day=False) if alignment != "OPPOSED" else None
             cd_key_sw = f"SWING_{sym}_{z_sw['direction']}" if z_sw else ""
             in_cd_sw = bool(cd_key_sw and int(active_state["cooldowns"].get(cd_key_sw, 0)) > now_unix)
-            if z_sw and z_sw["has_valid"] and not in_cd_sw and has_post_touch_reaction(item["candles_4h"], z_sw["direction"], z_sw["entry"]):
+            sw_reaction_ok = bool(z_sw and has_post_touch_reaction(item["candles_4h"], z_sw["direction"], z_sw["entry"], z_sw["ob_high"], z_sw["ob_low"]))
+            if z_sw and z_sw["has_valid"] and not in_cd_sw and sw_reaction_ok:
                 has_valid_ob = True
                 near_entry = z_sw["near_entry"]
                 run_away = z_sw["run_away"]
                 created_at = now_unix
                 created_bo = fmt_bot_ts(created_at)
-                base_tag = f"{'COMPRA' if z_sw['direction']=='BUY' else 'VENTA'} OB + FVG (4H)"
+                sw_zone_type = z_sw["zone_type"]
+                sw_zone_detail = z_sw["zone_detail"]
+                base_tag = f"{'COMPRA' if z_sw['direction']=='BUY' else 'VENTA'} {sw_zone_type} (4H)"
                 disp_tag = f"{base_tag} · ⚠️ NOTICIA HOY" if has_high_news else base_tag
                 setup = {
                     "direction": z_sw["direction"],
                     "signal_tag": disp_tag,
+                    "zone_type": sw_zone_type,
+                    "zone_detail": sw_zone_detail,
+                    "reaction_confirmed": True,
                     "entry": z_sw["entry"],
                     "sl": z_sw["sl"],
                     "be": z_sw["be"],
@@ -752,6 +855,8 @@ def main():
                     "symbol": sym,
                     "direction": z_sw["direction"],
                     "signal_tag": base_tag,
+                    "zone_type": sw_zone_type,
+                    "zone_detail": sw_zone_detail,
                     "entry": z_sw["entry"],
                     "sl": z_sw["sl"],
                     "be": z_sw["be"],
@@ -770,10 +875,17 @@ def main():
                 created_bo = fmt_bot_ts(created_at)
                 ob_high = round(price + item["atr_d"] * 0.25, dec)
                 ob_low = round(price - item["atr_d"] * 0.25, dec)
-                wait_tag = "ESPERANDO BLOQUE LIMPIO · ⚠️ NOTICIA HOY" if has_high_news else "ESPERANDO BLOQUE LIMPIO"
+                sw_zone_detail = (
+                    f"{z_sw['zone_detail']} (sin reacción de cierre a favor aún)"
+                    if z_sw else "Sin OB, FVG ni confluencia OB+FVG limpia en 4H"
+                )
+                wait_tag = "ESPERANDO REACCIÓN EN ZONA · ⚠️ NOTICIA HOY" if has_high_news else "ESPERANDO REACCIÓN EN ZONA"
                 setup = {
                     "direction": "BUY" if chart_bias == "ALCISTA" else "SELL",
                     "signal_tag": wait_tag,
+                    "zone_type": z_sw["zone_type"] if z_sw else "NONE",
+                    "zone_detail": sw_zone_detail,
+                    "reaction_confirmed": False,
                     "entry": price,
                     "sl": round(price - item["atr_d"], dec) if chart_bias == "ALCISTA" else round(price + item["atr_d"], dec),
                     "be": round(price + item["atr_d"], dec) if chart_bias == "ALCISTA" else round(price - item["atr_d"], dec),
@@ -798,6 +910,9 @@ def main():
                 "tf": l_dy.get("tf", "15M"),
                 "direction": l_dy["direction"],
                 "signal_tag": dy_disp_tag,
+                "zone_type": l_dy.get("zone_type", "OB"),
+                "zone_detail": l_dy.get("zone_detail", f"Zona {l_dy['ob_low']}-{l_dy['ob_high']}"),
+                "reaction_confirmed": True,
                 "entry": l_dy["entry"],
                 "sl": l_dy["sl"],
                 "be": l_dy["be"],
@@ -816,8 +931,11 @@ def main():
             z_dy = detect_smc_zone(item["c_15m"], chart_bias, price, item["atr_15m"], dec, pip, is_day=True) if alignment != "OPPOSED" else None
             cd_key_dy = f"DAY_{sym}_{z_dy['direction']}" if z_dy else ""
             in_cd_dy = bool(cd_key_dy and int(active_state["cooldowns"].get(cd_key_dy, 0)) > now_unix)
-            if z_dy and z_dy["has_valid"] and not in_cd_dy and has_post_touch_reaction(item["c_15m"], z_dy["direction"], z_dy["entry"]):
-                dy_tag = f"REENTRADA CAMINO A TP1 {'COMPRA' if z_dy['direction']=='BUY' else 'VENTA'} OB + FVG (15M)"
+            dy_reaction_ok = bool(z_dy and has_post_touch_reaction(item["c_15m"], z_dy["direction"], z_dy["entry"], z_dy["ob_high"], z_dy["ob_low"]))
+            if z_dy and z_dy["has_valid"] and not in_cd_dy and dy_reaction_ok:
+                dy_zone_type = z_dy["zone_type"]
+                dy_zone_detail = z_dy["zone_detail"]
+                dy_tag = f"REENTRADA CAMINO A TP1 {'COMPRA' if z_dy['direction']=='BUY' else 'VENTA'} {dy_zone_type} (15M)"
                 dy_disp_tag = f"{dy_tag} · ⚠️ NOTICIA HOY" if has_high_news else dy_tag
                 dy_wp = 93 if alignment == "ALIGNED" else 84
                 dy_bo = fmt_bot_ts(now_unix)
@@ -826,6 +944,9 @@ def main():
                     "tf": "15M",
                     "direction": z_dy["direction"],
                     "signal_tag": dy_disp_tag,
+                    "zone_type": dy_zone_type,
+                    "zone_detail": dy_zone_detail,
+                    "reaction_confirmed": True,
                     "entry": z_dy["entry"],
                     "sl": z_dy["sl"],
                     "be": z_dy["be"],
@@ -845,6 +966,8 @@ def main():
                     "tf": "15M",
                     "direction": z_dy["direction"],
                     "signal_tag": dy_tag,
+                    "zone_type": dy_zone_type,
+                    "zone_detail": dy_zone_detail,
                     "entry": z_dy["entry"],
                     "sl": z_dy["sl"],
                     "be": z_dy["be"],
@@ -857,8 +980,15 @@ def main():
                     "win_prob": dy_wp
                 }
             else:
+                dy_wait_detail = (
+                    f"{z_dy['zone_detail']} (sin reacción de cierre a favor en 15M aún)"
+                    if z_dy else "Sin OB, FVG ni confluencia OB+FVG limpia en 15M"
+                )
                 intraday_setup = {
                     "has_valid": False,
+                    "zone_type": z_dy["zone_type"] if z_dy else "NONE",
+                    "zone_detail": dy_wait_detail,
+                    "reaction_confirmed": False,
                     "signal_tag": "SIN ZONA INTRADAY · ⚠️ NOTICIA HOY" if has_high_news else "SIN ZONA INTRADAY",
                     "has_news": has_high_news,
                     "news_alert": news_banner
@@ -887,6 +1017,12 @@ def main():
         if alignment == "OPPOSED":
             caution_reasons.append("Macro y gráfico en direcciones opuestas")
 
+        rx_txt = "Reacción confirmada (retroceso frenado)" if sw_reaction_ok else "Sin reacción confirmada aún"
+        macro_reason_txt = (
+            f"Fuerza relativa {base_c} ({ccy_scores.get(base_c, 0):+.2f}) frente a {quote_c} ({ccy_scores.get(quote_c, 0):+.2f}). "
+            f"Zona 4H: {sw_zone_detail}. {rx_txt}."
+        )
+
         assets_out.append({
             "symbol": sym,
             "price": price,
@@ -910,7 +1046,7 @@ def main():
             "news_alert": news_banner,
             "high_impact_news": pair_news,
             "caution_reasons": caution_reasons,
-            "macro_reason": f"Fuerza relativa {base_c} ({ccy_scores.get(base_c, 0):+.2f}) frente a {quote_c} ({ccy_scores.get(quote_c, 0):+.2f}).",
+            "macro_reason": macro_reason_txt,
             "confluence": {
                 "alignment": alignment,
                 "verdict_title": verdict_title
@@ -919,7 +1055,7 @@ def main():
                 "active": alignment == "ALIGNED" and has_valid_ob
             },
             "institutional_footprint": {
-                "chart_footprint": f"Bloque Institucional {ob_low} - {ob_high}",
+                "chart_footprint": f"{sw_zone_type} · {sw_zone_detail} ({rx_txt})",
                 "fund_flow": f"Flujo neto favorece {base_c if chart_bias == 'ALCISTA' else quote_c}",
                 "equilibrium_zone": "Zona Descuento" if chart_bias == "ALCISTA" else "Zona Prima",
                 "liquidity_regime": "EQUILIBRIO SELECTIVO DE LIQUIDEZ",
