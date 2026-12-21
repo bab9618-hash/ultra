@@ -13,6 +13,9 @@ DAY_STREAKS_FILE = "day_streaks.json"
 ALERTS_SENT_FILE = "alerts_sent.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 
+MAX_STALE_PIPS_FOREX = 55.0
+MAX_STALE_PIPS_METAL = 220.0
+
 ASSETS_CONFIG = [
     {"symbol": "XAUUSD", "yahoo": "GC=F", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
     {"symbol": "EURUSD", "yahoo": "EURUSD=X", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
@@ -260,6 +263,18 @@ def fetch_yahoo_candles(ticker, interval="1h", range_str="1mo"):
         return candles
     except Exception:
         return []
+
+
+def is_setup_stale_by_distance(sig, sym, pip, current_price):
+    if not sig:
+        return False
+    entry = float(sig.get("entry") or 0.0)
+    unit = float(pip or 0.0001)
+    if entry <= 0 or current_price <= 0 or unit <= 0:
+        return False
+    dist_pips = abs(float(current_price) - entry) / unit
+    max_pips = MAX_STALE_PIPS_METAL if sym == "XAUUSD" else MAX_STALE_PIPS_FOREX
+    return dist_pips > max_pips
 
 
 def evaluate_locked_signal_on_candles(sig, candles_15m, current_price, now_unix):
@@ -581,6 +596,9 @@ def main():
                     active_state["cooldowns"][f"SWING_{sym}_{locked_swing['direction']}"] = now_unix + 4 * 3600
                 active_state["swing"].pop(sym, None)
                 locked_swing = None
+            elif is_setup_stale_by_distance(locked_swing, sym, pip, price):
+                active_state["swing"].pop(sym, None)
+                locked_swing = None
             else:
                 active_state["swing"][sym] = locked_swing
 
@@ -595,6 +613,9 @@ def main():
                 )
                 if status_dy == "LOSS":
                     active_state["cooldowns"][f"DAY_{sym}_{locked_day['direction']}"] = now_unix + 3 * 3600
+                active_state["day"].pop(sym, None)
+                locked_day = None
+            elif is_setup_stale_by_distance(locked_day, sym, pip, price):
                 active_state["day"].pop(sym, None)
                 locked_day = None
             else:
