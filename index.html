@@ -90,11 +90,11 @@
         <button type="button" onclick="adjustChartZoom(-0.25)" class="px-2.5 py-1 rounded bg-[#091830] border border-sky-500/50 text-sky-200 font-bold">−</button>
         <button type="button" onclick="resetChartZoom()" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200 font-bold">AJUSTAR</button>
         <button type="button" onclick="adjustChartZoom(0.25)" class="px-2.5 py-1 rounded bg-[#091830] border border-sky-500/50 text-sky-200 font-bold">+</button>
-        <button type="button" onclick="setChartTF('1w');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-purple-500/60 text-purple-200 font-bold">1S</button>
-        <button type="button" onclick="setChartTF('1d');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1D</button>
-        <button type="button" onclick="setChartTF('4h');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">4H</button>
-        <button type="button" onclick="setChartTF('1h');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1H</button>
-        <button type="button" onclick="setChartTF('15m');drawUltronChart();" class="px-2 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">15M</button>
+        <button type="button" onclick="setChartTF('1w');drawUltronChart();" class="px-2.5 py-1 rounded bg-[#091830] border border-purple-500/60 text-purple-200 font-bold">1S</button>
+        <button type="button" onclick="setChartTF('1d');drawUltronChart();" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1D</button>
+        <button type="button" onclick="setChartTF('4h');drawUltronChart();" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">4H</button>
+        <button type="button" onclick="setChartTF('1h');drawUltronChart();" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">1H</button>
+        <button type="button" onclick="setChartTF('15m');drawUltronChart();" class="px-2.5 py-1 rounded bg-[#091830] border border-blue-800 text-slate-200">15M</button>
         <button type="button" onclick="triggerGithubWorkflowUpdate()" class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-bold">🔄</button>
         <button type="button" onclick="closeUltronZoom()" class="px-3 py-1 rounded bg-sky-500 text-slate-950 font-bold">✕ CERRAR</button>
       </div>
@@ -1954,7 +1954,7 @@
     }
 
     async function askGeminiAgent(userText, agentKey) {
-      if (!geminiApiKey) return null;
+      if (!geminiApiKey) return { ok: false, reason: 'NO_KEY', text: '' };
       const ag = AGENTS[agentKey] || AGENTS.jarvis;
       const sysPrompt = `${ag.personaPrompt}\nResponde siempre en español, de forma directa, profesional y útil (máximo 5-7 líneas claras, sin markdown complejo para que la voz lo lea natural). Usa exclusivamente los datos reales del contexto de mercado LATICCE provisto abajo cuando hablen de precios, setups o flujos:\n\n${buildLiveMarketContext()}`;
       const history = (chatHistoryByAgent[agentKey] || []).slice(-6);
@@ -1972,17 +1972,22 @@
             generationConfig: { temperature: 0.55, maxOutputTokens: 380 }
           })
         });
-        if (!res.ok) return null;
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const apiMsg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+          return { ok: false, reason: `API_${res.status}`, text: `⚠️ Gemini respondió ${res.status}: ${apiMsg}` };
+        }
         const reply = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
           ? json.candidates[0].content.parts.map(p => p.text || '').join('').trim()
           : '';
-        if (reply) {
-          chatHistoryByAgent[agentKey] = [...history, { role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: reply }] }];
-          return reply;
+        if (!reply) {
+          return { ok: false, reason: 'EMPTY', text: '⚠️ Gemini devolvió una respuesta vacía.' };
         }
-      } catch (_) {}
-      return null;
+        chatHistoryByAgent[agentKey] = [...history, { role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: reply }] }];
+        return { ok: true, text: reply };
+      } catch (err) {
+        return { ok: false, reason: 'NETWORK', text: `⚠️ Error de red/CORS al consultar Gemini: ${(err && err.message) || 'sin detalle'}` };
+      }
     }
 
     function buildSmartLocalReply(q, agentKey) {
@@ -1990,28 +1995,50 @@
       const fl = data.institutional_flow || {};
       const sc = (data.currency_strength && data.currency_strength.scores) || {};
       const arr = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+      const asset = (data.assets || []).find(x => x.symbol === selectedSymbol) || data.assets[0];
 
       if (q.includes('fuerte') || q.includes('débil') || q.includes('debil') || q.includes('divisa') || q.includes('moneda')) {
         const top2 = arr.slice(0, 2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
         const bot2 = arr.slice(-2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
-        return `Fuerza relativa actual: las divisas más fuertes son ${top2}, mientras que las más débiles son ${bot2}. Lo óptimo es buscar compras de las fuertes contra las débiles siguiendo el flujo ${fl.risk_regime || 'institucional'}.`;
+        return `Fuerza relativa actual: las divisas más fuertes son ${top2}, mientras que las más débiles son ${bot2}. Flujo: ${fl.risk_regime || 'institucional'}.`;
       }
       if (q.includes('dxy') || q.includes('bono') || q.includes('tasa') || q.includes('us10y')) {
-        return `El índice DXY cotiza en ${data.brief.dxy} y los bonos US10Y en ${data.brief.us10y}%. ${fl.liquidity_detail || ''} Recuerda que un DXY alcista y tasas altas presionan a la baja al Oro (XAUUSD) y fortalecen al USD.`;
+        return `DXY en ${data.brief.dxy} y US10Y en ${data.brief.us10y}%. ${fl.liquidity_detail || ''}`;
+      }
+      if (q.includes('racha') || q.includes('win') || q.includes('acierto') || q.includes('estad')) {
+        const sw = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
+        const dy = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
+        return `Rachas semanales (reinicio lunes 07:00 BOT): Swing ${sw.wins}W/${sw.losses}L (${sw.win_rate}%) · Day ${dy.wins}W/${dy.losses}L (${dy.win_rate}%).`;
+      }
+      if (q.includes('noticia') || q.includes('calendario') || q.includes('cpi') || q.includes('nfp')) {
+        const cal = data.calendar || [];
+        if (!cal.length) return 'No hay noticias de alto impacto registradas hoy en el calendario.';
+        const topEv = cal.slice(0, 3).map(e => `${e.currency}: ${e.title} (${e.time})`).join(' · ');
+        return `Noticias fuertes hoy (${cal.length}): ${topEv}.`;
+      }
+      if (q.includes('fijad') || q.includes('pin')) {
+        const pins = getAllPinnedEntries();
+        return pins.length ? `Tienes ${pins.length} operación(es) fijada(s): ${pins.map(p => `${p.symbol} ${p.mode}`).join(', ')}.` : 'No tienes operaciones fijadas manualmente en este navegador.';
+      }
+      if (q.includes('day') || q.includes('scalp') || q.includes('intrad')) {
+        const days = (data.assets || []).filter(a => a.intraday_setup && a.intraday_setup.has_valid).slice(0, 3);
+        return days.length ? `Ultrón Day activos: ${days.map(a => `${a.symbol} ${a.intraday_setup.direction} ENT ${a.intraday_setup.entry}`).join(' · ')}.` : 'No hay zonas intradía válidas en este ciclo.';
+      }
+      if (q.includes('sesgo') || q.includes('huella') || q.includes('estructura')) {
+        const fp = (asset && asset.institutional_footprint) || {};
+        return asset ? `${asset.symbol}: sesgo ${asset.chart_bias}, ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''} · ${fp.fund_flow || ''}.` : 'Sin activo seleccionado.';
       }
       if (q.includes('mejor') || q.includes('oportunidad') || q.includes('entrada') || q.includes('señal') || q.includes('senal') || q.includes('operar')) {
         const valids = (data.assets || []).filter(a => a.has_valid_ob).sort((a, b) => b.win_prob - a.win_prob).slice(0, 3);
         if (valids.length) {
-          const listStr = valids.map(a => `${a.symbol} en ${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'} (${a.win_prob}%, ENT ${a.setup.entry}, TP1 ${a.setup.tp1})`).join('; ');
-          return `Las mejores confluencias activas ahora mismo son: ${listStr}.`;
+          return `Mejores confluencias Swing: ${valids.map(a => `${a.symbol} ${a.setup.direction} (${a.win_prob}%, ENT ${a.setup.entry}, TP1 ${a.setup.tp1})`).join('; ')}.`;
         }
-        return `En este momento no hay zonas Swing limpias en descuento/prima. Revisa la pestaña Ultrón Day para scalping intradía o espera retroceso.`;
+        return 'Sin zonas Swing limpias ahora; revise Ultrón Day o espere retroceso.';
       }
       if (q.includes('riesgo') || q.includes('stop') || q.includes('be') || q.includes('break even') || q.includes('lotaje')) {
-        const a = (data.assets || []).find(x => x.symbol === selectedSymbol) || data.assets[0];
-        return `Gestión E.D.I.T.H. para ${a.symbol}: arriesga máximo 0.5% a 1% por operación. Entrada en ${a.setup.entry}, Stop en ${a.setup.sl}. Al alcanzar ${a.setup.be} (+1R), protege moviendo el Stop a Break Even antes de buscar TP1 en ${a.setup.tp1}.`;
+        return asset ? `Gestión E.D.I.T.H. en ${asset.symbol}: ENT ${asset.setup.entry}, SL ${asset.setup.sl}, BE ${asset.setup.be} (+1R), TP1 ${asset.setup.tp1}.` : 'Sin activo seleccionado.';
       }
-      return buildAgentSpeech(agentKey);
+      return `Modo local (${AGENTS[agentKey].name}): no tengo respuesta libre para esa frase sin IA activa. Prueba preguntar por un par (ej. XAUUSD), fuerza de divisas, DXY, rachas, noticias, fijadas, Ultrón Day o riesgo.`;
     }
 
     async function processUserMessage(rawText) {
@@ -2035,11 +2062,15 @@
       if (geminiApiKey) {
         setStateLabel('PENSANDO');
         typeDialogue(`${AGENTS[currentAgent].name} analizando consulta en tiempo real...`, false);
-        const aiReply = await askGeminiAgent(rawText, currentAgent);
-        if (aiReply) {
-          typeDialogue(aiReply, true);
+        const aiRes = await askGeminiAgent(rawText, currentAgent);
+        if (aiRes.ok) {
+          typeDialogue(aiRes.text, true);
           return;
         }
+        const localFallback = buildSmartLocalReply(q, currentAgent);
+        typeDialogue(`${aiRes.text}\n\n${localFallback}`, false);
+        setStateLabel('EN ESPERA');
+        return;
       }
 
       if (data && data.assets) {
