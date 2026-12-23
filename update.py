@@ -335,26 +335,33 @@ def apply_atr_sl_padding(direction, entry, structural_sl, atr, mult=0.5):
     return max(structural_sl, entry + pad) if structural_sl < entry else structural_sl + pad
 
 
-def has_post_touch_reaction(candles, direction, entry, zone_high=None, zone_low=None):
+def has_post_touch_reaction(candles, direction, entry, zone_high=None, zone_low=None, pip=0.0001):
     """
-    Confirma que el precio tocó/penetró la zona y reaccionó con cierre a favor
-    (indicio de freno / finalización del retroceso).
+    Valida reacción tras llegar a la zona (OB / FVG / OB+FVG):
+    - Exige que el rango reciente haya entrado o rozado la zona (con tolerancia de mechas),
+      NO que haya tocado exactamente 'entry' ni que vuelva a él.
+    - Exige cierre a favor en la última vela (fin del retroceso).
     """
     if not candles or len(candles) < 2:
         return False
-    prev_c = candles[-2]
-    last_c = candles[-1]
+
+    pad = float(pip or 0.0001) * 3.0
     z_hi = float(zone_high) if zone_high is not None else float(entry)
     z_lo = float(zone_low) if zone_low is not None else float(entry)
+    if z_lo > z_hi:
+        z_lo, z_hi = z_hi, z_lo
+
+    window = candles[-3:] if len(candles) >= 3 else candles[-2:]
+    last_c = candles[-1]
 
     if direction == "BUY":
-        touched = (prev_c["l"] <= z_hi) or (last_c["l"] <= z_hi)
-        rejected = (last_c["c"] > last_c["o"]) and (last_c["c"] >= max(entry, z_lo))
-        return touched and rejected
+        entered_zone = any(float(c["l"]) <= (z_hi + pad) and float(c["h"]) >= (z_lo - pad) for c in window)
+        rejected = (float(last_c["c"]) > float(last_c["o"])) and (float(last_c["c"]) >= (z_lo - pad))
+        return entered_zone and rejected
 
-    touched = (prev_c["h"] >= z_lo) or (last_c["h"] >= z_lo)
-    rejected = (last_c["c"] < last_c["o"]) and (last_c["c"] <= min(entry, z_hi))
-    return touched and rejected
+    entered_zone = any(float(c["h"]) >= (z_lo - pad) and float(c["l"]) <= (z_hi + pad) for c in window)
+    rejected = (float(last_c["c"]) < float(last_c["o"])) and (float(last_c["c"]) <= (z_hi + pad))
+    return entered_zone and rejected
 
 
 def detect_trend_reversal_alert(locked_sig, base_strength, quote_strength, candles_ref, current_price, threshold=0.25):
@@ -821,7 +828,7 @@ def main():
             z_sw = detect_smc_zone(item["candles_4h"], chart_bias, price, item["atr_d"], dec, pip, is_day=False) if alignment != "OPPOSED" else None
             cd_key_sw = f"SWING_{sym}_{z_sw['direction']}" if z_sw else ""
             in_cd_sw = bool(cd_key_sw and int(active_state["cooldowns"].get(cd_key_sw, 0)) > now_unix)
-            sw_reaction_ok = bool(z_sw and has_post_touch_reaction(item["candles_4h"], z_sw["direction"], z_sw["entry"], z_sw["ob_high"], z_sw["ob_low"]))
+            sw_reaction_ok = bool(z_sw and has_post_touch_reaction(item["candles_4h"], z_sw["direction"], z_sw["entry"], z_sw["ob_high"], z_sw["ob_low"], pip))
             if z_sw and z_sw["has_valid"] and not in_cd_sw and sw_reaction_ok:
                 has_valid_ob = True
                 near_entry = z_sw["near_entry"]
@@ -876,7 +883,7 @@ def main():
                 ob_high = round(price + item["atr_d"] * 0.25, dec)
                 ob_low = round(price - item["atr_d"] * 0.25, dec)
                 sw_zone_detail = (
-                    f"{z_sw['zone_detail']} (sin reacción de cierre a favor aún)"
+                    f"{z_sw['zone_detail']} (sin toque + reacción de cierre a favor aún)"
                     if z_sw else "Sin OB, FVG ni confluencia OB+FVG limpia en 4H"
                 )
                 wait_tag = "ESPERANDO REACCIÓN EN ZONA · ⚠️ NOTICIA HOY" if has_high_news else "ESPERANDO REACCIÓN EN ZONA"
@@ -931,7 +938,7 @@ def main():
             z_dy = detect_smc_zone(item["c_15m"], chart_bias, price, item["atr_15m"], dec, pip, is_day=True) if alignment != "OPPOSED" else None
             cd_key_dy = f"DAY_{sym}_{z_dy['direction']}" if z_dy else ""
             in_cd_dy = bool(cd_key_dy and int(active_state["cooldowns"].get(cd_key_dy, 0)) > now_unix)
-            dy_reaction_ok = bool(z_dy and has_post_touch_reaction(item["c_15m"], z_dy["direction"], z_dy["entry"], z_dy["ob_high"], z_dy["ob_low"]))
+            dy_reaction_ok = bool(z_dy and has_post_touch_reaction(item["c_15m"], z_dy["direction"], z_dy["entry"], z_dy["ob_high"], z_dy["ob_low"], pip))
             if z_dy and z_dy["has_valid"] and not in_cd_dy and dy_reaction_ok:
                 dy_zone_type = z_dy["zone_type"]
                 dy_zone_detail = z_dy["zone_detail"]
@@ -981,7 +988,7 @@ def main():
                 }
             else:
                 dy_wait_detail = (
-                    f"{z_dy['zone_detail']} (sin reacción de cierre a favor en 15M aún)"
+                    f"{z_dy['zone_detail']} (sin toque + reacción de cierre a favor en 15M aún)"
                     if z_dy else "Sin OB, FVG ni confluencia OB+FVG limpia en 15M"
                 )
                 intraday_setup = {
