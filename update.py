@@ -96,6 +96,47 @@ def is_geometry_valid(direction, entry, sl, tp1):
     return False
 
 
+def find_structural_tps(df_ref, direction, entry, sl, decimals, fallback_r1=2.0, fallback_r2=3.5):
+    """
+    Calcula TP1 y TP2 usando quiebres estructurales (swing highs / swing lows)
+    a favor de la dirección, usando fallback R solo si no hay niveles claros.
+    """
+    risk = max(abs(float(entry) - float(sl)), 1e-9)
+    fb_tp1 = round(entry + risk * fallback_r1 if direction == "BUY" else entry - risk * fallback_r1, decimals)
+    fb_tp2 = round(entry + risk * fallback_r2 if direction == "BUY" else entry - risk * fallback_r2, decimals)
+
+    if df_ref is None or len(df_ref) < 7:
+        return fb_tp1, fb_tp2
+
+    highs = df_ref["High"].astype(float).tail(60).tolist()
+    lows = df_ref["Low"].astype(float).tail(60).tolist()
+    pivots = []
+
+    for i in range(2, len(highs) - 2):
+        if direction == "BUY":
+            if highs[i] > highs[i - 1] and highs[i] > highs[i - 2] and highs[i] >= highs[i + 1] and highs[i] >= highs[i + 2]:
+                if highs[i] > entry + risk * 0.5:
+                    pivots.append(round(highs[i], decimals))
+        else:
+            if lows[i] < lows[i - 1] and lows[i] < lows[i - 2] and lows[i] <= lows[i + 1] and lows[i] <= lows[i + 2]:
+                if lows[i] < entry - risk * 0.5:
+                    pivots.append(round(lows[i], decimals))
+
+    if not pivots:
+        return fb_tp1, fb_tp2
+
+    if direction == "BUY":
+        pivots = sorted(set(pivots))
+        tp1 = pivots[0]
+        tp2 = next((p for p in pivots if p > tp1 + risk * 0.35), round(tp1 + risk * 1.2, decimals))
+    else:
+        pivots = sorted(set(pivots), reverse=True)
+        tp1 = pivots[0]
+        tp2 = next((p for p in pivots if p < tp1 - risk * 0.35), round(tp1 - risk * 1.2, decimals))
+
+    return tp1, tp2
+
+
 def has_min_stop_margin(asset_type, entry, sl, pip):
     if entry is None or sl is None:
         return False
@@ -165,10 +206,10 @@ def is_distinct_from_swing(asset_type, day_entry, swing_entry, pip):
 def is_within_40_pips_cap(asset_type, price, entry, pip):
     dist = abs(float(price) - float(entry))
     if asset_type == "forex":
-        return (dist / pip) <= 115.0
+        return (dist / pip) <= 70.0
     if asset_type == "metal":
-        return (dist / pip) <= 450.0
-    return (dist / max(float(price), 1e-9)) <= 0.030
+        return (dist / pip) <= 280.0
+    return (dist / max(float(price), 1e-9)) <= 0.020
 
 
 def is_within_day_cap(asset_type, price, entry, pip):
@@ -180,7 +221,7 @@ def is_within_day_cap(asset_type, price, entry, pip):
     return (dist / max(float(price), 1e-9)) <= 0.020
 
 
-def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=115.0):
+def is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, max_pips=70.0):
     """Permite estructuras limpias pendientes de mitigación."""
     risk = max(abs(entry - sl), pip * 2)
     dist = abs(price - entry)
@@ -588,7 +629,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_low - vol_pad, decimals)
                     intact = _is_block_intact("BUY", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 70.0):
                         tag = f"{reentry_prefix} COMPRA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} COMPRA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -607,7 +648,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                     entry = round((ob_high + ob_low) / 2.0, decimals)
                     sl = round(ob_high + vol_pad, decimals)
                     intact = _is_block_intact("SELL", ob_low, ob_high, sl, after_slice, is_pure_fvg=False)
-                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
+                    if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 70.0):
                         tag = f"{reentry_prefix} VENTA OB + FVG ({tf_name})" if has_fvg else f"{reentry_prefix} VENTA OB ({tf_name})"
                         kind = "OB_FVG" if has_fvg else "OB"
                         candidates.append({
@@ -623,7 +664,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(min(float(c1["Low"]), float(c0["Low"])) - vol_pad, decimals)
                 intact = _is_block_intact("BUY", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 70.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -637,7 +678,7 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
                 entry = round((fvg_high + fvg_low) / 2.0, decimals)
                 sl = round(max(float(c1["High"]), float(c0["High"])) + vol_pad, decimals)
                 intact = _is_block_intact("SELL", fvg_low, fvg_high, sl, after_slice, is_pure_fvg=True)
-                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 115.0):
+                if intact and is_fresh_pullback_pending(direction, price, entry, sl, asset_type, pip, 70.0):
                     candidates.append({
                         "valid": True, "has_fvg": True, "is_pure_fvg": True, "kind": "FVG", "tf": tf_name,
                         "entry": entry, "sl": sl, "ob_high": round(fvg_high, decimals),
@@ -1089,14 +1130,12 @@ def main():
             already_closed = bool(s_id and s_id in closed_ids)
             in_play = (s_sl < price < s_tp1) if s_dir == "BUY" else (s_tp1 < price < s_sl)
 
-            # Blindaje de rachas: si ya tocó entrada (s_touched) o sigue vigente en rango (in_play),
-            # no puede ser borrada por cambios de filtro o noticias hasta cerrar en TP1 o SL.
             if (
                 not already_closed
                 and in_play
                 and is_geometry_valid(s_dir, s_entry, s_sl, s_tp1)
                 and has_min_stop_margin(item["type"], s_entry, s_sl, pip)
-                and (s_touched or is_within_40_pips_cap(item["type"], price, s_entry, pip))
+                and is_within_40_pips_cap(item["type"], price, s_entry, pip)
             ):
                 use_saved = True
 
@@ -1124,8 +1163,7 @@ def main():
                 sl = zone["sl"]
                 risk = abs(entry - sl)
                 be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
-                tp1 = round(entry + risk * 2.0 if direction == "BUY" else entry - risk * 2.0, dec)
-                tp2 = round(entry + risk * 3.5 if direction == "BUY" else entry - risk * 3.5, dec)
+                tp1, tp2 = find_structural_tps(h4 if h4 is not None else d1, direction, entry, sl, dec, 2.0, 3.5)
                 ob_high = zone["ob_high"]
                 ob_low = zone["ob_low"]
                 signal_tag = zone["signal_tag"]
@@ -1282,8 +1320,7 @@ def main():
                 d_sl = day_zone["sl"]
                 d_risk = abs(d_entry - d_sl)
                 d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
-                d_tp1 = round(d_entry + d_risk * 2.0 if direction == "BUY" else d_entry - d_risk * 2.0, dec)
-                d_tp2 = round(d_entry + d_risk * 3.0 if direction == "BUY" else d_entry - d_risk * 3.0, dec)
+                d_tp1, d_tp2 = find_structural_tps(h1 if h1 is not None else m15, direction, d_entry, d_sl, dec, 2.0, 3.0)
                 day_score = min(95, 74 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (5 if is_swing_reentry else 0))
                 d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
                 d_tag = day_zone["signal_tag"]
@@ -1404,7 +1441,7 @@ def main():
         swing_plan = (
             f"1) Entrada Swing en {entry} con SL estructural en {sl}. "
             f"2) Al tocar {be_trigger} (+1R), mover SL a Break Even. "
-            f"3) Asegurar parciales en TP1 (1:2.0 en {tp1}) y buscar Swing TP (1:3.5 en {tp2})."
+            f"3) Asegurar parciales en TP1 ({tp1}) y buscar Swing TP ({tp2})."
         )
 
         if has_valid_ob and near_entry and is_safe_entry and (not run_away_info["run_away"]):
