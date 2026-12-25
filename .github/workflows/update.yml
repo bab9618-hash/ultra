@@ -30,16 +30,4 @@ jobs:
       - name: Instalar librerías
         run: pip install yfinance
 
-      - name: Ejecutar análisis de mercado
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python update.py
-
-      - name: Guardar data.json, estados y rachas
-        run: |
-          git config user.name "Laticce Bot"
-          git config user.email "bot@laticce.local"
-          git add data.json streaks.json day_streaks.json active_signals_state.json
-          git diff --staged --quiet || git commit -m "Actualización automática cada 15m"
-          git pull --rebase origin principal || true
-          git push origin principal
+      - name:
