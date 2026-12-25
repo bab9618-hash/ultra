@@ -73,7 +73,7 @@ def ensure_weekly_streaks_reset(streaks_store, now_utc):
         return {
             "week_id": current_week,
             "week_start_ts": start_ts_utc,
-            "reset_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+            "reset_at": now_utc.astimezone(BOLIVIA_TZ).strftime("%Y-%m-%d %H:%M BOT"),
             "records": [],
             "day_records": [],
             "active_day_map": {},
@@ -96,31 +96,29 @@ def is_geometry_valid(direction, entry, sl, tp1):
     return False
 
 
-def find_structural_tps(df_ref, direction, entry, sl, decimals, fallback_r1=2.0, fallback_r2=3.5):
+def find_structural_tps(df_ref, direction, entry, sl, decimals, fallback_r1=2.0, fallback_r2=3.5, window=4, min_r=1.0):
     """
-    Calcula TP1 y TP2 usando quiebres estructurales (swing highs / swing lows)
-    a favor de la dirección, usando fallback R solo si no hay niveles claros.
+    Calcula TP1 y TP2 usando liquidez estructural mayor (pivotes swing con ventana amplia)
+    a favor de la dirección, filtrando micro-pivotes menores a min_r * risk.
     """
     risk = max(abs(float(entry) - float(sl)), 1e-9)
     fb_tp1 = round(entry + risk * fallback_r1 if direction == "BUY" else entry - risk * fallback_r1, decimals)
     fb_tp2 = round(entry + risk * fallback_r2 if direction == "BUY" else entry - risk * fallback_r2, decimals)
 
-    if df_ref is None or len(df_ref) < 7:
+    if df_ref is None or len(df_ref) < (window * 2 + 3):
         return fb_tp1, fb_tp2
 
     highs = df_ref["High"].astype(float).tail(60).tolist()
     lows = df_ref["Low"].astype(float).tail(60).tolist()
     pivots = []
 
-    for i in range(2, len(highs) - 2):
+    for i in range(window, len(highs) - window):
         if direction == "BUY":
-            if highs[i] > highs[i - 1] and highs[i] > highs[i - 2] and highs[i] >= highs[i + 1] and highs[i] >= highs[i + 2]:
-                if highs[i] > entry + risk * 0.5:
-                    pivots.append(round(highs[i], decimals))
+            if highs[i] == max(highs[i - window:i + window + 1]) and highs[i] >= entry + risk * min_r:
+                pivots.append(round(highs[i], decimals))
         else:
-            if lows[i] < lows[i - 1] and lows[i] < lows[i - 2] and lows[i] <= lows[i + 1] and lows[i] <= lows[i + 2]:
-                if lows[i] < entry - risk * 0.5:
-                    pivots.append(round(lows[i], decimals))
+            if lows[i] == min(lows[i - window:i + window + 1]) and lows[i] <= entry - risk * min_r:
+                pivots.append(round(lows[i], decimals))
 
     if not pivots:
         return fb_tp1, fb_tp2
@@ -128,11 +126,11 @@ def find_structural_tps(df_ref, direction, entry, sl, decimals, fallback_r1=2.0,
     if direction == "BUY":
         pivots = sorted(set(pivots))
         tp1 = pivots[0]
-        tp2 = next((p for p in pivots if p > tp1 + risk * 0.35), round(tp1 + risk * 1.2, decimals))
+        tp2 = next((p for p in pivots if p > tp1 + risk * 0.5), round(tp1 + risk * 1.5, decimals))
     else:
         pivots = sorted(set(pivots), reverse=True)
         tp1 = pivots[0]
-        tp2 = next((p for p in pivots if p < tp1 - risk * 0.35), round(tp1 - risk * 1.2, decimals))
+        tp2 = next((p for p in pivots if p < tp1 - risk * 0.5), round(tp1 - risk * 1.5, decimals))
 
     return tp1, tp2
 
@@ -153,7 +151,11 @@ def is_in_post_tp1_cooldown(streaks_store, sym, now_ts, list_key="records", cool
             closed_ts = int(r.get("closed_at", 0) or 0)
             if closed_ts <= 0 and r.get("date"):
                 try:
-                    dt = datetime.strptime(str(r["date"]), "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+                    date_txt = str(r["date"])
+                    if date_txt.endswith("BOT"):
+                        dt = datetime.strptime(date_txt, "%Y-%m-%d %H:%M BOT").replace(tzinfo=BOLIVIA_TZ).astimezone(timezone.utc)
+                    else:
+                        dt = datetime.strptime(date_txt, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
                     closed_ts = int(dt.timestamp())
                 except Exception:
                     closed_ts = 0
@@ -703,19 +705,19 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 
 def detect_intraday_scalp_zone(
-    df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m,
-    is_swing_reentry, swing_tp1=None, swing_entry=None, prioritize_m15=False
+    df_15m, df_5m, direction, price, pip, decimals, asset_type, atr_15m,
+    is_swing_reentry, swing_tp1=None, swing_entry=None, prioritize_m5=False
 ):
-    """Escanea bloques en 15M/1H y activa REENTRADA CAMINO A TP1 cuando Swing se aleja >40 pips/puntos."""
+    """Escanea bloques OB/FVG en 15M y 5M para entradas de scalping (Day)."""
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
     candidates = []
-    vol_pad = max(pip * 3.0, atr_15m * 0.75)
-    fvg_min_gap = pip * 1.2 if asset_type == "forex" else (pip * 3.5 if asset_type == "metal" else max(price * 0.0007, pip))
-    max_pullback_pips = 40.0 if prioritize_m15 else 70.0
+    vol_pad = max(pip * 2.5, atr_15m * 0.65)
+    fvg_min_gap = pip * 1.0 if asset_type == "forex" else (pip * 3.0 if asset_type == "metal" else max(price * 0.0005, pip))
+    max_pullback_pips = 35.0 if prioritize_m5 else 55.0
 
-    tf_order = [("15M", df_15m, 1.70), ("1H", df_1h, 1.25)] if prioritize_m15 else [("1H", df_1h, 1.55), ("15M", df_15m, 1.15)]
+    tf_order = [("5M", df_5m, 1.75), ("15M", df_15m, 1.35)] if prioritize_m5 else [("15M", df_15m, 1.60), ("5M", df_5m, 1.25)]
 
     for tf_name, df, tf_weight in tf_order:
         if df is None or len(df) < 16:
@@ -729,7 +731,7 @@ def detect_intraday_scalp_zone(
             body0 = abs(float(c0["Close"]) - float(c0["Open"]))
             body1 = abs(float(c1["Close"]) - float(c1["Open"]))
 
-            prefix = "REENTRADA CAMINO A TP1" if prioritize_m15 else ("REENTRADA SCALP" if is_swing_reentry else "INTRADAY")
+            prefix = "REENTRADA CAMINO A TP1" if prioritize_m5 else ("REENTRADA SCALP" if is_swing_reentry else "INTRADAY")
 
             if body1 >= max(body0 * 1.15, pip * 1.8):
                 if direction == "BUY" and float(c0["Close"]) < float(c0["Open"]) and float(c1["Close"]) > float(c1["Open"]):
@@ -973,7 +975,7 @@ def summarize_streaks(streaks_store, list_key="records"):
 def main():
     now_utc = datetime.now(timezone.utc)
     now_ts = int(now_utc.timestamp())
-    now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    now_str = now_utc.astimezone(BOLIVIA_TZ).strftime("%Y-%m-%d %H:%M BOT")
     active_store = load_json_dict(ACTIVE_SETUPS_FILE)
     streaks_store = ensure_weekly_streaks_reset(load_json_dict(STREAKS_FILE), now_utc)
     active_day_store = load_json_dict(ACTIVE_DAY_SETUPS_FILE)
@@ -998,7 +1000,7 @@ def main():
     dxy_val = round(float(dxy_1d["Close"].iloc[-1]), 2) if dxy_1d is not None and not dxy_1d.empty else 104.20
     us10y_val = round(float(us10y_1d["Close"].iloc[-1]), 2) if us10y_1d is not None and not us10y_1d.empty else 4.25
 
-    dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_1w = {}, {}, {}, {}, {}
+    dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_5m, dfs_1w = {}, {}, {}, {}, {}, {}
     for item in ASSETS:
         sym, ticker = item["symbol"], item["yf"]
         dfs_1w[sym] = fetch_df(ticker, period="max", interval="1wk")
@@ -1006,6 +1008,7 @@ def main():
         h1_raw = fetch_df(ticker, period="30d", interval="1h")
         dfs_1h[sym] = h1_raw
         dfs_15m[sym] = fetch_df(ticker, period="7d", interval="15m")
+        dfs_5m[sym] = fetch_df(ticker, period="5d", interval="5m")
         if h1_raw is not None and not h1_raw.empty:
             try:
                 dfs_4h[sym] = h1_raw.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
@@ -1021,7 +1024,7 @@ def main():
         sym = item["symbol"]
         dec = item["decimals"]
         pip = item["pip"]
-        d1, h4, h1, m15, w1 = dfs_1d.get(sym), dfs_4h.get(sym), dfs_1h.get(sym), dfs_15m.get(sym), dfs_1w.get(sym)
+        d1, h4, h1, m15, m5, w1 = dfs_1d.get(sym), dfs_4h.get(sym), dfs_1h.get(sym), dfs_15m.get(sym), dfs_5m.get(sym), dfs_1w.get(sym)
 
         ref_df = h1 if (h1 is not None and not h1.empty) else d1
         if ref_df is None or ref_df.empty:
@@ -1163,7 +1166,7 @@ def main():
                 sl = zone["sl"]
                 risk = abs(entry - sl)
                 be_trigger = round(entry + risk if direction == "BUY" else entry - risk, dec)
-                tp1, tp2 = find_structural_tps(h4 if h4 is not None else d1, direction, entry, sl, dec, 2.0, 3.5)
+                tp1, tp2 = find_structural_tps(d1 if d1 is not None else h4, direction, entry, sl, dec, 2.0, 3.5, window=4, min_r=1.0)
                 ob_high = zone["ob_high"]
                 ob_low = zone["ob_low"]
                 signal_tag = zone["signal_tag"]
@@ -1293,7 +1296,7 @@ def main():
                 "has_valid": True,
                 "is_reentry": bool(saved_day.get("is_reentry", is_swing_reentry)),
                 "zone_kind": saved_day.get("zone_kind", "OB"),
-                "tf": saved_day.get("tf", "1H"),
+                "tf": saved_day.get("tf", "15M"),
                 "win_prob": int(saved_day.get("win_prob", 80)),
                 "direction": saved_day["direction"],
                 "signal_tag": saved_day["signal_tag"],
@@ -1309,18 +1312,19 @@ def main():
         else:
             swing_target_cap = tp1 if (has_valid_ob and run_away_info["needs_day_reentry"]) else None
             swing_entry_ref = entry if has_valid_ob else None
-            prioritize_m15 = bool(has_valid_ob and run_away_info["needs_day_reentry"])
+            prioritize_m5 = bool(has_valid_ob and run_away_info["needs_day_reentry"])
             day_zone = detect_intraday_scalp_zone(
-                h1, m15, direction, price, pip, dec, item["type"], atr_15m,
+                m15, m5, direction, price, pip, dec, item["type"], atr_15m,
                 is_swing_reentry, swing_tp1=swing_target_cap, swing_entry=swing_entry_ref,
-                prioritize_m15=prioritize_m15
+                prioritize_m5=prioritize_m5
             ) if intraday_ok else {"valid": False}
             if day_zone["valid"] and has_min_stop_margin(item["type"], day_zone["entry"], day_zone["sl"], pip):
                 d_entry = day_zone["entry"]
                 d_sl = day_zone["sl"]
                 d_risk = abs(d_entry - d_sl)
                 d_be = round(d_entry + d_risk if direction == "BUY" else d_entry - d_risk, dec)
-                d_tp1, d_tp2 = find_structural_tps(h1 if h1 is not None else m15, direction, d_entry, d_sl, dec, 2.0, 3.0)
+                tp_ref_day = m15 if (day_zone["tf"] == "15M" and m15 is not None) else (m5 if m5 is not None else h1)
+                d_tp1, d_tp2 = find_structural_tps(tp_ref_day, direction, d_entry, d_sl, dec, 2.0, 2.5, window=2, min_r=1.0)
                 day_score = min(95, 74 + (14 if day_zone["kind"] == "OB_FVG" else (10 if day_zone["kind"] == "OB" else 7)) + (5 if is_swing_reentry else 0))
                 d_setup_id = f"DAY_{sym}_{direction}_{d_entry}_{now_ts}"
                 d_tag = day_zone["signal_tag"]
@@ -1363,13 +1367,13 @@ def main():
                 no_day_tag = (
                     "BLOQUEADO POR NOTICIA ALTO IMPACTO" if has_news else
                     ("ENFRIAMIENTO 4H POST-TP1" if day_cooldown else
-                    ("ESPERAR · CERCA DE TP1 SWING" if blocked_near_swing_tp1 else "SIN ZONA INTRADAY 1H/15M"))
+                    ("ESPERAR · CERCA DE TP1 SWING" if blocked_near_swing_tp1 else "SIN ZONA SCALPING 15M/5M"))
                 )
                 intraday_setup = {
                     "has_valid": False,
                     "is_reentry": is_swing_reentry,
                     "zone_kind": "NONE",
-                    "tf": "15M" if prioritize_m15 else "1H",
+                    "tf": "5M" if prioritize_m5 else "15M",
                     "win_prob": 45,
                     "direction": direction,
                     "signal_tag": no_day_tag,
@@ -1428,7 +1432,7 @@ def main():
             "Sin estructura de bloque intacto en ventana actual."))
         )
         reentry_hint = (
-            f" Entrada Swing ya se alejó {run_away_info['dist_pips']} pips (>40p): ver reentrada limpia 15M/1H en DAY rumbo a {tp1}."
+            f" Entrada Swing ya se alejó {run_away_info['dist_pips']} pips (>40p): ver reentrada limpia 15M/5M en DAY rumbo a {tp1}."
             if (has_valid_ob and run_away_info["needs_day_reentry"]) else
             (f" Entrada Swing ya corrió {run_away_info['dist_pips']} pips y está cerca de TP1 ({tp1})."
              if (has_valid_ob and run_away_info["run_away"]) else "")
@@ -1508,6 +1512,7 @@ def main():
                 "4h": df_to_candles(h4, dec, 45),
                 "1h": df_to_candles(h1, dec, 45),
                 "15m": df_to_candles(m15, dec, 50),
+                "5m": df_to_candles(m5, dec, 60),
             },
         })
 
