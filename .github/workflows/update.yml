@@ -2,8 +2,7 @@ name: Actualización automática Laticce
 
 on:
   schedule:
-    # Cada 15 minutos de lunes a viernes (horario de mercado)
-    - cron: '*/15 * * * 1-5'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +27,18 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar librerías
-        run: pip install yfinance
+        run: |
+          pip install --upgrade pip
+          pip install yfinance pandas
 
-      - name:
+      - name: Ejecutar análisis de mercado
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python update.py
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config --global user.name "Laticce Bot"
+          git config --global user.email "bot@laticce.local"
+          git add data.json active_setups.json active_day_setups.json streaks_history.json alerts_sent.json || git add data.json
+          git diff --staged --quiet || (git commit -m "Actualización automática LATICCE" && git push)
