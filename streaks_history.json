@@ -4,6 +4,34 @@
   "reset_at": "2026-12-28 07:00 BOT",
   "records": [
     {
+      "setup_id": "GBPCAD_BUY_1.83809_1798557331",
+      "symbol": "GBPCAD",
+      "direction": "BUY",
+      "signal_tag": "ESTRUCTURA COMPRA OB (1H)",
+      "entry": 1.83809,
+      "sl": 1.83611,
+      "tp1": 1.86681,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "closed_at": 1798561834,
+      "date": "2026-12-29 12:30 BOT"
+    },
+    {
+      "setup_id": "GBPJPY_BUY_207.695_1798537550",
+      "symbol": "GBPJPY",
+      "direction": "BUY",
+      "signal_tag": "ESTRUCTURA COMPRA OB (4H)",
+      "entry": 207.695,
+      "sl": 207.356,
+      "tp1": 210.404,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "closed_at": 1798561834,
+      "date": "2026-12-29 12:30 BOT"
+    },
+    {
       "setup_id": "EURUSD_SELL_1.06855_1798494330",
       "symbol": "EURUSD",
       "direction": "SELL",
@@ -145,6 +173,20 @@
     }
   ],
   "day_records": [
+    {
+      "setup_id": "DAY_GBPNZD_BUY_2.37922_1798548331",
+      "symbol": "GBPNZD",
+      "direction": "BUY",
+      "signal_tag": "INTRADAY COMPRA FVG (15M)",
+      "entry": 2.37922,
+      "sl": 2.37597,
+      "tp1": 2.38572,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "closed_at": 1798561834,
+      "date": "2026-12-29 12:30 BOT"
+    },
     {
       "setup_id": "DAY_EURNZD_SELL_1.98601_1798560039",
       "symbol": "EURNZD",
@@ -1460,23 +1502,23 @@
       "entry_touched": true
     },
     "GBPNZD": {
-      "setup_id": "DAY_GBPNZD_BUY_2.37922_1798548331",
+      "setup_id": "DAY_GBPNZD_BUY_2.37554_1798561834",
       "has_valid": true,
-      "is_reentry": false,
-      "zone_kind": "FVG",
+      "is_reentry": true,
+      "zone_kind": "OB",
       "tf": "15M",
-      "win_prob": 81,
+      "win_prob": 89,
       "direction": "BUY",
-      "signal_tag": "INTRADAY COMPRA FVG (15M)",
-      "entry": 2.37922,
-      "sl": 2.37597,
-      "be": 2.38247,
-      "tp1": 2.38572,
-      "tp2": 2.38734,
-      "ob_high": 2.37959,
-      "ob_low": 2.37885,
-      "created_at": 1798548331,
-      "entry_touched": true
+      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
+      "entry": 2.37554,
+      "sl": 2.3731,
+      "be": 2.37798,
+      "tp1": 2.378,
+      "tp2": 2.38191,
+      "ob_high": 2.37643,
+      "ob_low": 2.37465,
+      "created_at": 1798561834,
+      "entry_touched": false
     },
     "NZDUSD": {
       "setup_id": "DAY_NZDUSD_SELL_0.53717_1798549240",
@@ -1533,6 +1575,25 @@
       "ob_high": 1.4384,
       "ob_low": 1.4377,
       "created_at": 1798560935,
+      "entry_touched": false
+    },
+    "EURCAD": {
+      "setup_id": "DAY_EURCAD_SELL_1.53368_1798561834",
+      "has_valid": true,
+      "is_reentry": true,
+      "zone_kind": "FVG",
+      "tf": "15M",
+      "win_prob": 86,
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
+      "entry": 1.53368,
+      "sl": 1.53656,
+      "be": 1.5308,
+      "tp1": 1.53044,
+      "tp2": 1.52612,
+      "ob_high": 1.5341,
+      "ob_low": 1.53326,
+      "created_at": 1798561834,
       "entry_touched": false
     }
   }
