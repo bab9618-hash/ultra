@@ -18,8 +18,8 @@ NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
 POST_TP1_COOLDOWN_SEC = 4 * 3600  # 4 horas de enfriamiento obligatorio tras ganar TP1
 
 ASSETS = [
-    # Metales e Indices al contado / Spot (3)
-    {"symbol": "XAUUSD", "yf": "XAUUSD=X", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
+    # Metales e Indices CFD (3) -> XAUUSD con offset a spot Exness/TradingView
+    {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD", "offset": -13.19},
     {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
     {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
     # Majors USD CFD (7)
@@ -327,7 +327,7 @@ def send_push(title, message, tags="dart,bell"):
         pass
 
 
-def fetch_df(ticker, period="60d", interval="1h"):
+def fetch_df(ticker, period="60d", interval="1h", offset=0.0):
     try:
         df = yf.download(ticker, period=period, interval=interval, progress=False, auto_adjust=True, threads=False)
         if df is None or df.empty:
@@ -338,6 +338,9 @@ def fetch_df(ticker, period="60d", interval="1h"):
         if not required.issubset(set(df.columns)):
             return None
         df = df.dropna(subset=["Open", "High", "Low", "Close"])
+        if offset:
+            for col in ("Open", "High", "Low", "Close"):
+                df[col] = df[col].astype(float) + offset
         return df if not df.empty else None
     except Exception:
         return None
@@ -1003,12 +1006,13 @@ def main():
     dfs_1d, dfs_4h, dfs_1h, dfs_15m, dfs_5m, dfs_1w = {}, {}, {}, {}, {}, {}
     for item in ASSETS:
         sym, ticker = item["symbol"], item["yf"]
-        dfs_1w[sym] = fetch_df(ticker, period="max", interval="1wk")
-        dfs_1d[sym] = fetch_df(ticker, period="90d", interval="1d")
-        h1_raw = fetch_df(ticker, period="30d", interval="1h")
+        off = float(item.get("offset", 0.0))
+        dfs_1w[sym] = fetch_df(ticker, period="max", interval="1wk", offset=off)
+        dfs_1d[sym] = fetch_df(ticker, period="90d", interval="1d", offset=off)
+        h1_raw = fetch_df(ticker, period="30d", interval="1h", offset=off)
         dfs_1h[sym] = h1_raw
-        dfs_15m[sym] = fetch_df(ticker, period="7d", interval="15m")
-        dfs_5m[sym] = fetch_df(ticker, period="5d", interval="5m")
+        dfs_15m[sym] = fetch_df(ticker, period="7d", interval="15m", offset=off)
+        dfs_5m[sym] = fetch_df(ticker, period="5d", interval="5m", offset=off)
         if h1_raw is not None and not h1_raw.empty:
             try:
                 dfs_4h[sym] = h1_raw.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
