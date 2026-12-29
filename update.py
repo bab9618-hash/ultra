@@ -18,10 +18,10 @@ NY_OPEN_HOUR_BO = 7  # 07:00 AM hora Bolivia (UTC-4) -> apertura sesión NY
 POST_TP1_COOLDOWN_SEC = 4 * 3600  # 4 horas de enfriamiento obligatorio tras ganar TP1
 
 ASSETS = [
-    # Metales e Indices CFD (3) -> US30 en YM=F y USTEC en NQ=F
-    {"symbol": "XAUUSD", "yf": "GC=F", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
-    {"symbol": "US30", "yf": "YM=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
-    {"symbol": "USTEC", "yf": "NQ=F", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
+    # Metales e Indices al contado / Spot (3)
+    {"symbol": "XAUUSD", "yf": "XAUUSD=X", "type": "metal", "decimals": 2, "pip": 0.1, "base": "XAU", "quote": "USD"},
+    {"symbol": "US30", "yf": "^DJI", "type": "index", "decimals": 2, "pip": 1.0, "base": "US30", "quote": "USD"},
+    {"symbol": "USTEC", "yf": "^IXIC", "type": "index", "decimals": 2, "pip": 1.0, "base": "USTEC", "quote": "USD"},
     # Majors USD CFD (7)
     {"symbol": "EURUSD", "yf": "EURUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "EUR", "quote": "USD"},
     {"symbol": "GBPUSD", "yf": "GBPUSD=X", "type": "forex", "decimals": 5, "pip": 0.0001, "base": "GBP", "quote": "USD"},
