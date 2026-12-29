@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061021" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LATICCE · Red Neuronal v16.33</title>
+  <title>LATICCE · Red Neuronal v16.34</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -614,6 +614,8 @@
     let pairSearchTerm = '';
     let streaksSubTab = 'SWING';
     let visionSubTab = 'resumen';
+    let visionBriefFocus = '';
+    let visionQaMessages = [];
     let selectedSymbol = 'XAUUSD';
     let selectedTF = '1d';
     let ultronMode = 'SWING';
@@ -1403,6 +1405,157 @@
       renderVisionSubTab();
     }
 
+    function getVisionBriefAgeLabel() {
+      if (!data) return 'en vivo';
+      const ts = Number(data.updated_ts || 0);
+      if (ts > 0) {
+        const mins = Math.max(0, Math.floor((Date.now() / 1000 - ts) / 60));
+        if (mins < 60) return `hace ${mins} min`;
+        const hrs = Math.floor(mins / 60);
+        return `hace ${hrs} h`;
+      }
+      return data.last_updated ? String(data.last_updated).slice(0, 16) : 'en vivo';
+    }
+
+    function buildVision30sData(focusSym = '') {
+      const assets = (data && data.assets) || [];
+      const brief = (data && data.brief) || {};
+      const fl = (data && data.institutional_flow) || {};
+      const cal = (data && data.calendar) || [];
+      const pins = getAllPinnedEntries();
+
+      const focusAsset = focusSym ? assets.find(a => a.symbol === focusSym) : null;
+      const usdjpy = assets.find(a => a.symbol === 'USDJPY');
+
+      // 1. Qué pasa
+      let p1 = '';
+      if (focusAsset) {
+        p1 = `${focusAsset.symbol} cotiza en ${focusAsset.price} (${focusAsset.economy_short}). ${focusAsset.macro_reason || brief.summary || fl.liquidity_detail || 'Flujo en observación.'}`;
+      } else if (cal.length > 0) {
+        const ev = cal[0];
+        p1 = `Hoy destaca ${ev.title} (${ev.currency}) a las ${ev.time}. ${usdjpy ? `El USDJPY opera en ${usdjpy.price}. ` : ''}${fl.liquidity_detail || brief.summary || ''}`.trim();
+      } else {
+        p1 = `Sin dato clave de alto impacto inmediato hoy: ${brief.summary || fl.liquidity_detail || `DXY en ${brief.dxy || '--'} y US10Y en ${brief.us10y || '--'}%`}.${usdjpy ? ` USDJPY cotiza en ${usdjpy.price}.` : ''}`;
+      }
+
+      // 2. Sus tesis (operaciones fijadas por el usuario)
+      const p2 = pins.length
+        ? pins.slice(0, 3).map(p => `${p.symbol} ${p.direction === 'BUY' ? '▲ compra' : '▼ venta'} (${p.mode})`).join(' · ')
+        : 'Sin tesis vigiladas todavía.';
+
+      // 3. Lo que viene
+      let p3 = '';
+      if (cal.length > 0) {
+        const nxt = cal[0];
+        p3 = `${nxt.title} (${nxt.currency}) <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold text-[10px]">${nxt.time}</span> — ${nxt.plain_es || 'Posible pico de volatilidad.'}`;
+      } else {
+        p3 = `Próximo catalizador macro en seguimiento — ${fl.risk_regime || 'Liquidez normalizada'} (DXY ${brief.dxy || '--'} · US10Y ${brief.us10y || '--'}%).`;
+      }
+
+      // 4. Sesgos más firmes
+      const ranked = [...assets]
+        .filter(a => a.confluence && a.confluence.alignment === 'ALIGNED')
+        .sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0))
+        .slice(0, 3);
+      const fallbackRanked = ranked.length ? ranked : [...assets].sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0)).slice(0, 2);
+      const p4 = fallbackRanked.length
+        ? fallbackRanked.map(a => {
+            const isBuy = a.setup && a.setup.direction === 'BUY';
+            return `${a.symbol} <span class="${isBuy ? 'text-emerald-400' : 'text-rose-400'} font-bold">${isBuy ? '▲ alcista' : '▼ bajista'}</span>`;
+          }).join(' · ')
+        : 'Sin sesgo firme en este ciclo.';
+
+      // 5. En fácil
+      let p5 = '';
+      const yenAlert = usdjpy && (usdjpy.reversal_alert || Number(usdjpy.price) >= 158);
+      if (focusAsset) {
+        p5 = `En corto para ${focusAsset.symbol}: ${focusAsset.confluence.verdict_title}. ${focusAsset.has_valid_ob ? `Zona en ${focusAsset.setup.entry} con Stop en ${focusAsset.setup.sl}.` : 'Mejor esperar un bloque limpio antes de entrar.'}`;
+      } else if (cal.length === 0 && yenAlert) {
+        p5 = `Hoy casi no hay noticias fuertes. Lo único que puede dar un susto es el yen (USDJPY en ${usdjpy.price}), si Japón sale a defender su moneda.`;
+      } else if (cal.length === 0) {
+        p5 = `Día tranquilo de calendario macro (${fl.risk_regime || 'sin shock de noticias'}). Lo único que puede sorprender es un movimiento brusco de liquidez en el dólar (DXY ${brief.dxy || '--'}) o el yen.`;
+      } else {
+        p5 = `Cuidado alrededor de ${cal[0].title} (${cal[0].currency}): los primeros minutos suelen barrer stops antes de tomar dirección real.`;
+      }
+
+      const lastBriefText = focusAsset
+        ? `último brief: ${focusAsset.symbol}`
+        : `último brief: USTEC, US500, US30, EURUSD, USDJPY, XAUUSD`;
+
+      return { p1, p2, p3, p4, p5, lastBriefText };
+    }
+
+    function setVisionBriefFocus(sym) {
+      visionBriefFocus = (visionBriefFocus === sym) ? '' : sym;
+      renderVisionSubTab();
+    }
+
+    function getVisionBriefPlainContext() {
+      const b = buildVision30sData(visionBriefFocus);
+      return `BRIEF VISIÓN EN 30 SEGUNDOS:\n1. Qué pasa: ${b.p1.replace(/<[^>]*>/g, '')}\n2. Sus tesis: ${b.p2.replace(/<[^>]*>/g, '')}\n3. Lo que viene: ${b.p3.replace(/<[^>]*>/g, '')}\n4. Sesgos más firmes: ${b.p4.replace(/<[^>]*>/g, '')}\n5. En fácil: ${b.p5.replace(/<[^>]*>/g, '')}`;
+    }
+
+    async function handleVisionBriefAsk(e, presetQ = '') {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('vision-qa-input');
+      const qRaw = presetQ || (inp ? inp.value.trim() : '');
+      if (!qRaw) return;
+      if (inp && !presetQ) inp.value = '';
+
+      visionQaMessages.push({ role: 'user', text: qRaw });
+      visionQaMessages.push({ role: 'assistant', text: 'Analizando tu pregunta sobre el brief...' });
+      renderVisionQaThread();
+
+      let reply = '';
+      if (geminiApiKey) {
+        const contextualPrompt = `${getVisionBriefPlainContext()}\n\nPREGUNTA DEL USUARIO SOBRE ESTE BRIEF (responde en español sencillo, claro y conciso, máximo 4-5 líneas):\n${qRaw}`;
+        const aiRes = await askGeminiAgent(contextualPrompt, 'vision');
+        reply = aiRes.ok ? aiRes.text : buildVisionLocalExplain(qRaw);
+      } else {
+        reply = buildVisionLocalExplain(qRaw);
+      }
+
+      visionQaMessages[visionQaMessages.length - 1] = { role: 'assistant', text: reply };
+      renderVisionQaThread();
+    }
+
+    function buildVisionLocalExplain(question) {
+      const q = String(question || '').toLowerCase();
+      const assets = (data && data.assets) || [];
+      const brief = (data && data.brief) || {};
+      const fl = (data && data.institutional_flow) || {};
+      const usdjpy = assets.find(a => a.symbol === 'USDJPY');
+
+      if (q.includes('yen') || q.includes('jpy') || q.includes('japón') || q.includes('japon') || q.includes('sorpresa') || q.includes('susto')) {
+        return `El yen puede dar sorpresa porque cuando el USDJPY sube a zonas altas${usdjpy ? ` (actualmente en ${usdjpy.price})` : ''}, el Banco de Japón (BoJ) o el Ministerio de Finanzas pueden intervenir comprando yenes de golpe para frenar la caída de su moneda. En días con poca liquidez, eso provoca velas bajistas muy rápidas en pares con JPY.`;
+      }
+      if (q.includes('por qué') || q.includes('por que') || q.includes('porque')) {
+        return `En simple: el mercado se mueve hoy por ${fl.liquidity_regime || 'equilibrio de liquidez'} (DXY ${brief.dxy || '--'} · US10Y ${brief.us10y || '--'}%). ${fl.risk_detail || brief.summary || ''} Si buscas un activo puntual, pregúntame por su nombre (ej. "¿Por qué XAUUSD?").`;
+      }
+      const matched = assets.find(a => q.includes(a.symbol.toLowerCase()));
+      if (matched) {
+        return `${matched.symbol} en ${matched.price}: ${matched.economy_short}. ${matched.confluence.verdict_title}. ${matched.macro_reason || ''} ${matched.has_valid_ob ? `Nivel de entrada en ${matched.setup.entry}, SL ${matched.setup.sl}, TP1 ${matched.setup.tp1}.` : 'Sin bloque limpio ahora; mejor esperar.'}`;
+      }
+      return buildSmartLocalReply(q, 'vision');
+    }
+
+    function renderVisionQaThread() {
+      const box = document.getElementById('vision-qa-thread');
+      if (!box) return;
+      if (!visionQaMessages.length) {
+        box.innerHTML = `<div class="text-[11px] text-slate-400">Haz una pregunta sobre cualquier punto del brief (por ejemplo: <em>"¿Por qué el yen puede dar sorpresa?"</em>).</div>`;
+        return;
+      }
+      box.innerHTML = visionQaMessages.slice(-8).map(m => {
+        const isUser = m.role === 'user';
+        return `<div class="rounded-xl px-3 py-2 text-[11px] leading-relaxed ${isUser ? 'bg-sky-500/15 border border-sky-400/40 text-sky-100 ml-6' : 'bg-[#040c1a] border border-amber-400/35 text-slate-200 mr-2'}">
+          <div class="text-[9px] font-bold mb-0.5 ${isUser ? 'text-sky-300' : 'text-amber-300'}">${isUser ? 'TÚ' : '⚡ VISIÓN'}</div>
+          <div>${m.text}</div>
+        </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
     function renderVisionSubTab() {
       if (!data) return;
       const badge = document.getElementById('vision-dxy-badge');
@@ -1414,8 +1567,57 @@
       const fl = data.institutional_flow || {};
 
       if (visionSubTab === 'resumen') {
+        const b30 = buildVision30sData(visionBriefFocus);
+        const quickChips = ['USTEC', 'US500', 'US30', 'EURUSD', 'USDJPY', 'XAUUSD'];
         box.innerHTML = `
-          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2"><div class="font-bold text-sky-300">${data.brief.headline}</div><div class="text-slate-300">${data.brief.summary}</div></div>
+          <div class="rounded-2xl border border-amber-500/55 bg-[#060f1f] p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-hud text-sm sm:text-base font-bold text-amber-300 tracking-wider">
+                <span>⚡</span><span>VISIÓN EN 30 SEGUNDOS</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold">● ${getVisionBriefAgeLabel()}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="visionBriefFocus='';renderVisionSubTab();" class="px-3.5 py-1.5 rounded-full border border-amber-400/70 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-bold text-xs flex items-center gap-1.5">
+                <span>↻</span><span>Pedir brief de hoy</span><span class="px-1.5 py-0.2 rounded bg-amber-400/20 text-[9px] text-amber-300">IA</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="text-slate-400 mr-1">Brief de:</span>
+              ${quickChips.map(sym => {
+                const active = visionBriefFocus === sym;
+                return `<button type="button" onclick="setVisionBriefFocus('${sym}')" class="px-2.5 py-1 rounded-lg border font-bold transition ${active ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#091830] border-blue-900/80 text-slate-200 hover:border-amber-400/60'}">${sym}</button>`;
+              }).join('')}
+            </div>
+
+            <div class="text-[10px] text-slate-400">• ${b30.lastBriefText}</div>
+
+            <ol class="space-y-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed pl-1">
+              <li><strong class="text-white">1. Qué pasa:</strong> ${b30.p1}</li>
+              <li><strong class="text-white">2. Sus tesis:</strong> ${b30.p2}</li>
+              <li><strong class="text-white">3. Lo que viene:</strong> ${b30.p3}</li>
+              <li><strong class="text-white">4. Sesgos más firmes:</strong> ${b30.p4}</li>
+              <li><strong class="text-white">5. En fácil:</strong> ${b30.p5}</li>
+            </ol>
+
+            <div class="pt-3 border-t border-amber-500/25 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-300">💬 Pregúntale sobre lo que dice este brief</span>
+                <div class="flex flex-wrap gap-1.5 text-[10px]">
+                  <button type="button" onclick="handleVisionBriefAsk(null, '¿Por qué el yen puede dar sorpresa?')" class="px-2 py-0.5 rounded-full bg-[#091830] border border-amber-400/40 text-amber-200 hover:border-amber-300">¿Por qué el yen?</button>
+                  <button type="button" onclick="handleVisionBriefAsk(null, 'Explícame el punto 1 en fácil')" class="px-2 py-0.5 rounded-full bg-[#091830] border border-blue-800 text-sky-200 hover:border-sky-400">Explicar punto 1</button>
+                </div>
+              </div>
+              <div id="vision-qa-thread" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              <form onsubmit="handleVisionBriefAsk(event)" class="flex items-center gap-2">
+                <input id="vision-qa-input" type="text" placeholder="Ej: ¿Por qué el yen puede dar sorpresa?" class="flex-1 h-9 rounded-lg border border-blue-800 bg-[#040c1a] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-3.5 h-9 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0">PREGUNTAR</button>
+              </form>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-cyan-400 font-bold">💧 FLUJO DE LIQUIDEZ</div><div class="font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div><div class="text-[11px] text-slate-300">${fl.liquidity_detail || ''}</div></div>
             <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-indigo-400 font-bold">⚖️ ROTACIÓN RISK-ON / RISK-OFF</div><div class="font-bold text-white">${fl.risk_regime || 'ROTACIÓN MIXTA'}</div><div class="text-[11px] text-slate-300">${fl.risk_detail || ''}</div></div>
@@ -1427,6 +1629,7 @@
               return `<div class="bg-[#061021] border ${col} rounded-xl p-3"><div class="font-hud font-bold text-sm">${ccy}</div><div class="text-xs font-bold mt-0.5">${lbl} (${val > 0 ? '+' : ''}${val})</div></div>`;
             }).join('')}
           </div>`;
+        renderVisionQaThread();
       } else if (visionSubTab === 'flujo') {
         const smts = fl.smt_alerts || ['Sin anomalías SMT en 4H.'];
         const activeFootprints = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6);
@@ -2125,7 +2328,7 @@
 
     window.addEventListener('resize', () => { if (isPanelMode) drawUltronChart(); });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=1633').then(reg => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=1634').then(reg => reg.update()).catch(() => {});
     }
     loadMarketData();
     syncAllFromGithub();
