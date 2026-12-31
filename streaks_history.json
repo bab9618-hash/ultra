@@ -366,6 +366,32 @@
   ],
   "day_records": [
     {
+      "setup_id": "DAY_CADCHF_BUY_0.60365_1798719325",
+      "symbol": "CADCHF",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
+      "entry": 0.60365,
+      "sl": 0.60245,
+      "tp1": 0.60545,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "date": "2026-12-31 12:45 UTC"
+    },
+    {
+      "setup_id": "DAY_EURGBP_SELL_0.83307_1798718455",
+      "symbol": "EURGBP",
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA OB (15M)",
+      "entry": 0.83307,
+      "sl": 0.8335,
+      "tp1": 0.83242,
+      "outcome": "NO_ENTRY",
+      "status_label": "NO ENTRÓ · NUNCA TOCÓ ENTRADA",
+      "counted": false,
+      "date": "2026-12-31 12:45 UTC"
+    },
+    {
       "setup_id": "DAY_CADCHF_BUY_0.60383_1798707639",
       "symbol": "CADCHF",
       "direction": "BUY",
@@ -2375,34 +2401,6 @@
       "counted": true,
       "closed_at": 1798544743,
       "date": "2026-12-29 07:45 BOT"
-    },
-    {
-      "setup_id": "DAY_EURGBP_SELL_0.83458_1798534840",
-      "symbol": "EURGBP",
-      "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA FVG (5M)",
-      "entry": 0.83458,
-      "sl": 0.83515,
-      "tp1": 0.83344,
-      "outcome": "LOSS",
-      "status_label": "PERDIDA · TOCÓ STOP",
-      "counted": true,
-      "closed_at": 1798542939,
-      "date": "2026-12-29 07:15 BOT"
-    },
-    {
-      "setup_id": "DAY_AUDJPY_BUY_105.942_1798541131",
-      "symbol": "AUDJPY",
-      "direction": "BUY",
-      "signal_tag": "REENTRADA CAMINO A TP1 COMPRA OB (5M)",
-      "entry": 105.942,
-      "sl": 105.866,
-      "tp1": 106.064,
-      "outcome": "WIN",
-      "status_label": "GANADA · LLEGÓ A TP1",
-      "counted": true,
-      "closed_at": 1798542039,
-      "date": "2026-12-29 07:00 BOT"
     }
   ],
   "active_day_map": {
@@ -2616,7 +2614,7 @@
       "entry_touched": true
     },
     "CADCHF": {
-      "setup_id": "DAY_CADCHF_BUY_0.60365_1798719325",
+      "setup_id": "DAY_CADCHF_BUY_0.60289_1798721131",
       "has_valid": true,
       "is_reentry": true,
       "zone_kind": "OB",
@@ -2624,15 +2622,15 @@
       "win_prob": 86,
       "direction": "BUY",
       "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
-      "entry": 0.60365,
-      "sl": 0.60245,
-      "be": 0.60485,
-      "tp1": 0.60545,
-      "tp2": 0.60665,
-      "ob_high": 0.6042,
-      "ob_low": 0.6031,
-      "created_at": 1798719325,
-      "entry_touched": true
+      "entry": 0.60289,
+      "sl": 0.6018,
+      "be": 0.60398,
+      "tp1": 0.60453,
+      "tp2": 0.60562,
+      "ob_high": 0.60331,
+      "ob_low": 0.60248,
+      "created_at": 1798721131,
+      "entry_touched": false
     },
     "AUDNZD": {
       "setup_id": "DAY_AUDNZD_BUY_1.21389_1798713036",
@@ -2711,22 +2709,22 @@
       "entry_touched": false
     },
     "EURGBP": {
-      "setup_id": "DAY_EURGBP_SELL_0.83307_1798718455",
+      "setup_id": "DAY_EURGBP_SELL_0.83288_1798721131",
       "has_valid": true,
       "is_reentry": true,
-      "zone_kind": "OB",
+      "zone_kind": "FVG",
       "tf": "15M",
-      "win_prob": 86,
+      "win_prob": 83,
       "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA OB (15M)",
-      "entry": 0.83307,
-      "sl": 0.8335,
-      "be": 0.83264,
-      "tp1": 0.83242,
-      "tp2": 0.83199,
-      "ob_high": 0.8332,
-      "ob_low": 0.83295,
-      "created_at": 1798718455,
+      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
+      "entry": 0.83288,
+      "sl": 0.83351,
+      "be": 0.83225,
+      "tp1": 0.83193,
+      "tp2": 0.8313,
+      "ob_high": 0.83293,
+      "ob_low": 0.83283,
+      "created_at": 1798721131,
       "entry_touched": false
     }
   }
