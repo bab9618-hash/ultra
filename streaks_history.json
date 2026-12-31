@@ -4,6 +4,19 @@
   "reset_at": "2026-12-28 07:00 BOT",
   "records": [
     {
+      "setup_id": "NZDUSD_SELL_0.53589_1798690532",
+      "symbol": "NZDUSD",
+      "direction": "SELL",
+      "signal_tag": "RETROCESO VENTA OB (4H)",
+      "entry": 0.53589,
+      "sl": 0.53718,
+      "tp1": 0.53331,
+      "outcome": "NO_ENTRY",
+      "status_label": "NO ENTRÓ · NUNCA TOCÓ ENTRADA",
+      "counted": false,
+      "date": "2026-12-31 07:45 UTC"
+    },
+    {
       "setup_id": "CADCHF_BUY_0.60116_1798650036",
       "symbol": "CADCHF",
       "direction": "BUY",
@@ -326,6 +339,45 @@
     }
   ],
   "day_records": [
+    {
+      "setup_id": "DAY_EURJPY_SELL_172.01_1798690532",
+      "symbol": "EURJPY",
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
+      "entry": 172.01,
+      "sl": 172.154,
+      "tp1": 171.794,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-31 07:45 UTC"
+    },
+    {
+      "setup_id": "DAY_GBPUSD_SELL_1.26996_1798689639",
+      "symbol": "GBPUSD",
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA OB (15M)",
+      "entry": 1.26996,
+      "sl": 1.27066,
+      "tp1": 1.26891,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-31 07:45 UTC"
+    },
+    {
+      "setup_id": "DAY_EURUSD_SELL_1.05977_1798689639",
+      "symbol": "EURUSD",
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
+      "entry": 1.05977,
+      "sl": 1.06063,
+      "tp1": 1.05848,
+      "outcome": "WIN",
+      "status_label": "GANADA · LLEGÓ A TP1",
+      "counted": true,
+      "date": "2026-12-31 07:45 UTC"
+    },
     {
       "setup_id": "DAY_CADCHF_BUY_0.60289_1798696851",
       "symbol": "CADCHF",
@@ -2356,48 +2408,6 @@
       "counted": true,
       "closed_at": 1798510536,
       "date": "2026-12-28 22:15 BOT"
-    },
-    {
-      "setup_id": "DAY_GBPJPY_BUY_207.737_1798505125",
-      "symbol": "GBPJPY",
-      "direction": "BUY",
-      "signal_tag": "REENTRADA SCALP COMPRA OB (5M)",
-      "entry": 207.737,
-      "sl": 207.662,
-      "tp1": 207.819,
-      "outcome": "WIN",
-      "status_label": "GANADA · LLEGÓ A TP1",
-      "counted": true,
-      "closed_at": 1798506033,
-      "date": "2026-12-28 21:00 BOT"
-    },
-    {
-      "setup_id": "DAY_AUDJPY_BUY_105.688_1798498839",
-      "symbol": "AUDJPY",
-      "direction": "BUY",
-      "signal_tag": "REENTRADA CAMINO A TP1 COMPRA FVG (15M)",
-      "entry": 105.688,
-      "sl": 105.538,
-      "tp1": 105.966,
-      "outcome": "WIN",
-      "status_label": "GANADA · LLEGÓ A TP1",
-      "counted": true,
-      "closed_at": 1798505125,
-      "date": "2026-12-28 20:45 BOT"
-    },
-    {
-      "setup_id": "DAY_EURAUD_SELL_1.6417_1798501532",
-      "symbol": "EURAUD",
-      "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
-      "entry": 1.6417,
-      "sl": 1.64391,
-      "tp1": 1.63892,
-      "outcome": "WIN",
-      "status_label": "GANADA · LLEGÓ A TP1",
-      "counted": true,
-      "closed_at": 1798502438,
-      "date": "2026-12-28 20:00 BOT"
     }
   ],
   "active_day_map": {
@@ -2418,7 +2428,7 @@
       "ob_high": 1.83027,
       "ob_low": 1.83002,
       "created_at": 1798701332,
-      "entry_touched": false
+      "entry_touched": true
     },
     "GBPJPY": {
       "setup_id": "DAY_GBPJPY_SELL_206.212_1798682434",
@@ -2496,44 +2506,6 @@
       "created_at": 1798689639,
       "entry_touched": false
     },
-    "EURUSD": {
-      "setup_id": "DAY_EURUSD_SELL_1.05977_1798689639",
-      "has_valid": true,
-      "is_reentry": true,
-      "zone_kind": "FVG",
-      "tf": "15M",
-      "win_prob": 83,
-      "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
-      "entry": 1.05977,
-      "sl": 1.06063,
-      "be": 1.05891,
-      "tp1": 1.05848,
-      "tp2": 1.05762,
-      "ob_high": 1.06,
-      "ob_low": 1.05955,
-      "created_at": 1798689639,
-      "entry_touched": true
-    },
-    "GBPUSD": {
-      "setup_id": "DAY_GBPUSD_SELL_1.26996_1798689639",
-      "has_valid": true,
-      "is_reentry": true,
-      "zone_kind": "OB",
-      "tf": "15M",
-      "win_prob": 86,
-      "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA OB (15M)",
-      "entry": 1.26996,
-      "sl": 1.27066,
-      "be": 1.26926,
-      "tp1": 1.26891,
-      "tp2": 1.26821,
-      "ob_high": 1.27031,
-      "ob_low": 1.26962,
-      "created_at": 1798689639,
-      "entry_touched": true
-    },
     "EURCAD": {
       "setup_id": "DAY_EURCAD_SELL_1.52707_1798689639",
       "has_valid": true,
@@ -2554,7 +2526,7 @@
       "entry_touched": true
     },
     "EURJPY": {
-      "setup_id": "DAY_EURJPY_SELL_172.01_1798690532",
+      "setup_id": "DAY_EURJPY_SELL_171.92_1798703130",
       "has_valid": true,
       "is_reentry": true,
       "zone_kind": "FVG",
@@ -2562,15 +2534,34 @@
       "win_prob": 83,
       "direction": "SELL",
       "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
-      "entry": 172.01,
-      "sl": 172.154,
-      "be": 171.866,
-      "tp1": 171.794,
-      "tp2": 171.65,
-      "ob_high": 172.03,
-      "ob_low": 171.99,
-      "created_at": 1798690532,
-      "entry_touched": true
+      "entry": 171.92,
+      "sl": 172.034,
+      "be": 171.806,
+      "tp1": 171.749,
+      "tp2": 171.635,
+      "ob_high": 171.934,
+      "ob_low": 171.905,
+      "created_at": 1798703130,
+      "entry_touched": false
+    },
+    "NZDUSD": {
+      "setup_id": "DAY_NZDUSD_SELL_0.53406_1798703130",
+      "has_valid": true,
+      "is_reentry": true,
+      "zone_kind": "FVG",
+      "tf": "15M",
+      "win_prob": 83,
+      "direction": "SELL",
+      "signal_tag": "REENTRADA SCALP VENTA FVG (15M)",
+      "entry": 0.53406,
+      "sl": 0.53489,
+      "be": 0.53323,
+      "tp1": 0.53282,
+      "tp2": 0.53198,
+      "ob_high": 0.53427,
+      "ob_low": 0.53385,
+      "created_at": 1798703130,
+      "entry_touched": false
     }
   }
 }
