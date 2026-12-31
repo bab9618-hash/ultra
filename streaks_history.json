@@ -4,6 +4,19 @@
   "reset_at": "2026-12-28 07:00 BOT",
   "records": [
     {
+      "setup_id": "EURUSD_SELL_1.06197_1798710347",
+      "symbol": "EURUSD",
+      "direction": "SELL",
+      "signal_tag": "REENTRADA 1S/4H VENTA FVG (1H)",
+      "entry": 1.06197,
+      "sl": 1.06361,
+      "tp1": 1.05869,
+      "outcome": "NO_ENTRY",
+      "status_label": "NO ENTRÓ · NUNCA TOCÓ ENTRADA",
+      "counted": false,
+      "date": "2026-12-31 12:15 UTC"
+    },
+    {
       "setup_id": "GBPCAD_SELL_1.83201_1798704934",
       "symbol": "GBPCAD",
       "direction": "SELL",
@@ -352,6 +365,32 @@
     }
   ],
   "day_records": [
+    {
+      "setup_id": "DAY_CADCHF_BUY_0.60383_1798707639",
+      "symbol": "CADCHF",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
+      "entry": 0.60383,
+      "sl": 0.6027,
+      "tp1": 0.60552,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "date": "2026-12-31 12:15 UTC"
+    },
+    {
+      "setup_id": "DAY_USDCHF_BUY_0.87151_1798717422",
+      "symbol": "USDCHF",
+      "direction": "BUY",
+      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
+      "entry": 0.87151,
+      "sl": 0.87054,
+      "tp1": 0.87296,
+      "outcome": "LOSS",
+      "status_label": "PERDIDA · TOCÓ STOP",
+      "counted": true,
+      "date": "2026-12-31 12:15 UTC"
+    },
     {
       "setup_id": "DAY_GBPJPY_SELL_206.741_1798713036",
       "symbol": "GBPJPY",
@@ -2364,34 +2403,6 @@
       "counted": true,
       "closed_at": 1798542039,
       "date": "2026-12-29 07:00 BOT"
-    },
-    {
-      "setup_id": "DAY_AUDJPY_BUY_106.079_1798537550",
-      "symbol": "AUDJPY",
-      "direction": "BUY",
-      "signal_tag": "REENTRADA CAMINO A TP1 COMPRA OB (5M)",
-      "entry": 106.079,
-      "sl": 106.009,
-      "tp1": 106.25,
-      "outcome": "LOSS",
-      "status_label": "PERDIDA · TOCÓ STOP",
-      "counted": true,
-      "closed_at": 1798541131,
-      "date": "2026-12-29 06:45 BOT"
-    },
-    {
-      "setup_id": "DAY_EURUSD_SELL_1.06746_1798538381",
-      "symbol": "EURUSD",
-      "direction": "SELL",
-      "signal_tag": "REENTRADA SCALP VENTA OB + FVG (5M)",
-      "entry": 1.06746,
-      "sl": 1.06792,
-      "tp1": 1.06678,
-      "outcome": "LOSS",
-      "status_label": "PERDIDA · TOCÓ STOP",
-      "counted": true,
-      "closed_at": 1798540234,
-      "date": "2026-12-29 06:30 BOT"
     }
   ],
   "active_day_map": {
@@ -2529,23 +2540,23 @@
       "entry_touched": false
     },
     "USDCHF": {
-      "setup_id": "DAY_USDCHF_BUY_0.87151_1798717422",
+      "setup_id": "DAY_USDCHF_BUY_0.87036_1798719325",
       "has_valid": true,
       "is_reentry": true,
-      "zone_kind": "OB",
+      "zone_kind": "OB_FVG",
       "tf": "15M",
-      "win_prob": 86,
+      "win_prob": 90,
       "direction": "BUY",
-      "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
-      "entry": 0.87151,
-      "sl": 0.87054,
-      "be": 0.87248,
-      "tp1": 0.87296,
-      "tp2": 0.87394,
-      "ob_high": 0.872,
-      "ob_low": 0.87103,
-      "created_at": 1798717422,
-      "entry_touched": true
+      "signal_tag": "REENTRADA SCALP COMPRA OB + FVG (15M)",
+      "entry": 0.87036,
+      "sl": 0.86974,
+      "be": 0.87098,
+      "tp1": 0.87129,
+      "tp2": 0.87191,
+      "ob_high": 0.87053,
+      "ob_low": 0.87019,
+      "created_at": 1798719325,
+      "entry_touched": false
     },
     "AUDJPY": {
       "setup_id": "DAY_AUDJPY_BUY_105.312_1798717422",
@@ -2605,7 +2616,7 @@
       "entry_touched": true
     },
     "CADCHF": {
-      "setup_id": "DAY_CADCHF_BUY_0.60383_1798707639",
+      "setup_id": "DAY_CADCHF_BUY_0.60365_1798719325",
       "has_valid": true,
       "is_reentry": true,
       "zone_kind": "OB",
@@ -2613,15 +2624,15 @@
       "win_prob": 86,
       "direction": "BUY",
       "signal_tag": "REENTRADA SCALP COMPRA OB (15M)",
-      "entry": 0.60383,
-      "sl": 0.6027,
-      "be": 0.60496,
-      "tp1": 0.60552,
+      "entry": 0.60365,
+      "sl": 0.60245,
+      "be": 0.60485,
+      "tp1": 0.60545,
       "tp2": 0.60665,
-      "ob_high": 0.6043,
-      "ob_low": 0.60335,
-      "created_at": 1798707639,
-      "entry_touched": true
+      "ob_high": 0.6042,
+      "ob_low": 0.6031,
+      "created_at": 1798719325,
+      "entry_touched": false
     },
     "AUDNZD": {
       "setup_id": "DAY_AUDNZD_BUY_1.21389_1798713036",
@@ -2678,7 +2689,7 @@
       "ob_high": 206.668,
       "ob_low": 206.481,
       "created_at": 1798718455,
-      "entry_touched": false
+      "entry_touched": true
     },
     "EURCAD": {
       "setup_id": "DAY_EURCAD_SELL_1.52839_1798717422",
