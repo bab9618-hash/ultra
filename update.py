@@ -45,7 +45,6 @@ ASSETS = [
 def get_monday_ny_window(now_utc):
     """Devuelve (week_id, start_ts_utc) desde el lunes a las 07:00 AM hora Bolivia (UTC-4)."""
     local_now = now_utc.astimezone(BOLIVIA_TZ)
-    # weekday(): lunes = 0 ... domingo = 6
     days_since_monday = local_now.weekday()
     monday_date = local_now.date() - timedelta(days=days_since_monday)
     monday_ny_open = datetime(
@@ -149,7 +148,6 @@ def is_near_entry(asset_type, price, entry, pip):
 
 
 def is_allowed_by_strength(direction, b_lbl, q_lbl):
-    """Exige coherencia de fuerza relativa sin bloquear neutralidad moderada."""
     if direction == "SELL" and b_lbl == "FUERTE" and q_lbl == "DEBIL":
         return False
     if direction == "BUY" and b_lbl == "DEBIL" and q_lbl == "FUERTE":
@@ -260,6 +258,28 @@ def compute_atr(df, period=14):
     return float(val) if pd.notna(val) else 0.0
 
 
+def parse_numeric_metric(raw_val):
+    if not raw_val:
+        return None
+    cleaned = raw_val.strip().replace(",", "")
+    mult = 1.0
+    if cleaned.endswith("%"):
+        cleaned = cleaned[:-1]
+    elif cleaned.endswith("K"):
+        mult = 1e3
+        cleaned = cleaned[:-1]
+    elif cleaned.endswith("M"):
+        mult = 1e6
+        cleaned = cleaned[:-1]
+    elif cleaned.endswith("B"):
+        mult = 1e9
+        cleaned = cleaned[:-1]
+    try:
+        return float(cleaned) * mult
+    except Exception:
+        return None
+
+
 def explain_calendar_event(ccy, title):
     t = title.lower()
     if "fomc" in t or "minutes" in t:
@@ -282,7 +302,7 @@ def explain_calendar_event(ccy, title):
             f"Empleo ({ccy}): más empleo / menos desempleo suele fortalecer al {ccy}; "
             f"cifras débiles suelen debilitarlo. Alta volatilidad en el primer minuto."
         )
-    if "gdp" in t or "retail sales" in t or "pmi" in t:
+    if "gdp" in t or "retail sales" in t or "pmi" in t or "ism" in t:
         return (
             f"Actividad económica ({ccy}): un dato por encima de lo esperado favorece al {ccy}; "
             f"por debajo suele presionarlo a la baja."
@@ -290,8 +310,75 @@ def explain_calendar_event(ccy, title):
     return f"Dato macro de alto impacto en {ccy} ({title}): alta volatilidad probable; evita abrir órdenes 15 min antes."
 
 
+def build_event_lifecycle(ccy, title, time_bo, countdown, actual, forecast, previous, is_past):
+    actual_n = parse_numeric_metric(actual)
+    forecast_n = parse_numeric_metric(forecast)
+    prev_n = parse_numeric_metric(previous)
+
+    if not is_past:
+        return {
+            "status": "UPCOMING",
+            "status_label": "PENDIENTE",
+            "summary_es": f"A las {time_bo} sale {title} ({ccy}) [{countdown or 'pronto'}]. {explain_calendar_event(ccy, title)}",
+            "post_reaction_es": "Aún no publicado; espera el disparo inicial y el barrido de liquidez antes de tomar dirección.",
+            "action_es": "No abras órdenes 15 min antes; protege con BE o reduce exposición si ya estás dentro.",
+        }
+
+    if actual and actual_n is not None and forecast_n is not None:
+        diff = actual_n - forecast_n
+        if abs(diff) <= max(abs(forecast_n) * 0.01, 1e-9):
+            surprise = "en línea con lo esperado"
+            bias_txt = f"reacción mixta en {ccy} (prioriza estructura técnica en 1H/4H)"
+        elif diff > 0:
+            surprise = f"por encima del consenso ({actual} vs {forecast})"
+            bias_txt = f"presión alcista inicial para {ccy} (si el mercado la sostiene tras el mechazo)"
+        else:
+            surprise = f"por debajo del consenso ({actual} vs {forecast})"
+            bias_txt = f"presión bajista inicial para {ccy} (si el mercado la sostiene tras el mechazo)"
+        return {
+            "status": "RELEASED",
+            "status_label": "PUBLICADO",
+            "summary_es": f"Ya salió {title} ({ccy}): dato {surprise} (Previo: {previous or '—'}).",
+            "post_reaction_es": f"Después de la noticia: {bias_txt}; vigila si el primer impulso se revierte (trampa de liquidez).",
+            "action_es": "Espera el cierre de la vela de 15M/1H y opera solo reentradas limpias en OB/FVG a favor del nuevo flujo.",
+        }
+
+    if actual:
+        return {
+            "status": "RELEASED",
+            "status_label": "PUBLICADO",
+            "summary_es": f"Ya salió {title} ({ccy}): dato real {actual} (Consenso: {forecast or '—'}, Previo: {previous or '—'}).",
+            "post_reaction_es": f"Tras el dato, {ccy} suele digerir el titular en 15–60 min; evita perseguir velas extendidas.",
+            "action_es": "Confirma estructura en 15M/1H y retoma setups solo si no hay invalidación del sesgo diario.",
+        }
+
+    return {
+        "status": "RELEASED",
+        "status_label": "YA OCURRIÓ",
+        "summary_es": f"Ya pasó {title} ({ccy}) de las {time_bo} (dato real aún no reflejado en el feed).",
+        "post_reaction_es": f"En fase post-noticia: {ccy} suele normalizar spreads y definir continuación o reversión en 4H/1H.",
+        "action_es": "Revisa si el mechazo barrió BSL/SSL; si hubo ruptura limpia, espera retroceso a EQ-50% / OB.",
+    }
+
+
+def format_countdown(delta_td):
+    total_mins = int(delta_td.total_seconds() // 60)
+    if total_mins <= 0:
+        return "hace poco"
+    days = total_mins // (60 * 24)
+    rem_mins = total_mins % (60 * 24)
+    hours = rem_mins // 60
+    mins = rem_mins % 60
+    if days > 0:
+        return f"en {days} d {hours} h"
+    if hours > 0:
+        return f"en {hours} h {mins} min"
+    return f"en {mins} min"
+
+
 def fetch_forexfactory_calendar():
-    events = []
+    upcoming_events = []
+    released_today = []
     try:
         req = urllib.request.Request(
             "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
@@ -299,36 +386,81 @@ def fetch_forexfactory_calendar():
         )
         raw = urllib.request.urlopen(req, timeout=8).read()
         root = ET.fromstring(raw)
-        now_bo = datetime.now(timezone.utc) - timedelta(hours=4)
+        now_utc = datetime.now(timezone.utc)
+        now_bo = now_utc.astimezone(BOLIVIA_TZ)
         today_str = now_bo.strftime("%m-%d-%Y")
+
         for ev in root.findall("event"):
             impact = (ev.findtext("impact") or "").strip()
             date_txt = (ev.findtext("date") or "").strip()
             tm_raw = (ev.findtext("time") or "").strip()
             if impact != "High":
                 continue
+
+            ccy = (ev.findtext("country") or "").strip()
+            title = (ev.findtext("title") or "").strip()
+            actual = (ev.findtext("actual") or "").strip()
+            forecast = (ev.findtext("forecast") or "").strip()
+            previous = (ev.findtext("previous") or "").strip()
+
+            ev_utc = None
+            ev_date_bo = date_txt
+            ev_time_bo = tm_raw
+            countdown = ""
+            is_past = False
             try:
                 ev_utc = datetime.strptime(f"{date_txt} {tm_raw}", "%m-%d-%Y %I:%M%p").replace(tzinfo=timezone.utc)
-                ev_bo = ev_utc - timedelta(hours=4)
+                ev_bo = ev_utc.astimezone(BOLIVIA_TZ)
                 ev_date_bo = ev_bo.strftime("%m-%d-%Y")
                 ev_time_bo = ev_bo.strftime("%I:%M%p").lstrip("0").lower() + " BOT"
+                is_past = ev_utc <= now_utc
+                countdown = "ya ocurrió" if is_past else format_countdown(ev_utc - now_utc)
             except Exception:
-                ev_date_bo = date_txt
-                ev_time_bo = tm_raw
-            if ev_date_bo == today_str:
-                ccy = (ev.findtext("country") or "").strip()
-                title = (ev.findtext("title") or "").strip()
-                events.append({
-                    "currency": ccy,
-                    "title": title,
-                    "time": ev_time_bo,
-                    "date": ev_date_bo,
-                    "impact": "ALTO",
-                    "plain_es": explain_calendar_event(ccy, title),
-                })
+                pass
+
+            if actual:
+                probable_label = f"Real: {actual} (Cons: {forecast or '—'} · Prev: {previous or '—'})"
+            elif forecast:
+                probable_label = f"Consenso: {forecast} (Prev: {previous or '—'})"
+            else:
+                probable_label = "Sin consenso con fuente"
+
+            lifecycle = build_event_lifecycle(
+                ccy, title, ev_time_bo, countdown, actual, forecast, previous, is_past
+            )
+
+            item = {
+                "currency": ccy,
+                "title": title,
+                "time": ev_time_bo,
+                "date": ev_date_bo,
+                "impact": "ALTO",
+                "is_past": is_past,
+                "status": lifecycle["status"],
+                "status_label": lifecycle["status_label"],
+                "actual": actual,
+                "forecast": forecast,
+                "previous": previous,
+                "countdown": countdown,
+                "probable_label": probable_label,
+                "plain_es": lifecycle["summary_es"],
+                "post_reaction_es": lifecycle["post_reaction_es"],
+                "action_es": lifecycle["action_es"],
+            }
+
+            if ev_utc is not None:
+                if ev_utc >= (now_utc - timedelta(minutes=30)):
+                    upcoming_events.append(item)
+                elif ev_date_bo == today_str:
+                    released_today.append(item)
+            elif ev_date_bo == today_str:
+                released_today.append(item)
+
+        # Prioriza próximos eventos; si ya pasaron los de hoy, incluye los publicados hoy para mostrar resumen post-noticia
+        return (upcoming_events + released_today)[:12]
     except Exception:
         pass
-    return events
+    return []
 
 
 def translate_to_es(text):
@@ -368,7 +500,6 @@ def fetch_market_news():
 
 
 def compute_currency_strength(dfs_1d, dfs_4h):
-    """Fuerza de divisas estable (mayor peso a 1D y ventana amplia en 4H) para evitar giros bruscos por hora."""
     currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
     scores = {c: 0.0 for c in currencies}
     counts = {c: 0 for c in currencies}
@@ -511,7 +642,6 @@ def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset
 
 
 def detect_intraday_scalp_zone(df_1h, df_15m, direction, price, pip, decimals, asset_type, atr_15m, is_swing_reentry):
-    """Detecta OB, OB + FVG y FVG en 1H y 15M con margen de Stop Loss."""
     if direction not in ("BUY", "SELL"):
         return {"valid": False}
 
@@ -628,7 +758,6 @@ def update_streaks_tracker(
     if created_ts <= 0 or (now_ts - created_ts) < 60:
         return
 
-    # Solo contabiliza operaciones creadas desde el inicio de la ventana semanal (lunes apertura NY hora Bolivia)
     if week_start_ts > 0 and created_ts < week_start_ts:
         return
 
@@ -1281,6 +1410,31 @@ def main():
             }
         }
 
+    lead_ev = calendar[0] if calendar else None
+    news_brief = (
+        {
+            "status": lead_ev["status"],
+            "title": lead_ev["title"],
+            "currency": lead_ev["currency"],
+            "time": lead_ev["time"],
+            "countdown": lead_ev["countdown"],
+            "summary_es": lead_ev["plain_es"],
+            "post_reaction_es": lead_ev["post_reaction_es"],
+            "action_es": lead_ev["action_es"],
+        }
+        if lead_ev
+        else {
+            "status": "NONE",
+            "title": "Sin evento de alto impacto",
+            "currency": "",
+            "time": "",
+            "countdown": "",
+            "summary_es": "Sin datos macro rojos pendientes en el radar inmediato.",
+            "post_reaction_es": "Opera con estructura técnica y fuerza relativa normal.",
+            "action_es": "Mantén disciplina en OB/FVG y gestión de riesgo.",
+        }
+    )
+
     payload = {
         "last_updated": now_str,
         "brief": {
@@ -1293,6 +1447,7 @@ def main():
         "streaks": streaks_summary,
         "day_streaks": day_streaks_summary,
         "calendar": calendar,
+        "news_brief": news_brief,
         "news": news,
         "focus_pick": focus_pick,
         "assets": assets_out,
