@@ -1443,11 +1443,19 @@
         ? pins.slice(0, 3).map(p => `${p.symbol} ${p.direction === 'BUY' ? '▲ compra' : '▼ venta'} (${p.mode})`).join(' · ')
         : 'Sin tesis vigiladas todavía.';
 
-      // 3. Lo que viene
+      // 3. Lo que viene / Ya ocurrió
+      let p3Label = '3. Lo que viene:';
       let p3 = '';
       if (cal.length > 0) {
         const nxt = cal[0];
-        p3 = `${nxt.title} (${nxt.currency}) <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold text-[10px]">${nxt.time}</span> — ${nxt.plain_es || 'Posible pico de volatilidad.'}`;
+        const isReleased = nxt.status === 'RELEASED' || Boolean(nxt.is_past);
+        p3Label = isReleased ? '3. Ya ocurrió:' : '3. Lo que viene:';
+        const cdBadge = nxt.countdown ? ` <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200 font-bold text-[10px]">${nxt.countdown}</span>` : '';
+        const extraLines = [
+          nxt.post_reaction_es ? `<div class="text-[11px] text-sky-200 mt-1"><strong>Después:</strong> ${nxt.post_reaction_es}</div>` : '',
+          nxt.action_es ? `<div class="text-[11px] text-emerald-200 mt-0.5"><strong>Hacer:</strong> ${nxt.action_es}</div>` : ''
+        ].join('');
+        p3 = `${nxt.title} (${nxt.currency}) <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold text-[10px]">${nxt.time}</span>${cdBadge} — ${nxt.plain_es || 'Posible pico de volatilidad.'}${extraLines}`;
       } else {
         p3 = `Próximo catalizador macro en seguimiento — ${fl.risk_regime || 'Liquidez normalizada'} (DXY ${brief.dxy || '--'} · US10Y ${brief.us10y || '--'}%).`;
       }
@@ -1482,7 +1490,7 @@
         ? `último brief: ${focusAsset.symbol}`
         : `último brief: USTEC, US500, US30, EURUSD, USDJPY, XAUUSD`;
 
-      return { p1, p2, p3, p4, p5, lastBriefText };
+      return { p1, p2, p3Label, p3, p4, p5, lastBriefText };
     }
 
     function setVisionBriefFocus(sym) {
@@ -1492,7 +1500,7 @@
 
     function getVisionBriefPlainContext() {
       const b = buildVision30sData(visionBriefFocus);
-      return `BRIEF VISIÓN EN 30 SEGUNDOS:\n1. Qué pasa: ${b.p1.replace(/<[^>]*>/g, '')}\n2. Sus tesis: ${b.p2.replace(/<[^>]*>/g, '')}\n3. Lo que viene: ${b.p3.replace(/<[^>]*>/g, '')}\n4. Sesgos más firmes: ${b.p4.replace(/<[^>]*>/g, '')}\n5. En fácil: ${b.p5.replace(/<[^>]*>/g, '')}`;
+      return `BRIEF VISIÓN EN 30 SEGUNDOS:\n1. Qué pasa: ${b.p1.replace(/<[^>]*>/g, '')}\n2. Sus tesis: ${b.p2.replace(/<[^>]*>/g, '')}\n${b.p3Label} ${b.p3.replace(/<[^>]*>/g, '')}\n4. Sesgos más firmes: ${b.p4.replace(/<[^>]*>/g, '')}\n5. En fácil: ${b.p5.replace(/<[^>]*>/g, '')}`;
     }
 
     async function handleVisionBriefAsk(e, presetQ = '') {
@@ -1597,7 +1605,7 @@
             <ol class="space-y-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed pl-1">
               <li><strong class="text-white">1. Qué pasa:</strong> ${b30.p1}</li>
               <li><strong class="text-white">2. Sus tesis:</strong> ${b30.p2}</li>
-              <li><strong class="text-white">3. Lo que viene:</strong> ${b30.p3}</li>
+              <li><strong class="text-white">${b30.p3Label}</strong> ${b30.p3}</li>
               <li><strong class="text-white">4. Sesgos más firmes:</strong> ${b30.p4}</li>
               <li><strong class="text-white">5. En fácil:</strong> ${b30.p5}</li>
             </ol>
