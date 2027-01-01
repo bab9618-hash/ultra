@@ -701,10 +701,11 @@ def detect_sr_zones(df_1d, df_4h, price, pip, decimals, asset_type):
 
 def build_sr_directional_analysis(df_1d, df_4h, df_1h, sr_zones, price, pip, decimals, chart_bias, bias_d, bias_4h, bias_1h, atr_val):
     """
-    Construye el análisis direccional tipo Trading Central / Exness:
-    - Garantiza siempre al menos 1 soporte y 1 resistencia visibles (aunque el precio esté en mínimo/máximo reciente).
-    - Elige el Pivote (nivel de control), escalonamiento • / •• / ••• y Objetivos.
-    - Calcula RSI(14), MA(20), MA(50) y MACD para explicar en palabras sencillas.
+    Construye el análisis direccional con fundamentos estructurales (sin RSI, MACD ni EMAs en el texto):
+    - Zona de rebote/reacción más cercana + distancia en pips y liquidez siguiente si pierde el piso/techo.
+    - Gestión si vas en compra/venta + qué vigilar como defensa.
+    - Diferencia explícita entre retroceso de corrección y cambio de dirección.
+    - Escenario alternativo fundamentado en la invalidación estructural de 4H.
     """
     resistances = [z for z in (sr_zones or []) if z.get("type") == "RESISTENCIA"]
     supports = [z for z in (sr_zones or []) if z.get("type") == "SOPORTE"]
@@ -724,18 +725,16 @@ def build_sr_directional_analysis(df_1d, df_4h, df_1h, sr_zones, price, pip, dec
             "reason_es": reason,
         }
 
-    # Ordenar de más cercana a más lejana
     resistances.sort(key=lambda z: abs(z["level"] - price))
     supports.sort(key=lambda z: abs(z["level"] - price))
 
-    # Garantizar 3 resistencias y 3 soportes escalonados (sin dejar un lado vacío)
     while len(resistances) < 3:
         base = resistances[-1]["level"] if resistances else price
         idx = len(resistances) + 1
         resistances.append(_make_synth(
             base + step * (0.9 if idx == 1 else 0.75),
             "RESISTENCIA",
-            f"Resistencia proyectada (R{idx}) basada en volatilidad ATR cuando el precio está cerca de máximos recientes."
+            f"Resistencia proyectada (R{idx}) por volatilidad ATR ante posible extensión alcista."
         ))
     while len(supports) < 3:
         base = supports[-1]["level"] if supports else price
@@ -743,106 +742,72 @@ def build_sr_directional_analysis(df_1d, df_4h, df_1h, sr_zones, price, pip, dec
         supports.append(_make_synth(
             base - step * (0.9 if idx == 1 else 0.75),
             "SOPORTE",
-            f"Soporte proyectado (S{idx}) basado en volatilidad ATR cuando el precio está presionando mínimos recientes."
+            f"Soporte proyectado (S{idx}) por volatilidad ATR ante posible extensión bajista."
         ))
 
-    # Asignar fuerza (•, ••, •••)
     for idx, z in enumerate(resistances[:3]):
         z["dots"] = "•" * (idx + 1)
     for idx, z in enumerate(supports[:3]):
         z["dots"] = "•" * (idx + 1)
 
+    r1, r2, r3 = resistances[0], resistances[1], resistances[2]
+    s1, s2, s3 = supports[0], supports[1], supports[2]
+
+    def _fmt(v):
+        return f"{float(v):.{decimals}f}"
+
+    d_s1 = round(abs(price - s1["level"]) / pip, 1) if pip else 0.0
+    d_r1 = round(abs(r1["level"] - price) / pip, 1) if pip else 0.0
+
     is_bull = chart_bias == "SUBE"
     if is_bull:
-        pivot = supports[0]
-        target1 = resistances[0]
-        target2 = resistances[1]
-        alt1 = supports[1]
-        alt2 = supports[2]
-        headline = f"Intradía: Objetivo {target1['level']}"
+        pivot = s1
+        target1 = r1
+        target2 = r2
+        d_piv = round(abs(price - pivot["level"]) / pip, 1) if pip else 0.0
+        headline = f"Intradía: Estructura alcista sobre {_fmt(pivot['level'])} · objetivo {_fmt(target1['level'])}"
         preference_es = (
-            f"La subida se mantiene siempre que el soporte (pivote) se sitúe en {pivot['level']}, "
-            f"con {target1['level']} y {target2['level']} como objetivos."
+            f"La subida se mantiene siempre que el soporte (pivote) se sitúe en {_fmt(pivot['level'])} "
+            f"(a {d_piv} pips), con {_fmt(target1['level'])} y {_fmt(target2['level'])} como objetivos."
         )
-        alt_es = f"Por debajo de {pivot['level']}, esperar caída hacia {alt1['level']} y {alt2['level']}."
+        comment_es = (
+            f"Mientras el precio se mantenga por encima de {_fmt(pivot['level'])}, la lectura base sigue siendo alcista. "
+            f"El precio podría reaccionar o rebotar en {_fmt(s1['level'])} (soporte {s1.get('tf', '4H')}, a {d_s1} pips); "
+            f"si pierde ese piso con cierres, la liquidez siguiente está en {_fmt(s2['level'])} y {_fmt(s3['level'])}. "
+            f"Si vas en compra y el precio retrocede a {_fmt(s1['level'])}, vigila {_fmt(pivot['level'])} como zona de defensa: "
+            f"mientras no cierre ni acepte por debajo de {_fmt(s1['level'])}, es un retroceso de corrección dentro de la subida; "
+            f"si rompe y sostiene abajo, cambia la estructura a bajista."
+        )
+        alt_es = (
+            f"Solo si rompe y sostiene por debajo de {_fmt(s1['level'])} (invalidando el mínimo de control de 4H) "
+            f"cambia la dirección a bajista; en ese caso {_fmt(s2['level'])} actúa como primera reacción y "
+            f"{_fmt(s3['level'])} como zona de extensión/liquidez inferior."
+        )
+        range_label = f"Puede subir entre {int(round(d_r1))} y {int(round(abs(r2['level'] - price) / pip if pip else 0))} pips"
     else:
-        pivot = resistances[0]
-        target1 = supports[0]
-        target2 = supports[1]
-        alt1 = resistances[1]
-        alt2 = resistances[2]
-        headline = f"Intradía: Presión bajista hacia {target1['level']}"
+        pivot = r1
+        target1 = s1
+        target2 = s2
+        d_piv = round(abs(pivot["level"] - price) / pip, 1) if pip else 0.0
+        headline = f"Intradía: Presión bajista bajo {_fmt(pivot['level'])} · objetivo {_fmt(target1['level'])}"
         preference_es = (
-            f"La caída se mantiene siempre que la resistencia (pivote) se sitúe en {pivot['level']}, "
-            f"con {target1['level']} y {target2['level']} como objetivos donde vigilar posible rebote."
+            f"La caída se mantiene siempre que la resistencia (pivote) se sitúe en {_fmt(pivot['level'])} "
+            f"(a {d_piv} pips), con {_fmt(target1['level'])} y {_fmt(target2['level'])} como objetivos."
         )
-        alt_es = f"Por encima de {pivot['level']}, esperar rebote hacia {alt1['level']} y {alt2['level']}."
-
-    pips_t1 = round(abs(target1["level"] - price) / pip, 1) if pip else 0.0
-    pips_t2 = round(abs(target2["level"] - price) / pip, 1) if pip else 0.0
-    range_label = (
-        f"Puede {'subir' if is_bull else 'caer'} entre {int(round(min(pips_t1, pips_t2)))} y {int(round(max(pips_t1, pips_t2)))} pips"
-    )
-
-    # Indicadores técnicos para el comentario en palabras sencillas
-    ref = df_1h if (df_1h is not None and len(df_1h) >= 35) else (df_4h if (df_4h is not None and len(df_4h) >= 35) else df_1d)
-    rsi_val = None
-    ma20 = None
-    ma50 = None
-    macd_above = None
-    macd_pos = None
-    comment_parts = []
-
-    if ref is not None and len(ref) >= 25:
-        closes = ref["Close"].astype(float)
-        # RSI 14
-        delta = closes.diff()
-        gain = delta.clip(lower=0).rolling(14).mean()
-        loss = (-delta.clip(upper=0)).rolling(14).mean().replace(0, 1e-9)
-        rs = gain / loss
-        rsi_series = 100 - (100 / (1 + rs))
-        if pd.notna(rsi_series.iloc[-1]):
-            rsi_val = round(float(rsi_series.iloc[-1]), 1)
-            if rsi_val >= 70:
-                comment_parts.append(
-                    f"El RSI está en {rsi_val} (sobrecompra): muestra mucha fuerza compradora, pero también riesgo de un descanso o corrección corta."
-                )
-            elif rsi_val <= 30:
-                comment_parts.append(
-                    f"El RSI está en {rsi_val} (sobreventa): muestra mucha presión vendedora, aunque cerca del piso fuerte podría dar un rebote técnico."
-                )
-            elif rsi_val >= 52:
-                comment_parts.append(f"El RSI está en {rsi_val}: los compradores mantienen el control por ahora.")
-            elif rsi_val <= 48:
-                comment_parts.append(f"El RSI está en {rsi_val}: los vendedores mantienen el control por ahora.")
-            else:
-                comment_parts.append(f"El RSI está neutral en {rsi_val}: mercado equilibrado esperando definición.")
-
-        # MACD
-        ema12 = closes.ewm(span=12).mean()
-        ema26 = closes.ewm(span=26).mean()
-        macd_line = ema12 - ema26
-        signal_line = macd_line.ewm(span=9).mean()
-        if pd.notna(macd_line.iloc[-1]) and pd.notna(signal_line.iloc[-1]):
-            macd_above = bool(macd_line.iloc[-1] > signal_line.iloc[-1])
-            macd_pos = bool(macd_line.iloc[-1] >= 0)
-            comment_parts.append(
-                f"El MACD está {'por encima' if macd_above else 'por debajo'} de su línea de señal y es {'positivo (impulso alcista)' if macd_pos else 'negativo (impulso bajista)'}."
-            )
-
-        # Medias móviles 20 y 50
-        if len(closes) >= 20:
-            ma20 = round(float(closes.rolling(20).mean().iloc[-1]), decimals)
-        if len(closes) >= 50:
-            ma50 = round(float(closes.rolling(50).mean().iloc[-1]), decimals)
-        if ma20 is not None and ma50 is not None:
-            pos_txt = "por encima" if (price > ma20 and price > ma50) else ("por debajo" if (price < ma20 and price < ma50) else "entre")
-            comment_parts.append(
-                f"Además, el precio cotiza {pos_txt} de las medias móviles de 20 y 50 periodos ({ma20} y {ma50}, respectivamente)."
-            )
-
-    if not comment_parts:
-        comment_parts.append("Estructura basada en los máximos y mínimos recientes de 1D/4H; vigila el respeto del pivote antes de tomar dirección.")
+        comment_es = (
+            f"Mientras el precio se mantenga por debajo de {_fmt(pivot['level'])}, la lectura base sigue siendo bajista. "
+            f"El precio podría reaccionar o rebotar en {_fmt(s1['level'])} (soporte {s1.get('tf', '4H')}, a {d_s1} pips); "
+            f"si pierde ese piso con cierres, la liquidez siguiente está en {_fmt(s2['level'])} y {_fmt(s3['level'])}. "
+            f"Si vas en venta y el precio rebota desde {_fmt(s1['level'])}, vigila {_fmt(r1['level'])} como zona de defensa: "
+            f"mientras no cierre ni supere con fuerza {_fmt(r1['level'])}, el rebote se trata como retroceso de corrección "
+            f"dentro de la tendencia bajista; si pasa y sostiene arriba, podría cambiar su dirección."
+        )
+        alt_es = (
+            f"Solo si rompe y sostiene por encima de {_fmt(r1['level'])} (invalidando el máximo de control de 4H) "
+            f"cambia el sesgo a alcista; en ese caso {_fmt(r2['level'])} actúa como primera reacción y "
+            f"{_fmt(r3['level'])} como zona de extensión/liquidez superior."
+        )
+        range_label = f"Puede caer entre {int(round(d_s1))} y {int(round(abs(s2['level'] - price) / pip if pip else 0))} pips"
 
     return {
         "bias": "SUBE" if is_bull else "BAJA",
@@ -850,19 +815,12 @@ def build_sr_directional_analysis(df_1d, df_4h, df_1h, sr_zones, price, pip, dec
         "range_label": range_label,
         "preference_es": preference_es,
         "alt_es": alt_es,
-        "comment_es": " ".join(comment_parts),
+        "comment_es": comment_es,
         "pivot": pivot,
         "target1": target1,
         "target2": target2,
-        "resistances": list(reversed(resistances[:3])),  # R3, R2, R1
-        "supports": supports[:3],                        # S1, S2, S3
-        "indicators": {
-            "rsi": rsi_val,
-            "ma20": ma20,
-            "ma50": ma50,
-            "macd_above": macd_above,
-            "macd_pos": macd_pos,
-        },
+        "resistances": [r3, r2, r1],
+        "supports": [s1, s2, s3],
         "trend": {
             "intraday": bias_1h,
             "short_term": bias_4h,
