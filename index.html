@@ -37,7 +37,7 @@
     button { touch-action: manipulation; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-44 antialiased selection:bg-sky-400 selection:text-slate-950">
+<body class="min-h-screen flex flex-col pb-24 antialiased selection:bg-sky-400 selection:text-slate-950">
 
   <canvas id="neural-bg"></canvas>
 
@@ -369,6 +369,33 @@
           <div id="ultron-sr-canvas-wrap" class="w-full overflow-hidden select-none"></div>
         </div>
         <div id="ultron-sr-reasons" class="space-y-3 text-xs"></div>
+
+        <!-- BLOQUE DE CONSULTAS A LA IA EXCLUSIVO DE SOPORTES Y RESISTENCIAS -->
+        <div id="sr-ai-consult-box" class="bg-[#061021] border border-sky-400/50 rounded-2xl p-4 space-y-3 shadow-[0_0_25px_rgba(2,132,199,0.14)]">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-hud text-xs sm:text-sm font-bold text-sky-300">🧠 CONSULTA A LA IA LATICCE</span>
+              <span id="bottom-ai-agent-badge" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">CON JARVIS</span>
+              <span id="bottom-ai-mode-badge" class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/40 text-purple-200 text-[10px] font-bold">MEMORIA LOCAL + DATOS</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <button type="button" onclick="clearBottomAiHistory()" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 text-slate-300 hover:border-sky-400 font-bold">LIMPIAR</button>
+              <button type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-purple-500/50 text-purple-300 font-bold">API GEMINI</button>
+            </div>
+          </div>
+
+          <div id="bottom-ai-response" class="bg-[#040c1a] border border-blue-900/80 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
+            Listo para responder sobre los soportes, resistencias, pivote y escenarios de este activo con todo el conocimiento de LATICCE. Escribe tu consulta abajo.
+          </div>
+
+          <form onsubmit="handleBottomAiConsult(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="bottom-ai-input" type="text" placeholder="Ej: ¿Qué pasa si rompe el pivote o la resistencia principal de este activo?" class="flex-1 h-11 rounded-xl border border-blue-800 bg-[#061021] px-3.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="startVoiceRecognitionForBottomAi()" class="px-3 h-11 rounded-xl border border-blue-800 bg-[#061021] hover:border-sky-400 text-xs font-mono font-bold text-slate-200">MIC</button>
+              <button type="submit" id="bottom-ai-submit-btn" class="px-5 h-11 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-hud font-bold text-xs tracking-wider">CONSULTAR IA</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -411,35 +438,6 @@
       <div id="journal-list" class="space-y-2 text-xs"></div>
     </section>
   </main>
-
-  <!-- SECCIÓN INFERIOR DE CONSULTA A LA IA CON CONOCIMIENTO LATICCE -->
-  <section id="bottom-ai-consult-section" class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 pb-4">
-    <div class="hud-panel rounded-2xl p-4 sm:p-5 border border-sky-400/50 space-y-3 shadow-[0_0_25px_rgba(2,132,199,0.14)]">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-hud text-xs sm:text-sm font-bold text-sky-300">🧠 CONSULTA A LA IA LATICCE</span>
-          <span id="bottom-ai-agent-badge" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">CON JARVIS</span>
-          <span id="bottom-ai-mode-badge" class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/40 text-purple-200 text-[10px] font-bold">MEMORIA LOCAL + DATOS</span>
-        </div>
-        <div class="flex items-center gap-1.5 text-[10px]">
-          <button type="button" onclick="clearBottomAiHistory()" class="px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 hover:border-sky-400 font-bold">LIMPIAR</button>
-          <button type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold">API GEMINI</button>
-        </div>
-      </div>
-
-      <div id="bottom-ai-response" class="bg-[#040c1a] border border-blue-900/80 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
-        Listo para responder con todo el conocimiento adquirido en LATICCE (28 módulos, fuerza relativa, OB/FVG, Swing, Ultrón Day, 1S y rachas en vivo). Escribe tu consulta abajo.
-      </div>
-
-      <form onsubmit="handleBottomAiConsult(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <input id="bottom-ai-input" type="text" placeholder="Ej: ¿Conviene operar XAUUSD hoy o esperar? Resume el módulo 28 y la racha actual..." class="flex-1 h-11 rounded-xl border border-blue-800 bg-[#061021] px-3.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="startVoiceRecognitionForBottomAi()" class="px-3 h-11 rounded-xl border border-blue-800 bg-[#061021] hover:border-sky-400 text-xs font-mono font-bold text-slate-200">MIC</button>
-          <button type="submit" id="bottom-ai-submit-btn" class="px-5 h-11 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-hud font-bold text-xs tracking-wider">CONSULTAR IA</button>
-        </div>
-      </form>
-    </div>
-  </section>
 
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#061021]/95 border-t border-blue-900/70 overflow-x-auto">
     <div class="flex min-w-max sm:justify-center mx-auto">
@@ -1057,6 +1055,7 @@
       if (ultronMode === 'SR') {
         if (mainSec) mainSec.classList.add('hidden');
         if (srSec) srSec.classList.remove('hidden');
+        updateBottomAiBadge();
         requestAnimationFrame(() => drawUltronSRPanel());
         return;
       }
@@ -1418,6 +1417,8 @@
       const weak = ranked.slice(-2).map(([c, v]) => `${c} (${v})`).join(', ') || 'N/A';
       const p = data && data.focus_pick && data.focus_pick.primary;
       const asset = (data && data.assets && (data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0])) || null;
+      const ana = asset && asset.sr_analysis ? asset.sr_analysis : null;
+      const srSummary = ana ? `SR ${asset.symbol}: Sesgo ${ana.bias}, Pivote ${ana.pivot ? ana.pivot.level : '--'}, Res=${(ana.resistances || []).map(z => z.level).join('/')}, Sop=${(ana.supports || []).map(z => z.level).join('/')}` : '';
       const modsSummary = FRIDAY_CURRICULUM.map(m => `M${m.id}: ${m.title}`).join(' | ');
       const hist = (chatHistoryByAgent[currentAgent] || []).slice(-6).map(m => `${m.role === 'user' ? 'Usuario' : AGENTS[currentAgent].name}: ${m.text}`).join('\n');
 
@@ -1427,6 +1428,7 @@
         `Datos en vivo: DXY ${data ? data.brief.dxy : '--'}, US10Y ${data ? data.brief.us10y : '--'}%, Divisas fuertes: ${strong}, débiles: ${weak}.`,
         `Foco #1: ${p ? `${p.symbol} ${p.dir_label} ${p.probability}% ENT ${p.entry} SL ${p.sl} TP1 ${p.tp1}` : 'Sin señal Swing limpia'}.`,
         `Activo seleccionado (${selectedSymbol}): ${asset ? `${asset.price} | ${asset.economy_short} | ${asset.confluence.verdict_title} | ENT ${asset.setup.entry} SL ${asset.setup.sl} BE ${asset.setup.be} TP1 ${asset.setup.tp1}` : 'N/A'}.`,
+        srSummary,
         `Rachas: Swing ${st.wins}W/${st.losses}L (${st.win_rate}%) · Day ${dst.wins}W/${dst.losses}L (${dst.win_rate}%).`,
         `Academia completada: ${completedLessons.length}/28 módulos. Temario: ${modsSummary}`,
         hist ? `Historial reciente:\n${hist}` : ''
@@ -1442,9 +1444,11 @@
         return `[${AGENTS[currentAgent].name}] Módulo ${matchedMod.title}: ${matchedMod.summary} En LATICCE se cruza con DXY (${data ? data.brief.dxy : '--'}), US10Y (${data ? data.brief.us10y : '--'}%) y fuerza relativa antes de validar OB+FVG.`;
       }
       if (data && Array.isArray(data.assets)) {
-        const asset = data.assets.find(a => ql.includes(a.symbol.toLowerCase()));
+        const asset = data.assets.find(a => ql.includes(a.symbol.toLowerCase())) || data.assets.find(a => a.symbol === selectedSymbol);
         if (asset) {
-          return `[${AGENTS[currentAgent].name}] ${asset.symbol} (${asset.price}) · ${asset.economy_short} · ${asset.confluence.verdict_title}. Plan: ENT ${asset.setup.entry}, SL ${asset.setup.sl}, BE (+1R) ${asset.setup.be}, TP1 ${asset.setup.tp1}, TP2 ${asset.setup.tp2}. Motivo: ${asset.macro_reason}`;
+          const ana = asset.sr_analysis;
+          const srTxt = ana ? ` Pivote ${ana.pivot ? ana.pivot.level : '--'} · ${ana.preference_es || ''}` : '';
+          return `[${AGENTS[currentAgent].name}] ${asset.symbol} (${asset.price}) · ${asset.economy_short} · ${asset.confluence.verdict_title}.${srTxt} Plan: ENT ${asset.setup.entry}, SL ${asset.setup.sl}, BE (+1R) ${asset.setup.be}, TP1 ${asset.setup.tp1}, TP2 ${asset.setup.tp2}.`;
         }
       }
       if (ql.includes('racha') || ql.includes('win') || ql.includes('estad')) {
