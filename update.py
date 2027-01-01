@@ -313,7 +313,6 @@ def explain_calendar_event(ccy, title):
 def build_event_lifecycle(ccy, title, time_bo, countdown, actual, forecast, previous, is_past):
     actual_n = parse_numeric_metric(actual)
     forecast_n = parse_numeric_metric(forecast)
-    prev_n = parse_numeric_metric(previous)
 
     if not is_past:
         return {
@@ -456,7 +455,6 @@ def fetch_forexfactory_calendar():
             elif ev_date_bo == today_str:
                 released_today.append(item)
 
-        # Prioriza próximos eventos; si ya pasaron los de hoy, incluye los publicados hoy para mostrar resumen post-noticia
         return (upcoming_events + released_today)[:12]
     except Exception:
         pass
@@ -538,6 +536,167 @@ def compute_currency_strength(dfs_1d, dfs_4h):
         else:
             labels[c] = "NEUTRAL"
     return {"scores": {k: round(v, 2) for k, v in scores.items()}, "labels": labels}
+
+
+def compute_weekly_currency_strength(dfs_1w, dfs_1d, dxy_df=None, us10y_df=None):
+    """Fuerza semanal informativa (NO altera la estrategia diaria) + pulso semanal DXY y US10Y."""
+    currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]
+    scores = {c: 0.0 for c in currencies}
+    counts = {c: 0 for c in currencies}
+    pairs_map = [
+        ("EURUSD", "EUR", "USD"), ("GBPUSD", "GBP", "USD"), ("AUDUSD", "AUD", "USD"),
+        ("NZDUSD", "NZD", "USD"), ("USDJPY", "USD", "JPY"), ("USDCAD", "USD", "CAD"),
+        ("USDCHF", "USD", "CHF"), ("EURJPY", "EUR", "JPY"), ("GBPJPY", "GBP", "JPY"),
+        ("AUDJPY", "AUD", "JPY"), ("EURGBP", "EUR", "GBP"), ("EURCAD", "EUR", "CAD"),
+        ("GBPCAD", "GBP", "CAD"), ("AUDNZD", "AUD", "NZD"), ("CADCHF", "CAD", "CHF"),
+    ]
+    for sym, b, q in pairs_map:
+        w1 = dfs_1w.get(sym)
+        d1 = dfs_1d.get(sym)
+        if w1 is not None and len(w1) >= 6 and d1 is not None and len(d1) >= 6:
+            try:
+                chg_w = (float(w1["Close"].iloc[-1]) - float(w1["Close"].iloc[-5])) / float(w1["Close"].iloc[-5])
+                chg_d = (float(d1["Close"].iloc[-1]) - float(d1["Close"].iloc[-6])) / float(d1["Close"].iloc[-6])
+                combo = (chg_w * 0.65 + chg_d * 0.35) * 100
+                scores[b] += combo
+                scores[q] -= combo
+                counts[b] += 1
+                counts[q] += 1
+            except Exception:
+                continue
+
+    for c in currencies:
+        if counts[c] > 0:
+            scores[c] = (scores[c] / counts[c]) * 2.5
+
+    labels = {}
+    for c, sc in scores.items():
+        if sc >= 0.40:
+            labels[c] = "FUERTE"
+        elif sc <= -0.40:
+            labels[c] = "DEBIL"
+        else:
+            labels[c] = "NEUTRAL"
+
+    def _macro_weekly_info(df, name, unit=""):
+        if df is None or len(df) < 6:
+            return {"name": name, "value": None, "chg_pct": 0.0, "trend": "NEUTRAL", "note_es": f"Sin suficientes velas semanales para {name}."}
+        try:
+            cur = float(df["Close"].iloc[-1])
+            prev = float(df["Close"].iloc[-6])
+            chg = round(((cur - prev) / prev) * 100, 2) if prev else 0.0
+            if chg >= 0.35:
+                trend = "SUBE"
+                note = f"{name} sube {chg}% en la última semana ({round(prev, 2)}{unit} → {round(cur, 2)}{unit})."
+            elif chg <= -0.35:
+                trend = "BAJA"
+                note = f"{name} baja {chg}% en la última semana ({round(prev, 2)}{unit} → {round(cur, 2)}{unit})."
+            else:
+                trend = "NEUTRAL"
+                note = f"{name} se mantiene lateral ({chg}%) en la última semana."
+            return {"name": name, "value": round(cur, 2), "chg_pct": chg, "trend": trend, "note_es": note}
+        except Exception:
+            return {"name": name, "value": None, "chg_pct": 0.0, "trend": "NEUTRAL", "note_es": f"Error leyendo {name}."}
+
+    dxy_info = _macro_weekly_info(dxy_df, "DXY")
+    us10y_info = _macro_weekly_info(us10y_df, "US10Y", "%")
+
+    return {
+        "scores": {k: round(v, 2) for k, v in scores.items()},
+        "labels": labels,
+        "dxy": dxy_info,
+        "us10y": us10y_info,
+        "note_es": "Cálculo semanal basado en velas 1S (65%) y 1D (35%) junto al pulso semanal de DXY y US10Y. Solo informativo, no altera las señales.",
+    }
+
+
+def detect_sr_zones(df_1d, df_4h, price, pip, decimals, asset_type):
+    """Detecta zonas de Soporte y Resistencia con explicación del porqué están marcadas."""
+    raw_levels = []
+    tol = pip * 18 if asset_type == "forex" else (pip * 60 if asset_type == "metal" else max(price * 0.004, pip * 10))
+
+    for tf_name, df, weight in [("1D", df_1d, 2), ("4H", df_4h, 1)]:
+        if df is None or len(df) < 15:
+            continue
+        sub = df.tail(60).reset_index(drop=True)
+        highs = sub["High"].astype(float).values
+        lows = sub["Low"].astype(float).values
+        for i in range(2, len(sub) - 2):
+            if highs[i] >= highs[i - 1] and highs[i] >= highs[i - 2] and highs[i] >= highs[i + 1] and highs[i] >= highs[i + 2]:
+                raw_levels.append({"level": highs[i], "tf": tf_name, "kind": "RESISTENCIA", "weight": weight})
+            if lows[i] <= lows[i - 1] and lows[i] <= lows[i - 2] and lows[i] <= lows[i + 1] and lows[i] <= lows[i + 2]:
+                raw_levels.append({"level": lows[i], "tf": tf_name, "kind": "SOPORTE", "weight": weight})
+
+    if not raw_levels:
+        return []
+
+    clusters = []
+    for item in sorted(raw_levels, key=lambda x: x["level"]):
+        placed = False
+        for cl in clusters:
+            if abs(item["level"] - cl["center"]) <= tol:
+                cl["levels"].append(item["level"])
+                cl["center"] = sum(cl["levels"]) / len(cl["levels"])
+                cl["touches"] += 1
+                cl["tfs"].add(item["tf"])
+                cl["weight"] += item["weight"]
+                placed = True
+                break
+        if not placed:
+            clusters.append({
+                "center": item["level"],
+                "levels": [item["level"]],
+                "touches": 1,
+                "tfs": {item["tf"]},
+                "weight": item["weight"],
+            })
+
+    resistances = []
+    supports = []
+    for cl in clusters:
+        lvl = round(cl["center"], decimals)
+        zone_low = round(min(cl["levels"]), decimals)
+        zone_high = round(max(cl["levels"]), decimals)
+        tfs_str = "/".join(sorted(cl["tfs"], reverse=True))
+        touches = cl["touches"]
+        dist_pips = round(abs(lvl - price) / pip, 1) if pip else 0.0
+
+        if lvl >= price:
+            z_type = "RESISTENCIA"
+            reason = (
+                f"Zona de oferta en {tfs_str} con {touches} {'toque previo' if touches == 1 else 'toques previos'} "
+                f"donde el precio frenó y rechazó al alza. A {dist_pips} pips sobre el precio actual."
+            )
+            resistances.append({
+                "type": z_type,
+                "level": lvl,
+                "zone_low": zone_low,
+                "zone_high": zone_high,
+                "touches": touches,
+                "tf": tfs_str,
+                "dist_pips": dist_pips,
+                "reason_es": reason,
+            })
+        else:
+            z_type = "SOPORTE"
+            reason = (
+                f"Zona de demanda en {tfs_str} con {touches} {'toque previo' if touches == 1 else 'toques previos'} "
+                f"donde el precio encontró compradores y rebotó. A {dist_pips} pips debajo del precio actual."
+            )
+            supports.append({
+                "type": z_type,
+                "level": lvl,
+                "zone_low": zone_low,
+                "zone_high": zone_high,
+                "touches": touches,
+                "tf": tfs_str,
+                "dist_pips": dist_pips,
+                "reason_es": reason,
+            })
+
+    resistances.sort(key=lambda z: (abs(z["level"] - price), -z["touches"]))
+    supports.sort(key=lambda z: (abs(z["level"] - price), -z["touches"]))
+    return list(reversed(resistances[:3])) + supports[:3]
 
 
 def detect_swing_zone(df_4h, df_1h, direction, price, pip, decimals, eq50, asset_type, atr_1h, is_pullback_4h=False):
@@ -920,6 +1079,7 @@ def main():
             dfs_4h[sym] = None
 
     strength = compute_currency_strength(dfs_1d, dfs_4h)
+    weekly_strength = compute_weekly_currency_strength(dfs_1w, dfs_1d, dxy_df, us10y_df)
     assets_out = []
 
     for item in ASSETS:
@@ -1311,6 +1471,8 @@ def main():
                 )
                 alerts_store[alert_key] = now_ts
 
+        sr_zones = detect_sr_zones(d1, h4, price, pip, dec, item["type"])
+
         assets_out.append({
             "symbol": sym,
             "type": item["type"],
@@ -1335,6 +1497,7 @@ def main():
             "tf_bias": {"weekly": bias_w, "daily": bias_d, "h4": bias_4h, "h1": bias_1h},
             "volatility": {"atr_units": atr_units, "range20_units": r20_units},
             "liquidity": {"bsl": bsl, "ssl": ssl, "eq50": eq50},
+            "sr_zones": sr_zones,
             "ob_high": ob_high,
             "ob_low": ob_low,
             "created_at": created_at,
@@ -1444,6 +1607,7 @@ def main():
             "summary": "Fuerza de divisas estable, FVG en 15M/1H y rachas desde apertura NY (lunes hora Bolivia).",
         },
         "currency_strength": strength,
+        "weekly_strength": weekly_strength,
         "streaks": streaks_summary,
         "day_streaks": day_streaks_summary,
         "calendar": calendar,
