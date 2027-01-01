@@ -258,6 +258,7 @@
       </div>
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
         <button type="button" onclick="setVisionSubTab('resumen')" class="vsub px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0" data-vs="resumen">📊 RESUMEN</button>
+        <button type="button" onclick="setVisionSubTab('semanal')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold shrink-0" data-vs="semanal">📅 FUERZA SEMANAL</button>
         <button type="button" onclick="setVisionSubTab('flujo')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold shrink-0" data-vs="flujo">🌊 FLUJO INSTITUCIONAL</button>
         <button type="button" onclick="setVisionSubTab('cuadrante')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="cuadrante">🧭 CUADRANTE</button>
         <button type="button" onclick="setVisionSubTab('bancos')" class="vsub px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 shrink-0" data-vs="bancos">🏦 BANCOS / FED</button>
@@ -272,6 +273,7 @@
         <div class="flex flex-wrap gap-2 text-xs font-mono">
           <button type="button" id="umode-swing" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">🌊 ULTRÓN SWING</button>
           <button type="button" id="umode-day" onclick="setUltronMode('DAY')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold">⚡ ULTRÓN DAY (15M/1H)</button>
+          <button type="button" id="umode-sr" onclick="setUltronMode('SR')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-amber-500/60 text-amber-300 font-bold">🧱 SOPORTES / RESISTENCIAS</button>
           <button type="button" id="umode-weekly" onclick="setChartTF('1w')" class="px-3 py-1.5 rounded-lg bg-[#061021] border border-purple-500/60 text-purple-300 font-bold">🟣 GIROS 1S</button>
         </div>
         <button type="button" onclick="openUltronZoom()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-200 font-bold text-xs">⛶ AMPLIAR GRÁFICO</button>
@@ -291,65 +293,82 @@
         <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2" id="panel-ultron-selector"></div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span id="pu-sym" class="font-hud font-bold text-sky-300 text-base">XAUUSD</span>
-          <span id="pu-price" class="font-bold text-amber-300">--</span>
-          <span id="pu-status" class="text-emerald-400 font-bold">--</span>
-          <span id="pu-created-bo" class="px-2 py-0.5 rounded bg-[#061021] border border-sky-500/40 text-sky-200 text-[10px] font-bold">🕒 --</span>
-          <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold" data-tf="1w">1S</button>
-          <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold" data-tf="1d">1D</button>
-          <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="4h">4H</button>
-          <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="1h">1H</button>
-          <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="15m">15M</button>
-        </div>
-      </div>
-
-      <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">FUERZA RELATIVA</div><div id="pu-strength" class="font-bold text-white mt-1">--</div></div>
-        <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div><div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-1">--%</div></div>
-        <div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-1">--</div></div>
-      </div>
-
-      <div id="pu-footprint-bar" class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
-        <div class="text-indigo-200"><strong class="text-indigo-400">🧬 HUELLA &amp; FLUJO:</strong> <span id="pu-footprint-text">--</span></div>
-        <span id="pu-risk-badge" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold">--</span>
-      </div>
-
-      <div class="bg-[#061021] border border-blue-900/70 rounded-xl overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-blue-900/60 bg-[#040c1a] text-[11px] font-mono">
-          <div class="flex items-center gap-2 text-slate-300">
-            <span class="text-sky-300 font-bold">ZOOM:</span>
-            <span id="chart-zoom-readout" class="px-2 py-0.5 rounded bg-[#091830] border border-sky-500/35 text-sky-200 font-bold">100%</span>
-            <span class="hidden sm:inline text-[10px] text-slate-400">· Rueda o gesto para acercar/alejar</span>
+      <div id="ultron-main-section" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="pu-sym" class="font-hud font-bold text-sky-300 text-base">XAUUSD</span>
+            <span id="pu-price" class="font-bold text-amber-300">--</span>
+            <span id="pu-status" class="text-emerald-400 font-bold">--</span>
+            <span id="pu-created-bo" class="px-2 py-0.5 rounded bg-[#061021] border border-sky-500/40 text-sky-200 text-[10px] font-bold">🕒 --</span>
+            <button type="button" id="pu-pin-btn" onclick="togglePinCurrentAsset()" class="px-2.5 py-1 rounded-lg border border-sky-400/50 bg-[#061021] text-sky-200 font-bold text-[11px]">📌 FIJAR OPERACIÓN</button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="adjustChartZoom(-0.25)" title="Alejar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">−</button>
-            <button type="button" onclick="resetChartZoom()" title="Restablecer zoom" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold text-[10px]">AJUSTAR</button>
-            <button type="button" onclick="adjustChartZoom(0.25)" title="Acercar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">+</button>
-            <button type="button" onclick="openUltronZoom()" title="Pantalla completa" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 font-bold text-[10px]">⛶ AMPLIAR</button>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setChartTF('1w')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold" data-tf="1w">1S</button>
+            <button type="button" onclick="setChartTF('1d')" class="ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold" data-tf="1d">1D</button>
+            <button type="button" onclick="setChartTF('4h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="4h">4H</button>
+            <button type="button" onclick="setChartTF('1h')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="1h">1H</button>
+            <button type="button" onclick="setChartTF('15m')" class="ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300" data-tf="15m">15M</button>
           </div>
         </div>
-        <div id="ultron-svg-wrap" class="w-full overflow-hidden select-none"></div>
+
+        <div id="pu-decision-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">FUERZA RELATIVA</div><div id="pu-strength" class="font-bold text-white mt-1">--</div></div>
+          <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3"><div class="text-[10px] text-cyan-400">EFICACIA DEL SETUP</div><div id="pu-winprob" class="font-hud font-bold text-cyan-300 text-sm mt-1">--%</div></div>
+          <div class="bg-[#061021] border border-blue-800 rounded-xl p-3"><div class="text-[10px] text-slate-400">DICTAMEN DE ZONA</div><div id="pu-advice" class="font-bold text-slate-200 mt-1">--</div></div>
+        </div>
+
+        <div id="pu-footprint-bar" class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+          <div class="text-indigo-200"><strong class="text-indigo-400">🧬 HUELLA &amp; FLUJO:</strong> <span id="pu-footprint-text">--</span></div>
+          <span id="pu-risk-badge" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold">--</span>
+        </div>
+
+        <div class="bg-[#061021] border border-blue-900/70 rounded-xl overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-blue-900/60 bg-[#040c1a] text-[11px] font-mono">
+            <div class="flex items-center gap-2 text-slate-300">
+              <span class="text-sky-300 font-bold">ZOOM:</span>
+              <span id="chart-zoom-readout" class="px-2 py-0.5 rounded bg-[#091830] border border-sky-500/35 text-sky-200 font-bold">100%</span>
+              <span class="hidden sm:inline text-[10px] text-slate-400">· Rueda o gesto para acercar/alejar</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustChartZoom(-0.25)" title="Alejar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">−</button>
+              <button type="button" onclick="resetChartZoom()" title="Restablecer zoom" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold text-[10px]">AJUSTAR</button>
+              <button type="button" onclick="adjustChartZoom(0.25)" title="Acercar gráfico" class="px-2.5 py-1 rounded-lg bg-[#091830] border border-blue-800 hover:border-sky-400 text-slate-200 font-bold">+</button>
+              <button type="button" onclick="openUltronZoom()" title="Pantalla completa" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 font-bold text-[10px]">⛶ AMPLIAR</button>
+            </div>
+          </div>
+          <div id="ultron-svg-wrap" class="w-full overflow-hidden select-none"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-sky-500/30 rounded-xl p-3"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-amber-500/30 rounded-xl p-3"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm mt-0.5">--</div></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm mt-0.5">--</div><div id="pu-dist" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm mt-0.5">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300 mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm mt-0.5">--</div><div class="text-[10px] text-slate-400 mt-0.5">+1R</div></div>
+          <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm mt-0.5">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300 mt-0.5">--</div></div>
+          <div class="bg-[#061021] border border-teal-500/40 rounded-xl p-3"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm mt-0.5">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400 mt-0.5">--</div></div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">SEMANAL (1S)</div><div id="pu-bias-w" class="font-bold text-white text-sm mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">DIARIO (1D)</div><div id="pu-bias-d" class="font-bold text-white text-sm mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-slate-400">4 HORAS (4H)</div><div id="pu-bias-4h" class="font-bold text-white text-sm mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-sky-500/30 rounded-xl p-3"><div class="text-[10px] text-sky-400">ATR DIARIO (14)</div><div id="pu-atr" class="font-bold text-sky-300 text-sm mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-amber-500/30 rounded-xl p-3"><div class="text-[10px] text-amber-400">RANGO 20 DÍAS</div><div id="pu-r20" class="font-bold text-amber-300 text-sm mt-0.5">--</div></div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-sky-400">ENTRADA</div><div id="pu-entry" class="font-bold text-white text-sm mt-0.5">--</div><div id="pu-dist" class="text-[10px] text-slate-400 mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-3"><div class="text-[10px] text-red-400">STOP</div><div id="pu-sl" class="font-bold text-red-400 text-sm mt-0.5">--</div><div id="pu-sl-pips" class="text-[10px] text-red-300 mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3"><div class="text-[10px] text-indigo-400">GATILLO BE</div><div id="pu-be" class="font-bold text-indigo-300 text-sm mt-0.5">--</div><div class="text-[10px] text-slate-400 mt-0.5">+1R</div></div>
-        <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3"><div class="text-[10px] text-emerald-400">TP1</div><div id="pu-tp1" class="font-bold text-emerald-400 text-sm mt-0.5">--</div><div id="pu-tp1-pips" class="text-[10px] text-emerald-300 mt-0.5">--</div></div>
-        <div class="bg-[#061021] border border-teal-500/40 rounded-xl p-3"><div class="text-[10px] text-teal-300">TP2 / SWING</div><div id="pu-tp2" class="font-bold text-teal-300 text-sm mt-0.5">--</div><div id="pu-tp2-pips" class="text-[10px] text-teal-400 mt-0.5">--</div></div>
+      <div id="ultron-sr-panel" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#061021] border border-amber-500/40 rounded-xl px-4 py-3 text-xs font-mono">
+          <div>
+            <span id="sr-sym" class="font-hud font-bold text-amber-300 text-base">XAUUSD</span>
+            <span id="sr-price" class="font-bold text-white ml-2">--</span>
+            <div class="text-[11px] text-slate-400 mt-0.5">Gráfico limpio dedicado únicamente a Soportes y Resistencias (1D / 4H) para no recargar Ultrón.</div>
+          </div>
+          <button type="button" onclick="setUltronMode('SWING')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/60 text-sky-200 font-bold">◂ VOLVER A ULTRÓN</button>
+        </div>
+        <div class="bg-[#061021] border border-amber-500/40 rounded-xl overflow-hidden">
+          <div id="ultron-sr-canvas-wrap" class="w-full overflow-hidden select-none"></div>
+        </div>
+        <div id="ultron-sr-reasons" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
 
@@ -973,11 +992,27 @@
     }
 
     function setUltronMode(mode) {
-      ultronMode = mode === 'DAY' ? 'DAY' : 'SWING';
+      ultronMode = mode === 'DAY' ? 'DAY' : (mode === 'SR' ? 'SR' : 'SWING');
       const bS = document.getElementById('umode-swing');
       const bD = document.getElementById('umode-day');
+      const bR = document.getElementById('umode-sr');
+      const mainSec = document.getElementById('ultron-main-section');
+      const srSec = document.getElementById('ultron-sr-panel');
+
       if (bS) bS.className = ultronMode === 'SWING' ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold';
       if (bD) bD.className = ultronMode === 'DAY' ? 'px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold';
+      if (bR) bR.className = ultronMode === 'SR' ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold' : 'px-3 py-1.5 rounded-lg bg-[#061021] border border-amber-500/60 text-amber-300 font-bold';
+
+      if (ultronMode === 'SR') {
+        if (mainSec) mainSec.classList.add('hidden');
+        if (srSec) srSec.classList.remove('hidden');
+        requestAnimationFrame(() => drawUltronSRPanel());
+        return;
+      }
+
+      if (srSec) srSec.classList.add('hidden');
+      if (mainSec) mainSec.classList.remove('hidden');
+
       if (ultronMode === 'DAY' && (selectedTF === '1d' || selectedTF === '4h' || selectedTF === '1w')) setChartTF('15m');
       else if (ultronMode === 'SWING' && selectedTF === '15m') setChartTF('1d');
       else { updatePinButtonUI(); drawUltronChart(); }
@@ -985,6 +1020,161 @@
 
     function openAssetInDayChart(sym) { selectedSymbol = sym; if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); setUltronMode('DAY'); setChartTF('15m'); }
     function openAssetInWeeklyChart(sym) { selectedSymbol = sym; if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); setUltronMode('SWING'); setChartTF('1w'); }
+
+    function drawUltronSRPanel() {
+      if (!data || !data.assets) return;
+      const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
+      if (!a) return;
+
+      const symEl = document.getElementById('sr-sym');
+      const priceEl = document.getElementById('sr-price');
+      if (symEl) symEl.textContent = a.symbol;
+      if (priceEl) priceEl.textContent = a.price;
+
+      const zones = Array.isArray(a.sr_zones) ? a.sr_zones : [];
+      const wrap = document.getElementById('ultron-sr-canvas-wrap');
+      const reasonsEl = document.getElementById('ultron-sr-reasons');
+      const dec = a.decimals;
+      const pip = a.pip || 0.0001;
+
+      if (wrap) {
+        const candles = (a.candles && (a.candles['1d'] || a.candles['4h'])) || [];
+        if (!candles.length) {
+          wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Sin velas cargadas para Soportes y Resistencias de ${a.symbol}.</div>`;
+        } else {
+          const allPrices = candles.flatMap(c => [c.h, c.l]).concat([a.price]);
+          zones.forEach(z => { allPrices.push(z.level, z.zone_low, z.zone_high); });
+          const minP = Math.min(...allPrices);
+          const maxP = Math.max(...allPrices);
+          const pad = (maxP - minP) * 0.12 || pip * 10;
+          const lo = minP - pad;
+          const hi = maxP + pad;
+
+          const measuredW = wrap.clientWidth || (window.innerWidth - 44);
+          const W = Math.max(300, Math.floor(measuredW));
+          const H = W < 520 ? 340 : 380;
+
+          let canvas = wrap.querySelector('canvas');
+          if (!canvas) {
+            wrap.innerHTML = '';
+            canvas = document.createElement('canvas');
+            canvas.className = 'block w-full bg-[#040c1a]';
+            wrap.appendChild(canvas);
+          }
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          canvas.style.width = `${W}px`;
+          canvas.style.height = `${H}px`;
+
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const padL = 10;
+          const padR = Math.max(115, Math.min(Math.floor(W * 0.36), 140));
+          const padT = 16;
+          const padB = 18;
+          const plotW = Math.max(120, W - padL - padR);
+          const plotH = H - padT - padB;
+          const yOf = p => padT + ((hi - p) / (hi - lo)) * plotH;
+
+          ctx.fillStyle = '#040c1a';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textBaseline = 'middle';
+          for (let g = 0; g <= 4; g++) {
+            const gp = lo + ((hi - lo) * g) / 4;
+            const gy = Math.round(yOf(gp)) + 0.5;
+            ctx.strokeStyle = '#12274a';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL, gy);
+            ctx.lineTo(W - padR, gy);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.fillText(gp.toFixed(dec), W - padR + 8, gy);
+          }
+
+          zones.forEach(z => {
+            const isRes = z.type === 'RESISTENCIA';
+            const yTop = yOf(Math.max(z.zone_high, z.zone_low));
+            const yBot = yOf(Math.min(z.zone_high, z.zone_low));
+            const yMid = yOf(z.level);
+            const hBand = Math.max(6, yBot - yTop);
+            ctx.fillStyle = isRes ? 'rgba(244, 63, 94, 0.16)' : 'rgba(16, 185, 129, 0.16)';
+            ctx.fillRect(padL, yTop, plotW, hBand);
+            ctx.strokeStyle = isRes ? '#fb7185' : '#34d399';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(padL, yMid);
+            ctx.lineTo(W - padR, yMid);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = isRes ? '#be123c' : '#047857';
+            ctx.beginPath();
+            ctx.roundRect(W - padR + 5, yMid - 10, padR - 10, 20, 4);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 10px "JetBrains Mono", monospace';
+            ctx.fillText(`${isRes ? 'RES' : 'SOP'} ${Number(z.level).toFixed(dec)}`, W - padR + 10, yMid);
+          });
+
+          const step = plotW / Math.max(candles.length, 1);
+          const cw = Math.max(2.5, Math.min(12, step * 0.65));
+          candles.forEach((c, i) => {
+            const x = padL + i * step + step / 2;
+            const up = c.c >= c.o;
+            const col = up ? '#10b981' : '#f43f5e';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x, yOf(c.h));
+            ctx.lineTo(x, yOf(c.l));
+            ctx.stroke();
+            ctx.fillStyle = col;
+            const bodyTop = Math.min(yOf(c.o), yOf(c.c));
+            ctx.fillRect(x - cw / 2, bodyTop, cw, Math.max(1.8, Math.abs(yOf(c.c) - yOf(c.o))));
+          });
+
+          const yAct = yOf(a.price);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(padL, yAct);
+          ctx.lineTo(W - padR, yAct);
+          ctx.stroke();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.roundRect(W - padR + 5, yAct - 10, padR - 10, 20, 4);
+          ctx.fill();
+          ctx.fillStyle = '#090d16';
+          ctx.font = '800 10px "JetBrains Mono", monospace';
+          ctx.fillText(`ACT ${Number(a.price).toFixed(dec)}`, W - padR + 10, yAct);
+        }
+      }
+
+      if (reasonsEl) {
+        if (!zones.length) {
+          reasonsEl.innerHTML = `<div class="col-span-full bg-[#061021] border border-blue-900 rounded-xl p-4 text-slate-400 text-center">No hay zonas de soporte o resistencia calculadas aún para ${a.symbol}. Ejecuta una actualización en GitHub Actions para generarlas.</div>`;
+        } else {
+          reasonsEl.innerHTML = zones.map(z => {
+            const isRes = z.type === 'RESISTENCIA';
+            return `
+              <div class="bg-[#061021] border ${isRes ? 'border-rose-500/45' : 'border-emerald-500/45'} rounded-xl p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded font-bold text-[10px] ${isRes ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${isRes ? '🧱 RESISTENCIA' : '🛡️ SOPORTE'} · ${z.tf}</span>
+                  <span class="font-hud font-bold text-white text-sm">${Number(z.level).toFixed(dec)}</span>
+                </div>
+                <div class="text-[11px] text-slate-300 leading-relaxed">${z.reason_es}</div>
+                <div class="text-[10px] text-slate-400">Rango zona: ${Number(z.zone_low).toFixed(dec)} – ${Number(z.zone_high).toFixed(dec)} · ${z.touches} ${z.touches === 1 ? 'toque' : 'toques'}</div>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
 
     function buildQuickReplies(agentKey) {
       const box = document.getElementById('quick-replies');
@@ -1124,7 +1314,13 @@
         const active = b.dataset.pt === tabName;
         b.className = active ? 'ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold' : 'ptab px-3 py-1.5 rounded-lg bg-[#091830] border border-blue-900 text-slate-300';
       });
-      if (tabName === 'ultron') { renderUltronSelector(); requestAnimationFrame(() => drawUltronChart()); }
+      if (tabName === 'ultron') {
+        renderUltronSelector();
+        requestAnimationFrame(() => {
+          if (ultronMode === 'SR') drawUltronSRPanel();
+          else drawUltronChart();
+        });
+      }
       else if (tabName === 'vision') renderVisionSubTab();
       else if (tabName === 'weekly') renderWeeklyPanel();
       else if (tabName === 'streaks') renderStreaksPanel();
@@ -1362,36 +1558,32 @@
 
     function renderStreaksPanel() {
       if (!data) return;
-      const sw = data.streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', records: [] };
-      const dy = data.day_streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', records: [] };
-      const bSw = document.getElementById('stab-swing');
-      const bDy = document.getElementById('stab-day');
-      if (bSw) { bSw.textContent = `🌊 SWING (${sw.wins}W / ${sw.losses}L)`; bSw.className = streaksSubTab === 'SWING' ? 'px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold'; }
-      if (bDy) { bDy.textContent = `⚡ DAY / SCALPING (${dy.wins}W / ${dy.losses}L)`; bDy.className = streaksSubTab === 'DAY' ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold'; }
-
+      const sw = data.streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', skipped_no_entry: 0, records: [] };
+      const dy = data.day_streaks || { wins: 0, losses: 0, win_rate: 0, best_win_streak: 0, current_streak: 0, streak_type: 'NONE', skipped_no_entry: 0, records: [] };
+      const bs = document.getElementById('stab-swing');
+      const bd = document.getElementById('stab-day');
+      if (bs) { bs.textContent = `🌊 SWING (${sw.wins}W / ${sw.losses}L)`; bs.className = streaksSubTab === 'SWING' ? 'px-3.5 py-1.5 rounded-lg bg-indigo-500 text-white font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-blue-900 text-slate-300 font-bold'; }
+      if (bd) { bd.textContent = `⚡ DAY / SCALPING (${dy.wins}W / ${dy.losses}L)`; bd.className = streaksSubTab === 'DAY' ? 'px-3.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold' : 'px-3.5 py-1.5 rounded-lg bg-[#061021] border border-cyan-500/50 text-cyan-300 font-bold'; }
       const st = streaksSubTab === 'DAY' ? dy : sw;
-      const topBadge = document.getElementById('streaks-badge-top');
-      if (topBadge) topBadge.textContent = `RACHA ${streaksSubTab}: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : (st.streak_type === 'LOSS' ? 'PERDIDAS' : '')}`;
       const sub = document.getElementById('streaks-week-subtitle');
-      if (sub && st.reset_at) sub.textContent = `Semana activa desde: ${st.reset_at} (Reinicio automático lunes 07:00 AM BOT).`;
-
+      if (sub) sub.textContent = `Semana activa: ${st.week_id || 'Lunes NY'} · Reinicio automático cada lunes 07:00 AM BOT.`;
       document.getElementById('st-wins').textContent = st.wins;
       document.getElementById('st-losses').textContent = st.losses;
       document.getElementById('st-winrate').textContent = `${st.win_rate}%`;
       document.getElementById('st-best').textContent = st.best_win_streak;
-      document.getElementById('st-skipped').textContent = st.skipped_no_entry || 0;
-
+      document.getElementById('st-skipped').textContent = st.skipped_no_entry;
+      const topBadge = document.getElementById('streaks-badge-top');
+      if (topBadge) topBadge.textContent = st.current_streak > 0 ? `RACHA: ${st.current_streak} ${st.streak_type === 'WIN' ? 'GANADAS' : 'PERDIDAS'}` : 'RACHA: 0';
       const listEl = document.getElementById('streaks-records-list');
       if (!listEl) return;
-      if (!st.records || !st.records.length) { listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-5 text-center text-slate-400">Aún no hay operaciones cerradas en TP1 o Stop en ${streaksSubTab} esta semana.</div>`; return; }
-
+      if (!st.records || !st.records.length) { listEl.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-5 text-center text-slate-400">Aún no se han cerrado operaciones en ${streaksSubTab} esta semana.</div>`; return; }
       listEl.innerHTML = st.records.map(r => {
-        const isWin = r.outcome === 'WIN';
-        const boDate = formatBoliviaFromUnix(r.closed_at, r.date);
+        const cls = r.outcome === 'WIN' ? 'border-emerald-500/50 text-emerald-300' : (r.outcome === 'LOSS' ? 'border-red-500/50 text-red-300' : 'border-blue-900 text-slate-400');
+        const closedBo = r.closed_bo || formatBoliviaFromUnix(r.closed_at, r.date || '');
         return `
-          <div class="bg-[#061021] border ${isWin ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div><strong class="text-white">${r.symbol}</strong> · <span class="text-sky-300">${r.signal_tag}</span><div class="text-[11px] text-slate-400">ENT: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · 🕒 ${boDate}</div></div>
-            <span class="px-2.5 py-1 rounded font-bold ${isWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${r.status_label}</span>
+          <div class="bg-[#061021] border ${cls} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div><strong>${r.symbol}</strong> · ${r.direction === 'BUY' ? 'COMPRA' : 'VENTA'} · <span class="text-slate-300">${r.signal_tag}</span><div class="text-[10px] text-slate-400 mt-0.5">ENT: ${r.entry} · SL: ${r.sl} · TP1: ${r.tp1} · ${closedBo}</div></div>
+            <span class="px-2.5 py-1 rounded bg-[#091830] font-bold text-[11px]">${r.status_label}</span>
           </div>`;
       }).join('');
     }
@@ -1405,163 +1597,50 @@
       renderVisionSubTab();
     }
 
-    function getVisionBriefAgeLabel() {
-      if (!data) return 'en vivo';
-      const ts = Number(data.updated_ts || 0);
-      if (ts > 0) {
-        const mins = Math.max(0, Math.floor((Date.now() / 1000 - ts) / 60));
-        if (mins < 60) return `hace ${mins} min`;
-        const hrs = Math.floor(mins / 60);
-        return `hace ${hrs} h`;
-      }
-      return data.last_updated ? String(data.last_updated).slice(0, 16) : 'en vivo';
-    }
-
-    function buildVision30sData(focusSym = '') {
-      const assets = (data && data.assets) || [];
-      const brief = (data && data.brief) || {};
+    function buildVisionQaAnswer(qRaw) {
+      const q = String(qRaw || '').toLowerCase();
+      const sc = data && data.currency_strength ? data.currency_strength.scores : {};
       const fl = (data && data.institutional_flow) || {};
-      const cal = (data && data.calendar) || [];
-      const pins = getAllPinnedEntries();
-
-      const focusAsset = focusSym ? assets.find(a => a.symbol === focusSym) : null;
-      const usdjpy = assets.find(a => a.symbol === 'USDJPY');
-
-      // 1. Qué pasa
-      let p1 = '';
-      if (focusAsset) {
-        p1 = `${focusAsset.symbol} cotiza en ${focusAsset.price} (${focusAsset.economy_short}). ${focusAsset.macro_reason || brief.summary || fl.liquidity_detail || 'Flujo en observación.'}`;
-      } else if (cal.length > 0) {
-        const ev = cal[0];
-        p1 = `Hoy destaca ${ev.title} (${ev.currency}) a las ${ev.time}. ${usdjpy ? `El USDJPY opera en ${usdjpy.price}. ` : ''}${fl.liquidity_detail || brief.summary || ''}`.trim();
-      } else {
-        p1 = `Sin dato clave de alto impacto inmediato hoy: ${brief.summary || fl.liquidity_detail || `DXY en ${brief.dxy || '--'} y US10Y en ${brief.us10y || '--'}%`}.${usdjpy ? ` USDJPY cotiza en ${usdjpy.price}.` : ''}`;
+      const nb = (data && data.news_brief) || {};
+      const sorted = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+      if (q.includes('flujo') || q.includes('liquidez') || q.includes('fondo') || q.includes('cot') || q.includes('risk')) {
+        return `Flujo actual: ${fl.liquidity_regime || 'Equilibrio'}. ${fl.liquidity_detail || ''} Rotación: ${fl.risk_regime || ''}. ${fl.net_positioning || ''}`;
       }
-
-      // 2. Sus tesis (operaciones fijadas por el usuario)
-      const p2 = pins.length
-        ? pins.slice(0, 3).map(p => `${p.symbol} ${p.direction === 'BUY' ? '▲ compra' : '▼ venta'} (${p.mode})`).join(' · ')
-        : 'Sin tesis vigiladas todavía.';
-
-      // 3. Lo que viene / Ya ocurrió
-      let p3Label = '3. Lo que viene:';
-      let p3 = '';
-      if (cal.length > 0) {
-        const nxt = cal[0];
-        const isReleased = nxt.status === 'RELEASED' || Boolean(nxt.is_past);
-        p3Label = isReleased ? '3. Ya ocurrió:' : '3. Lo que viene:';
-        const cdBadge = nxt.countdown ? ` <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200 font-bold text-[10px]">${nxt.countdown}</span>` : '';
-        const extraLines = [
-          nxt.post_reaction_es ? `<div class="text-[11px] text-sky-200 mt-1"><strong>Después:</strong> ${nxt.post_reaction_es}</div>` : '',
-          nxt.action_es ? `<div class="text-[11px] text-emerald-200 mt-0.5"><strong>Hacer:</strong> ${nxt.action_es}</div>` : ''
-        ].join('');
-        p3 = `${nxt.title} (${nxt.currency}) <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold text-[10px]">${nxt.time}</span>${cdBadge} — ${nxt.plain_es || 'Posible pico de volatilidad.'}${extraLines}`;
-      } else {
-        p3 = `Próximo catalizador macro en seguimiento — ${fl.risk_regime || 'Liquidez normalizada'} (DXY ${brief.dxy || '--'} · US10Y ${brief.us10y || '--'}%).`;
+      if (q.includes('dxy') || q.includes('dolar') || q.includes('dólar') || q.includes('bono') || q.includes('us10y')) {
+        return `DXY en ${data.brief.dxy} y bonos US10Y en ${data.brief.us10y}%. Si US10Y sube, favorece al dólar y presiona al oro; si cede, impulsa compras en XAUUSD y pares EUR/GBP/AUD.`;
       }
-
-      // 4. Sesgos más firmes
-      const ranked = [...assets]
-        .filter(a => a.confluence && a.confluence.alignment === 'ALIGNED')
-        .sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0))
-        .slice(0, 3);
-      const fallbackRanked = ranked.length ? ranked : [...assets].sort((a, b) => (b.win_prob || 0) - (a.win_prob || 0)).slice(0, 2);
-      const p4 = fallbackRanked.length
-        ? fallbackRanked.map(a => {
-            const isBuy = a.setup && a.setup.direction === 'BUY';
-            return `${a.symbol} <span class="${isBuy ? 'text-emerald-400' : 'text-rose-400'} font-bold">${isBuy ? '▲ alcista' : '▼ bajista'}</span>`;
-          }).join(' · ')
-        : 'Sin sesgo firme en este ciclo.';
-
-      // 5. En fácil
-      let p5 = '';
-      const yenAlert = usdjpy && (usdjpy.reversal_alert || Number(usdjpy.price) >= 158);
-      if (focusAsset) {
-        p5 = `En corto para ${focusAsset.symbol}: ${focusAsset.confluence.verdict_title}. ${focusAsset.has_valid_ob ? `Zona en ${focusAsset.setup.entry} con Stop en ${focusAsset.setup.sl}.` : 'Mejor esperar un bloque limpio antes de entrar.'}`;
-      } else if (cal.length === 0 && yenAlert) {
-        p5 = `Hoy casi no hay noticias fuertes. Lo único que puede dar un susto es el yen (USDJPY en ${usdjpy.price}), si Japón sale a defender su moneda.`;
-      } else if (cal.length === 0) {
-        p5 = `Día tranquilo de calendario macro (${fl.risk_regime || 'sin shock de noticias'}). Lo único que puede sorprender es un movimiento brusco de liquidez en el dólar (DXY ${brief.dxy || '--'}) o el yen.`;
-      } else {
-        p5 = `Cuidado alrededor de ${cal[0].title} (${cal[0].currency}): los primeros minutos suelen barrer stops antes de tomar dirección real.`;
+      if (q.includes('fuerte') || q.includes('debil') || q.includes('débil') || q.includes('divisa')) {
+        return `Fuerza relativa: líderes ${sorted.slice(0, 2).map(x => `${x[0]} (${x[1]})`).join(', ')} · más débiles ${sorted.slice(-2).map(x => `${x[0]} (${x[1]})`).join(', ')}.`;
       }
-
-      const lastBriefText = focusAsset
-        ? `último brief: ${focusAsset.symbol}`
-        : `último brief: USTEC, US500, US30, EURUSD, USDJPY, XAUUSD`;
-
-      return { p1, p2, p3Label, p3, p4, p5, lastBriefText };
+      if (q.includes('noticia') || q.includes('calendario') || q.includes('fomc') || q.includes('cpi') || q.includes('nfp')) {
+        return `${nb.title || 'Radar macro'}: ${nb.summary_es || ''} Reacción esperada: ${nb.post_reaction_es || ''} Acción: ${nb.action_es || ''}`;
+      }
+      return `Resumen de VISIÓN: ${fl.liquidity_regime || ''} · DXY ${data.brief.dxy} · US10Y ${data.brief.us10y}%. Líder: ${sorted[0] ? sorted[0][0] : '--'}. Pregúntame por "flujo de fondos", "divisas fuertes", "DXY" o "noticias".`;
     }
 
-    function setVisionBriefFocus(sym) {
-      visionBriefFocus = (visionBriefFocus === sym) ? '' : sym;
-      renderVisionSubTab();
-    }
-
-    function getVisionBriefPlainContext() {
-      const b = buildVision30sData(visionBriefFocus);
-      return `BRIEF VISIÓN EN 30 SEGUNDOS:\n1. Qué pasa: ${b.p1.replace(/<[^>]*>/g, '')}\n2. Sus tesis: ${b.p2.replace(/<[^>]*>/g, '')}\n${b.p3Label} ${b.p3.replace(/<[^>]*>/g, '')}\n4. Sesgos más firmes: ${b.p4.replace(/<[^>]*>/g, '')}\n5. En fácil: ${b.p5.replace(/<[^>]*>/g, '')}`;
-    }
-
-    async function handleVisionBriefAsk(e, presetQ = '') {
-      if (e) e.preventDefault();
-      const inp = document.getElementById('vision-qa-input');
-      const qRaw = presetQ || (inp ? inp.value.trim() : '');
-      if (!qRaw) return;
-      if (inp && !presetQ) inp.value = '';
-
-      visionQaMessages.push({ role: 'user', text: qRaw });
-      visionQaMessages.push({ role: 'assistant', text: 'Analizando tu pregunta sobre el brief...' });
-      renderVisionQaThread();
-
-      let reply = '';
-      if (geminiApiKey) {
-        const contextualPrompt = `${getVisionBriefPlainContext()}\n\nPREGUNTA DEL USUARIO SOBRE ESTE BRIEF (responde en español sencillo, claro y conciso, máximo 4-5 líneas):\n${qRaw}`;
-        const aiRes = await askGeminiAgent(contextualPrompt, 'vision');
-        reply = aiRes.ok ? aiRes.text : buildVisionLocalExplain(qRaw);
-      } else {
-        reply = buildVisionLocalExplain(qRaw);
-      }
-
-      visionQaMessages[visionQaMessages.length - 1] = { role: 'assistant', text: reply };
-      renderVisionQaThread();
-    }
-
-    function buildVisionLocalExplain(question) {
-      const q = String(question || '').toLowerCase();
-      const assets = (data && data.assets) || [];
-      const brief = (data && data.brief) || {};
-      const fl = (data && data.institutional_flow) || {};
-      const usdjpy = assets.find(a => a.symbol === 'USDJPY');
-
-      if (q.includes('yen') || q.includes('jpy') || q.includes('japón') || q.includes('japon') || q.includes('sorpresa') || q.includes('susto')) {
-        return `El yen puede dar sorpresa porque cuando el USDJPY sube a zonas altas${usdjpy ? ` (actualmente en ${usdjpy.price})` : ''}, el Banco de Japón (BoJ) o el Ministerio de Finanzas pueden intervenir comprando yenes de golpe para frenar la caída de su moneda. En días con poca liquidez, eso provoca velas bajistas muy rápidas en pares con JPY.`;
-      }
-      if (q.includes('por qué') || q.includes('por que') || q.includes('porque')) {
-        return `En simple: el mercado se mueve hoy por ${fl.liquidity_regime || 'equilibrio de liquidez'} (DXY ${brief.dxy || '--'} · US10Y ${brief.us10y || '--'}%). ${fl.risk_detail || brief.summary || ''} Si buscas un activo puntual, pregúntame por su nombre (ej. "¿Por qué XAUUSD?").`;
-      }
-      const matched = assets.find(a => q.includes(a.symbol.toLowerCase()));
-      if (matched) {
-        return `${matched.symbol} en ${matched.price}: ${matched.economy_short}. ${matched.confluence.verdict_title}. ${matched.macro_reason || ''} ${matched.has_valid_ob ? `Nivel de entrada en ${matched.setup.entry}, SL ${matched.setup.sl}, TP1 ${matched.setup.tp1}.` : 'Sin bloque limpio ahora; mejor esperar.'}`;
-      }
-      return buildSmartLocalReply(q, 'vision');
-    }
-
-    function renderVisionQaThread() {
-      const box = document.getElementById('vision-qa-thread');
-      if (!box) return;
-      if (!visionQaMessages.length) {
-        box.innerHTML = `<div class="text-[11px] text-slate-400">Haz una pregunta sobre cualquier punto del brief (por ejemplo: <em>"¿Por qué el yen puede dar sorpresa?"</em>).</div>`;
-        return;
-      }
-      box.innerHTML = visionQaMessages.slice(-8).map(m => {
-        const isUser = m.role === 'user';
-        return `<div class="rounded-xl px-3 py-2 text-[11px] leading-relaxed ${isUser ? 'bg-sky-500/15 border border-sky-400/40 text-sky-100 ml-6' : 'bg-[#040c1a] border border-amber-400/35 text-slate-200 mr-2'}">
-          <div class="text-[9px] font-bold mb-0.5 ${isUser ? 'text-sky-300' : 'text-amber-300'}">${isUser ? 'TÚ' : '⚡ VISIÓN'}</div>
-          <div>${m.text}</div>
+    function renderVisionQaBoxHtml() {
+      const msgs = visionQaMessages.map(m => `<div class="${m.role === 'user' ? 'text-sky-300 text-right' : 'text-slate-200 bg-[#091830] border border-blue-900/70 rounded-lg p-2.5'} text-xs">${m.role === 'user' ? `<strong>Tú:</strong> ` : `<strong>👁️ VISIÓN:</strong> `}${m.text}</div>`).join('');
+      return `
+        <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-2.5">
+          <div class="text-[11px] font-bold text-cyan-300">💬 PREGUNTA A VISIÓN (FLUJO, MACRO Y NOTICIAS)</div>
+          <div class="space-y-2 max-h-48 overflow-y-auto">${msgs || '<div class="text-[11px] text-slate-400">Ejemplo: "¿Cómo está el flujo de fondos hoy?" o "¿Por qué está fuerte el JPY?"</div>'}</div>
+          <form onsubmit="handleVisionQaSubmit(event)" class="flex gap-2">
+            <input id="vision-qa-input" type="text" placeholder="Escribe tu pregunta macro..." class="flex-1 h-9 rounded-lg bg-[#091830] border border-blue-800 px-3 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button type="submit" class="px-3.5 h-9 rounded-lg bg-cyan-400 text-slate-950 font-bold text-xs">PREGUNTAR</button>
+          </form>
         </div>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleVisionQaSubmit(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById('vision-qa-input');
+      const q = (inp && inp.value || '').trim();
+      if (!q) return;
+      visionQaMessages.push({ role: 'user', text: q });
+      visionQaMessages.push({ role: 'bot', text: buildVisionQaAnswer(q) });
+      if (visionQaMessages.length > 8) visionQaMessages = visionQaMessages.slice(-8);
+      if (inp) inp.value = '';
+      renderVisionSubTab();
     }
 
     function renderVisionSubTab() {
@@ -1570,140 +1649,112 @@
       if (badge) badge.textContent = `DXY ${data.brief.dxy} · US10Y ${data.brief.us10y}%`;
       const box = document.getElementById('vision-sub-content');
       if (!box) return;
-      const scores = (data.currency_strength && data.currency_strength.scores) || {};
-      const labels = (data.currency_strength && data.currency_strength.labels) || {};
+
+      const sc = data.currency_strength ? data.currency_strength.scores : {};
+      const lb = data.currency_strength ? data.currency_strength.labels : {};
       const fl = data.institutional_flow || {};
+      const nb = data.news_brief || {};
+      const cals = data.calendar || [];
+      const sorted = Object.entries(sc).sort((a, b) => b[1] - a[1]);
 
       if (visionSubTab === 'resumen') {
-        const b30 = buildVision30sData(visionBriefFocus);
-        const quickChips = ['USTEC', 'US500', 'US30', 'EURUSD', 'USDJPY', 'XAUUSD'];
+        const cards = sorted.map(([c, v]) => {
+          const l = lb[c] || 'NEUTRAL';
+          const col = l === 'FUERTE' ? 'border-emerald-500/50 text-emerald-300' : (l === 'DEBIL' ? 'border-rose-500/50 text-rose-300' : 'border-blue-900 text-slate-300');
+          return `<div class="bg-[#061021] border ${col} rounded-xl p-3 text-center"><div class="font-hud text-sm font-black">${c}</div><div class="text-xs font-bold mt-0.5">${v > 0 ? '+' : ''}${v}</div><div class="text-[10px] mt-0.5">${l}</div></div>`;
+        }).join('');
         box.innerHTML = `
-          <div class="rounded-2xl border border-amber-500/55 bg-[#060f1f] p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 font-hud text-sm sm:text-base font-bold text-amber-300 tracking-wider">
-                <span>⚡</span><span>VISIÓN EN 30 SEGUNDOS</span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold">● ${getVisionBriefAgeLabel()}</span>
+          <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-cyan-300 font-bold">🌊 ${fl.liquidity_regime || 'FLUJO MACROECONÓMICO'} · ${fl.risk_regime || ''}</div>
+            <div class="text-slate-200 leading-relaxed">${fl.liquidity_detail || data.brief.summary}</div>
+            <div class="text-[11px] text-amber-300"><strong>Noticia líder:</strong> ${nb.title || 'Sin evento rojo'} — ${nb.summary_es || ''}</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${cards}</div>
+          ${renderVisionQaBoxHtml()}`;
+      } else if (visionSubTab === 'semanal') {
+        const ws = data.weekly_strength || {};
+        const wsc = ws.scores || {};
+        const wlb = ws.labels || {};
+        const wSorted = Object.entries(wsc).sort((a, b) => b[1] - a[1]);
+        const dxyW = ws.dxy || { value: data.brief.dxy, chg_pct: 0, trend: 'NEUTRAL', note_es: 'Sin datos semanales de DXY.' };
+        const us10W = ws.us10y || { value: data.brief.us10y, chg_pct: 0, trend: 'NEUTRAL', note_es: 'Sin datos semanales de US10Y.' };
+        const trendCls = t => t === 'SUBE' ? 'text-emerald-300 border-emerald-500/45' : (t === 'BAJA' ? 'text-rose-300 border-rose-500/45' : 'text-slate-300 border-blue-900');
+
+        const wCards = wSorted.length ? wSorted.map(([c, v]) => {
+          const l = wlb[c] || 'NEUTRAL';
+          const col = l === 'FUERTE' ? 'border-emerald-500/50 text-emerald-300' : (l === 'DEBIL' ? 'border-rose-500/50 text-rose-300' : 'border-blue-900 text-slate-300');
+          return `<div class="bg-[#061021] border ${col} rounded-xl p-3 text-center"><div class="font-hud text-sm font-black">${c}</div><div class="text-xs font-bold mt-0.5">${v > 0 ? '+' : ''}${v}</div><div class="text-[10px] mt-0.5">${l}</div></div>`;
+        }).join('') : `<div class="col-span-full bg-[#061021] border border-purple-500/40 rounded-xl p-4 text-center text-slate-400">Ejecuta una actualización en GitHub Actions para calcular la fuerza semanal por primera vez.</div>`;
+
+        box.innerHTML = `
+          <div class="bg-[#061021] border border-purple-500/45 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-purple-300 font-bold">📅 FUERZA SEMANAL DE DIVISAS (VELAS 1S + 1D)</div>
+            <div class="text-slate-300 text-[11px] leading-relaxed">${ws.note_es || 'Medición semanal informativa usando velas semanales (65%) y diarias (35%) junto al pulso de DXY y US10Y. No altera las señales.'}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[#061021] border ${trendCls(dxyW.trend)} rounded-xl p-3.5 space-y-1">
+              <div class="flex items-center justify-between"><strong class="font-hud text-sm">DXY SEMANAL</strong><span class="font-bold text-xs">${dxyW.value ?? '--'} (${dxyW.chg_pct > 0 ? '+' : ''}${dxyW.chg_pct || 0}%)</span></div>
+              <div class="text-[11px] text-slate-300">${dxyW.note_es || ''}</div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="visionBriefFocus='';renderVisionSubTab();" class="px-3.5 py-1.5 rounded-full border border-amber-400/70 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-bold text-xs flex items-center gap-1.5">
-                <span>↻</span><span>Pedir brief de hoy</span><span class="px-1.5 py-0.2 rounded bg-amber-400/20 text-[9px] text-amber-300">IA</span>
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span class="text-slate-400 mr-1">Brief de:</span>
-              ${quickChips.map(sym => {
-                const active = visionBriefFocus === sym;
-                return `<button type="button" onclick="setVisionBriefFocus('${sym}')" class="px-2.5 py-1 rounded-lg border font-bold transition ${active ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#091830] border-blue-900/80 text-slate-200 hover:border-amber-400/60'}">${sym}</button>`;
-              }).join('')}
-            </div>
-
-            <div class="text-[10px] text-slate-400">• ${b30.lastBriefText}</div>
-
-            <ol class="space-y-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed pl-1">
-              <li><strong class="text-white">1. Qué pasa:</strong> ${b30.p1}</li>
-              <li><strong class="text-white">2. Sus tesis:</strong> ${b30.p2}</li>
-              <li><strong class="text-white">${b30.p3Label}</strong> ${b30.p3}</li>
-              <li><strong class="text-white">4. Sesgos más firmes:</strong> ${b30.p4}</li>
-              <li><strong class="text-white">5. En fácil:</strong> ${b30.p5}</li>
-            </ol>
-
-            <div class="pt-3 border-t border-amber-500/25 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-amber-300">💬 Pregúntale sobre lo que dice este brief</span>
-                <div class="flex flex-wrap gap-1.5 text-[10px]">
-                  <button type="button" onclick="handleVisionBriefAsk(null, '¿Por qué el yen puede dar sorpresa?')" class="px-2 py-0.5 rounded-full bg-[#091830] border border-amber-400/40 text-amber-200 hover:border-amber-300">¿Por qué el yen?</button>
-                  <button type="button" onclick="handleVisionBriefAsk(null, 'Explícame el punto 1 en fácil')" class="px-2 py-0.5 rounded-full bg-[#091830] border border-blue-800 text-sky-200 hover:border-sky-400">Explicar punto 1</button>
-                </div>
-              </div>
-              <div id="vision-qa-thread" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-              <form onsubmit="handleVisionBriefAsk(event)" class="flex items-center gap-2">
-                <input id="vision-qa-input" type="text" placeholder="Ej: ¿Por qué el yen puede dar sorpresa?" class="flex-1 h-9 rounded-lg border border-blue-800 bg-[#040c1a] px-3 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
-                <button type="submit" class="px-3.5 h-9 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0">PREGUNTAR</button>
-              </form>
+            <div class="bg-[#061021] border ${trendCls(us10W.trend)} rounded-xl p-3.5 space-y-1">
+              <div class="flex items-center justify-between"><strong class="font-hud text-sm">US10Y SEMANAL</strong><span class="font-bold text-xs">${us10W.value ?? '--'}% (${us10W.chg_pct > 0 ? '+' : ''}${us10W.chg_pct || 0}%)</span></div>
+              <div class="text-[11px] text-slate-300">${us10W.note_es || ''}</div>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-cyan-400 font-bold">💧 FLUJO DE LIQUIDEZ</div><div class="font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div><div class="text-[11px] text-slate-300">${fl.liquidity_detail || ''}</div></div>
-            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-3.5 space-y-1"><div class="text-[10px] text-indigo-400 font-bold">⚖️ ROTACIÓN RISK-ON / RISK-OFF</div><div class="font-bold text-white">${fl.risk_regime || 'ROTACIÓN MIXTA'}</div><div class="text-[11px] text-slate-300">${fl.risk_detail || ''}</div></div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            ${Object.entries(scores).map(([ccy, val]) => {
-              const lbl = labels[ccy] || 'NEUTRAL';
-              const col = lbl === 'FUERTE' ? 'text-emerald-400 border-emerald-500/40' : (lbl === 'DEBIL' ? 'text-red-400 border-red-500/40' : 'text-slate-300 border-blue-900/70');
-              return `<div class="bg-[#061021] border ${col} rounded-xl p-3"><div class="font-hud font-bold text-sm">${ccy}</div><div class="text-xs font-bold mt-0.5">${lbl} (${val > 0 ? '+' : ''}${val})</div></div>`;
-            }).join('')}
-          </div>`;
-        renderVisionQaThread();
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${wCards}</div>
+          ${renderVisionQaBoxHtml()}`;
       } else if (visionSubTab === 'flujo') {
-        const smts = fl.smt_alerts || ['Sin anomalías SMT en 4H.'];
-        const activeFootprints = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6);
         box.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-[#061021] border border-cyan-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-cyan-400 font-bold tracking-wider">1 · INYECCIÓN VS. RETIRO DE LIQUIDEZ</div><div class="font-hud text-sm font-bold text-white">${fl.liquidity_regime || 'EQUILIBRIO'}</div><p class="text-slate-300 leading-relaxed">${fl.liquidity_detail || ''}</p></div>
-            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-emerald-400 font-bold tracking-wider">2 · POSICIONAMIENTO NETO DE GRANDES FONDOS</div><div class="font-bold text-white">${fl.net_positioning || 'Cesta equilibrada'}</div><p class="text-slate-300 leading-relaxed">LATICCE alinea dirección estricta: compra monedas acumuladas (FUERTE) frente a distribuidas (DÉBIL).</p></div>
-            <div class="bg-[#061021] border border-indigo-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-indigo-400 font-bold tracking-wider">3 · ROTACIÓN RISK-ON VS. RISK-OFF</div><div class="font-hud text-sm font-bold text-white">${fl.risk_regime || 'MIXTO'}</div><p class="text-slate-300 leading-relaxed">${fl.risk_detail || ''}</p></div>
-            <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-4 space-y-1.5"><div class="text-[10px] text-amber-400 font-bold tracking-wider">4 · DIVERGENCIA INSTITUCIONAL (SMT)</div>${smts.map(s => `<div class="text-amber-200 font-bold">🔀 ${s}</div>`).join('')}</div>
+            <div class="bg-[#061021] border border-cyan-500/45 rounded-xl p-4 space-y-2">
+              <div class="font-hud text-xs font-bold text-cyan-300">🌊 RÉGIMEN DE LIQUIDEZ GLOBAL</div>
+              <div class="text-sm font-bold text-white">${fl.liquidity_regime || 'NEUTRAL'}</div>
+              <p class="text-slate-300 leading-relaxed">${fl.liquidity_detail || 'Balance equilibrado entre flujos hacia dólar y activos de riesgo.'}</p>
+            </div>
+            <div class="bg-[#061021] border border-indigo-500/45 rounded-xl p-4 space-y-2">
+              <div class="font-hud text-xs font-bold text-indigo-300">📊 ROTACIÓN Y POSICIONAMIENTO NETO</div>
+              <div class="text-sm font-bold text-amber-300">${fl.risk_regime || 'ROTACIÓN MIXTA'}</div>
+              <p class="text-slate-300 leading-relaxed">${fl.net_positioning || ''}</p>
+            </div>
           </div>
-          <div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2.5">
-            <div class="font-hud text-xs font-bold text-sky-300">🧬 HUELLA INSTITUCIONAL ACTIVA EN GRÁFICOS</div>
-            ${activeFootprints.length ? activeFootprints.map(a => {
-              const fp = a.institutional_footprint || {};
-              return `<div class="border-b border-blue-900/50 pb-2 last:border-0 last:pb-0 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${a.symbol}</strong> (${a.setup.direction === 'BUY' ? 'COMPRA' : 'VENTA'}) · <span class="text-cyan-300">${fp.chart_footprint || ''}</span><div class="text-[11px] text-slate-400">${fp.fund_flow || ''} · ${fp.equilibrium_zone || ''}</div></div><button type="button" onclick="openAssetInUltron('${a.symbol}')" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">VER HUELLA ▸</button></div>`;
-            }).join('') : '<div class="text-slate-400">Esperando nuevos bloques institucionales limpios.</div>'}
-          </div>`;
+          <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-emerald-300">✅ CÓMO USAR ESTO JUNTO A LA ESTRUCTURA DEL GRÁFICO:</div>
+            <div class="text-slate-300">1) Opera solo cuando el <strong>Flujo de Fondos</strong> y el <strong>Bias Diario (1D)</strong> coinciden.<br>2) En Ultrón, verifica que la <strong>Huella Institucional (OB/FVG/EQ-50%)</strong> y la <strong>Divergencia SMT</strong> confirmen absorción antes de entrar.</div>
+          </div>
+          ${renderVisionQaBoxHtml()}`;
       } else if (visionSubTab === 'cuadrante') {
-        const strong = Object.entries(labels).filter(([, l]) => l === 'FUERTE').map(([c]) => c);
-        const weak = Object.entries(labels).filter(([, l]) => l === 'DEBIL').map(([c]) => c);
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-4"><div class="font-bold text-emerald-300 mb-1">💪 DIVISAS FUERTES (COMPRAR)</div><div class="text-white text-sm font-bold">${strong.length ? strong.join(' · ') : 'Ninguna destacada'}</div></div><div class="bg-[#061021] border border-red-500/40 rounded-xl p-4"><div class="font-bold text-red-300 mb-1">📉 DIVISAS DÉBILES (VENDER)</div><div class="text-white text-sm font-bold">${weak.length ? weak.join(' · ') : 'Ninguna destacada'}</div></div></div>`;
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[#061021] border border-emerald-500/40 rounded-xl p-3.5"><strong class="text-emerald-300">RISK-ON (Apetito de Riesgo)</strong><p class="text-slate-300 mt-1">Fondos compran índices (USTEC/US30), AUD, NZD y venden JPY/USD.</p></div>
+            <div class="bg-[#061021] border border-rose-500/40 rounded-xl p-3.5"><strong class="text-rose-300">RISK-OFF (Búsqueda de Refugio)</strong><p class="text-slate-300 mt-1">Fondos venden índices y buscan refugio en USD, JPY, CHF y Oro (si tasas reales bajan).</p></div>
+          </div>
+          <div class="bg-[#061021] border border-blue-900 rounded-xl p-3.5 text-slate-300"><strong>Lectura actual:</strong> ${fl.risk_regime || 'Mixto'} · ${fl.net_positioning || ''}</div>
+          ${renderVisionQaBoxHtml()}`;
       } else if (visionSubTab === 'bancos') {
-        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2 text-slate-300"><div><strong class="text-white">FED (USD):</strong> Dependiente de datos CPI/NFP y rendimientos US10Y (${data.brief.us10y}%).</div><div><strong class="text-white">BCE (EUR) &amp; BOE (GBP):</strong> Diferenciales de tasas frente a USD y flujo europeo.</div><div><strong class="text-white">BOJ (JPY):</strong> Sensible a intervención y diferenciales de bonos estadounidenses.</div></div>`;
+        const banks = [
+          { b: 'FED (USD)', d: 'Sigue actas FOMC, PCE e inflación; tasas altas sostienen al dólar.' },
+          { b: 'BCE (EUR)', d: 'Vigila inflación de servicios y crecimiento europeo frente a EE.UU.' },
+          { b: 'BoE (GBP)', d: 'Sensible a salarios y datos de inflación británicos.' },
+          { b: 'BoJ (JPY)', d: 'Diferencial de tasas con EE.UU. y posible intervención cambiaria.' }
+        ];
+        box.innerHTML = banks.map(x => `<div class="bg-[#061021] border border-blue-900 rounded-xl p-3.5"><strong class="text-sky-300">${x.b}</strong><p class="text-slate-300 mt-1">${x.d}</p></div>`).join('') + renderVisionQaBoxHtml();
       } else if (visionSubTab === 'tasas') {
-        box.innerHTML = `<div class="bg-[#061021] border border-blue-900/70 rounded-xl p-4 space-y-2 text-slate-300"><div><strong>Índice DXY:</strong> ${data.brief.dxy} (Mide fortaleza global del Dólar estadounidense).</div><div><strong>Bonos US10Y:</strong> ${data.brief.us10y}% (Si sube fuerte, presiona a la baja al Oro XAUUSD y apoya al USD).</div></div>`;
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[#061021] border border-amber-500/40 rounded-xl p-4"><div class="text-amber-300 font-bold">ÍNDICE DÓLAR (DXY)</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief.dxy}</div><p class="text-slate-300 mt-1">DXY alcista suele presionar a EURUSD, GBPUSD, AUDUSD y Oro.</p></div>
+            <div class="bg-[#061021] border border-sky-500/40 rounded-xl p-4"><div class="text-sky-300 font-bold">BONOS EE.UU. 10 AÑOS (US10Y)</div><div class="font-hud text-2xl font-black text-white mt-1">${data.brief.us10y}%</div><p class="text-slate-300 mt-1">Motor de tasas reales; si cae fuerte, impulsa XAUUSD y USTEC.</p></div>
+          </div>
+          ${renderVisionQaBoxHtml()}`;
       } else {
-        const cal = data.calendar || [];
-        const news = data.news || [];
-        box.innerHTML = `<div class="space-y-2"><div class="font-bold text-amber-300">📅 EVENTOS DE ALTO IMPACTO HOY (${cal.length})</div>${cal.length ? cal.map(e => `<div class="bg-[#061021] border border-amber-500/40 rounded-xl p-3"><strong>${e.currency}</strong> · ${e.title} (${e.time})<div class="text-slate-400 text-[11px] mt-0.5">${e.plain_es}</div></div>`).join('') : '<div class="text-slate-400">Sin noticias rojas programadas hoy.</div>'}<div class="font-bold text-sky-300 pt-2">📰 TITULARES INSTITUCIONALES</div>${news.map(n => `<a href="${n.link}" target="_blank" class="block bg-[#061021] border border-blue-900/70 rounded-xl p-3 hover:border-sky-400"><div class="text-white font-bold">${n.title}</div><div class="text-[10px] text-slate-400 mt-0.5">${n.source} · ${n.time}</div></a>`).join('')}</div>`;
+        const calHtml = cals.length ? cals.map(e => `
+          <div class="bg-[#061021] border ${e.is_past ? 'border-blue-900' : 'border-rose-500/50'} rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between"><strong class="text-white">${e.currency} · ${e.title}</strong><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">${e.status_label}</span></div>
+            <div class="text-[11px] text-amber-300">${e.date} · ${e.time} (${e.countdown}) · ${e.probable_label}</div>
+            <div class="text-[11px] text-slate-300">${e.plain_es}</div>
+            <div class="text-[11px] text-cyan-300"><strong>Post-noticia:</strong> ${e.post_reaction_es}</div>
+          </div>`).join('') : `<div class="bg-[#061021] border border-blue-900 rounded-xl p-4 text-slate-400">Sin eventos de alto impacto inmediatos.</div>`;
+        box.innerHTML = calHtml + renderVisionQaBoxHtml();
       }
-    }
-
-    function setChartTF(tf) {
-      selectedTF = tf;
-      document.querySelectorAll('.ctf').forEach(b => {
-        const active = b.dataset.tf === tf;
-        b.className = active ? 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold' : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300';
-      });
-      drawUltronChart();
-    }
-
-    function updateZoomReadout() {
-      const pct = `${Math.round(chartZoom * 100)}%`;
-      const r1 = document.getElementById('chart-zoom-readout');
-      if (r1) r1.textContent = pct;
-      const r2 = document.getElementById('uzoom-level-label');
-      if (r2) r2.textContent = `ZOOM ${pct}`;
-    }
-
-    function adjustChartZoom(delta) { chartZoom = Math.max(0.5, Math.min(3.0, Math.round((chartZoom + delta) * 100) / 100)); updateZoomReadout(); drawUltronChart(); }
-    function resetChartZoom() { chartZoom = 1.0; updateZoomReadout(); drawUltronChart(); }
-
-    function bindUltronChartGestures(el) {
-      if (!el || el.dataset.zoomBound === '1') return;
-      el.dataset.zoomBound = '1';
-      el.addEventListener('wheel', e => { e.preventDefault(); adjustChartZoom(e.deltaY < 0 ? 0.2 : -0.2); }, { passive: false });
-      el.addEventListener('touchstart', e => { if (e.touches && e.touches.length === 2) { pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinchStartZoom = chartZoom; } }, { passive: true });
-      el.addEventListener('touchmove', e => {
-        if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
-          e.preventDefault();
-          const curDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          chartZoom = Math.max(0.5, Math.min(3.0, Math.round(pinchStartZoom * (curDist / pinchStartDist) * 100) / 100));
-          updateZoomReadout();
-          drawUltronChart();
-        }
-      }, { passive: false });
     }
 
     function renderUltronSelector() {
@@ -1712,313 +1763,274 @@
       if (!box) return;
       box.innerHTML = data.assets.map(a => {
         const active = a.symbol === selectedSymbol;
-        const canEnter = a.has_valid_ob && !a.run_away;
-        const waiting = !a.has_valid_ob && !(a.caution_reasons && a.caution_reasons.length);
-        let dotClass = 'bg-rose-400/80';
-        let statusBorder = 'border-rose-500/25 text-slate-300';
-        if (canEnter) { dotClass = 'bg-emerald-400 shadow-[0_0_6px_#34d399]'; statusBorder = 'border-emerald-500/45 text-emerald-100'; }
-        else if (a.run_away || waiting) { dotClass = 'bg-amber-400'; statusBorder = 'border-amber-500/40 text-amber-100'; }
-        return `<button type="button" onclick="selectedSymbol='${a.symbol}';renderUltronSelector();drawUltronChart();" class="px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition ${active ? 'bg-sky-400 text-slate-950 ring-2 ring-sky-200' : `bg-[#061021] border ${statusBorder} hover:border-sky-400/60`}">
-          <span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-slate-950' : dotClass}"></span><span>${a.symbol}</span>
-        </button>`;
+        const isReady = Boolean(a.has_valid_ob || (a.intraday_setup && a.intraday_setup.has_valid));
+        const isWaiting = Boolean(!isReady && (a.swing_potential.active || a.weekly_setup || (a.news_warning && a.news_warning.active)));
+        const dotCol = isReady ? 'bg-emerald-400' : (isWaiting ? 'bg-amber-400' : 'bg-rose-400/80');
+        const cls = active ? 'bg-sky-400 text-slate-950 font-bold border-sky-300' : 'bg-[#061021] border-blue-900 text-slate-200 hover:border-sky-500/60';
+        return `<button type="button" onclick="selectUltronSymbol('${a.symbol}')" class="px-2 py-1.5 rounded-lg border text-[11px] flex items-center justify-center gap-1.5 ${cls}"><span class="w-1.5 h-1.5 rounded-full ${dotCol}"></span><span>${a.symbol}</span></button>`;
       }).join('');
     }
 
-    function openUltronZoom() { const m = document.getElementById('ultron-zoom-modal'); if (m) m.classList.remove('hidden'); requestAnimationFrame(() => drawUltronChart()); }
-    function closeUltronZoom() { const m = document.getElementById('ultron-zoom-modal'); if (m) m.classList.add('hidden'); }
+    function selectUltronSymbol(sym) {
+      selectedSymbol = sym;
+      renderUltronSelector();
+      if (ultronMode === 'SR') drawUltronSRPanel();
+      else drawUltronChart();
+    }
+
+    function setChartTF(tf) {
+      selectedTF = tf;
+      document.querySelectorAll('.ctf').forEach(b => {
+        const active = b.dataset.tf === tf;
+        b.className = active ? 'ctf px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold' : (b.dataset.tf === '1w' ? 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold' : 'ctf px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-900 text-slate-300');
+      });
+      drawUltronChart();
+    }
+
+    function updateZoomReadouts() {
+      const pct = `${Math.round(chartZoom * 100)}%`;
+      const z1 = document.getElementById('chart-zoom-readout');
+      const z2 = document.getElementById('uzoom-level-label');
+      if (z1) z1.textContent = pct;
+      if (z2) z2.textContent = `ZOOM ${pct}`;
+    }
+
+    function adjustChartZoom(delta) { chartZoom = Math.max(0.6, Math.min(3.5, Number((chartZoom + delta).toFixed(2)))); updateZoomReadouts(); drawUltronChart(); }
+    function resetChartZoom() { chartZoom = 1.0; updateZoomReadouts(); drawUltronChart(); }
+
+    function openUltronZoom() {
+      const modal = document.getElementById('ultron-zoom-modal');
+      if (modal) modal.classList.remove('hidden');
+      drawUltronChart();
+    }
+
+    function closeUltronZoom() {
+      const modal = document.getElementById('ultron-zoom-modal');
+      if (modal) modal.classList.add('hidden');
+      drawUltronChart();
+    }
+
+    function bindChartZoomGestures(el) {
+      if (!el || el.dataset.zoomBound === '1') return;
+      el.dataset.zoomBound = '1';
+      el.addEventListener('wheel', e => {
+        e.preventDefault();
+        adjustChartZoom(e.deltaY < 0 ? 0.15 : -0.15);
+      }, { passive: false });
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartZoom = chartZoom;
+        }
+      }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          chartZoom = Math.max(0.6, Math.min(3.5, Number((pinchStartZoom * (d / pinchStartDist)).toFixed(2))));
+          updateZoomReadouts();
+          drawUltronChart();
+        }
+      }, { passive: false });
+    }
+
+    function renderUltronCanvas(container, a, eff, fullCandles, targetH) {
+      if (!container) return;
+      const dec = a.decimals;
+      const pip = a.pip || 0.0001;
+      const isBuy = eff.direction === 'BUY';
+      const isWeeklyTF = selectedTF === '1w';
+      const weeklyTurn = isWeeklyTF ? (a.weekly_setup || (a.weekly_turns && a.weekly_turns[0]) || null) : null;
+
+      const visibleCount = Math.max(12, Math.min(fullCandles.length, Math.round(fullCandles.length / chartZoom)));
+      const candles = fullCandles.slice(-visibleCount);
+
+      const allPrices = candles.flatMap(c => [c.h, c.l]).concat([a.price]);
+      if (!isWeeklyTF) allPrices.push(eff.entry, eff.sl, eff.tp1, eff.ob_high, eff.ob_low);
+      else if (weeklyTurn) allPrices.push(weeklyTurn.zone_low, weeklyTurn.zone_high);
+      const minP = Math.min(...allPrices);
+      const maxP = Math.max(...allPrices);
+      const pad = (maxP - minP) * 0.10 || pip * 8;
+      const lo = minP - pad;
+      const hi = maxP + pad;
+
+      const measuredW = container.clientWidth || (window.innerWidth - 44);
+      const W = Math.max(300, Math.floor(measuredW));
+      const H = targetH || (W < 520 ? 340 : 380);
+
+      let canvas = container.querySelector('canvas');
+      if (!canvas) {
+        container.innerHTML = '';
+        canvas = document.createElement('canvas');
+        canvas.className = 'block w-full bg-[#040c1a]';
+        container.appendChild(canvas);
+        bindChartZoomGestures(canvas);
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padL = 10;
+      const padR = Math.max(115, Math.min(Math.floor(W * 0.36), 140));
+      const padT = 16;
+      const padB = 18;
+      const plotW = Math.max(120, W - padL - padR);
+      const plotH = H - padT - padB;
+      const yOf = p => padT + ((hi - p) / (hi - lo)) * plotH;
+
+      ctx.fillStyle = '#040c1a';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const gp = lo + ((hi - lo) * g) / 4;
+        const gy = Math.round(yOf(gp)) + 0.5;
+        ctx.strokeStyle = '#12274a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(W - padR, gy);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.fillText(gp.toFixed(dec), W - padR + 8, gy);
+      }
+
+      if (!isWeeklyTF) {
+        const yObH = yOf(Math.max(eff.ob_high, eff.ob_low));
+        const yObL = yOf(Math.min(eff.ob_high, eff.ob_low));
+        ctx.fillStyle = isBuy ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.16)';
+        ctx.fillRect(padL, yObH, plotW, Math.max(8, yObL - yObH));
+      } else if (weeklyTurn) {
+        const yZH = yOf(Math.max(weeklyTurn.zone_high, weeklyTurn.zone_low));
+        const yZL = yOf(Math.min(weeklyTurn.zone_high, weeklyTurn.zone_low));
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+        ctx.fillRect(padL, yZH, plotW, Math.max(8, yZL - yZH));
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padL, yZH, plotW, Math.max(8, yZL - yZH));
+      }
+
+      const step = plotW / Math.max(candles.length, 1);
+      const cw = Math.max(2.5, Math.min(14, step * 0.65));
+      candles.forEach((c, i) => {
+        const x = padL + i * step + step / 2;
+        const up = c.c >= c.o;
+        const col = up ? '#10b981' : '#f43f5e';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(x, yOf(c.h));
+        ctx.lineTo(x, yOf(c.l));
+        ctx.stroke();
+        ctx.fillStyle = col;
+        const bodyTop = Math.min(yOf(c.o), yOf(c.c));
+        ctx.fillRect(x - cw / 2, bodyTop, cw, Math.max(1.8, Math.abs(yOf(c.c) - yOf(c.o))));
+      });
+
+      const levels = [{ p: a.price, lbl: 'ACT', bg: '#f59e0b', fg: '#090d16', dash: [] }];
+      if (!isWeeklyTF) {
+        levels.push({ p: eff.tp1, lbl: 'TP1', bg: '#059669', fg: '#ffffff', dash: [5, 4] });
+        levels.push({ p: eff.be, lbl: 'BE', bg: '#4f46e5', fg: '#ffffff', dash: [3, 4] });
+        levels.push({ p: eff.entry, lbl: 'ENT', bg: '#0284c7', fg: '#ffffff', dash: [6, 3] });
+        levels.push({ p: eff.sl, lbl: 'SL', bg: '#e11d48', fg: '#ffffff', dash: [5, 4] });
+      } else if (weeklyTurn) {
+        levels.push({ p: weeklyTurn.outer_wick, lbl: '1S EXT', bg: '#9333ea', fg: '#ffffff', dash: [5, 4] });
+        levels.push({ p: weeklyTurn.inner_body, lbl: '1S INT', bg: '#7e22ce', fg: '#ffffff', dash: [3, 3] });
+      }
+
+      const tagData = levels.map(lv => ({ ...lv, rawY: yOf(lv.p), drawY: yOf(lv.p) })).sort((x, y) => x.rawY - y.rawY);
+      const minGap = 20;
+      for (let i = 1; i < tagData.length; i++) {
+        if (tagData[i].drawY - tagData[i - 1].drawY < minGap) tagData[i].drawY = tagData[i - 1].drawY + minGap;
+      }
+
+      tagData.forEach(t => {
+        ctx.strokeStyle = t.bg;
+        ctx.lineWidth = t.lbl === 'ACT' ? 1.8 : 1.3;
+        ctx.setLineDash(t.dash);
+        ctx.beginPath();
+        ctx.moveTo(padL, t.rawY);
+        ctx.lineTo(W - padR, t.rawY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = t.bg;
+        ctx.beginPath();
+        ctx.roundRect(W - padR + 5, t.drawY - 10, padR - 10, 20, 4);
+        ctx.fill();
+        ctx.fillStyle = t.fg;
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.fillText(`${t.lbl} ${Number(t.p).toFixed(dec)}`, W - padR + 10, t.drawY);
+      });
+    }
 
     function drawUltronChart() {
       if (!data || !data.assets) return;
       const a = data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0];
       if (!a) return;
+      const eff = getEffectiveLevels(a);
+      const fp = a.institutional_footprint || {};
+      const dec = a.decimals;
+      const pip = a.pip || 0.0001;
 
       const revEl = document.getElementById('pu-reversal-banner');
       if (revEl) {
         if (a.reversal_alert && a.reversal_msg) {
+          revEl.textContent = `⚠️ ${a.reversal_msg} · Evalúa proteger en BE o cerrar posición.`;
           revEl.classList.remove('hidden');
-          revEl.textContent = `⚠️ ${a.reversal_msg} · Señal congelada: evalúa proteger en BE o cerrar.`;
-        } else {
-          revEl.classList.add('hidden');
-          revEl.textContent = '';
-        }
+        } else revEl.classList.add('hidden');
       }
 
-      const eff = getEffectiveLevels(a);
-      updatePinButtonUI();
-
-      document.getElementById('pu-sym').textContent = `${a.symbol} (${eff.mode_label})`;
+      document.getElementById('pu-sym').textContent = a.symbol;
       document.getElementById('pu-price').textContent = a.price;
-      document.getElementById('pu-status').textContent = eff.signal_tag;
-      const boTag = eff.created_bo || formatBoliviaFromUnix(eff.created_at, '');
-      const boEl = document.getElementById('pu-created-bo');
-      if (boEl) boEl.textContent = boTag ? `🕒 ${boTag}` : '🕒 BOT';
+      document.getElementById('pu-status').textContent = selectedTF === '1w' ? 'GIRO SEMANAL 1S' : (eff.mode_label || a.confluence.verdict_title);
+      const cBo = eff.created_bo || formatBoliviaFromUnix(eff.created_at, '');
+      const createdEl = document.getElementById('pu-created-bo');
+      if (createdEl) createdEl.textContent = `🕒 ${cBo || '--'}`;
 
       document.getElementById('pu-strength').textContent = a.economy_short;
-      document.getElementById('pu-winprob').textContent = `${ultronMode === 'DAY' && a.intraday_setup ? a.intraday_setup.win_prob : a.win_prob}%`;
-      document.getElementById('pu-advice').textContent = eff.has_zone ? '✅ ZONA OPERATIVA VÁLIDA' : '⛔ ESPERAR CONFIRMACIÓN';
-
-      const fp = a.institutional_footprint || {};
-      const fpEl = document.getElementById('pu-footprint-text');
-      const rkEl = document.getElementById('pu-risk-badge');
-      if (fpEl) fpEl.textContent = `${fp.chart_footprint || 'Sin bloque'} · ${fp.fund_flow || ''}`;
-      if (rkEl) rkEl.textContent = `${fp.liquidity_regime || ''} · ${fp.risk_regime || ''}`;
+      document.getElementById('pu-winprob').textContent = `${a.win_prob}%`;
+      document.getElementById('pu-advice').textContent = selectedTF === '1w' ? 'Observación 1S (no altera Swing/Day)' : eff.signal_tag;
+      document.getElementById('pu-footprint-text').textContent = `${fp.chart_footprint || 'Estructura en formación'} · ${fp.fund_flow || ''} ${fp.smt_note ? `· ${fp.smt_note}` : ''}`;
+      document.getElementById('pu-risk-badge').textContent = (data.institutional_flow && data.institutional_flow.risk_regime) || 'MIXTO';
 
       document.getElementById('pu-bias-w').textContent = a.tf_bias.weekly;
       document.getElementById('pu-bias-d').textContent = a.tf_bias.daily;
       document.getElementById('pu-bias-4h').textContent = a.tf_bias.h4;
-      document.getElementById('pu-atr').textContent = `${a.volatility.atr_units} pips`;
-      document.getElementById('pu-r20').textContent = `${a.volatility.range20_units} pips`;
+      document.getElementById('pu-atr').textContent = `${a.volatility.atr_units}`;
+      document.getElementById('pu-r20').textContent = `${a.volatility.range20_units}`;
 
-      const dec = a.decimals;
-      const pip = a.pip || 0.0001;
-      const distPips = Math.abs(a.price - eff.entry) / pip;
-      document.getElementById('pu-entry').textContent = Number(eff.entry).toFixed(dec);
-      document.getElementById('pu-dist').textContent = `A ${distPips < 10 ? distPips.toFixed(1) : Math.round(distPips)} pips`;
-      document.getElementById('pu-sl').textContent = Number(eff.sl).toFixed(dec);
+      document.getElementById('pu-entry').textContent = eff.entry;
+      document.getElementById('pu-dist').textContent = `A ${Math.round(Math.abs(a.price - eff.entry) / pip)} pips`;
+      document.getElementById('pu-sl').textContent = eff.sl;
       document.getElementById('pu-sl-pips').textContent = `${Math.round(Math.abs(eff.entry - eff.sl) / pip)} pips`;
-      document.getElementById('pu-be').textContent = Number(eff.be).toFixed(dec);
-      document.getElementById('pu-tp1').textContent = Number(eff.tp1).toFixed(dec);
+      document.getElementById('pu-be').textContent = eff.be;
+      document.getElementById('pu-tp1').textContent = eff.tp1;
       document.getElementById('pu-tp1-pips').textContent = `${Math.round(Math.abs(eff.tp1 - eff.entry) / pip)} pips`;
-      document.getElementById('pu-tp2').textContent = Number(eff.tp2).toFixed(dec);
+      document.getElementById('pu-tp2').textContent = eff.tp2;
       document.getElementById('pu-tp2-pips').textContent = `${Math.round(Math.abs(eff.tp2 - eff.entry) / pip)} pips`;
 
-      const zt = document.getElementById('uzoom-title');
-      const zp = document.getElementById('uzoom-price');
-      if (zt) zt.textContent = `${a.symbol} · ${selectedTF.toUpperCase()} · ${eff.mode_label}`;
-      if (zp) zp.textContent = a.price;
-      updateZoomReadout();
+      updatePinButtonUI();
+      updateZoomReadouts();
 
-      const allCandles = (a.candles && a.candles[selectedTF]) || [];
+      const fullCandles = (a.candles && a.candles[selectedTF]) || (a.candles && a.candles['1d']) || [];
       const wrap = document.getElementById('ultron-svg-wrap');
-      const zbody = document.getElementById('ultron-zoom-body');
-      bindUltronChartGestures(wrap);
-      bindUltronChartGestures(zbody);
+      if (wrap && fullCandles.length) renderUltronCanvas(wrap, a, eff, fullCandles, wrap.clientWidth < 520 ? 340 : 380);
 
-      if (!allCandles.length) {
-        if (wrap) wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Sin velas cargadas para ${selectedTF}.</div>`;
-        return;
+      const modal = document.getElementById('ultron-zoom-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        document.getElementById('uzoom-title').textContent = `${a.symbol} · ${selectedTF.toUpperCase()}`;
+        document.getElementById('uzoom-price').textContent = a.price;
+        const zb = document.getElementById('ultron-zoom-body');
+        if (zb && fullCandles.length) renderUltronCanvas(zb, a, eff, fullCandles, Math.max(380, window.innerHeight - 135));
       }
-
-      const visibleCount = Math.max(12, Math.min(allCandles.length, Math.round(allCandles.length / chartZoom)));
-      const candles = allCandles.slice(-visibleCount);
-      const prices = candles.flatMap(c => [c.h, c.l]);
-      prices.push(a.price);
-      if (selectedTF !== '1w' && eff.has_zone) {
-        prices.push(eff.entry, eff.sl, eff.tp1);
-        if (eff.tp2) prices.push(eff.tp2);
-      }
-      if (selectedTF === '1w' && a.weekly_turns) a.weekly_turns.forEach(t => prices.push(t.outer_wick, t.inner_body));
-
-      const minP = Math.min(...prices);
-      const maxP = Math.max(...prices);
-      const pad = (maxP - minP) * 0.14 || pip * 10;
-      const lo = minP - pad;
-      const hi = maxP + pad;
-
-      const resolveLabelOverlaps = (items, minTop, maxBottom, minGap) => {
-        if (!items.length) return [];
-        const sorted = items.map(it => ({ ...it })).sort((x, y) => x.targetY - y.targetY);
-        sorted[0].finalY = Math.max(minTop, Math.min(maxBottom, sorted[0].targetY));
-        for (let i = 1; i < sorted.length; i++) sorted[i].finalY = Math.max(sorted[i].targetY, sorted[i - 1].finalY + minGap);
-        const overflow = sorted[sorted.length - 1].finalY - maxBottom;
-        if (overflow > 0) {
-          sorted[sorted.length - 1].finalY = maxBottom;
-          for (let i = sorted.length - 2; i >= 0; i--) {
-            sorted[i].finalY = Math.min(sorted[i].finalY, sorted[i + 1].finalY - minGap);
-            if (sorted[i].finalY < minTop) sorted[i].finalY = minTop;
-          }
-          for (let i = 1; i < sorted.length; i++) sorted[i].finalY = Math.max(sorted[i].finalY, sorted[i - 1].finalY + minGap);
-        }
-        return sorted;
-      };
-
-      const renderNativeCanvas = (containerEl, isExpanded) => {
-        if (!containerEl) return;
-        const measuredW = containerEl.clientWidth || (window.innerWidth - (isExpanded ? 24 : 44));
-        const W = Math.max(300, Math.floor(measuredW));
-        const H = isExpanded ? Math.max(420, Math.min(620, Math.floor(window.innerHeight - 96))) : (W < 520 ? 395 : 420);
-
-        let canvas = containerEl.querySelector('canvas');
-        if (!canvas) {
-          containerEl.innerHTML = '';
-          canvas = document.createElement('canvas');
-          canvas.className = 'block w-full bg-[#040c1a]';
-          containerEl.appendChild(canvas);
-        }
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 3);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        canvas.style.width = `${W}px`;
-        canvas.style.height = `${H}px`;
-
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const fz = isExpanded ? 13 : 12;
-        const fontSpec = `800 ${fz}px "JetBrains Mono", monospace`;
-        ctx.font = fontSpec;
-        const samplePriceTxt = `TP2 ${Number(hi).toFixed(dec)}`;
-        const measuredPillW = Math.ceil(ctx.measureText(samplePriceTxt).width) + 18;
-        const padR = Math.max(isExpanded ? 132 : 122, Math.min(Math.floor(W * 0.44), measuredPillW + 14));
-        const padL = 10;
-        const padT = 18;
-        const padB = 20;
-        const plotW = Math.max(120, W - padL - padR);
-        const plotH = H - padT - padB;
-        const pillH = isExpanded ? 24 : 22;
-        const pillW = padR - 10;
-
-        ctx.fillStyle = '#040c1a';
-        ctx.fillRect(0, 0, W, H);
-
-        const yOf = p => padT + ((hi - p) / (hi - lo)) * plotH;
-        const step = plotW / Math.max(candles.length, 1);
-
-        ctx.font = `600 ${fz - 1}px "JetBrains Mono", monospace`;
-        ctx.textBaseline = 'middle';
-        for (let g = 0; g <= 4; g++) {
-          const gp = lo + ((hi - lo) * g) / 4;
-          const gy = Math.round(yOf(gp)) + 0.5;
-          ctx.strokeStyle = '#12274a';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          ctx.moveTo(padL, gy);
-          ctx.lineTo(W - padR, gy);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.52)';
-          ctx.fillText(gp.toFixed(dec), W - padR + 8, gy);
-        }
-
-        ctx.strokeStyle = 'rgba(30, 58, 95, 0.7)';
-        ctx.beginPath();
-        ctx.moveTo(W - padR, 0);
-        ctx.lineTo(W - padR, H);
-        ctx.stroke();
-
-        if (selectedTF === '1w' && a.weekly_turns && a.weekly_turns.length) {
-          a.weekly_turns.forEach(t => {
-            const yTop = yOf(Math.max(t.outer_wick, t.inner_body));
-            const yBot = yOf(Math.min(t.outer_wick, t.inner_body));
-            const hBox = Math.max(6, yBot - yTop);
-            ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
-            ctx.fillRect(padL, yTop, plotW, hBox);
-            ctx.strokeStyle = '#c084fc';
-            ctx.lineWidth = 1.4;
-            ctx.setLineDash([4, 3]);
-            ctx.strokeRect(padL, yTop, plotW, hBox);
-            ctx.setLineDash([]);
-            const boxLblY = Math.max(4, yTop - 20);
-            ctx.fillStyle = '#3b0764';
-            ctx.beginPath();
-            ctx.roundRect(padL + 6, boxLblY, 132, 18, 4);
-            ctx.fill();
-            ctx.strokeStyle = '#c084fc';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.fillStyle = '#f3e8ff';
-            ctx.font = '800 10px "JetBrains Mono", monospace';
-            ctx.fillText(t.box_label, padL + 12, boxLblY + 9);
-          });
-        } else if (eff.has_zone && eff.ob_high && eff.ob_low) {
-          const y1 = yOf(Math.max(eff.ob_high, eff.ob_low));
-          const y2 = yOf(Math.min(eff.ob_high, eff.ob_low));
-          const zoneH = Math.max(5, y2 - y1);
-          ctx.fillStyle = eff.is_pinned ? 'rgba(16, 185, 129, 0.24)' : 'rgba(56, 189, 248, 0.20)';
-          ctx.fillRect(padL, y1, plotW, zoneH);
-          ctx.strokeStyle = eff.is_pinned ? '#34d399' : '#38bdf8';
-          ctx.lineWidth = 1.2;
-          ctx.setLineDash([4, 3]);
-          ctx.strokeRect(padL, y1, plotW, zoneH);
-          ctx.setLineDash([]);
-        }
-
-        const cw = Math.max(2.5, Math.min(14, step * 0.66));
-        candles.forEach((c, i) => {
-          const x = padL + i * step + step / 2;
-          const up = c.c >= c.o;
-          const col = up ? '#10b981' : '#f43f5e';
-          const yH = yOf(c.h);
-          const yL = yOf(c.l);
-          const yO = yOf(c.o);
-          const yC = yOf(c.c);
-          const bodyTop = Math.min(yO, yC);
-          const bodyH = Math.max(1.8, Math.abs(yC - yO));
-
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 1.3;
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          ctx.moveTo(x, yH);
-          ctx.lineTo(x, yL);
-          ctx.stroke();
-
-          ctx.fillStyle = col;
-          ctx.fillRect(x - cw / 2, bodyTop, cw, bodyH);
-        });
-
-        const levels = [];
-        levels.push({ key: 'ACT', label: `ACT ${Number(a.price).toFixed(dec)}`, price: a.price, color: '#fbbf24', fill: '#f59e0b', textCol: '#090d16', dash: [], lw: 2.0 });
-        if (selectedTF !== '1w' && eff.has_zone) {
-          levels.push({ key: 'ENT', label: `ENT ${Number(eff.entry).toFixed(dec)}`, price: eff.entry, color: '#38bdf8', fill: '#0284c7', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
-          levels.push({ key: 'SL',  label: `SL ${Number(eff.sl).toFixed(dec)}`,   price: eff.sl,    color: '#f87171', fill: '#dc2626', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
-          if (eff.be) levels.push({ key: 'BE',  label: `BE ${Number(eff.be).toFixed(dec)}`,   price: eff.be,    color: '#a78bfa', fill: '#6d28d9', textCol: '#ffffff', dash: [4, 4], lw: 1.4 });
-          levels.push({ key: 'TP1', label: `TP1 ${Number(eff.tp1).toFixed(dec)}`, price: eff.tp1,   color: '#34d399', fill: '#059669', textCol: '#ffffff', dash: [6, 4], lw: 1.8 });
-          if (eff.tp2) levels.push({ key: 'TP2', label: `TP2 ${Number(eff.tp2).toFixed(dec)}`, price: eff.tp2,   color: '#2dd4bf', fill: '#0f766e', textCol: '#ffffff', dash: [3, 4], lw: 1.4 });
-        }
-        if (selectedTF === '1w' && a.weekly_turns && a.weekly_turns.length) {
-          const wt = a.weekly_turns[0];
-          levels.push({ key: '1S_EXT', label: `MECHA ${Number(wt.outer_wick).toFixed(dec)}`, price: wt.outer_wick, color: '#c084fc', fill: '#7e22ce', textCol: '#ffffff', dash: [5, 3], lw: 1.6 });
-          levels.push({ key: '1S_INT', label: `CUERPO ${Number(wt.inner_body).toFixed(dec)}`, price: wt.inner_body, color: '#e879f9', fill: '#a21caf', textCol: '#ffffff', dash: [4, 4], lw: 1.4 });
-        }
-
-        const rawItems = levels.map(lv => ({ ...lv, targetY: yOf(lv.price) }));
-        const placed = resolveLabelOverlaps(rawItems, pillH / 2 + 4, H - pillH / 2 - 4, pillH + 4);
-
-        placed.forEach(lv => {
-          const yLine = Math.round(lv.targetY) + 0.5;
-          const yBoxCenter = lv.finalY;
-
-          ctx.strokeStyle = lv.color;
-          ctx.lineWidth = lv.lw;
-          ctx.setLineDash(lv.dash);
-          ctx.beginPath();
-          ctx.moveTo(padL, yLine);
-          ctx.lineTo(W - padR, yLine);
-          ctx.stroke();
-
-          ctx.setLineDash([2, 2]);
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(W - padR, yLine);
-          ctx.lineTo(W - padR + 5, yBoxCenter);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          const boxX = W - padR + 5;
-          const boxY = yBoxCenter - pillH / 2;
-          ctx.fillStyle = lv.fill;
-          ctx.beginPath();
-          ctx.roundRect(boxX, boxY, pillW, pillH, 5);
-          ctx.fill();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.globalAlpha = 1.0;
-
-          ctx.fillStyle = lv.textCol;
-          ctx.font = fontSpec;
-          ctx.textBaseline = 'middle';
-          ctx.fillText(lv.label, boxX + 6, yBoxCenter + 0.5, pillW - 10);
-        });
-      };
-
-      renderNativeCanvas(wrap, false);
-      const zm = document.getElementById('ultron-zoom-modal');
-      if (zm && !zm.classList.contains('hidden')) renderNativeCanvas(zbody, true);
     }
 
     function setFridayCategory(cat) {
@@ -2032,269 +2044,85 @@
 
     function renderFridayLessons() {
       const pctEl = document.getElementById('panel-course-pct');
-      if (pctEl) pctEl.textContent = `${Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100)}% (${completedLessons.length}/${FRIDAY_CURRICULUM.length})`;
-      const listEl = document.getElementById('panel-lessons-list');
-      if (!listEl) return;
-      const filtered = FRIDAY_CURRICULUM.filter(l => fridayCatFilter === 'ALL' || l.cat === fridayCatFilter);
-      const catNames = { EXPERT: '🏛️ MACRO EXPERTO', MACRO: '🌐 MACRO PRO', TECH: '🎯 SMC', PLATFORM: '⚡ LATICCE' };
-      listEl.innerHTML = filtered.map(l => {
-        const done = completedLessons.includes(l.id);
-        const isExpert = l.cat === 'EXPERT';
+      const pct = Math.round((completedLessons.length / FRIDAY_CURRICULUM.length) * 100);
+      if (pctEl) pctEl.textContent = `${completedLessons.length}/${FRIDAY_CURRICULUM.length} (${pct}%)`;
+      const list = document.getElementById('panel-lessons-list');
+      if (!list) return;
+      const mods = fridayCatFilter === 'ALL' ? FRIDAY_CURRICULUM : FRIDAY_CURRICULUM.filter(m => m.cat === fridayCatFilter);
+      list.innerHTML = mods.map(m => {
+        const done = completedLessons.includes(m.id);
+        const catBadge = m.cat === 'EXPERT'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[9px] font-bold">MACRO EXPERTO</span>'
+          : (m.cat === 'MACRO' ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-bold">MACRO PRO</span>' : (m.cat === 'TECH' ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[9px] font-bold">SMC</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">LATICCE</span>'));
         return `
-          <a href="./academia.html?mod=${l.id}" class="block bg-[#061021] border ${done ? 'border-emerald-500/50' : (isExpert ? 'border-amber-400/50' : 'border-blue-900/70')} hover:border-purple-400 rounded-xl p-4 space-y-2 transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded ${isExpert ? 'bg-amber-500/20 text-amber-200' : 'bg-purple-500/15 text-purple-200'} font-bold text-[10px]">${catNames[l.cat] || l.cat}</span>
-              <span class="${done ? 'text-emerald-400' : 'text-slate-400'} font-bold text-[11px]">${done ? '✅ COMPLETADO' : '⏳ PENDIENTE'}</span>
+          <div class="bg-[#061021] border ${done ? 'border-emerald-500/50' : (m.cat === 'EXPERT' ? 'border-amber-400/50' : 'border-blue-900')} rounded-xl p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                ${catBadge}
+                <div class="font-bold text-white text-xs">${m.title}</div>
+                <div class="text-[11px] text-slate-400">${m.summary}</div>
+              </div>
+              <span class="text-xs font-bold ${done ? 'text-emerald-400' : 'text-slate-500'} shrink-0">${done ? '✅' : '⏳'}</span>
             </div>
-            <div class="font-bold text-white text-sm">${l.title}</div>
-            <div class="text-slate-300 text-[11px]">${l.summary}</div>
-            <div class="text-purple-300 font-bold text-[11px] pt-1">🎙️ ABRIR EN AULA EXTERNA + AUDIO + EXAMEN ▸</div>
-          </a>`;
+            <div class="flex items-center justify-end gap-2">
+              <a href="./academia.html?mod=${m.id}" class="px-3 py-1.5 rounded-lg ${m.cat === 'EXPERT' ? 'bg-amber-400 text-slate-950' : 'bg-purple-500 text-black'} font-bold text-[11px]">🎧 ABRIR AULA + AUDIO ▸</a>
+            </div>
+          </div>`;
       }).join('');
     }
 
     function configureCloudToken() {
-      const tk = prompt('Ingresa tu GitHub Personal Access Token (permiso repo) para activar sincronización y el botón Actualizar:', ghToken);
-      if (tk !== null) { ghToken = tk.trim(); localStorage.setItem('oraculo_gh_token', ghToken); syncAllFromGithub(); }
+      const t = prompt('GitHub Personal Access Token (permiso repo/workflow) para sincronizar Diario y Actualizar:', ghToken);
+      if (t !== null) { ghToken = t.trim(); localStorage.setItem('oraculo_gh_token', ghToken); }
     }
 
     async function triggerGithubWorkflowUpdate() {
       if (isTriggeringWorkflow) return;
-      if (!ghToken) {
-        const tk = prompt('Para ejecutar la actualización automática en GitHub desde aquí, ingresa tu GitHub Personal Access Token (permiso repo + workflow):', '');
-        if (!tk || !tk.trim()) return;
-        ghToken = tk.trim();
-        localStorage.setItem('oraculo_gh_token', ghToken);
-      }
+      if (!ghToken) { configureCloudToken(); if (!ghToken) return; }
       isTriggeringWorkflow = true;
       const btn = document.getElementById('gh-refresh-btn');
-      if (btn) { btn.textContent = '⏳ DISPARANDO...'; btn.disabled = true; }
+      if (btn) btn.textContent = '⏳ DISPARANDO...';
       try {
-        const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`;
-        const res = await fetch(url, { method: 'POST', headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: GH_BRANCH }) });
-        if (res.status === 204 || res.ok) {
-          if (btn) btn.textContent = '✅ EJECUTANDO (~50s)';
-          setTimeout(async () => { await loadMarketData(); if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; } isTriggeringWorkflow = false; }, 52000);
-        } else {
-          if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; }
-          isTriggeringWorkflow = false;
-        }
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: GH_BRANCH })
+        });
+        if (btn) btn.textContent = res.ok ? '✅ EN EJECUCIÓN' : '⚠️ REVISA TOKEN';
       } catch (_) {
-        if (btn) { btn.textContent = '🔄 ACTUALIZAR'; btn.disabled = false; }
-        isTriggeringWorkflow = false;
+        if (btn) btn.textContent = '⚠️ ERROR RED';
       }
-    }
-
-    async function ghGetJson(path) {
-      if (!ghToken) return null;
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, { headers: { Authorization: `token ${ghToken}` } });
-      if (!res.ok) return null;
-      const j = await res.json();
-      return { sha: j.sha, data: JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) };
-    }
-
-    async function ghPutJson(path, obj, msg) {
-      if (!ghToken) return;
-      const cur = await ghGetJson(path);
-      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
-      await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, { method: 'PUT', headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, content: b64, branch: GH_BRANCH, ...(cur ? { sha: cur.sha } : {}) }) });
-    }
-
-    async function syncAllFromGithub() {
-      if (!ghToken) return;
-      try {
-        const jRem = await ghGetJson(GH_JOURNAL_PATH);
-        if (jRem && Array.isArray(jRem.data)) { trades = jRem.data; localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderJournal(); }
-        const cRem = await ghGetJson(GH_COURSE_PATH);
-        if (cRem && Array.isArray(cRem.data.completed)) { completedLessons = Array.from(new Set([...completedLessons, ...cRem.data.completed])); localStorage.setItem('oraculo_course', JSON.stringify(completedLessons)); renderFridayLessons(); }
-      } catch (_) {}
-    }
-
-    const jForm = document.getElementById('journal-form');
-    if (jForm) {
-      jForm.addEventListener('submit', async e => {
-        e.preventDefault();
-        const pair = document.getElementById('j-pair').value;
-        const dir = document.getElementById('j-dir').value;
-        const res = document.getElementById('j-res').value;
-        const note = document.getElementById('j-note').value;
-        trades.unshift({ id: Date.now(), pair, dir, res, r: res === 'WIN' ? 2.0 : -1.0, note, date: `${getNowBoliviaClock()} BOT` });
-        localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
-        document.getElementById('j-note').value = '';
-        renderJournal();
-        await ghPutJson(GH_JOURNAL_PATH, trades, 'Sync diario Karen');
-      });
+      setTimeout(() => { isTriggeringWorkflow = false; if (btn) btn.textContent = '🔄 ACTUALIZAR'; loadData(); }, 3500);
     }
 
     function renderJournal() {
-      const wins = trades.filter(t => t.res === 'WIN').length;
-      const wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
-      const totR = trades.reduce((acc, t) => acc + Number(t.r || 0), 0).toFixed(1);
-      const badge = document.getElementById('homer-stats-badge');
-      if (badge) badge.textContent = `ACIERTO: ${wr}% (${totR >= 0 ? '+' : ''}${totR}R)`;
       const list = document.getElementById('journal-list');
+      const badge = document.getElementById('homer-stats-badge');
+      const wins = trades.filter(t => t.res === 'WIN').length;
+      const losses = trades.filter(t => t.res === 'LOSS').length;
+      const total = wins + losses;
+      const wr = total ? Math.round((wins / total) * 100) : 0;
+      const rNet = Number((wins * 2.0 - losses).toFixed(1));
+      if (badge) badge.textContent = `ACIERTO: ${wr}% (${rNet >= 0 ? '+' : ''}${rNet}R)`;
       if (!list) return;
-      if (!trades.length) { list.innerHTML = `<div class="text-slate-400">Sin operaciones anotadas todavía.</div>`; return; }
-      list.innerHTML = trades.map(t => `<div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between"><div><strong>${t.pair}</strong> · ${t.dir} (${t.date})<div class="text-slate-400">${t.note}</div></div><span class="font-bold ${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'}">${t.res === 'WIN' ? '+2.0R' : '-1.0R'}</span></div>`).join('');
+      if (!trades.length) { list.innerHTML = `<div class="bg-[#061021] border border-blue-900 rounded-xl p-4 text-slate-400 text-center">Sin operaciones registradas aún.</div>`; return; }
+      list.innerHTML = trades.map((t, i) => `
+        <div class="bg-[#061021] border ${t.res === 'WIN' ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-xl p-3 flex items-center justify-between gap-2">
+          <div><strong>${t.pair}</strong> · ${t.dir} · <span class="${t.res === 'WIN' ? 'text-emerald-400' : 'text-red-400'} font-bold">${t.res}</span><div class="text-[11px] text-slate-300 mt-0.5">${t.note}</div></div>
+          <button type="button" onclick="deleteTrade(${i})" class="px-2 py-1 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">✕</button>
+        </div>`).join('');
     }
 
-    function handleCockpitChat(e) { e.preventDefault(); const inp = document.getElementById('cockpit-input'); if (!inp || !inp.value.trim()) return; const q = inp.value.trim(); inp.value = ''; processUserMessage(q); }
+    function deleteTrade(idx) { trades.splice(idx, 1); localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades)); renderJournal(); }
 
-    function buildLiveMarketContext() {
-      if (!data) return 'Sin datos de mercado cargados aún.';
-      const fl = data.institutional_flow || {};
-      const brief = data.brief || {};
-      const scores = (data.currency_strength && data.currency_strength.scores) || {};
-      const labels = (data.currency_strength && data.currency_strength.labels) || {};
-      const topSwing = (data.assets || []).filter(a => a.has_valid_ob).slice(0, 6).map(a => `${a.symbol} (${a.setup.direction}, ${a.win_prob}%, ENT ${a.setup.entry}, SL ${a.setup.sl}, BE ${a.setup.be}, TP1 ${a.setup.tp1}, ${a.economy_short}${a.reversal_alert ? ', ALERTA_REVERSION' : ''})`).join(' | ');
-      const topDay = (data.assets || []).filter(a => a.intraday_setup && a.intraday_setup.has_valid).slice(0, 5).map(a => `${a.symbol} (${a.intraday_setup.direction}, ${a.intraday_setup.win_prob}%, ENT ${a.intraday_setup.entry}, SL ${a.intraday_setup.sl}, TP1 ${a.intraday_setup.tp1})`).join(' | ');
-      const curAsset = (data.assets || []).find(a => a.symbol === selectedSymbol);
-      const curStr = curAsset ? `Activo seleccionado: ${curAsset.symbol} @ ${curAsset.price}, sesgo ${curAsset.chart_bias}, ${curAsset.confluence.verdict_title}, ENT ${curAsset.setup.entry}, SL ${curAsset.setup.sl}, BE ${curAsset.setup.be}, TP1 ${curAsset.setup.tp1}, TP2 ${curAsset.setup.tp2}${curAsset.reversal_alert ? ` | ALERTA: ${curAsset.reversal_msg}` : ''}.` : '';
-      const sw = data.streaks || {};
-      const dy = data.day_streaks || {};
-      return [
-        `Actualizado: ${data.last_updated || data.last_updated_utc || 'N/A'}.`,
-        `DXY: ${brief.dxy || 'N/A'} | US10Y: ${brief.us10y || 'N/A'}% | Resumen: ${brief.summary || ''}`,
-        `Flujo Institucional: Liquidez=${fl.liquidity_regime || ''} (${fl.liquidity_detail || ''}) | Riesgo=${fl.risk_regime || ''} (${fl.risk_detail || ''}) | Posicionamiento=${fl.net_positioning || ''}.`,
-        `Fuerza de Divisas: ${Object.entries(scores).map(([k, v]) => `${k}:${v}(${labels[k] || ''})`).join(', ')}.`,
-        `Oportunidades Swing válidas: ${topSwing || 'Ninguna limpia ahora'}.`,
-        `Oportunidades Ultrón Day válidas: ${topDay || 'Ninguna limpia ahora'}.`,
-        curStr,
-        `Rachas semana: Swing ${sw.wins || 0}W/${sw.losses || 0}L (${sw.win_rate || 0}%), Day ${dy.wins || 0}W/${dy.losses || 0}L (${dy.win_rate || 0}%).`
-      ].filter(Boolean).join('\n');
-    }
-
-    async function askGeminiAgent(userText, agentKey) {
-      if (!geminiApiKey) return { ok: false, reason: 'NO_KEY', text: '' };
-      const ag = AGENTS[agentKey] || AGENTS.jarvis;
-      const sysPrompt = `${ag.personaPrompt}\nResponde siempre en español, de forma directa, profesional y útil (máximo 5-7 líneas claras, sin markdown complejo para que la voz lo lea natural). Usa exclusivamente los datos reales del contexto de mercado LATICCE provisto abajo cuando hablen de precios, setups o flujos:\n\n${buildLiveMarketContext()}`;
-      const history = (chatHistoryByAgent[agentKey] || []).slice(-6);
-      const contents = [
-        ...history,
-        { role: 'user', parts: [{ text: userText }] }
-      ];
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents,
-            generationConfig: { temperature: 0.55, maxOutputTokens: 380 }
-          })
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const apiMsg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
-          return { ok: false, reason: `API_${res.status}`, text: `⚠️ Gemini respondió ${res.status}: ${apiMsg}` };
-        }
-        const reply = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
-          ? json.candidates[0].content.parts.map(p => p.text || '').join('').trim()
-          : '';
-        if (!reply) {
-          return { ok: false, reason: 'EMPTY', text: '⚠️ Gemini devolvió una respuesta vacía.' };
-        }
-        chatHistoryByAgent[agentKey] = [...history, { role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: reply }] }];
-        return { ok: true, text: reply };
-      } catch (err) {
-        return { ok: false, reason: 'NETWORK', text: `⚠️ Error de red/CORS al consultar Gemini: ${(err && err.message) || 'sin detalle'}` };
-      }
-    }
-
-    function buildSmartLocalReply(q, agentKey) {
-      if (!data) return 'Sincronizando datos de mercado en vivo, señor. Intente de nuevo en unos segundos.';
-      const fl = data.institutional_flow || {};
-      const sc = (data.currency_strength && data.currency_strength.scores) || {};
-      const arr = Object.entries(sc).sort((a, b) => b[1] - a[1]);
-      const asset = (data.assets || []).find(x => x.symbol === selectedSymbol) || data.assets[0];
-
-      if (q.includes('fuerte') || q.includes('débil') || q.includes('debil') || q.includes('divisa') || q.includes('moneda')) {
-        const top2 = arr.slice(0, 2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
-        const bot2 = arr.slice(-2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(' y ');
-        return `Fuerza relativa actual: las divisas más fuertes son ${top2}, mientras que las más débiles son ${bot2}. Flujo: ${fl.risk_regime || 'institucional'}.`;
-      }
-      if (q.includes('dxy') || q.includes('bono') || q.includes('tasa') || q.includes('us10y')) {
-        return `DXY en ${data.brief.dxy} y US10Y en ${data.brief.us10y}%. ${fl.liquidity_detail || ''}`;
-      }
-      if (q.includes('racha') || q.includes('win') || q.includes('acierto') || q.includes('estad')) {
-        const sw = data.streaks || { wins: 0, losses: 0, win_rate: 0 };
-        const dy = data.day_streaks || { wins: 0, losses: 0, win_rate: 0 };
-        return `Rachas semanales (reinicio lunes 07:00 BOT): Swing ${sw.wins}W/${sw.losses}L (${sw.win_rate}%) · Day ${dy.wins}W/${dy.losses}L (${dy.win_rate}%).`;
-      }
-      if (q.includes('noticia') || q.includes('calendario') || q.includes('cpi') || q.includes('nfp')) {
-        const cal = data.calendar || [];
-        if (!cal.length) return 'No hay noticias de alto impacto registradas hoy en el calendario.';
-        const topEv = cal.slice(0, 3).map(e => `${e.currency}: ${e.title} (${e.time})`).join(' · ');
-        return `Noticias fuertes hoy (${cal.length}): ${topEv}.`;
-      }
-      if (q.includes('fijad') || q.includes('pin')) {
-        const pins = getAllPinnedEntries();
-        return pins.length ? `Tienes ${pins.length} operación(es) fijada(s): ${pins.map(p => `${p.symbol} ${p.mode}`).join(', ')}.` : 'No tienes operaciones fijadas manualmente en este navegador.';
-      }
-      if (q.includes('day') || q.includes('scalp') || q.includes('intrad')) {
-        const days = (data.assets || []).filter(a => a.intraday_setup && a.intraday_setup.has_valid).slice(0, 3);
-        return days.length ? `Ultrón Day activos: ${days.map(a => `${a.symbol} ${a.intraday_setup.direction} ENT ${a.intraday_setup.entry}`).join(' · ')}.` : 'No hay zonas intradía válidas en este ciclo.';
-      }
-      if (q.includes('sesgo') || q.includes('huella') || q.includes('estructura')) {
-        const fp = (asset && asset.institutional_footprint) || {};
-        return asset ? `${asset.symbol}: sesgo ${asset.chart_bias}, ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''} · ${fp.fund_flow || ''}.` : 'Sin activo seleccionado.';
-      }
-      if (q.includes('mejor') || q.includes('oportunidad') || q.includes('entrada') || q.includes('señal') || q.includes('senal') || q.includes('operar')) {
-        const valids = (data.assets || []).filter(a => a.has_valid_ob).sort((a, b) => b.win_prob - a.win_prob).slice(0, 3);
-        if (valids.length) {
-          return `Mejores confluencias Swing: ${valids.map(a => `${a.symbol} ${a.setup.direction} (${a.win_prob}%, ENT ${a.setup.entry}, TP1 ${a.setup.tp1})`).join('; ')}.`;
-        }
-        return 'Sin zonas Swing limpias ahora; revise Ultrón Day o espere retroceso.';
-      }
-      if (q.includes('riesgo') || q.includes('stop') || q.includes('be') || q.includes('break even') || q.includes('lotaje')) {
-        return asset ? `Gestión E.D.I.T.H. en ${asset.symbol}: ENT ${asset.setup.entry}, SL ${asset.setup.sl}, BE ${asset.setup.be} (+1R), TP1 ${asset.setup.tp1}.` : 'Sin activo seleccionado.';
-      }
-      return `Modo local (${AGENTS[agentKey].name}): no tengo respuesta libre para esa frase sin IA activa. Prueba preguntar por un par (ej. XAUUSD), fuerza de divisas, DXY, rachas, noticias, fijadas, Ultrón Day o riesgo.`;
-    }
-
-    async function processUserMessage(rawText) {
-      const q = rawText.toLowerCase();
-      if (q.includes('aula externa') || q.includes('macro experto')) { window.location.href = './academia.html?mod=24'; return; }
-      const modMatch = q.match(/m[oó]dulo\s*(\d+)/);
-      if (modMatch) { window.location.href = `./academia.html?mod=${modMatch[1]}`; return; }
-
-      if (q.includes('abre el gráfico') || q.includes('ver en gráfico') || q.includes('abrir gráfico')) {
-        if (data && data.assets) { const m = data.assets.find(a => q.includes(a.symbol.toLowerCase())); if (m) selectedSymbol = m.symbol; }
-        openAssetInUltron(selectedSymbol); return;
-      }
-      if (q.includes('abrir diario')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
-      if (q.includes('ver historial semanal de rachas')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('streaks'); return; }
-
-      if (data && data.assets) {
-        const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
-        if (asset) selectedSymbol = asset.symbol;
-      }
-
-      if (geminiApiKey) {
-        setStateLabel('PENSANDO');
-        typeDialogue(`${AGENTS[currentAgent].name} analizando consulta en tiempo real...`, false);
-        const aiRes = await askGeminiAgent(rawText, currentAgent);
-        if (aiRes.ok) {
-          typeDialogue(aiRes.text, true);
-          return;
-        }
-        const localFallback = buildSmartLocalReply(q, currentAgent);
-        typeDialogue(`${aiRes.text}\n\n${localFallback}`, false);
-        setStateLabel('EN ESPERA');
-        return;
-      }
-
-      if (data && data.assets) {
-        const asset = data.assets.find(a => q.includes(a.symbol.toLowerCase()));
-        if (asset) {
-          const fp = asset.institutional_footprint || {};
-          const revTxt = asset.reversal_alert ? ` Atención: ${asset.reversal_msg}.` : '';
-          typeDialogue(`${asset.symbol} (${asset.economy_short}): ${asset.confluence.verdict_title}. ${fp.chart_footprint || ''}. ${fp.fund_flow || ''}. Entrada ${asset.setup.entry}, Stop ${asset.setup.sl}, BE ${asset.setup.be}, TP1 ${asset.setup.tp1}.${revTxt}`, true);
-          return;
-        }
-      }
-      typeDialogue(buildSmartLocalReply(q, currentAgent), true);
-    }
+    const jf = document.getElementById('journal-form');
+    if (jf) jf.addEventListener('submit', e => {
+      e.preventDefault();
+      trades.unshift({ pair: document.getElementById('j-pair').value, dir: document.getElementById('j-dir').value, res: document.getElementById('j-res').value, note: document.getElementById('j-note').value, date: new Date().toISOString() });
+      localStorage.setItem('oraculo_trades_v6', JSON.stringify(trades));
+      document.getElementById('j-note').value = '';
+      renderJournal();
+    });
 
     function renderAllPanels() {
       renderPanelJarvis();
@@ -2303,44 +2131,68 @@
       renderStreaksPanel();
       renderVisionSubTab();
       renderUltronSelector();
-      drawUltronChart();
+      if (ultronMode === 'SR') drawUltronSRPanel();
+      else drawUltronChart();
       renderFridayLessons();
       renderJournal();
+      renderPinnedOperationsSection();
     }
 
-    async function loadMarketData() {
-      const bust = `?t=${Date.now()}`;
-      const urls = [`./data.json${bust}`, `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/data.json${bust}`];
-      for (const u of urls) {
-        try {
-          const r = await fetch(u, { cache: 'no-store' });
-          if (r.ok) {
-            data = await r.json();
-            const upd = document.getElementById('last-updated');
-            if (upd) {
-              const boStr = data.last_updated || formatBoliviaFromUnix(data.updated_ts, data.last_updated_utc || data.updated_at);
-              upd.textContent = `Actualizado: ${boStr || 'Sincronizado'}`;
-            }
-            const jp = document.getElementById('j-pair');
-            if (jp && data.assets) jp.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
-            renderTicker();
-            updateHeroMetric(currentAgent);
-            buildQuickReplies(currentAgent);
-            updatePinnedCountersUI();
-            if (isPanelMode) renderAllPanels();
-            return;
-          }
-        } catch (_) {}
+    function handleCockpitChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('cockpit-input');
+      const txt = (inp && inp.value || '').trim();
+      if (!txt) return;
+      if (inp) inp.value = '';
+      processUserMessage(txt);
+    }
+
+    function processUserMessage(msg) {
+      const m = String(msg || '').toLowerCase();
+      if (m.includes('aula externa') || m.includes('módulo 24') || m.includes('modulo 24')) { window.location.href = './academia.html?mod=24'; return; }
+      if (m.includes('módulo 25') || m.includes('modulo 25')) { window.location.href = './academia.html?mod=25'; return; }
+      if (m.includes('módulo 26') || m.includes('modulo 26')) { window.location.href = './academia.html?mod=26'; return; }
+      if (m.includes('módulo 27') || m.includes('modulo 27')) { window.location.href = './academia.html?mod=27'; return; }
+      if (m.includes('módulo 28') || m.includes('modulo 28')) { window.location.href = './academia.html?mod=28'; return; }
+      if (m.includes('diario')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
+      if (m.includes('racha')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('streaks'); return; }
+      const found = data && data.assets ? data.assets.find(a => m.includes(a.symbol.toLowerCase())) : null;
+      if (found) {
+        selectedSymbol = found.symbol;
+        const fp = found.institutional_footprint || {};
+        typeDialogue(`${found.symbol} (${found.price}) · ${found.economy_short}\n${found.confluence.verdict_title}: ENT ${found.setup.entry} | SL ${found.setup.sl} | TP1 ${found.setup.tp1}\n🧬 ${fp.chart_footprint || ''} · ${fp.fund_flow || ''}`, true);
+        if (m.includes('gráfico') || m.includes('grafico') || m.includes('abre')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('ultron'); }
+        return;
       }
+      typeDialogue(buildVisionQaAnswer(msg), true);
     }
 
-    window.addEventListener('resize', () => { if (isPanelMode) drawUltronChart(); });
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=1634').then(reg => reg.update()).catch(() => {});
+    async function loadData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        data = await res.json();
+        const lu = document.getElementById('last-updated');
+        if (lu) {
+          const boStr = formatBoliviaFromUnix(0, data.last_updated || '');
+          lu.textContent = `Actualizado: ${boStr || data.last_updated}`;
+        }
+        const jp = document.getElementById('j-pair');
+        if (jp && data.assets) jp.innerHTML = data.assets.map(a => `<option value="${a.symbol}">${a.symbol}</option>`).join('');
+        renderTicker();
+        updateHeroMetric(currentAgent);
+        buildQuickReplies(currentAgent);
+        if (isPanelMode) renderAllPanels();
+      } catch (_) {}
     }
-    loadMarketData();
-    syncAllFromGithub();
-    setInterval(loadMarketData, 300000);
+
+    loadData();
+    setInterval(loadData, 120000);
+    window.addEventListener('resize', () => {
+      if (isPanelMode) {
+        if (ultronMode === 'SR') drawUltronSRPanel();
+        else drawUltronChart();
+      }
+    });
   </script>
 </body>
 </html>
