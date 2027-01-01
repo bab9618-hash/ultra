@@ -37,7 +37,7 @@
     button { touch-action: manipulation; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-28 antialiased selection:bg-sky-400 selection:text-slate-950">
+<body class="min-h-screen flex flex-col pb-44 antialiased selection:bg-sky-400 selection:text-slate-950">
 
   <canvas id="neural-bg"></canvas>
 
@@ -132,7 +132,7 @@
     </div>
   </header>
 
-  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 sm:px-5 pt-4 pb-28 flex flex-col justify-between gap-4">
+  <main id="cockpit-view" class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 sm:px-5 pt-4 pb-8 flex flex-col justify-between gap-4">
     <div class="flex flex-col items-center justify-center py-1">
       <div id="agent-core-visual" class="w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] flex items-center justify-center"></div>
       <div class="text-center space-y-1.5 -mt-1">
@@ -158,7 +158,7 @@
     </div>
   </main>
 
-  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+  <main id="panel-view" class="hidden relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-8 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-blue-900/70 pb-3.5">
       <div class="flex flex-wrap gap-2 text-xs font-mono">
         <button type="button" onclick="switchPanelTab('jarvis')" class="ptab px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold" data-pt="jarvis">⚡ JARVIS (28)</button>
@@ -412,6 +412,35 @@
     </section>
   </main>
 
+  <!-- SECCIÓN INFERIOR DE CONSULTA A LA IA CON CONOCIMIENTO LATICCE -->
+  <section id="bottom-ai-consult-section" class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 pb-4">
+    <div class="hud-panel rounded-2xl p-4 sm:p-5 border border-sky-400/50 space-y-3 shadow-[0_0_25px_rgba(2,132,199,0.14)]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-hud text-xs sm:text-sm font-bold text-sky-300">🧠 CONSULTA A LA IA LATICCE</span>
+          <span id="bottom-ai-agent-badge" class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[10px] font-bold">CON JARVIS</span>
+          <span id="bottom-ai-mode-badge" class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/40 text-purple-200 text-[10px] font-bold">MEMORIA LOCAL + DATOS</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[10px]">
+          <button type="button" onclick="clearBottomAiHistory()" class="px-2.5 py-1 rounded-lg bg-[#061021] border border-blue-800 text-slate-300 hover:border-sky-400 font-bold">LIMPIAR</button>
+          <button type="button" onclick="configureGeminiApiKey()" class="px-2.5 py-1 rounded-lg bg-[#061021] border border-purple-500/50 text-purple-300 font-bold">API GEMINI</button>
+        </div>
+      </div>
+
+      <div id="bottom-ai-response" class="bg-[#040c1a] border border-blue-900/80 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
+        Listo para responder con todo el conocimiento adquirido en LATICCE (28 módulos, fuerza relativa, OB/FVG, Swing, Ultrón Day, 1S y rachas en vivo). Escribe tu consulta abajo.
+      </div>
+
+      <form onsubmit="handleBottomAiConsult(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <input id="bottom-ai-input" type="text" placeholder="Ej: ¿Conviene operar XAUUSD hoy o esperar? Resume el módulo 28 y la racha actual..." class="flex-1 h-11 rounded-xl border border-blue-800 bg-[#061021] px-3.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="startVoiceRecognitionForBottomAi()" class="px-3 h-11 rounded-xl border border-blue-800 bg-[#061021] hover:border-sky-400 text-xs font-mono font-bold text-slate-200">MIC</button>
+          <button type="submit" id="bottom-ai-submit-btn" class="px-5 h-11 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-hud font-bold text-xs tracking-wider">CONSULTAR IA</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#061021]/95 border-t border-blue-900/70 overflow-x-auto">
     <div class="flex min-w-max sm:justify-center mx-auto">
       <button type="button" onclick="selectAgent('jarvis')" class="ag-tab w-24 py-2.5 flex flex-col items-center gap-0.5 border-t-2 border-sky-400 text-sky-300" data-ag="jarvis"><span class="text-sm">⚡</span><span class="text-[10px] font-bold">JARVIS</span></button>
@@ -648,7 +677,7 @@
     let openDayWhyPanels = {};
     let fridayCatFilter = 'ALL';
     let isTriggeringWorkflow = false;
-    let chatHistoryByAgent = {};
+    let chatHistoryByAgent = JSON.parse(localStorage.getItem('laticce_ai_history_v1') || '{}');
     let voiceEnabled = localStorage.getItem('oraculo_voice') !== 'off';
     let trades = JSON.parse(localStorage.getItem('oraculo_trades_v6') || '[]');
     let completedLessons = JSON.parse(localStorage.getItem('oraculo_course') || '[]');
@@ -764,9 +793,14 @@
 
     function updateAiBrainButton() {
       const btn = document.getElementById('ai-brain-btn');
-      if (!btn) return;
-      btn.textContent = geminiApiKey ? '🧠 IA ON' : '🧠 IA';
-      btn.className = geminiApiKey ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[10px]' : 'px-2.5 py-1 rounded-lg border border-blue-900 bg-[#091830] text-purple-300 text-[10px] font-bold';
+      const modeBadge = document.getElementById('bottom-ai-mode-badge');
+      if (btn) {
+        btn.textContent = geminiApiKey ? '🧠 IA ON' : '🧠 IA';
+        btn.className = geminiApiKey ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-[10px]' : 'px-2.5 py-1 rounded-lg border border-blue-900 bg-[#091830] text-purple-300 text-[10px] font-bold';
+      }
+      if (modeBadge) {
+        modeBadge.textContent = geminiApiKey ? 'GEMINI 2.0 + MEMORIA' : 'MEMORIA LOCAL + DATOS';
+      }
     }
     updateAiBrainButton();
 
@@ -782,6 +816,23 @@
       rec.lang = 'es-ES';
       setStateLabel('ESCUCHANDO');
       rec.onresult = e => { const t = e.results[0][0].transcript; const inp = document.getElementById('cockpit-input'); if (inp) inp.value = t; processUserMessage(t); };
+      rec.onerror = () => setStateLabel('EN ESPERA');
+      rec.onend = () => setStateLabel('EN ESPERA');
+      rec.start();
+    }
+
+    function startVoiceRecognitionForBottomAi() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      const rec = new SR();
+      rec.lang = 'es-ES';
+      setStateLabel('ESCUCHANDO');
+      rec.onresult = e => {
+        const t = e.results[0][0].transcript;
+        const inp = document.getElementById('bottom-ai-input');
+        if (inp) inp.value = t;
+        askLaticceKnowledgeAI(t);
+      };
       rec.onerror = () => setStateLabel('EN ESPERA');
       rec.onend = () => setStateLabel('EN ESPERA');
       rec.start();
@@ -1107,7 +1158,6 @@
           ctx.fillStyle = '#040c1a';
           ctx.fillRect(0, 0, W, H);
 
-          // Cuadrícula sutil
           ctx.font = '600 10px "JetBrains Mono", monospace';
           ctx.textBaseline = 'middle';
           for (let g = 0; g <= 4; g++) {
@@ -1121,7 +1171,6 @@
             ctx.stroke();
           }
 
-          // Sombra de bloque objetivo (entre target1 y target2)
           if (ana && ana.target1 && ana.target2) {
             const yT1 = yOf(Number(ana.target1.level));
             const yT2 = yOf(Number(ana.target2.level));
@@ -1129,7 +1178,6 @@
             ctx.fillRect(padL, Math.min(yT1, yT2), plotW, Math.max(6, Math.abs(yT2 - yT1)));
           }
 
-          // Velas (dejando espacio a la derecha para flecha proyectada tipo Exness)
           const candleAreaW = plotW * 0.84;
           const step = candleAreaW / Math.max(candles.length, 1);
           const cw = Math.max(2.5, Math.min(11, step * 0.65));
@@ -1148,7 +1196,6 @@
             ctx.fillRect(x - cw / 2, bodyTop, cw, Math.max(1.8, Math.abs(yOf(c.c) - yOf(c.o))));
           });
 
-          // Flecha direccional proyectada tipo Trading Central / Exness
           if (ana && ana.target1) {
             const startX = padL + candleAreaW - 2;
             const startY = yOf(Number(a.price));
@@ -1171,7 +1218,6 @@
             ctx.fill();
           }
 
-          // Etiquetas ordenadas sin encimarse
           const allTags = levelsToPlot.concat([{ lvl: Number(a.price), tag: 'ACT', dots: '', bg: '#f59e0b', fg: '#090d16', dash: [] }]);
           const tagData = allTags.map(t => ({ ...t, rawY: yOf(t.lvl), drawY: yOf(t.lvl) })).sort((x, y) => x.rawY - y.rawY);
           const minGap = 21;
@@ -1358,6 +1404,123 @@
       return 'Red neuronal lista.';
     }
 
+    function updateBottomAiBadge() {
+      const el = document.getElementById('bottom-ai-agent-badge');
+      if (el && AGENTS[currentAgent]) el.textContent = `CON ${AGENTS[currentAgent].name}`;
+    }
+
+    function buildLaticceKnowledgeSnapshot() {
+      const st = (data && data.streaks) || { wins: 0, losses: 0, win_rate: 0 };
+      const dst = (data && data.day_streaks) || { wins: 0, losses: 0, win_rate: 0 };
+      const sc = (data && data.currency_strength && data.currency_strength.scores) || {};
+      const ranked = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+      const strong = ranked.slice(0, 2).map(([c, v]) => `${c} (${v > 0 ? '+' : ''}${v})`).join(', ') || 'N/A';
+      const weak = ranked.slice(-2).map(([c, v]) => `${c} (${v})`).join(', ') || 'N/A';
+      const p = data && data.focus_pick && data.focus_pick.primary;
+      const asset = (data && data.assets && (data.assets.find(x => x.symbol === selectedSymbol) || data.assets[0])) || null;
+      const modsSummary = FRIDAY_CURRICULUM.map(m => `M${m.id}: ${m.title}`).join(' | ');
+      const hist = (chatHistoryByAgent[currentAgent] || []).slice(-6).map(m => `${m.role === 'user' ? 'Usuario' : AGENTS[currentAgent].name}: ${m.text}`).join('\n');
+
+      return [
+        `Agente activo: ${AGENTS[currentAgent].name} (${AGENTS[currentAgent].sub}).`,
+        `Reglas LATICCE: Cascada OB+FVG > OB > FVG; SL estructural; BE en +1R; priorizar fuerza relativa asimétrica; giros 1S solo informativos en contra-tendencia; rachas semanales solo TP1 o Stop (reinicio lunes 07:00 BOT).`,
+        `Datos en vivo: DXY ${data ? data.brief.dxy : '--'}, US10Y ${data ? data.brief.us10y : '--'}%, Divisas fuertes: ${strong}, débiles: ${weak}.`,
+        `Foco #1: ${p ? `${p.symbol} ${p.dir_label} ${p.probability}% ENT ${p.entry} SL ${p.sl} TP1 ${p.tp1}` : 'Sin señal Swing limpia'}.`,
+        `Activo seleccionado (${selectedSymbol}): ${asset ? `${asset.price} | ${asset.economy_short} | ${asset.confluence.verdict_title} | ENT ${asset.setup.entry} SL ${asset.setup.sl} BE ${asset.setup.be} TP1 ${asset.setup.tp1}` : 'N/A'}.`,
+        `Rachas: Swing ${st.wins}W/${st.losses}L (${st.win_rate}%) · Day ${dst.wins}W/${dst.losses}L (${dst.win_rate}%).`,
+        `Academia completada: ${completedLessons.length}/28 módulos. Temario: ${modsSummary}`,
+        hist ? `Historial reciente:\n${hist}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildLocalKnowledgeAnswer(q) {
+      const ql = q.toLowerCase();
+      const st = (data && data.streaks) || { wins: 0, losses: 0, win_rate: 0 };
+      const dst = (data && data.day_streaks) || { wins: 0, losses: 0, win_rate: 0 };
+      const matchedMod = FRIDAY_CURRICULUM.find(m => ql.includes(`módulo ${m.id}`) || ql.includes(`modulo ${m.id}`) || ql.includes(`mod ${m.id}`) || (m.id >= 24 && ql.includes(m.title.toLowerCase().slice(4, 16))));
+      if (matchedMod) {
+        return `[${AGENTS[currentAgent].name}] Módulo ${matchedMod.title}: ${matchedMod.summary} En LATICCE se cruza con DXY (${data ? data.brief.dxy : '--'}), US10Y (${data ? data.brief.us10y : '--'}%) y fuerza relativa antes de validar OB+FVG.`;
+      }
+      if (data && Array.isArray(data.assets)) {
+        const asset = data.assets.find(a => ql.includes(a.symbol.toLowerCase()));
+        if (asset) {
+          return `[${AGENTS[currentAgent].name}] ${asset.symbol} (${asset.price}) · ${asset.economy_short} · ${asset.confluence.verdict_title}. Plan: ENT ${asset.setup.entry}, SL ${asset.setup.sl}, BE (+1R) ${asset.setup.be}, TP1 ${asset.setup.tp1}, TP2 ${asset.setup.tp2}. Motivo: ${asset.macro_reason}`;
+        }
+      }
+      if (ql.includes('racha') || ql.includes('win') || ql.includes('estad')) {
+        return `[${AGENTS[currentAgent].name}] Rachas semanales (solo TP1 o Stop): SWING ${st.wins}W/${st.losses}L (${st.win_rate}%) · ULTRÓN DAY ${dst.wins}W/${dst.losses}L (${dst.win_rate}%). Diario manual: ${trades.length} registros.`;
+      }
+      if (ql.includes('regla') || ql.includes('be') || ql.includes('stop') || ql.includes('swing')) {
+        return `[${AGENTS[currentAgent].name}] Protocolo LATICCE: 1) Prioriza confluencia OB+FVG sobre OB o FVG aislado. 2) Valida fuerza relativa asimétrica. 3) Mueve SL a Break Even al tocar +1R. 4) Respeta noticias rojas y no dupliques riesgo correlacionado.`;
+      }
+      return `${buildAgentSpeech(currentAgent)} (Conocimiento cargado: ${completedLessons.length}/28 módulos · Swing ${st.wins}W/${st.losses}L · Day ${dst.wins}W/${dst.losses}L. Configura tu API Gemini en 🧠 IA para respuestas generativas libres.)`;
+    }
+
+    async function askLaticceKnowledgeAI(q) {
+      const cleanQ = String(q || '').trim();
+      if (!cleanQ) return;
+      const box = document.getElementById('bottom-ai-response');
+      const btn = document.getElementById('bottom-ai-submit-btn');
+      if (data && Array.isArray(data.assets)) {
+        const found = data.assets.find(a => cleanQ.toLowerCase().includes(a.symbol.toLowerCase()));
+        if (found) { selectedSymbol = found.symbol; updateHeroMetric(currentAgent); }
+      }
+
+      if (!chatHistoryByAgent[currentAgent]) chatHistoryByAgent[currentAgent] = [];
+      chatHistoryByAgent[currentAgent].push({ role: 'user', text: cleanQ });
+
+      let reply = '';
+      if (geminiApiKey) {
+        if (btn) { btn.disabled = true; btn.textContent = 'PENSANDO...'; }
+        if (box) box.textContent = `Consultando a ${AGENTS[currentAgent].name} con todo el contexto de LATICCE...`;
+        setStateLabel('PENSANDO');
+        try {
+          const snapshot = buildLaticceKnowledgeSnapshot();
+          const prompt = `${AGENTS[currentAgent].personaPrompt}\nResponde en español, claro, accionable y fiel al conocimiento de LATICCE.\n\n${snapshot}\n\nPregunta del usuario: ${cleanQ}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+          });
+          const json = await res.json();
+          reply = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0].text) || buildLocalKnowledgeAnswer(cleanQ);
+        } catch (_) {
+          reply = buildLocalKnowledgeAnswer(cleanQ);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'CONSULTAR IA'; }
+        }
+      } else {
+        reply = buildLocalKnowledgeAnswer(cleanQ);
+      }
+
+      chatHistoryByAgent[currentAgent].push({ role: 'assistant', text: reply });
+      chatHistoryByAgent[currentAgent] = chatHistoryByAgent[currentAgent].slice(-12);
+      localStorage.setItem('laticce_ai_history_v1', JSON.stringify(chatHistoryByAgent));
+
+      if (box) {
+        box.textContent = `Tú: ${cleanQ}\n\n${AGENTS[currentAgent].name}: ${reply}`;
+        box.scrollTop = box.scrollHeight;
+      }
+      typeDialogue(reply, true);
+    }
+
+    function handleBottomAiConsult(e) {
+      e.preventDefault();
+      const inp = document.getElementById('bottom-ai-input');
+      if (!inp) return;
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      askLaticceKnowledgeAI(q);
+    }
+
+    function clearBottomAiHistory() {
+      chatHistoryByAgent[currentAgent] = [];
+      localStorage.setItem('laticce_ai_history_v1', JSON.stringify(chatHistoryByAgent));
+      const box = document.getElementById('bottom-ai-response');
+      if (box) box.textContent = `Memoria de ${AGENTS[currentAgent].name} reiniciada. Haz tu consulta con todo el conocimiento de LATICCE.`;
+    }
+
     function selectAgent(key, withIntro = false, speak = true) {
       currentAgent = AGENTS[key] ? key : 'jarvis';
       const ag = AGENTS[currentAgent];
@@ -1372,6 +1535,7 @@
       if (core) core.innerHTML = renderAgentCoreSVG(currentAgent);
       const role = document.getElementById('agent-role-label');
       if (role) role.textContent = `${ag.name} · ${ag.sub}`;
+      updateBottomAiBadge();
       updateVoiceProfileLabel();
       updateHeroMetric(currentAgent);
       buildQuickReplies(currentAgent);
@@ -2066,17 +2230,7 @@
       if (ql.includes('diario')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('karen'); return; }
       if (ql.includes('day')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('daytrading'); return; }
       if (ql.includes('semanal') || ql.includes('1s')) { if (!isPanelMode) toggleViewMode(); switchPanelTab('weekly'); return; }
-      if (data && data.assets) { const found = data.assets.find(a => ql.includes(a.symbol.toLowerCase())); if (found) { selectedSymbol = found.symbol; updateHeroMetric(currentAgent); } }
-      if (!geminiApiKey) { const ans = buildAgentSpeech(currentAgent); typeDialogue(ans, true); return; }
-      setStateLabel('PENSANDO');
-      try {
-        const fl = data && data.institutional_flow ? JSON.stringify(data.institutional_flow) : '{}';
-        const sysCtx = `${AGENTS[currentAgent].personaPrompt}\nDatos en vivo: DXY ${data ? data.brief.dxy : '--'}, US10Y ${data ? data.brief.us10y : '--'}%. Flujo institucional: ${fl}. Par seleccionado: ${selectedSymbol}. Responde breve y preciso en español.`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sysCtx}\n\nUsuario: ${q}` }] }] }) });
-        const json = await res.json();
-        const reply = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts[0].text) || buildAgentSpeech(currentAgent);
-        typeDialogue(reply, true);
-      } catch (err) { typeDialogue(buildAgentSpeech(currentAgent), true); }
+      await askLaticceKnowledgeAI(q);
     }
 
     function renderAllPanels() {
